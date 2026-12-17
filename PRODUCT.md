@@ -6,7 +6,7 @@ Zero-based rebuild of the App Store app `com.tomokisun.blokus` (App Store Connec
 
 - Name: **Kado** (角, "corner"). Home-screen display name `Kado`. App Store name `Kado: Corner Block Battle` (localized per locale, max 30 chars). The word "Blokus" and any Mattel branding, artwork, or wording must not appear anywhere: app UI, user-visible identifiers, store metadata, keywords, screenshots. The rules below are the standard rules of this classic four-player corner-placement game; only the mechanics are used.
 - One mode only: a **four-player game, you against three computer players**.
-- iPhone only, portrait only, iOS 26.0+. Offline. No accounts, analytics, ads, tracking, or network access.
+- iPhone only, portrait only, **iOS 27.0+** (PO decision; enables Core AI). Offline. No accounts, analytics, ads, tracking, or network access.
 
 ## Rules (standard four-player game, implemented exactly)
 
@@ -34,6 +34,15 @@ Mechanics:
 - Table selection: from the player's rating, pick the rival and the two other levels using offsets tuned by simulation to hit the placement targets above (normal, relief, welcome). The tuned offsets are part of the calibration output.
 - Shown to the user: each computer seat's `Lv N`, the player's rating with its change after each game, placement history (1st/2nd/3rd/4th counts). No manual difficulty picker.
 - Resigning ends the game immediately as a 4th place.
+
+## Computer intelligence (Core AI)
+
+- The computer players' top levels are powered by a small policy/value neural network run on device with **Core AI** (`AIModel`, `InferenceFunction`, `NDArray`; Neural Engine/GPU/CPU chosen by Core AI's default specialization).
+- The network is trained offline on this Mac from self-play of the existing engine (distillation of the strongest search levels plus game outcomes), converted from PyTorch with `coreai-torch` to `.aimodel`, and shipped inside the app (no downloads).
+- It is used as move priors and leaf evaluation for a time-bounded search, creating levels above the search-only ladder, calibrated on the same Elo scale. Levels 1…20 and the tuned table offsets stay as they are.
+- Adoption gate for 2.0: ship the neural levels only if, at the same per-move budget, the best neural level beats the best search-only level by at least 100 Elo, the iPhone 12-class worst-case latency estimate stays within 0.8 s per move, and the app grows by at most 15 MB. Otherwise ship search-only and keep the work for a later version.
+- Model specialization is pre-warmed at launch and never blocks Home or the human's turn.
+- Not in 2.0: Foundation Models coaching text (Apple Intelligence devices only, uneven language coverage, risk of wrong advice) and move-quality-based rating (candidate for 2.1).
 
 ## Experience
 
@@ -76,7 +85,7 @@ Dynamic Type for all text outside the board, VoiceOver labels and values for con
 
 ## Engineering
 
-- Swift 6, SwiftUI, Observation. No third-party dependencies.
+- Swift 6, SwiftUI, Observation, Core AI. No third-party dependencies in the app. Training tooling (Python, PyTorch, coreai-torch) lives under `Training/` and never ships.
 - All previous code, tests, training tooling and docs are removed. Bundle id, team and Xcode signing settings are kept.
 - Local Swift package: a pure rules target, an AI target, a matchmaking target, test targets runnable with `swift test` on macOS, and a macOS calibration executable. The iOS app target depends on it.
 - AI time budget per computer move: ≤ 0.8 s on an iPhone 12-class device (≤ 0.35 s on the development Mac). Runs off the main actor, cancellable, deterministic for a given seed in tests.
