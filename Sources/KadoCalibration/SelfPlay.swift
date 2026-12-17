@@ -49,36 +49,44 @@ enum SelfPlay {
     }
   }
 
+  static let anchors = Level.allCases.prefix(20)
+
   static func schedule(rounds: Int, seed: UInt64) -> [Match] {
     var random = RandomStream(seed: seed)
     var matches: [Match] = []
     let levels = Level.allCases
+    let additions = levels.dropFirst(anchors.count)
     for _ in 0..<rounds {
-      for low in levels.indices {
-        for high in (low + 1)..<levels.count {
-          let repeats: Int =
-            switch high - low {
-            case 1: 8
-            case 2: 4
-            case 3: 2
-            default: 1
-            }
-          for _ in 0..<repeats {
-            let left = max(0, low - 2)
-            let right = min(levels.count - 1, high + 2)
-            let third = left + random.index(below: right - left + 1)
-            let fourth = left + random.index(below: right - left + 1)
-            var group = [levels[low], levels[high], levels[third], levels[fourth]]
-            group.swapAt(1, 1 + random.index(below: 3))
-            for _ in 0..<4 {
-              let seats = Seats(blue: group[0], yellow: group[1], red: group[2], green: group[3])
-              matches.append(Match(levels: seats, seed: random.next()))
-              group.append(group.removeFirst())
-            }
-          }
-        }
+      let shift = random.index(below: additions.count)
+      for offset in 0..<additions.count {
+        let index = additions.startIndex + (offset + shift) % additions.count
+        let previous = levels[index - 1]
+        let other =
+          random.index(below: 3) == 0
+          ? levels[anchors.count - 2]
+          : additions[additions.startIndex + random.index(below: additions.count)]
+        var group = [levels[index], previous, anchors.last!, other]
+        group.swapAt(1, 1 + random.index(below: 3))
+        matches += rotations(of: group, random: &random)
       }
     }
     return matches
+  }
+
+  static func challenge(rounds: Int, seed: UInt64) -> [Match] {
+    var random = RandomStream(seed: seed)
+    let anchor = anchors.last!
+    return (0..<rounds).flatMap { _ in
+      rotations(of: [.strongest, anchor, anchor, anchor], random: &random)
+    }
+  }
+
+  private static func rotations(of levels: [Level], random: inout RandomStream) -> [Match] {
+    var group = levels
+    return (0..<4).map { _ in
+      let seats = Seats(blue: group[0], yellow: group[1], red: group[2], green: group[3])
+      group.append(group.removeFirst())
+      return Match(levels: seats, seed: random.next())
+    }
   }
 }

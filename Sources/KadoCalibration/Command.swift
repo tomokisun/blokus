@@ -22,11 +22,11 @@ enum CalibrationError: Error, CustomStringConvertible {
 
 struct RunOptions {
   enum Action: String {
-    case calibrate, rate, tune, validate, benchmark
+    case calibrate, rate, tune, validate, benchmark, duel
   }
 
   static let usage =
-    "Usage: KadoCalibration [calibrate|rate|benchmark|tune|validate <count> <seed>]"
+    "Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|validate <count> <seed>]"
   let action: Action
   let count: Int
   let seed: UInt64
@@ -71,14 +71,22 @@ enum Command {
     switch options.action {
     case .benchmark:
       try await Benchmark.run(games: count, seed: seed)
+    case .duel:
+      let matches = SelfPlay.challenge(rounds: count, seed: seed)
+      let scores = try await SelfPlay.play(matches, workers: workers)
+      reportChallenge(matches: matches, scores: scores)
     case .rate, .calibrate:
       let fit = try await rate(rounds: count, seed: seed, workers: workers)
       if options.action == .calibrate {
-        guard zip(fit.gaps, fit.gapErrors).allSatisfy({ Double($0.0) > 1.96 * $0.1 }) else {
+        let steps = zip(fit.gaps, fit.gapErrors).dropFirst(SelfPlay.anchors.count - 1)
+        guard steps.allSatisfy({ $0.0 >= 40 && Double($0.0) > 1.96 * $0.1 }) else {
           throw CalibrationError.insufficientResults
         }
-        try await generate(
-          ratings: fit.rounded, seed: seed, workers: workers, validationGames: 4096)
+        guard let scale = LevelScale(ratings: fit.rounded) else {
+          throw CalibrationError.nonIncreasingRatings
+        }
+        let offsets = Dictionary(uniqueKeysWithValues: TableMode.allCases.map { ($0, $0.offsets) })
+        try write(scale: scale, offsets: offsets)
       }
     case .tune:
       try await generate(
@@ -94,11 +102,38 @@ enum Command {
     print("total", start.duration(to: .now))
   }
 
+  private static func reportChallenge(matches: [Match], scores: [Scores]) {
+    var wins = 0
+    var draws = 0
+    var first = 0
+    var outright = 0
+    var margin = 0
+    for (match, final) in zip(matches, scores) {
+      let top = Player.allCases.first { match.levels[$0] == .strongest }!
+      let rivals = Player.allCases.filter { $0 != top }
+      for rival in rivals {
+        let difference = final[top] - final[rival]
+        if difference > 0 { wins += 1 }
+        if difference == 0 { draws += 1 }
+        margin += difference
+      }
+      if final.place(of: top) == .first { first += 1 }
+      if rivals.allSatisfy({ final[top] > final[$0] }) { outright += 1 }
+    }
+    let comparisons = matches.count * 3
+    let points = Double(wins) + 0.5 * Double(draws)
+    print("games", matches.count, "outright first", outright, "including ties", first)
+    print("pairwise W/D/L", wins, draws, comparisons - wins - draws)
+    print(
+      "points", points / Double(comparisons), "mean margin", Double(margin) / Double(comparisons))
+  }
+
   private static func rate(rounds: Int, seed: UInt64, workers: Int) async throws -> RatingFit {
     let matches = SelfPlay.schedule(rounds: rounds, seed: seed)
     let start = ContinuousClock.now
     let scores = try await SelfPlay.play(matches, workers: workers)
-    let fit = try BradleyTerry.fit(matches: matches, scores: scores, anchors: [800])
+    let fit = try BradleyTerry.fit(
+      matches: matches, scores: scores, anchors: SelfPlay.anchors.map(\.elo))
     print("games", matches.count, "workers", workers, "elapsed", start.duration(to: .now))
     print("levels", fit.rounded)
     print("gaps", fit.gaps)
@@ -120,6 +155,10 @@ enum Command {
       offsets[mode] = choice
       try await tuner.validate(mode, offsets: choice, games: validationGames, seed: random.next())
     }
+    try write(scale: scale, offsets: offsets)
+  }
+
+  private static func write(scale: LevelScale, offsets: [TableMode: TableOffsets]) throws {
     let source = swiftSource(scale: scale, offsets: offsets)
     let path = URL.currentDirectory().appending(path: "Sources/KadoMatchmaking/Calibrated.swift")
     try source.write(to: path, atomically: true, encoding: .utf8)

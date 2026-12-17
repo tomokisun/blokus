@@ -1,3 +1,4 @@
+import KadoAI
 import KadoRules
 import Testing
 
@@ -40,6 +41,31 @@ struct FitTests {
     let games = [[Comparison(first: 0, second: 2, result: 0.5)]]
     #expect(throws: CalibrationError.insufficientResults) {
       try BradleyTerry.fit(games, count: 3)
+    }
+  }
+
+  @Test func everyNewLevelMeetsItsPredecessorAndTheAnchorInEverySeat() {
+    let games = SelfPlay.schedule(rounds: 1, seed: 42)
+    let additions = Level.allCases.dropFirst(SelfPlay.anchors.count)
+    #expect(games.count == additions.count * 4)
+    for level in additions {
+      for player in Player.allCases {
+        #expect(
+          games.contains { game in
+            let seats = Player.allCases.map { game.levels[$0].rawValue }
+            return game.levels[player] == level && seats.contains(level.rawValue - 1)
+              && seats.contains(20)
+          })
+      }
+    }
+  }
+
+  @Test func theChallengeRotatesOneTopSeatAgainstThreeLevelTwenties() {
+    let matches = SelfPlay.challenge(rounds: 3, seed: 33)
+    #expect(matches.count == 12)
+    for player in Player.allCases {
+      #expect(matches.count { $0.levels[player] == .strongest } == 3)
+      #expect(matches.count { $0.levels[player].rawValue == 20 } == 9)
     }
   }
 
