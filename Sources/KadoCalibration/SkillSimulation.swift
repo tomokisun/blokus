@@ -76,7 +76,14 @@ struct SkillSimulation: Sendable {
       }
     }
     simulations.shuffle(using: &stream)
-    let runs = try await SkillWorkers.map(simulations) { try await $0.play() }
+    let runs = try await SkillWorkers.map(
+      simulations,
+      progress: { completed, total in
+        if completed.isMultiple(of: max(1, total / 10)) {
+          print("completed", completed, "of", total, "paired runs")
+        }
+      }
+    ) { try await $0.play() }
     SkillReport(runs: runs).printResults()
   }
 }
