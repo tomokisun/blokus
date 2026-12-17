@@ -31,7 +31,7 @@ def losses(net, batch, owners=None):
 @torch.no_grad()
 def evaluate(net, data, group, batch_size):
     net.eval()
-    totals = torch.zeros(12, device=data.device)
+    totals = torch.zeros(15, device=data.device)
     for ids in data.groups[group].split(batch_size):
         batch = data.batch(ids)
         _, _, _, _, target, teacher, valid, margin = batch
@@ -44,16 +44,20 @@ def evaluate(net, data, group, batch_size):
             expert.sum(), (expert & correct).sum(),
             (estimate - margin).abs().sum(), ((estimate - margin) ** 2).sum(),
             (estimate * margin).sum(), (estimate ** 2).sum(), (margin ** 2).sum(),
-            torch.ones_like(margin).sum(),
+            torch.ones_like(margin).sum(), estimate.sum(), margin.sum(),
+            (expert & (target == 0)).sum(),
         ])
-    ce, n, ok, base, count, top, mae, squared, xy, x2, y2, seats = totals.tolist()
+    ce, n, ok, base, count, top, mae, squared, xy, x2, y2, seats, sx, sy, top_base = totals.tolist()
+    covariance = xy - sx * sy / seats
+    deviation = math.sqrt((x2 - sx * sx / seats) * (y2 - sy * sy / seats))
     return {
         "policy_nll": ce / n, "agreement": ok / n, "territory": base / n,
-        "top_agreement": top / count, "policy_samples": int(n),
+        "top_agreement": top / count, "top_territory": top_base / count,
+        "policy_samples": int(n), "expert_samples": int(count),
         "margin_mae": margin_scale * mae / seats,
         "margin_rmse": margin_scale * math.sqrt(squared / seats),
         "zero_rmse": margin_scale * math.sqrt(y2 / seats),
-        "correlation": xy / math.sqrt(x2 * y2),
+        "correlation": covariance / deviation,
     }
 
 

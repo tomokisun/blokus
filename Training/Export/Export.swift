@@ -2,10 +2,18 @@ import Foundation
 import KadoAI
 import KadoRules
 
-enum ExportError: Error {
+enum ExportError: Error, CustomStringConvertible {
   case invalidArguments
   case missingDecision
   case invalidRecord
+
+  var description: String {
+    switch self {
+    case .invalidArguments: Export.usage
+    case .missingDecision: "The teacher returned no placement for an active seat."
+    case .invalidRecord: "Unexpected record sequence, geometry or final scores."
+    }
+  }
 }
 
 struct TrainingGame: Codable, Sendable {
@@ -39,8 +47,26 @@ struct TrainingGame: Codable, Sendable {
 
 @main
 struct Export {
-  static func main() async throws {
-    let args = Array(CommandLine.arguments.dropFirst())
+  static let usage = """
+    KadoTraining selfplay <games> <seed> <games.jsonl>
+    KadoTraining encode <games.jsonl> <positions.bin>
+    KadoTraining ownership <games.jsonl> <owners.bin>
+    """
+
+  static func main() async {
+    do {
+      try await run(Array(CommandLine.arguments.dropFirst()))
+    } catch {
+      FileHandle.standardError.write(Data("\(error)\n".utf8))
+      exit(EXIT_FAILURE)
+    }
+  }
+
+  private static func run(_ args: [String]) async throws {
+    if args == ["--help"] {
+      print(usage)
+      return
+    }
     if args.count == 3, args[0] == "encode" || args[0] == "ownership" {
       let source = URL(fileURLWithPath: args[1])
       let output = URL(fileURLWithPath: args[2])
