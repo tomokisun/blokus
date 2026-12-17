@@ -101,6 +101,42 @@ final class PlayTests: XCTestCase {
     XCTAssertTrue(element("home.play", in: app).waitForExistence(timeout: 10))
   }
 
+  func testSettingsPersistAndResetRequiresExplicitConfirmation() {
+    let app = launch(reset: true)
+    tap("home.play", in: app)
+    tap("game.menu", in: app)
+    app.buttons["Home"].tap()
+    XCTAssertTrue(element("home.resume", in: app).waitForExistence(timeout: 12))
+    tap("home.settings", in: app)
+    let hints = app.switches["settings.hints"]
+    XCTAssertTrue(hints.waitForExistence(timeout: 10))
+    XCTAssertEqual(hints.value as? String, "1")
+    hints.coordinate(withNormalizedOffset: .init(dx: 0.9, dy: 0.5)).tap()
+    let disabled = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "value == '0'"), object: hints)
+    XCTAssertEqual(XCTWaiter().wait(for: [disabled], timeout: 5), .completed)
+    app.terminate()
+    let restored = launch(reset: false)
+    tap("home.settings", in: restored)
+    let savedHints = restored.switches["settings.hints"]
+    XCTAssertTrue(savedHints.waitForExistence(timeout: 10))
+    XCTAssertEqual(savedHints.value as? String, "0")
+    tap("settings.reset", in: restored)
+    let question = restored.alerts.staticTexts["Reset progress?"]
+    XCTAssertTrue(question.waitForExistence(timeout: 10))
+    restored.alerts.buttons["Cancel"].tap()
+    tap("panel.done", in: restored)
+    XCTAssertTrue(element("home.resume", in: restored).waitForExistence(timeout: 10))
+    tap("home.settings", in: restored)
+    tap("settings.reset", in: restored)
+    XCTAssertTrue(question.waitForExistence(timeout: 10))
+    restored.alerts.buttons["Reset progress"].tap()
+    XCTAssertTrue(question.waitForNonExistence(timeout: 10))
+    XCTAssertEqual(savedHints.value as? String, "0")
+    tap("panel.done", in: restored)
+    XCTAssertTrue(element("home.play", in: restored).waitForExistence(timeout: 10))
+  }
+
   func testPlayUntilTheFinalStandingsAndStartAgain() {
     let app = launch(reset: true)
     openAndPlace(app)
