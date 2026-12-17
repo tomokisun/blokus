@@ -25,6 +25,9 @@ final class GameModel {
   private(set) var skipping = false
   private(set) var failure: SessionFailure?
   var panel: Panel?
+  #if DEBUG
+    var previewMove: Move?
+  #endif
   var preferences: Preferences {
     didSet { persist() }
   }
