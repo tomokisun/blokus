@@ -1,0 +1,8 @@
+{
+  "images": [
+    {"filename":"Kado-light.png","idiom":"universal","platform":"ios","size":"1024x1024"},
+    {"appearances":[{"appearance":"luminosity","value":"dark"}],"filename":"Kado-dark.png","idiom":"universal","platform":"ios","size":"1024x1024"},
+    {"appearances":[{"appearance":"luminosity","value":"tinted"}],"filename":"Kado-tinted.png","idiom":"universal","platform":"ios","size":"1024x1024"}
+  ],
+  "info": {"author":"xcode","version":1}
+}
