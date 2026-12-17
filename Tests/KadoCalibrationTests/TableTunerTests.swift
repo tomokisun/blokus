@@ -16,6 +16,17 @@ struct TableTunerTests {
     #expect(results.rivalRate == 0.5)
   }
 
+  @Test func finerSearchKeepsTheOriginalAndSimulatesEachDistinctSetOfSeatsOnce() throws {
+    let scale = try #require(LevelScale(ratings: (0..<20).map { 800 + $0 * 60 }))
+    let tuner = TableTuner(scale: scale, workers: 1)
+    let initial = TableOffsets(rival: 90, yellow: -30, green: -90)
+    let candidates = tuner.neighborhood(of: initial)
+    #expect(candidates.first?.offsets == initial)
+    #expect(candidates.count == 8)
+    #expect(Set(candidates.map(\.fixtures)).count == candidates.count)
+    #expect(candidates.allSatisfy { $0.fixtures.first?.proxy == PlayerProfile.startingLevel })
+  }
+
   @Test func parallelGameSchedulingDoesNotChangeOutcomes() async throws {
     let sample = Array(SelfPlay.schedule(rounds: 1, seed: 796).prefix(8))
     let serial = try await SelfPlay.play(sample, workers: 1)

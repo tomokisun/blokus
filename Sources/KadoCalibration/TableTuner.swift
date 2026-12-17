@@ -159,6 +159,21 @@ struct TableTuner {
     }
   }
 
+  func neighborhood(of offsets: TableOffsets) -> [Candidate] {
+    let adjustments = [0, -5, 5, -10, 10]
+    var seen = Set<[Fixture]>()
+    var candidates: [Candidate] = []
+    for rival in adjustments.map({ offsets.rival + $0 }) where rival >= 50 {
+      for yellow in adjustments.map({ offsets.yellow + $0 }) where yellow <= 0 {
+        for green in adjustments.map({ offsets.green + $0 }) where green <= 0 {
+          let entry = candidate(TableOffsets(rival: rival, yellow: yellow, green: green))
+          if seen.insert(entry.fixtures).inserted { candidates.append(entry) }
+        }
+      }
+    }
+    return candidates
+  }
+
   func tune(_ mode: TableMode, seed: UInt64) async throws -> TableOffsets {
     var random = RandomStream(seed: seed)
     let start = ContinuousClock.now
@@ -171,9 +186,17 @@ struct TableTuner {
     let coarse = try await evaluate(candidates, games: pilotGames, seed: random.next())
     let finalists = shortlist(candidates, mode: mode, counts: coarse, limit: 48)
     let refined = try await evaluate(finalists, games: refinementGames, seed: random.next())
-    let winner = shortlist(finalists, mode: mode, counts: refined, limit: 1)[0]
+    var winner = shortlist(finalists, mode: mode, counts: refined, limit: 1)[0]
+    var total = coarse.count * pilotGames + refined.count * refinementGames
+    if mode == .normal {
+      let nearby = neighborhood(of: winner.offsets)
+      let games = 3072
+      let results = try await evaluate(nearby, games: games, seed: random.next())
+      winner = shortlist(nearby, mode: mode, counts: results, limit: 1)[0]
+      total += results.count * games
+    }
     print(
-      mode.rawValue, "tuning games", coarse.count * pilotGames + refined.count * refinementGames,
+      mode.rawValue, "tuning games", total,
       "elapsed", start.duration(to: .now), "offsets", winner.offsets)
     return winner.offsets
   }
