@@ -1,0 +1,87 @@
+import KadoRules
+import Testing
+
+@testable import KadoAI
+
+private actor ScoringProbe: PositionEvaluator {
+  let preferredPiece: Piece?
+  let preferredLeaf: Int?
+  var calls: [Int] = []
+
+  init(piece: Piece? = nil, leaf: Int? = nil) {
+    preferredPiece = piece
+    preferredLeaf = leaf
+  }
+
+  func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
+    calls.append(inputs.count)
+    return inputs.indices.map { index in
+      var output = Array(repeating: Float.zero, count: PositionEstimate.width)
+      if let preferredPiece {
+        output[PolicyEncoding.pieceOffset + Int(preferredPiece.rawValue)] = 1_000
+      }
+      if inputs.count > 1 && preferredLeaf == index {
+        output[PolicyEncoding.size + 3] = 20
+      }
+      return PositionEstimate(components: output)!
+    }
+  }
+}
+
+struct NeuralSearchTests {
+  @Test func theNetworkCanReorderLegalOpeningMoves() async throws {
+    let position = Position()
+    let candidates = PolicyCandidate.ranked(in: position, for: .blue)
+    let alternative = try #require(
+      candidates.prefix(32).first {
+        $0.placement.orientation.piece != candidates[0].placement.orientation.piece
+      })
+    let piece = alternative.placement.orientation.piece
+    let probe = ScoringProbe(piece: piece)
+    let opponent = NeuralOpponent(level: .guided, evaluator: probe)
+    let selected = try await opponent.chooseMove(
+      in: position, seed: 33, limit: SearchLimit(deadline: nil))
+    #expect(selected?.piece == piece)
+    #expect(await probe.calls == [1])
+  }
+
+  @Test func changingOnlyTheBatchedLeafValuesChangesTheDecision() async throws {
+    var position = Position()
+    for _ in 0..<8 {
+      let legal = position.legalMoves()
+      try position.play(try #require(legal.last))
+    }
+    try #require(position.legalMoves().count >= 8)
+    var selected = [Move]()
+    for leaf in [0, 7] {
+      let probe = ScoringProbe(leaf: leaf)
+      let opponent = NeuralOpponent(level: .guided, evaluator: probe)
+      let move = try await opponent.chooseMove(
+        in: position, seed: 44, limit: SearchLimit(deadline: nil))
+      selected.append(try #require(move))
+      #expect(await probe.calls == [1, 8])
+    }
+    #expect(selected[0] != selected[1])
+  }
+
+  @Test func anExpiredRequestKeepsALegalFallbackWithoutStartingInference() async throws {
+    let probe = ScoringProbe()
+    let opponent = NeuralOpponent(level: .lookahead, evaluator: probe)
+    let position = Position()
+    let move = try await opponent.chooseMove(
+      in: position, seed: 23, limit: SearchLimit(deadline: .now))
+    #expect(position.isLegal(try #require(move)))
+    #expect(await probe.calls.isEmpty)
+  }
+
+  @Test func aCancelledRequestNeverCallsTheModel() async {
+    let probe = ScoringProbe()
+    let opponent = NeuralOpponent(level: .forecast, evaluator: probe)
+    let task = Task {
+      withUnsafeCurrentTask { $0?.cancel() }
+      return try await opponent.chooseMove(in: Position(), seed: 1)
+    }
+    await #expect(throws: CancellationError.self) { try await task.value }
+    #expect(await probe.calls.isEmpty)
+  }
+}
