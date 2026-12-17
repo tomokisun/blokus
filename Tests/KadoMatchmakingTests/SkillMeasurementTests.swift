@@ -104,6 +104,35 @@ struct SkillMeasurementTests {
     #expect(change.delta == 0)
   }
 
+  @Test func aNearZeroResultKeepsItsDirectionAndAZeroResultNeverMoves() throws {
+    let level = PlayerProfile.startingLevel
+    let table = ComputerTable(yellow: level, red: level, green: level)
+    var profile = PlayerProfile()
+    let split = Scores(blue: -5, yellow: -4, red: -5, green: -6)
+    for _ in 0..<5 { profile.finish(split, against: table) }
+    let good = try evidence(strong: true)
+    #expect(profile.finish(split, against: table, analyses: good).delta == 0)
+    let near = ComputerTable(yellow: .weakest, red: level, green: level)
+    var baseline = profile
+    let result = baseline.finish(split, against: near)
+    let adjusted = profile.finish(split, against: near, analyses: good)
+    #expect(result.delta < 0)
+    #expect(adjusted.delta > result.delta)
+    #expect(adjusted.delta < 0)
+  }
+
+  @Test func missingAnalysesAfterSavingKeepTheAccumulatedEvidence() throws {
+    var profile = PlayerProfile()
+    profile.finish(first, against: profile.nextTable, analyses: try evidence(strong: true))
+    let saved = try JSONEncoder().encode(profile)
+    var resumed = try JSONDecoder().decode(PlayerProfile.self, from: saved)
+    let table = profile.nextTable
+    profile.finish(fourth, against: table, analyses: [])
+    resumed.resign(against: table)
+    #expect(resumed == profile)
+    #expect(resumed.nextTable == profile.nextTable)
+  }
+
   private func evidence(strong: Bool) throws -> [MoveAnalysis] {
     let move = try #require(Position().legalMoves().first)
     let values = (0..<128).map(Double.init)

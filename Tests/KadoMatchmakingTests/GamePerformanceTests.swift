@@ -1,3 +1,4 @@
+import Foundation
 import KadoRules
 import Testing
 
@@ -5,6 +6,27 @@ import Testing
 @testable import KadoMatchmaking
 
 struct GamePerformanceTests {
+  @Test func aForcedBlueEndgameRemainsExcludedAfterSavingAndResuming() async throws {
+    for offset in 0..<8 {
+      var position = Position()
+      while let player = position.turn {
+        let moves = position.legalMoves()
+        let move = moves[(moves.count - 1 + offset) % moves.count]
+        if player == .blue, moves.count <= 3 {
+          let decision = try await MoveAnalysis.analyze(move, in: position, until: nil)
+          let saved = try JSONEncoder().encode(decision)
+          let resumed = try JSONDecoder().decode(MoveAnalysis.self, from: saved)
+          #expect(resumed == decision)
+          #expect(resumed.isForced)
+          #expect(GamePerformance(analyses: [resumed]) == nil)
+          return
+        }
+        try position.play(move)
+      }
+    }
+    Issue.record("The endgames did not exercise a forced blue decision")
+  }
+
   @Test func higherRankAndLowerLossNeverGiveALowerPerformance() throws {
     let values = (0...100).map(Double.init)
     let ratings = try values.indices.map { chosen in
