@@ -6,6 +6,15 @@ import Testing
 @testable import KadoCalibration
 
 struct SkillSimulationTests {
+  @Test(arguments: ["fit-skill", "validate-skill", "benchmark-skill"])
+  func skillCommandsAcceptExplicitSampleCountsAndSeeds(_ name: String) throws {
+    let options = try RunOptions([name, "16", "20261219"])
+    #expect(options.action.rawValue == name)
+    #expect(options.count == 16)
+    #expect(options.seed == 20_261_219)
+    #expect(RunOptions.usage.contains(name))
+  }
+
   @Test func theIndependentProxyFitRecoversTenToOneOddsAgainstAFixedLadder() throws {
     let level = PlayerProfile.startingLevel
     let levels = Seats(blue: level, yellow: level, red: level, green: level)

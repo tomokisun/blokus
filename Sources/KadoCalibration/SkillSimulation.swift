@@ -82,8 +82,8 @@ struct SkillSimulation: Sendable {
         if completed.isMultiple(of: max(1, total / 10)) {
           print("completed", completed, "of", total, "paired runs")
         }
-      }
-    ) { try await $0.play() }
+      },
+      operation: { try await $0.play() })
     SkillReport(runs: runs).printResults()
   }
 }
