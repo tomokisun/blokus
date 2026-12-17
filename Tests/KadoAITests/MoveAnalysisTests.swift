@@ -7,9 +7,9 @@ struct MoveAnalysisTests {
   @Test func theBestOpeningBeatsSpendingTheSingleSquare() async throws {
     let position = Position()
     let moves = position.placements()
-    let evaluation = Evaluation(position, for: .blue)
+    let evaluation = Territory(position, for: .blue)
     let best = try #require(
-      moves.max { evaluation.value(of: $0, skill: 1) < evaluation.value(of: $1, skill: 1) })
+      moves.max { evaluation.value(of: $0) < evaluation.value(of: $1) })
     let weak = Move(orientation: Piece.monomino.initialOrientation, origin: Player.blue.start)
     let good = try await MoveAnalysis.analyze(best.move, in: position, until: nil)
     let bad = try await MoveAnalysis.analyze(weak, in: position)
@@ -18,10 +18,48 @@ struct MoveAnalysisTests {
     #expect(good.phase == .opening)
     #expect(good.rankPercentile == 1)
     #expect(good.normalizedLoss == 0)
+    #expect(good.forecastPercentile == 1)
+    #expect(good.analyserID == MoveAnalyser.reference.identifier)
     #expect(bad.rankPercentile < good.rankPercentile)
     #expect(bad.normalizedLoss > good.normalizedLoss)
     #expect(bad.matchesReplySearch == false)
     #expect(try await MoveAnalysis.analyze(weak, in: position) == bad)
+  }
+
+  @Test func anInjectedEvaluatorControlsRankLossAndTheForecastOrder() async throws {
+    let position = Position()
+    let moves = position.legalMoves()
+    let selected = try #require(moves.first)
+    let analyser = MoveAnalyser(identifier: "test") { decision in
+      try decision.checkCancellation()
+      #expect(decision.player == .blue)
+      #expect(decision.legalMoves == moves)
+      #expect(decision.chosenIndex == 0)
+      return MoveEvaluation(values: moves.indices.map(Double.init), forecastOrder: [2, 0])
+    }
+    let result = try await analyser.analyze(selected, in: position, until: nil)
+    #expect(result.analyserID == "test")
+    #expect(result.rankPercentile == 0)
+    #expect(result.valueLoss == Double(moves.count - 1))
+    #expect(result.forecastPercentile == 0.5)
+  }
+
+  @Test func malformedEvaluatorResultsAreRejectedBeforeTheyReachTheProfile() async throws {
+    let position = Position()
+    let moves = position.legalMoves()
+    let move = try #require(moves.first)
+    let values = moves.indices.map(Double.init)
+    for invalid in [
+      MoveEvaluation(values: []),
+      MoveEvaluation(values: Array(repeating: Double.nan, count: moves.count)),
+      MoveEvaluation(values: values, forecastOrder: [0, 0]),
+      MoveEvaluation(values: values, forecastOrder: [moves.count]),
+    ] {
+      let analyser = MoveAnalyser(identifier: "test") { _ in invalid }
+      await #expect(throws: MoveAnalysis.AnalysisError.invalidEvaluation) {
+        try await analyser.analyze(move, in: position, until: nil)
+      }
+    }
   }
 
   @Test func theReferenceSearchUsesFullStrengthWithoutRandomTieBreaking() async throws {

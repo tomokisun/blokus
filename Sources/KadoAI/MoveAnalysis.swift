@@ -2,7 +2,7 @@ import KadoRules
 
 public struct MoveAnalysis: Equatable, Codable, Sendable {
   public enum AnalysisError: Error, Equatable {
-    case deadlineExceeded
+    case deadlineExceeded, invalidEvaluation
   }
 
   public enum Phase: String, Codable, Sendable {
@@ -18,6 +18,30 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
   public let isForced: Bool
   public let matchesReplySearch: Bool?
 
+  public let analyserID: String?
+  public let valueLoss: Double?
+  public let forecastPercentile: Double?
+  public let development: Quality?
+
+  public struct Quality: Equatable, Codable, Sendable {
+    public let rankPercentile: Double
+    public let normalizedLoss: Double
+    public let valueLoss: Double
+    let spread: Double
+
+    init(values: [Double], chosen: Int) {
+      let score = values[chosen]
+      let count = Double(values.count)
+      let mean = values.reduce(0, +) / count
+      let variance = values.reduce(0.0) { $0 + ($1 - mean) * ($1 - mean) } / count
+      spread = variance.squareRoot()
+      let better = values.count { $0 > score + 1e-9 }
+      rankPercentile = 1 - Double(better) / max(1, count - 1)
+      valueLoss = values.max()! - score
+      normalizedLoss = spread < 0.1 ? 0 : valueLoss / spread
+    }
+  }
+
   public var phase: Phase {
     switch piecesPlaced {
     case ..<4: .opening
@@ -29,31 +53,9 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
   @concurrent
   public static func analyze(
     _ move: Move, in position: Position,
-    until deadline: ContinuousClock.Instant? = .now.advanced(by: .milliseconds(150))
+    until deadline: ContinuousClock.Instant? = .now.advanced(by: .milliseconds(250))
   ) async throws -> Self {
-    try checkBudget(deadline)
-    guard let player = position.turn else { throw RuleViolation.gameOver }
-    var validation = position
-    try validation.play(move)
-    let field = Evaluation(position, for: player)
-    let placements = position.placements()
-    var values = [Double]()
-    values.reserveCapacity(placements.count)
-    for (index, placement) in placements.enumerated() {
-      if index.isMultiple(of: 64) { try checkBudget(deadline) }
-      values.append(field.value(of: placement, skill: 1))
-    }
-    let chosen = placements.firstIndex { $0.move == move }!
-    let piecesPlaced = Piece.allCases.count - position[player].inventory.piecesLeft
-    let agreement =
-      piecesPlaced < 8 && placements.count > 3
-      ? try ReplySearch(position: position, player: player, forecast: nil)
-        .matches(chosen, placements: placements, values: values, deadline: deadline) : nil
-    let analysis = Self(
-      player: player, move: move, piecesPlaced: piecesPlaced, values: values, chosen: chosen,
-      matchesReplySearch: agreement)
-    try checkBudget(deadline)
-    return analysis
+    try await MoveAnalyser.reference.analyze(move, in: position, until: deadline)
   }
 
   static func checkBudget(_ deadline: ContinuousClock.Instant?) throws {
@@ -63,28 +65,28 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
 
   init(
     player: Player, move: Move, piecesPlaced: Int, values: [Double], chosen: Int,
-    matchesReplySearch: Bool? = nil
+    matchesReplySearch: Bool? = nil,
+    analyserID: String = MoveAnalyser.reference.identifier,
+    development: Quality? = nil, forecastPercentile: Double? = nil
   ) {
     self.player = player
     self.move = move
     self.piecesPlaced = piecesPlaced
     self.matchesReplySearch = matchesReplySearch
     legalMoveCount = values.count
-    let score = values[chosen]
-    let best = values.max()!
-    let count = Double(values.count)
-    let mean = values.reduce(0, +) / count
-    let variance = values.reduce(0.0) { $0 + ($1 - mean) * ($1 - mean) } / count
-    let spread = variance.squareRoot()
-    isForced = values.count <= 3 || spread < 0.1
-    let better = values.count { $0 > score + 1e-9 }
-    rankPercentile = 1 - Double(better) / max(1, count - 1)
-    normalizedLoss = spread < 0.1 ? 0 : (best - score) / spread
+    self.analyserID = analyserID
+    self.development = development
+    self.forecastPercentile = forecastPercentile
+    let quality = Quality(values: values, chosen: chosen)
+    isForced = values.count <= 3 || quality.spread < 0.1
+    rankPercentile = quality.rankPercentile
+    normalizedLoss = quality.normalizedLoss
+    valueLoss = quality.valueLoss
   }
 }
 
 extension ReplySearch {
-  fileprivate func matches(
+  func matches(
     _ chosen: Int, placements: [Placement], values: [Double], deadline: ContinuousClock.Instant?
   ) throws -> Bool {
     let width = min(16, placements.count)
