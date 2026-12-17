@@ -1,9 +1,9 @@
 public struct CellSet: Equatable, Sendable, Sequence {
   @usableFromInline
-  let bits: SIMD4<UInt64>
+  let bits: SIMD8<UInt64>
 
   @usableFromInline
-  init(_ bits: SIMD4<UInt64>) {
+  init(_ bits: SIMD8<UInt64>) {
     self.bits = bits
   }
 
@@ -11,8 +11,8 @@ public struct CellSet: Equatable, Sendable, Sequence {
 
   package init(_ cell: Cell) {
     precondition(cell.isOnBoard)
-    var lanes = SIMD4<UInt64>.zero
-    lanes[cell.row >> 2] = 1 &<< cell.bitIndex
+    var lanes = SIMD8<UInt64>.zero
+    lanes[cell.row / 3] = 1 &<< cell.bitIndex
     bits = lanes
   }
 
@@ -20,10 +20,13 @@ public struct CellSet: Equatable, Sendable, Sequence {
   public var count: Int {
     bits[0].nonzeroBitCount &+ bits[1].nonzeroBitCount
       &+ bits[2].nonzeroBitCount &+ bits[3].nonzeroBitCount
+      &+ bits[4].nonzeroBitCount &+ bits[5].nonzeroBitCount &+ bits[6].nonzeroBitCount
   }
 
   @inlinable
-  public var isEmpty: Bool { (bits[0] | bits[1] | bits[2] | bits[3]) == 0 }
+  public var isEmpty: Bool {
+    (bits[0] | bits[1] | bits[2] | bits[3] | bits[4] | bits[5] | bits[6]) == 0
+  }
 
   public func contains(_ cell: Cell) -> Bool {
     cell.isOnBoard && intersects(CellSet(cell))
@@ -44,9 +47,12 @@ public struct CellSet: Equatable, Sendable, Sequence {
   package static func - (lhs: Self, rhs: Self) -> Self { Self(lhs.bits & ~rhs.bits) }
 
   @usableFromInline
-  static let board = SIMD4<UInt64>(
-    0x3fff_3fff_3fff_3fff, 0x3fff_3fff_3fff_3fff, 0x3fff_3fff_3fff_3fff, 0x3fff_3fff
-  )
+  static let board: SIMD8<UInt64> = {
+    let row: UInt64 = 0x000f_ffff
+    let twoRows = row | (row << 21)
+    let threeRows = twoRows | (row << 42)
+    return SIMD8(threeRows, threeRows, threeRows, threeRows, threeRows, threeRows, twoRows, 0)
+  }()
 
   @inlinable
   var horizontal: Self {
@@ -55,8 +61,10 @@ public struct CellSet: Equatable, Sendable, Sequence {
 
   @inlinable
   var vertical: Self {
-    let up = (bits &>> 16) | (SIMD4(bits[1], bits[2], bits[3], 0) &<< 48)
-    let down = (bits &<< 16) | (SIMD4(0, bits[0], bits[1], bits[2]) &>> 48)
+    let above = SIMD8(0, bits[0], bits[1], bits[2], bits[3], bits[4], bits[5], 0)
+    let below = SIMD8(bits[1], bits[2], bits[3], bits[4], bits[5], bits[6], 0, 0)
+    let up = (bits &>> 21) | (below &<< 42)
+    let down = (bits &<< 21) | (above &>> 42)
     return Self((up | down) & Self.board)
   }
 
@@ -77,6 +85,9 @@ public struct CellSet: Equatable, Sendable, Sequence {
     if bits[1] != 0 { return 64 + bits[1].trailingZeroBitCount }
     if bits[2] != 0 { return 128 + bits[2].trailingZeroBitCount }
     if bits[3] != 0 { return 192 + bits[3].trailingZeroBitCount }
+    if bits[4] != 0 { return 256 + bits[4].trailingZeroBitCount }
+    if bits[5] != 0 { return 320 + bits[5].trailingZeroBitCount }
+    if bits[6] != 0 { return 384 + bits[6].trailingZeroBitCount }
     return nil
   }
 
@@ -94,7 +105,7 @@ public struct CellSet: Equatable, Sendable, Sequence {
 
     public mutating func next() -> Cell? {
       guard let bit = remaining.popBit() else { return nil }
-      return Cell(row: bit >> 4, column: bit & 15)
+      return Cell(bitIndex: bit)
     }
   }
 
@@ -102,5 +113,12 @@ public struct CellSet: Equatable, Sendable, Sequence {
 }
 
 extension Cell {
-  var bitIndex: Int { (row << 4) | column }
+  static let bitCapacity = 7 * 64
+
+  init(bitIndex: Int) {
+    let local = bitIndex & 63
+    self.init(row: (bitIndex >> 6) * 3 + local / 21, column: local % 21)
+  }
+
+  var bitIndex: Int { (row / 3) * 64 + (row % 3) * 21 + column }
 }

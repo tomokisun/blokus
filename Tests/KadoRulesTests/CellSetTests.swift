@@ -5,8 +5,8 @@ import Testing
 struct CellSetTests {
   @Test func everyBoardCellHasExactlyItsGeometricNeighborsAcrossWordAndRowBoundaries() {
     var entireBoard = CellSet()
-    for row in 0..<14 {
-      for column in 0..<14 {
+    for row in 0..<20 {
+      for column in 0..<20 {
         let cell = Cell(row: row, column: column)
         let singleton = CellSet(cell)
         var edges = Set<Cell>()
@@ -30,9 +30,9 @@ struct CellSetTests {
         entireBoard = entireBoard | singleton
       }
     }
-    #expect(entireBoard.count == 196)
-    #expect(Set(entireBoard).count == 196)
+    #expect(entireBoard.count == 400)
+    #expect(Set(entireBoard).count == 400)
     #expect(entireBoard.neighbors == entireBoard)
-    #expect(entireBoard.contains(Cell(row: 13, column: 14)) == false)
+    #expect(entireBoard.contains(Cell(row: 19, column: 20)) == false)
   }
 }

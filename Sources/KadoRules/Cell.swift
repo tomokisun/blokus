@@ -1,5 +1,5 @@
 public struct Cell: Hashable, Codable, Sendable {
-  public static let boardSize = 14
+  public static let boardSize = 20
 
   public let row: Int
   public let column: Int
