@@ -10,7 +10,10 @@ struct PerformanceFitTests {
     let samples = try trainingGames()
     let result = try PerformanceFit.fit(samples)
     let knots = result.curve.knots
-    #expect(knots.count < Level.allCases.count)
+    let ladder = knots.filter { $0.elo <= Double(Level.strongest.elo) }
+    #expect(ladder.count < Level.allCases.count)
+    let upper = try #require(knots.last)
+    #expect(upper.elo > Double(Level.strongest.elo))
     #expect(zip(knots, knots.dropFirst()).allSatisfy { $0.quality < $1.quality && $0.elo < $1.elo })
     #expect(result.curve.weights.indices.allSatisfy { result.curve.weights[$0] >= 0 })
     #expect(result.validationErrors.count == samples.count)

@@ -52,7 +52,14 @@ struct PerformanceFit {
       pools.append(pool)
     }
     guard pools.count >= 2 else { throw CalibrationError.insufficientResults }
-    return PerformanceCurve(weights: weights, knots: pools.map(\.knot))
+    var knots = pools.map(\.knot)
+    let best = knots[knots.count - 1]
+    let previous = knots[knots.count - 2]
+    let halfStep = (best.elo - previous.elo) / 2
+    let lowerAnchor = knots[max(0, knots.count - 4)]
+    let slope = (best.elo - lowerAnchor.elo) / (best.quality - lowerAnchor.quality)
+    knots.append(.init(best.quality + halfStep / slope, best.elo + halfStep))
+    return PerformanceCurve(weights: weights, knots: knots)
   }
 
   private struct Pool {

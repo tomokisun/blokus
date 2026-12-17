@@ -34,6 +34,8 @@ The reference evaluates every legal placement at full strength. It reports the f
 
 The fitted curve uses weighted mean rank, capped log rank and retained value separately for the first eight decisions and the endgame. Small choice sets carry less weight. The agreement rate and its square capture repeated matches with reply search. Nonnegative ridge coefficients and pooled, increasing calibration points keep the mapping monotone. Whole rounds are held out in turn to estimate variance. `uncertainty` is one standard deviation in Elo and scales with the inverse square root of `decisionCount`.
 
+Clipping every strong game at the highest calibrated Elo biases estimates downwards at the top. The curve extends the trend of the last four calibration points by at most half the final Elo gap. Table selection always stays within the calibrated levels.
+
 Measuring starts at level four with a broad prior. Performance variance includes a 40 Elo model mismatch term in quadrature. The update uses the average pairwise likelihood to account for the three results sharing one game. The existing `finish(_:against:)` remains available. Without any move evidence the initial update uses K = 64. From game six, K = 32 applies to the mean pairwise residual. The quality adjustment is capped at four Elo and half the size of that change. Shared first places have a floor of zero change.
 
 ## Build and test

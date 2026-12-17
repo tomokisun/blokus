@@ -14,6 +14,13 @@ enum SkillCalibration {
     let errors = fit.validationErrors
     let rmse = sqrt(errors.reduce(0.0) { $0 + $1 * $1 } / Double(errors.count))
     print("out-of-fold games", samples.count, "RMSE", rmse)
+    let groups = Dictionary(grouping: samples.indices) { samples[$0].level }
+    for level in groups.keys.sorted() {
+      let residuals = groups[level]!.map { errors[$0] }
+      print(
+        "level", level.rawValue, "out-of-fold games", residuals.count,
+        String(format: "bias %+.1f SD %.1f", residuals.mean, residuals.standardDeviation))
+    }
     for count in [4, 8, 12, 16, 20] {
       print("decisions", count, "Elo SD", sqrt(fit.singleDecisionVariance / Double(count)))
     }
