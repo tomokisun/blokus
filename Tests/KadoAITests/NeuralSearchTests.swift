@@ -4,17 +4,21 @@ import Testing
 @testable import KadoAI
 
 private actor ScoringProbe: PositionEvaluator {
+  let batchSize = 8
   let preferredPiece: Piece?
   let preferredLeaf: Int?
+  let expiresOnCall: Int?
   var calls: [Int] = []
 
-  init(piece: Piece? = nil, leaf: Int? = nil) {
+  init(piece: Piece? = nil, leaf: Int? = nil, expiresOnCall: Int? = nil) {
     preferredPiece = piece
     preferredLeaf = leaf
+    self.expiresOnCall = expiresOnCall
   }
 
   func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
     calls.append(inputs.count)
+    if calls.count == expiresOnCall { throw SearchLimit.Expired() }
     return inputs.indices.map { index in
       var output = Array(repeating: Float.zero, count: PositionEstimate.width)
       if let preferredPiece {
@@ -62,6 +66,22 @@ struct NeuralSearchTests {
       #expect(await probe.calls == [1, 8])
     }
     #expect(selected[0] != selected[1])
+  }
+
+  @Test func expiringOnTheSecondBatchRetainsTheFirstBatchWinner() async throws {
+    var position = Position()
+    for _ in 0..<8 {
+      try position.play(try #require(position.legalMoves().last))
+    }
+    try #require((16...640).contains(position.legalMoves().count))
+    let budget = SearchLimit(deadline: nil)
+    let completed = NeuralOpponent(level: .immediate8, evaluator: ScoringProbe(leaf: 7))
+    let expected = try await completed.chooseMove(in: position, seed: 44, limit: budget)
+    let probe = ScoringProbe(leaf: 7, expiresOnCall: 3)
+    let interrupted = NeuralOpponent(level: .immediate16, evaluator: probe)
+    let actual = try await interrupted.chooseMove(in: position, seed: 44, limit: budget)
+    #expect(await probe.calls == [1, 8, 8])
+    #expect(expected == actual)
   }
 
   @Test(arguments: [0, 35])

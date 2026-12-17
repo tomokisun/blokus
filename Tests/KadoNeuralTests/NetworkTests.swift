@@ -35,11 +35,11 @@ struct NetworkTests {
       let boards = inputs
       async let full = network.evaluate(boards)
       async let single = network.evaluate([boards[0]])
-      async let short = network.evaluate(Array(boards.prefix(5)))
+      async let short = network.evaluate(Array(boards.prefix(3)))
       let (batch, singles, partial) = try await (full, single, short)
       #expect(batch.count == inputs.count)
       #expect(singles.count == 1)
-      #expect(partial.count == 5)
+      #expect(partial.count == 3)
       for actual in [batch, singles, partial] {
         let pairs = zip(actual, targets).flatMap { prediction, reference in
           zip(prediction.components, reference).map { abs($0 - $1) }

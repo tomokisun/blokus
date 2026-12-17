@@ -128,7 +128,7 @@ struct NeuralExperiment {
       let network = try await KadoNetwork.prewarm(cpuOnly: cpuOnly)
       print("cpuOnly", cpuOnly, "warmup", start.duration(to: .now))
       let opening = PositionFeatures(Position(), perspective: BoardPerspective(.blue))
-      for size in [1, 8] {
+      for size in [1, network.batchSize] {
         let inputs = Array(repeating: opening, count: size)
         var times: [Double] = []
         for _ in 0..<100 {

@@ -24,7 +24,7 @@ def converted_network(model):
 
 def save_asset(model, path):
     converter = TorchConverter(mode=TorchConverter.Mode.RELEASE)
-    for size, name in [(1, "main"), (8, "batch")]:
+    for size, name in [(1, "main"), (4, "batch")]:
         example = (torch.zeros(size, planes, 20, 20), torch.zeros(size, context_size))
         exported = torch.export.export(model, args=example)
         lowered = exported.run_decompositions(get_decomp_table())

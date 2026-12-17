@@ -22,7 +22,7 @@ async def parity(model, path, samples):
     asset = AIModelAsset.load(path)
     results = {}
     async with asset.executable() as compiled:
-        for name, count, size in [("main", 32, 1), ("batch", 512, 8)]:
+        for name, count, size in [("main", 32, 1), ("batch", 512, 4)]:
             function = compiled.load_function(name)
             differences = []
             for start in range(0, count, size):

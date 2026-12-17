@@ -176,7 +176,7 @@
     "positions.bin": "3b0e9a8cb0e317f92017e41654a1f50e43cadc97aebfa38e2b9c0a282c4b8638",
     "owners.bin": "7cade8a699faa73768131e0d70ee56a2e7961c5aeca4086356a3d86589c0d550"
   },
-  "weights_sha256": "620fec2dacf1f337de99ddfca2e32b27de848053be30519b36d28b7993c0eaa2",
+  "weights_sha256": "7f8e38afbe830dd25aa9a84a2ddd017ce02faceda33824140e97d09a5a3a555c",
   "parity": {
     "main": {
       "positions": 32,
@@ -190,11 +190,11 @@
     "batch": {
       "positions": 512,
       "scalars": 1036800,
-      "max_abs": 5.409121513366699e-06,
-      "mean_abs": 2.3438884966253681e-07,
-      "policy_max": 5.409121513366699e-06,
-      "value_max": 1.8775463104248047e-06,
-      "ownership_max": 1.3709068298339844e-06
+      "max_abs": 5.185604095458984e-06,
+      "mean_abs": 2.3391562820052059e-07,
+      "policy_max": 5.185604095458984e-06,
+      "value_max": 1.9073486328125e-06,
+      "ownership_max": 1.996755599975586e-06
     }
   },
   "held_out": {
@@ -209,5 +209,9 @@
     "margin_rmse": 5.696450073640679,
     "zero_rmse": 8.009825524710617,
     "correlation": 0.703007525816726
-  }
+  },
+  "batch_sizes": [
+    1,
+    4
+  ]
 }

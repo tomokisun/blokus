@@ -10,6 +10,7 @@ public enum NetworkError: Error {
 }
 
 public struct KadoNetwork: PositionEvaluator {
+  package let batchSize = 4
   private let single: InferenceFunction
   private let batch: InferenceFunction
 
@@ -36,7 +37,7 @@ public struct KadoNetwork: PositionEvaluator {
     let network = Self(single: single, batch: batch)
     let opening = PositionFeatures(Position(), perspective: BoardPerspective(.blue))
     _ = try await network.evaluate([opening])
-    _ = try await network.evaluate(Array(repeating: opening, count: 8))
+    _ = try await network.evaluate(Array(repeating: opening, count: network.batchSize))
     return network
   }
 
@@ -44,9 +45,9 @@ public struct KadoNetwork: PositionEvaluator {
   package func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
     try Task.checkCancellation()
     var results: [PositionEstimate] = []
-    for start in stride(from: 0, to: inputs.count, by: 8) {
-      let slice = inputs[start..<min(start + 8, inputs.count)]
-      let count = slice.count == 1 ? 1 : 8
+    for start in stride(from: 0, to: inputs.count, by: batchSize) {
+      let slice = inputs[start..<min(start + batchSize, inputs.count)]
+      let count = slice.count == 1 ? 1 : batchSize
       let function = count == 1 ? single : batch
       let tensors = try Self.tensors(slice, count: count)
       var outputs = try await function.run(inputs: tensors)

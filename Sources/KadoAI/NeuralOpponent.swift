@@ -61,11 +61,11 @@ private struct NeuralSearch {
   var remaining: Int { position[player].inventory.piecesLeft }
 
   private var inferenceStartLimit: SearchLimit {
-    SearchLimit(deadline: limit.deadline?.advanced(by: .milliseconds(-120)))
+    SearchLimit(deadline: limit.deadline?.advanced(by: .milliseconds(-145)))
   }
 
   private var rolloutLimit: SearchLimit {
-    SearchLimit(deadline: limit.deadline?.advanced(by: .milliseconds(-65)))
+    SearchLimit(deadline: limit.deadline?.advanced(by: .milliseconds(-95)))
   }
 
   func select(seed: UInt64) async throws -> Move {
@@ -136,10 +136,12 @@ private struct NeuralSearch {
       child.playGenerated(choice.placement)
       return child
     }
-    var immediate = try await margins(Array(positions.prefix(8)))
+    var immediate = [Double]()
+    let size = evaluator.batchSize
     do {
-      if positions.count > 8 {
-        immediate += try await margins(Array(positions.dropFirst(8)))
+      for start in stride(from: 0, to: positions.count, by: size) {
+        let end = min(start + size, positions.count)
+        immediate += try await margins(Array(positions[start..<end]))
       }
       if level == .immediate8 || level == .immediate16 { return immediate }
       for index in positions.indices {
@@ -153,6 +155,7 @@ private struct NeuralSearch {
       let first = level == .forecast ? 0.35 : 0.55
       return zip(immediate, continuation).map { first * $0 + (1 - first) * $1 }
     } catch is SearchLimit.Expired {
+      guard !immediate.isEmpty else { throw SearchLimit.Expired() }
       return immediate
     }
   }
@@ -196,8 +199,9 @@ private struct NeuralSearch {
         values[index] = Double(scores[player]) - Double(total) / 4
       }
     }
-    for start in stride(from: 0, to: inputs.count, by: 8) {
-      let end = min(start + 8, inputs.count)
+    let size = evaluator.batchSize
+    for start in stride(from: 0, to: inputs.count, by: size) {
+      let end = min(start + size, inputs.count)
       let estimates = try await infer(Array(inputs[start..<end]))
       for (offset, estimate) in estimates.enumerated() {
         let index = indices[start + offset]

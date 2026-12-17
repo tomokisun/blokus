@@ -1,6 +1,7 @@
 import KadoRules
 
 package protocol PositionEvaluator: Sendable {
+  var batchSize: Int { get }
   func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate]
 }
 
