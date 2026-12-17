@@ -11,6 +11,8 @@ struct PerformanceSample: Sendable {
 }
 
 struct PerformanceFit {
+  private typealias Features = GameQuality.Features
+
   let curve: PerformanceCurve
   let singleDecisionVariance: Double
   let validationErrors: [Double]
@@ -67,18 +69,18 @@ struct PerformanceFit {
     }
   }
 
-  private static func regression(_ samples: [PerformanceSample]) throws -> SIMD4<Double> {
+  private static func regression(_ samples: [PerformanceSample]) throws -> Features {
     let n = Double(samples.count)
-    let center = samples.reduce(SIMD4<Double>.zero) { $0 + $1.game.features } / n
+    let center = samples.reduce(Features.zero) { $0 + $1.game.features } / n
     let mean = samples.reduce(0.0) { $0 + $1.elo } / n
-    var covariance = Array(repeating: SIMD4<Double>.zero, count: 4)
-    var target = SIMD4<Double>.zero
+    var covariance = Array(repeating: Features.zero, count: Features.scalarCount)
+    var target = Features.zero
     for sample in samples {
       let x = sample.game.features - center
       target += x * (sample.elo - mean)
       for i in x.indices { covariance[i] += x * x[i] }
     }
-    var coefficients = SIMD4<Double>.zero
+    var coefficients = Features.zero
     let ridge = n * 0.0001
     for _ in 0..<500 {
       let previous = coefficients
@@ -87,13 +89,10 @@ struct PerformanceFit {
         let residual = target[i] - (covariance[i] * coefficients).sum()
         coefficients[i] = max(0, residual / (covariance[i][i] + ridge))
       }
-      if (coefficients - previous).magnitudeSquared < 1e-12 { break }
+      let change = coefficients - previous
+      if (change * change).sum() < 1e-12 { break }
     }
     guard coefficients.sum() > 0 else { throw CalibrationError.insufficientResults }
     return coefficients / coefficients.sum()
   }
-}
-
-extension SIMD4 where Scalar == Double {
-  fileprivate var magnitudeSquared: Double { (self * self).sum() }
 }

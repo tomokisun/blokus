@@ -64,6 +64,23 @@ struct GamePerformanceTests {
     #expect(four == GamePerformance(analyses: analyses))
   }
 
+  @Test func matchingReplySearchMoreOftenAndImprovingEitherPhaseCannotHurt() throws {
+    let move = try #require(Position().legalMoves().first)
+    func rating(early: Int, late: Int, matches: Int) throws -> Double {
+      let decisions = (0..<16).map { turn in
+        MoveAnalysis(
+          player: .blue, move: move, piecesPlaced: turn, values: [0, 1, 2, 3, 4, 5],
+          chosen: turn < 8 ? early : late,
+          matchesReplySearch: turn < 8 ? turn < matches : nil)
+      }
+      return try #require(GamePerformance(analyses: decisions)).rating
+    }
+    let base = try rating(early: 2, late: 2, matches: 1)
+    #expect(try rating(early: 4, late: 2, matches: 1) >= base)
+    #expect(try rating(early: 2, late: 4, matches: 1) >= base)
+    #expect(try rating(early: 2, late: 2, matches: 6) >= base)
+  }
+
   private func decision(
     _ turn: Int, values: [Double] = [0, 1, 2, 3], chosen: Int = 0, player: Player = .blue
   ) throws -> MoveAnalysis {

@@ -3,15 +3,15 @@ import KadoAI
 import KadoRules
 
 package struct GameQuality: Sendable {
-  package let features: SIMD4<Double>
+  package typealias Features = SIMD8<Double>
+
+  package let features: Features
   package let decisionCount: Int
 
   package init?(_ analyses: [MoveAnalysis]) {
     var seen = Set<Int>()
-    var percentile = 0.0
-    var logRank = 0.0
-    var retainedValue = 0.0
-    var weight = 0.0
+    var development = PhaseQuality()
+    var endgame = PhaseQuality()
     var searched = 0.0
     var matches = 0.0
     for decision in analyses.sorted(by: { $0.piecesPlaced < $1.piecesPlaced }) {
@@ -20,23 +20,40 @@ package struct GameQuality: Sendable {
         (0...1).contains(decision.rankPercentile), decision.normalizedLoss.isFinite,
         decision.normalizedLoss >= 0, seen.insert(decision.piecesPlaced).inserted
       else { continue }
-      let count = Double(decision.legalMoveCount)
-      let better = (1 - decision.rankPercentile) * (count - 1)
-      let phaseWeight = decision.phase == .endgame ? 0.8 : 1
-      let importance = phaseWeight * min(1, (count / 50).squareRoot())
-      weight += importance
-      percentile += importance * decision.rankPercentile
-      logRank += importance * min(1, log(count / (better + 0.5)) / 5)
-      retainedValue += importance * max(0, 1 - decision.normalizedLoss / 3)
-      if let agreed = decision.matchesReplySearch {
-        searched += 1
-        if agreed { matches += 1 }
+      if decision.phase == .endgame {
+        endgame.record(decision)
+      } else {
+        development.record(decision)
+        if let agreed = decision.matchesReplySearch {
+          searched += 1
+          if agreed { matches += 1 }
+        }
       }
     }
-    guard weight > 0 else { return nil }
+    guard let available = development.average ?? endgame.average else { return nil }
+    let early = development.average ?? available
+    let late = endgame.average ?? available
+    let agreement = matches / max(1, searched)
     decisionCount = seen.count
-    features = SIMD4(
-      percentile / weight, logRank / weight, retainedValue / weight, matches / max(1, searched))
+    features = Features(
+      early.x, early.y, early.z, late.x, late.y, late.z, agreement, agreement * agreement)
+  }
+
+  private struct PhaseQuality {
+    private var sum = SIMD3<Double>.zero
+    private var weight = 0.0
+
+    var average: SIMD3<Double>? { weight == 0 ? nil : sum / weight }
+
+    mutating func record(_ decision: MoveAnalysis) {
+      let count = Double(decision.legalMoveCount)
+      let better = (1 - decision.rankPercentile) * (count - 1)
+      let importance = min(1, (count / 50).squareRoot())
+      let logRank = min(1, log(count / (better + 0.5)) / 5)
+      let retainedValue = max(0, 1 - decision.normalizedLoss / 3)
+      sum += importance * SIMD3(decision.rankPercentile, logRank, retainedValue)
+      weight += importance
+    }
   }
 }
 
@@ -51,10 +68,10 @@ package struct PerformanceCurve: Sendable {
     }
   }
 
-  package let weights: SIMD4<Double>
+  package let weights: GameQuality.Features
   package let knots: [Knot]
 
-  package init(weights: SIMD4<Double>, knots: [Knot]) {
+  package init(weights: GameQuality.Features, knots: [Knot]) {
     self.weights = weights
     self.knots = knots
   }

@@ -32,7 +32,9 @@ enum SkillCalibration {
     return """
       extension PerformanceCurve {
         static let calibrated = PerformanceCurve(
-          weights: SIMD4(\(weights.joined(separator: ", "))),
+          weights: GameQuality.Features(
+            \(weights.prefix(4).joined(separator: ", ")),
+            \(weights.dropFirst(4).joined(separator: ", "))),
           knots: [
       \(knots.joined(separator: "\n"))
           ])
