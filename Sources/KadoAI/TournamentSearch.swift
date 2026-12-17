@@ -6,6 +6,14 @@ struct SearchPlan {
   let temperature: Double
   let prior: Double
 
+  func candidates(for legalMoves: Int) -> Int {
+    switch legalMoves {
+    case 641...: min(width, 2)
+    case 401...: min(width, 8)
+    default: width
+    }
+  }
+
   init(level: Int, pieces: Int) {
     temperature =
       switch level {
@@ -88,16 +96,17 @@ struct TournamentSearch {
   private func ordered(_ placements: [Placement], seed: UInt64) throws -> [Candidate] {
     let territory = Territory(position, for: player)
     var random = RandomStream(seed: seed)
+    let width = plan.candidates(for: placements.count)
     var best = [Candidate]()
-    best.reserveCapacity(plan.width + 1)
+    best.reserveCapacity(width + 1)
     for (index, placement) in placements.enumerated() {
       if index.isMultiple(of: 64) { try limit.check() }
       let priority = territory.value(of: placement) + plan.temperature * random.gumbel()
-      if best.count == plan.width, priority <= best[plan.width - 1].choice.priority { continue }
+      if best.count == width, priority <= best[width - 1].choice.priority { continue }
       let offset = best.firstIndex { priority > $0.choice.priority } ?? best.count
       let choice = Choice(placement: placement, priority: priority)
       best.insert(Candidate(choice: choice), at: offset)
-      if best.count > plan.width { best.removeLast() }
+      if best.count > width { best.removeLast() }
     }
     return best
   }

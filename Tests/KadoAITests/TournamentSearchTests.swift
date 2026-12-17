@@ -58,6 +58,26 @@ struct TournamentSearchTests {
   }
 
   #if !DEBUG
+    @Test func anOpenBoardWithOverEightHundredMovesRepeatsWithinTheDeadline() async throws {
+      var position = Position()
+      for index in [22, 50, 50, 50, 107, 193, 136, 100, 183, 335, 519, 456, 512, 630, 477, 430] {
+        let moves = position.legalMoves()
+        try #require(moves.indices.contains(index))
+        try position.play(moves[index])
+      }
+      try #require(position.legalMoves().count > 800)
+      let opponent = Opponent(level: .strongest)
+      var selected: [Move] = []
+      for _ in 0..<2 {
+        let begin = ContinuousClock.now
+        let move = try await opponent.chooseMove(in: position, seed: 511)
+        #expect(begin.duration(to: .now) <= .milliseconds(350))
+        selected.append(try #require(move))
+      }
+      #expect(position.isLegal(selected[0]))
+      #expect(selected[0] == selected[1])
+    }
+
     @Test func releaseDecisionsStayWithinTheMacBudgetFromOpeningToForcedPasses() async throws {
       let game = try sampleGame()
       for level in additions {
