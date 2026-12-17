@@ -41,6 +41,10 @@ struct TrainingGame: Codable, Sendable {
 struct Export {
   static func main() async throws {
     let args = Array(CommandLine.arguments.dropFirst())
+    if args.count == 3, args[0] == "encode" {
+      try Dataset.write(from: URL(fileURLWithPath: args[1]), to: URL(fileURLWithPath: args[2]))
+      return
+    }
     guard args.count == 4, args[0] == "selfplay",
       let count = Int(args[1]), count > 0, let seed = UInt64(args[2])
     else { throw ExportError.invalidArguments }
