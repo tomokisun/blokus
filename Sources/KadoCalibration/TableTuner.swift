@@ -142,10 +142,29 @@ struct TableTuner {
     return evaluated.sorted { $0.1 < $1.1 }.prefix(limit).map(\.0)
   }
 
+  private func welcomeCandidates(_ candidates: [Candidate], seed: UInt64) async throws
+    -> [Candidate]
+  {
+    let openingTables = candidates.map {
+      Candidate(offsets: $0.offsets, fixtures: [$0.fixtures[0]])
+    }
+    let games = 16_384
+    let records = try await evaluate(openingTables, games: games, seed: seed)
+    let bestLoss = records.values.map { $0.loss(for: .welcome) }.min()!
+    let tolerance = sqrt(bestLoss) + 0.5 / sqrt(Double(games))
+    print("welcome opening games", records.count * games)
+    return candidates.filter {
+      abs(records[$0.fixtures[0]]!.firstRate - 0.60) <= tolerance
+    }
+  }
+
   func tune(_ mode: TableMode, seed: UInt64) async throws -> TableOffsets {
     var random = RandomStream(seed: seed)
-    let candidates = grid(mode)
     let start = ContinuousClock.now
+    var candidates = grid(mode)
+    if mode == .welcome {
+      candidates = try await welcomeCandidates(candidates, seed: random.next())
+    }
     let pilotGames = 192
     let refinementGames = 1536
     let coarse = try await evaluate(candidates, games: pilotGames, seed: random.next())
