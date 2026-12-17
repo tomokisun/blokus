@@ -1,0 +1,178 @@
+import Foundation
+import KadoRules
+
+enum Words {
+  static let name = String(localized: "Kado")
+  static let play = String(localized: "Play")
+  static let resume = String(localized: "Resume")
+  static let again = String(localized: "Play again")
+  static let home = String(localized: "Home")
+  static let instructions = String(localized: "How to play")
+  static let settings = String(localized: "Settings")
+  static let close = String(localized: "Close")
+  static let done = String(localized: "Done")
+  static let cancel = String(localized: "Cancel")
+  static let menu = String(localized: "Game menu")
+  static let resign = String(localized: "Resign")
+  static let resignTitle = String(localized: "Resign this game?")
+  static let resignBody = String(localized: "You’ll finish in fourth place.")
+  static let resigned = String(localized: "Resigned")
+  static let you = String(localized: "You")
+  static let yourTurn = String(localized: "Your turn")
+  static let thinking = String(localized: "Thinking")
+  static let out = String(localized: "Out of moves")
+  static let noMoves = String(localized: "You have no moves left")
+  static let skip = String(localized: "Skip")
+  static let rival = String(localized: "Rival")
+  static let nextTable = String(localized: "Next table")
+  static let thisTable = String(localized: "Current table")
+  static let rating = String(localized: "Rating")
+  static let first = String(localized: "1st")
+  static let second = String(localized: "2nd")
+  static let third = String(localized: "3rd")
+  static let fourth = String(localized: "4th")
+  static let firstPlace = String(localized: "First place!")
+  static let secondPlace = String(localized: "Second place")
+  static let thirdPlace = String(localized: "Third place")
+  static let fourthPlace = String(localized: "Fourth place")
+  static let results = String(localized: "Results")
+  static let allBonus = String(localized: "All pieces +15")
+  static let lastBonus = String(localized: "Single last +5")
+  static let turn = String(localized: "Current turn")
+  static let blue = String(localized: "Blue circle")
+  static let yellow = String(localized: "Yellow diamond")
+  static let red = String(localized: "Red triangle")
+  static let green = String(localized: "Green square")
+  static let board = String(localized: "Board")
+  static let tray = String(localized: "Your pieces")
+  static let choose = String(localized: "Choose a piece")
+  static let place = String(localized: "Place piece")
+  static let rotate = String(localized: "Rotate right")
+  static let flip = String(localized: "Flip horizontally")
+  static let adjust = String(localized: "Adjust position")
+  static let up = String(localized: "Move up")
+  static let down = String(localized: "Move down")
+  static let left = String(localized: "Move left")
+  static let right = String(localized: "Move right")
+  static let valid = String(localized: "Can place here")
+  static let invalid = String(localized: "Can’t place here")
+  static let unavailable = String(localized: "No legal positions")
+  static let cycle = String(localized: "Find a position")
+  static let cycleHint = String(
+    localized: "Swipe up or down to browse legal positions. Confirm with Place piece.")
+  static let selectHint = String(
+    localized: "Select a piece, then adjust its position on the board.")
+  static let selected = String(localized: "Selected piece")
+  static let startHint = String(localized: "Cover the blue corner")
+  static let cornerHint = String(localized: "Touch blue at a corner")
+  static let edgeHint = String(localized: "Keep blue edges apart")
+  static let zoomReset = String(localized: "Reset zoom")
+  static let single = String(localized: "Single square")
+  static let domino = String(localized: "Domino")
+  static let speed = String(localized: "Computer speed")
+  static let normal = String(localized: "Normal")
+  static let fast = String(localized: "Fast")
+  static let haptics = String(localized: "Haptics")
+  static let hints = String(localized: "Placement hints")
+  static let hintsBody = String(localized: "Show open corners and dim pieces that no longer fit.")
+  static let reset = String(localized: "Reset progress")
+  static let resetTitle = String(localized: "Reset progress?")
+  static let resetBody = String(
+    localized:
+      "This erases your rating, placement history and any game in progress. It can’t be undone.")
+  static let privacy = String(localized: "Privacy policy")
+  static let version = String(localized: "Version")
+  static let local = String(localized: "On this device")
+  static let localBody = String(
+    localized:
+      "Kado saves your game, rating, placement history and settings on this device. You can erase your game and results in Settings."
+  )
+  static let offline = String(localized: "Offline play")
+  static let offlineBody = String(
+    localized:
+      "Kado works offline. It collects no personal data, sends no game data to a server and uses no tracking, ads or analytics."
+  )
+  static let lessonStart = String(localized: "Start in your corner")
+  static let startBody = String(
+    localized: "You go first. Cover the blue square at the bottom left with any piece.")
+  static let lessonCorner = String(localized: "Meet at a corner")
+  static let cornerBody = String(
+    localized: "Each new blue piece must touch another blue piece diagonally.")
+  static let lessonEdge = String(localized: "No shared edges")
+  static let edgeBody = String(
+    localized: "Blue pieces can never lie side by side, even if their corners also touch.")
+  static let lessonOthers = String(localized: "Other colors can touch")
+  static let othersBody = String(
+    localized:
+      "Different colors can share edges or corners. Pieces must stay on the board and never overlap."
+  )
+  static let lessonScore = String(localized: "Scoring")
+  static let scoreBody = String(
+    localized:
+      "When nobody can play, each unused square costs 1 point. Use all pieces for +15, plus 5 more if the single square goes last. Highest score wins. Ties share a place."
+  )
+  static let retry = String(localized: "Try again")
+  static let loadError = String(localized: "Couldn’t open the saved game.")
+  static let saveError = String(localized: "Couldn’t save your progress.")
+  static let moveError = String(localized: "The computer couldn’t finish its turn.")
+  static let ratingChange = String(localized: "Rating change")
+  static func level(_ number: Int) -> String { String(localized: "Lv \(number)") }
+  static func rowColumn(_ row: Int, _ column: Int) -> String {
+    String(localized: "Row \(row), column \(column)")
+  }
+  static func size(_ width: Int, _ height: Int) -> String {
+    String(localized: "\(width) wide, \(height) high")
+  }
+  static func shape(_ letter: String, _ count: Int) -> String {
+    String(localized: "\(letter) piece, \(count) squares")
+  }
+  static func points(_ number: Int) -> String { String(localized: "\(number) points") }
+  static func squaresLeft(_ number: Int) -> String { String(localized: "\(number) squares left") }
+  static func piecesLeft(_ number: Int) -> String { String(localized: "\(number) pieces left") }
+  static func games(_ number: Int) -> String { String(localized: "\(number) games") }
+  static func times(_ number: Int) -> String { String(localized: "\(number) times") }
+
+  static func rank(_ place: Place) -> String {
+    switch place {
+    case .first: first
+    case .second: second
+    case .third: third
+    case .fourth: fourth
+    }
+  }
+
+  static func heading(_ place: Place) -> String {
+    switch place {
+    case .first: firstPlace
+    case .second: secondPlace
+    case .third: thirdPlace
+    case .fourth: fourthPlace
+    }
+  }
+
+  static func label(_ player: Player) -> String {
+    switch player {
+    case .blue: blue
+    case .yellow: yellow
+    case .red: red
+    case .green: green
+    }
+  }
+
+  static func label(_ piece: Piece) -> String {
+    switch piece {
+    case .monomino: single
+    case .domino: domino
+    default: shape(String(describing: piece).prefix(1).uppercased(), piece.size)
+    }
+  }
+
+  static func label(_ step: Step) -> String {
+    switch step {
+    case .left: left
+    case .right: right
+    case .up: up
+    case .down: down
+    }
+  }
+}
