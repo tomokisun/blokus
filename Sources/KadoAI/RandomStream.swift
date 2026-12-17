@@ -1,3 +1,5 @@
+import Foundation
+
 package struct RandomStream: RandomNumberGenerator, Sendable {
   private var state: UInt64
 
@@ -13,6 +15,10 @@ package struct RandomStream: RandomNumberGenerator, Sendable {
 
   package mutating func index(below limit: Int) -> Int {
     Int(next().multipliedFullWidth(by: UInt64(limit)).high)
+  }
+
+  mutating func gumbel() -> Double {
+    -log(-log(unit()))
   }
 
   mutating func unit() -> Double {

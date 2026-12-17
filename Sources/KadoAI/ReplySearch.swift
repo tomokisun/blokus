@@ -3,6 +3,7 @@ import KadoRules
 struct ReplySearch {
   let position: Position
   let player: Player
+  let forecast: FinishForecast?
 
   func select(from choices: [Choice]) throws -> Placement? {
     guard choices.count > 1 else { return choices.first?.placement }
@@ -17,6 +18,8 @@ struct ReplySearch {
       if solo {
         var remainingNodes = 128
         value = Double(try finish(next, remainingNodes: &remainingNodes))
+      } else if let forecast {
+        value = 0.20 * choice.priority + (try forecast.value(from: next))
       } else {
         value = choice.priority + (try continuation(next))
       }
@@ -34,31 +37,16 @@ struct ReplySearch {
     let own = afterPlacement[player]
     if own.isOut { return 0 }
     while let opponent = next.turn, opponent != player, !next[player].isOut {
-      let reply = try bestReply(in: next, for: opponent)
+      let reply = try Choice.reply(in: next, for: opponent)
       resistance += reply.priority
       next.playGenerated(reply.placement)
     }
     guard next.turn == player else { return -12 - 0.10 * resistance }
     let before = Influence(corners: own.openCorners, blocked: afterPlacement.occupied | own.edges)
     let after = Influence(corners: next[player].openCorners, blocked: next.occupied | own.edges)
-    let followUp = try bestReply(in: next, for: player)
+    let followUp = try Choice.reply(in: next, for: player)
     return 0.55 * followUp.priority + 0.65 * (after.potential - before.potential) - 0.10
       * resistance
-  }
-
-  private func bestReply(in position: Position, for player: Player) throws -> Choice {
-    try Task.checkCancellation()
-    let field = Evaluation(position, for: player)
-    var value = -Double.infinity
-    var best: Placement?
-    for placement in position.placements() {
-      let score = field.value(of: placement, skill: 1)
-      if score > value {
-        best = placement
-        value = score
-      }
-    }
-    return Choice(placement: best!, priority: value)
   }
 
   private func finish(_ node: Position, remainingNodes: inout Int) throws -> Int {
@@ -73,5 +61,24 @@ struct ReplySearch {
       if remainingNodes == 0 || best == 20 { break }
     }
     return best
+  }
+}
+
+extension Choice {
+  static func reply(in position: Position, for player: Player, noise: () -> Double = { 0 }) throws
+    -> Choice
+  {
+    try Task.checkCancellation()
+    let field = Evaluation(position, for: player)
+    var value = -Double.infinity
+    var best: Placement?
+    for placement in position.placements() {
+      let score = field.value(of: placement, skill: 1) + noise()
+      if score > value {
+        best = placement
+        value = score
+      }
+    }
+    return Choice(placement: best!, priority: value)
   }
 }
