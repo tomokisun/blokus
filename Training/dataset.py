@@ -57,10 +57,18 @@ def policy_logits(predictions, moves, priors):
 
 
 class Samples:
-    def __init__(self, rows, device):
+    def __init__(self, rows, device, *, testing=False):
         self.device = device
+        groups = partition(rows["game"])
+        first_test = int(np.flatnonzero(groups["test"])[0])
+        selection = slice(first_test, None) if testing else slice(None, first_test)
+        rows = rows[selection]
+        self.size = len(rows)
         self.groups = {}
-        for name, mask in partition(rows["game"]).items():
+        for name, group in groups.items():
+            mask = group[selection]
+            if not mask.any():
+                continue
             self.groups[name] = torch.from_numpy(np.flatnonzero(mask))
             print(name, "games", len(np.unique(rows["game"][mask])), "positions", int(mask.sum()))
 

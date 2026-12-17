@@ -58,7 +58,7 @@ def main():
     print("model_sha256", hashlib.sha256((args.asset / "main.mlirb").read_bytes()).hexdigest())
     measured = asyncio.run(parity(model, args.asset, selected))
     print("parity", json.dumps(measured))
-    samples = Samples(selected, torch.device("mps"))
+    samples = Samples(data, torch.device("mps"), testing=True)
     metrics = evaluate(model.to(samples.device), samples, "test", 512)
     print("held_out", json.dumps(metrics))
 

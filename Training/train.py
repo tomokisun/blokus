@@ -88,7 +88,7 @@ def main():
             if source.read(8) != b"KADOEND1" or args.owners.stat().st_size != 8 + 400 * len(rows):
                 raise ValueError("Incompatible ownership labels")
         labels = np.memmap(args.owners, dtype=np.uint8, mode="c", offset=8, shape=(len(rows), 20, 20))
-        owners = torch.from_numpy(labels).to(data.device)
+        owners = torch.from_numpy(labels[:data.size]).to(data.device)
     architecture = {"width": args.width, "blocks": args.blocks, "ownership": owners is not None}
     model = KadoNet(**architecture).to(data.device)
     print("parameters", sum(p.numel() for p in model.parameters()), "device", data.device)
