@@ -60,12 +60,20 @@ private struct NeuralSearch {
 
   var remaining: Int { position[player].inventory.piecesLeft }
 
+  private var inferenceStartLimit: SearchLimit {
+    SearchLimit(deadline: limit.deadline?.advanced(by: .milliseconds(-120)))
+  }
+
+  private var rolloutLimit: SearchLimit {
+    SearchLimit(deadline: limit.deadline?.advanced(by: .milliseconds(-65)))
+  }
+
   func select(seed: UInt64) async throws -> Move {
     let candidates = PolicyCandidate.ranked(in: position, for: player)
     var selected = candidates[0].placement.move
     guard candidates.count > 1 else { return selected }
     if Player.allCases.allSatisfy({ $0 == player || position[$0].isOut }) {
-      var solver = SoloSearch(player: player, limit: limit)
+      var solver = SoloSearch(player: player, limit: rolloutLimit)
       return try solver.select(in: position, placements: candidates.map(\.placement))
     }
     do {
@@ -87,7 +95,7 @@ private struct NeuralSearch {
       selected = ranked[0].placement.move
       if level == .forecast || width == 1 { return selected }
       let tournament = TournamentSearch(
-        position: position, player: player, plan: plan, limit: limit)
+        position: position, player: player, plan: plan, limit: rolloutLimit)
       return try tournament.select(from: Array(ranked.prefix(width)), seed: seed)
     } catch is SearchLimit.Expired {
       return selected
@@ -128,17 +136,25 @@ private struct NeuralSearch {
       child.playGenerated(choice.placement)
       return child
     }
-    let immediate = try await margins(positions)
-    if level == .immediate8 || level == .immediate16 { return immediate }
-    for index in positions.indices {
-      var random = RandomStream(seed: seed)
-      while let mover = positions[index].turn, mover != player, !positions[index][player].isOut {
-        try reply(in: &positions[index], mover: mover, random: &random)
+    var immediate = try await margins(Array(positions.prefix(8)))
+    do {
+      if positions.count > 8 {
+        immediate += try await margins(Array(positions.dropFirst(8)))
       }
+      if level == .immediate8 || level == .immediate16 { return immediate }
+      for index in positions.indices {
+        var random = RandomStream(seed: seed)
+        while let mover = positions[index].turn, mover != player, !positions[index][player].isOut {
+          try inferenceStartLimit.check()
+          try reply(in: &positions[index], mover: mover, random: &random)
+        }
+      }
+      let continuation = try await margins(positions)
+      let first = level == .forecast ? 0.35 : 0.55
+      return zip(immediate, continuation).map { first * $0 + (1 - first) * $1 }
+    } catch is SearchLimit.Expired {
+      return immediate
     }
-    let continuation = try await margins(positions)
-    let first = level == .forecast ? 0.35 : 0.55
-    return zip(immediate, continuation).map { first * $0 + (1 - first) * $1 }
   }
 
   private func reply(in node: inout Position, mover: Player, random: inout RandomStream) throws {
@@ -159,11 +175,7 @@ private struct NeuralSearch {
   }
 
   private func infer(_ features: [PositionFeatures]) async throws -> [PositionEstimate] {
-    try limit.check()
-    if let deadline = limit.deadline, ContinuousClock.now.duration(to: deadline) < .milliseconds(55)
-    {
-      throw SearchLimit.Expired()
-    }
+    try inferenceStartLimit.check()
     let predictions = try await evaluator.evaluate(features)
     try limit.check()
     guard predictions.count == features.count else { throw NeuralEvaluationError.wrongBatchSize }
