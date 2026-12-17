@@ -12,6 +12,7 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
   public let rankPercentile: Double
   public let normalizedLoss: Double
   public let isForced: Bool
+  public let matchesReplySearch: Bool?
 
   public var phase: Phase {
     switch piecesPlaced {
@@ -31,23 +32,42 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
     let placements = position.placements()
     var values = [Double]()
     values.reserveCapacity(placements.count)
-    var chosen = 0
     for (index, placement) in placements.enumerated() {
       if index.isMultiple(of: 64) { try Task.checkCancellation() }
-      if placement.move == move { chosen = index }
       values.append(field.value(of: placement, skill: 1))
+    }
+    let chosen = placements.firstIndex { $0.move == move }!
+    let piecesPlaced = Piece.allCases.count - position[player].inventory.piecesLeft
+    let agreement: Bool?
+    if piecesPlaced < 8, placements.count > 3 {
+      let shortlist = placements.indices.sorted { values[$0] > values[$1] }.prefix(16)
+      if shortlist.contains(chosen) {
+        let choices = shortlist.map { Choice(placement: placements[$0], priority: values[$0]) }
+        let search = ReplySearch(position: position, player: player, forecast: nil)
+        let selected = try await Opponent.$serialSearch.withValue(true) {
+          try await search.select(from: choices)
+        }
+        agreement = selected?.move == move
+      } else {
+        agreement = false
+      }
+    } else {
+      agreement = nil
     }
     try Task.checkCancellation()
     return Self(
-      player: player, move: move,
-      piecesPlaced: Piece.allCases.count - position[player].inventory.piecesLeft,
-      values: values, chosen: chosen)
+      player: player, move: move, piecesPlaced: piecesPlaced, values: values, chosen: chosen,
+      matchesReplySearch: agreement)
   }
 
-  init(player: Player, move: Move, piecesPlaced: Int, values: [Double], chosen: Int) {
+  init(
+    player: Player, move: Move, piecesPlaced: Int, values: [Double], chosen: Int,
+    matchesReplySearch: Bool? = nil
+  ) {
     self.player = player
     self.move = move
     self.piecesPlaced = piecesPlaced
+    self.matchesReplySearch = matchesReplySearch
     legalMoveCount = values.count
     let score = values[chosen]
     let best = values.max()!

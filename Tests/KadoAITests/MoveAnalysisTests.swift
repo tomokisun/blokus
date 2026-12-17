@@ -20,7 +20,20 @@ struct MoveAnalysisTests {
     #expect(good.normalizedLoss == 0)
     #expect(bad.rankPercentile < good.rankPercentile)
     #expect(bad.normalizedLoss > good.normalizedLoss)
+    #expect(bad.matchesReplySearch == false)
     #expect(try await MoveAnalysis.analyze(weak, in: position) == bad)
+  }
+
+  @Test func theReferenceSearchUsesFullStrengthWithoutRandomTieBreaking() async throws {
+    let position = Position()
+    let field = Evaluation(position, for: .blue)
+    let choices = position.placements().map {
+      Choice(placement: $0, priority: field.value(of: $0, skill: 1))
+    }.sorted { $0.priority > $1.priority }
+    let search = ReplySearch(position: position, player: .blue, forecast: nil)
+    let winner = try #require(try await search.select(from: Array(choices.prefix(16))))
+    let analysis = try await MoveAnalysis.analyze(winner.move, in: position)
+    #expect(analysis.matchesReplySearch == true)
   }
 
   @Test(arguments: [[0.0], [0, 1], [0, 1, 2], [1, 1, 1, 1], [1, 1, 1.01, 1.02]])
