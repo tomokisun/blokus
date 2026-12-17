@@ -1,0 +1,35 @@
+# Kado
+
+Offline four-player corner placement on a 20×20 board. This Swift 6.2 package targets iOS 26 and macOS 26 and has no external dependencies. The app target is separate.
+
+- **KadoRules** owns piece geometry, legal moves, forced passes, scoring and replay. Rows run down from zero. Blue opens at (19, 0), followed by yellow, red and green.
+- **KadoAI** provides 20 seeded levels. `try await Opponent(level: level).chooseMove(in: position, seed: seed)` runs off the main actor, throws on cancellation and returns `nil` at game end.
+- **KadoMatchmaking** supplies `PlayerProfile`, its `nextTable` and calibrated Elo values. Red is the rival. The first five games use K = 64, then 32, applied to the mean of three pairwise residuals.
+- **KadoCalibration** runs parallel self-play, fits ratings and tunes the three tables on macOS.
+
+## Game lifecycle
+
+1. Start with `Game()` and keep `profile.nextTable` for the whole game. Use `position.turn`, `position[player]` and `position.playablePieces(for:)` for the board and tray.
+2. A move's origin is the top-left of its oriented bounding box. Preview with `position.assistedMove(near:)` and commit with `try game.play(move)`. Passes happen automatically.
+3. Save `game.record`, the table, the profile and the game seed. Restore with `try Game(record: record)`. Use the game seed plus the move count for each decision. Keep display delays in the app.
+4. When `position.finalScores` is available, call `profile.finish(scores, against: table)` once. A resignation uses `profile.resign(against: table)`.
+
+## Build and test
+
+```sh
+swift build
+swift test
+```
+
+## Calibration
+
+Run `swift run -c release KadoCalibration` from the package root. The default uses seed 20261218 and 64 rounds of mixed tables with four seat rotations. It fits pairwise Bradley–Terry ratings anchored at 800, measures adjacent gap uncertainty by game, tunes offsets using six blue-seat proxies and reports results on fresh seeds. It atomically replaces `Sources/KadoMatchmaking/Calibrated.swift`.
+
+For separate runs, append one of the following to `swift run -c release KadoCalibration`. The last number is the seed.
+
+| Arguments | Effect |
+| --- | --- |
+| `rate 8 42` | Fit eight rounds without writing files |
+| `tune 4096 20261218` | Retune the checked-in scale, validate per proxy and write offsets |
+| `validate 4096 42` | Check the current tables with 4,096 games per proxy and mode |
+| `benchmark 40 42` | Time legal lists and serial decisions at every level on the same 40 games |
