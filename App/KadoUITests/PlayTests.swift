@@ -20,7 +20,7 @@ final class PlayTests: XCTestCase {
 
   private func tap(_ id: String, in app: XCUIApplication) {
     let control = element(id, in: app)
-    XCTAssertTrue(control.waitForExistence(timeout: 15), "Missing \(id)")
+    XCTAssertTrue(control.exists || control.waitForExistence(timeout: 15), "Missing \(id)")
     control.tap()
   }
 
@@ -54,14 +54,62 @@ final class PlayTests: XCTestCase {
     }
   }
 
+  func testDraggingAcrossAZoomedBoardRejectsAnIllegalDropAndAcceptsTheCorner() {
+    let app = launch(reset: true)
+    tap("home.play", in: app)
+    let board = element("board", in: app)
+    let piece = element("piece.0", in: app)
+    XCTAssertTrue(piece.waitForExistence(timeout: 15))
+    let center = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    piece.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+      forDuration: 0.15, thenDragTo: center)
+    XCTAssertTrue(piece.exists)
+    XCTAssertTrue(element("game.prompt", in: app).waitForExistence(timeout: 5))
+    let corner = board.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.98))
+    corner.doubleTap()
+    piece.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+      forDuration: 0.18, thenDragTo: corner)
+    XCTAssertTrue(piece.waitForNonExistence(timeout: 10))
+    XCTAssertTrue(element("game.prompt", in: app).waitForExistence(timeout: 20))
+  }
+
+  func testPreciseAdjustmentCanBeAbandonedBeforeConfirmingResignation() {
+    let app = launch(reset: true)
+    tap("home.play", in: app)
+    tap("piece.7", in: app)
+    tap("piece.locate", in: app)
+    tap("piece.rotate", in: app)
+    tap("piece.flip", in: app)
+    tap("piece.adjust", in: app)
+    app.buttons["Move right"].tap()
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.10, dy: 0.22)).tap()
+    tap("piece.cancel", in: app)
+    XCTAssertTrue(element("piece.7", in: app).exists)
+    let confirmation = app.alerts.staticTexts["Resign this game?"]
+    for action in ["Cancel", "Resign"] {
+      tap("game.menu", in: app)
+      let resign = app.buttons["Resign"]
+      XCTAssertTrue(resign.waitForExistence(timeout: 8))
+      resign.tap()
+      XCTAssertTrue(confirmation.waitForExistence(timeout: 8), app.debugDescription)
+      app.alerts.buttons[action].tap()
+      XCTAssertTrue(confirmation.waitForNonExistence(timeout: 8))
+      if action == "Cancel" { XCTAssertTrue(element("piece.7", in: app).exists) }
+    }
+    XCTAssertTrue(element("result.again", in: app).waitForExistence(timeout: 15))
+    tap("result.home", in: app)
+    XCTAssertTrue(element("home.play", in: app).waitForExistence(timeout: 10))
+  }
+
   func testPlayUntilTheFinalStandingsAndStartAgain() {
     let app = launch(reset: true)
     openAndPlace(app)
     let prompt = element("game.prompt", in: app)
     let again = element("result.again", in: app)
     let skip = element("game.skip", in: app)
-    for _ in 0..<20 {
-      if !prompt.waitForExistence(timeout: 3) {
+    var remaining = Array((1..<21).reversed())
+    while !remaining.isEmpty {
+      if !prompt.exists && !prompt.waitForExistence(timeout: 3) {
         if again.exists { break }
         if skip.exists {
           skip.tap()
@@ -72,23 +120,27 @@ final class PlayTests: XCTestCase {
           break
         }
       }
-      let choices = (1..<21).reversed().map { element("piece.\($0)", in: app) }
-      var committed = false
-      for piece in choices where piece.exists && piece.isEnabled {
+      var placed: Int?
+      for index in remaining {
+        let piece = element("piece.\(index)", in: app)
         if piece.value as? String == "No legal positions" { continue }
         piece.tap()
         let locate = element("piece.locate", in: app)
-        XCTAssertTrue(locate.waitForExistence(timeout: 8))
+        XCTAssertTrue(locate.exists || locate.waitForExistence(timeout: 8))
         if !locate.isEnabled {
           tap("piece.cancel", in: app)
           continue
         }
         locate.tap()
         tap("piece.confirm", in: app)
-        committed = true
+        placed = index
         break
       }
-      XCTAssertTrue(committed)
+      guard let placed else {
+        XCTFail("No selectable piece during blue’s turn")
+        return
+      }
+      remaining.removeAll { $0 == placed }
     }
     XCTAssertTrue(again.waitForExistence(timeout: 50))
     XCTAssertTrue(element("result.placement", in: app).exists)
