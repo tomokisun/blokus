@@ -103,29 +103,18 @@ enum Command {
   }
 
   private static func reportChallenge(matches: [Match], scores: [Scores]) {
-    var wins = 0
-    var draws = 0
+    let record = Matchup(
+      .strongest, against: SelfPlay.anchors.last!, matches: matches, scores: scores)
     var first = 0
     var outright = 0
-    var margin = 0
     for (match, final) in zip(matches, scores) {
       let top = Player.allCases.first { match.levels[$0] == .strongest }!
-      let rivals = Player.allCases.filter { $0 != top }
-      for rival in rivals {
-        let difference = final[top] - final[rival]
-        if difference > 0 { wins += 1 }
-        if difference == 0 { draws += 1 }
-        margin += difference
-      }
       if final.place(of: top) == .first { first += 1 }
-      if rivals.allSatisfy({ final[top] > final[$0] }) { outright += 1 }
+      if Player.allCases.allSatisfy({ $0 == top || final[top] > final[$0] }) { outright += 1 }
     }
-    let comparisons = matches.count * 3
-    let points = Double(wins) + 0.5 * Double(draws)
     print("games", matches.count, "outright first", outright, "including ties", first)
-    print("pairwise W/D/L", wins, draws, comparisons - wins - draws)
-    print(
-      "points", points / Double(comparisons), "mean margin", Double(margin) / Double(comparisons))
+    print("pairwise W/D/L", record.wins, record.draws, record.losses)
+    print("points", record.rate, "mean margin", record.meanMargin)
   }
 
   private static func rate(rounds: Int, seed: UInt64, workers: Int) async throws -> RatingFit {
@@ -138,6 +127,14 @@ enum Command {
     print("levels", fit.rounded)
     print("gaps", fit.gaps)
     print("game-clustered gap SE", fit.gapErrors.map { String(format: "%.2f", $0) })
+    for index in SelfPlay.anchors.count..<Level.allCases.count {
+      let high = Level.allCases[index]
+      let low = Level.allCases[index - 1]
+      let record = Matchup(high, against: low, matches: matches, scores: scores)
+      print(
+        high.rawValue, "vs", low.rawValue, "W/D/L", record.wins, record.draws, record.losses,
+        "points", record.rate)
+    }
     return fit
   }
 
