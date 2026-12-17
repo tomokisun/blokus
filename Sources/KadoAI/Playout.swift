@@ -32,6 +32,30 @@ struct Playout {
     self.limit = limit
   }
 
+  func principalValue(after placement: Placement, in root: Position) throws -> Double {
+    var position = root
+    position.playGenerated(placement)
+    while let mover = position.turn {
+      try limit.check()
+      let replies = position.placements()
+      var best = replies[0]
+      if replies.count > 1 {
+        let field = Territory(position, for: mover)
+        var value = field.value(of: best)
+        for index in replies.indices.dropFirst() {
+          if index.isMultiple(of: 64) { try limit.check() }
+          let score = field.value(of: replies[index])
+          if score > value {
+            value = score
+            best = replies[index]
+          }
+        }
+      }
+      position.playGenerated(best)
+    }
+    return utility(position.finalScores!)
+  }
+
   mutating func value(
     after placement: Placement, in root: Position, seed: UInt64, principal: Bool
   ) throws -> Double {

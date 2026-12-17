@@ -28,13 +28,13 @@ private enum SearchEvaluation {
       return MoveEvaluation(values: values, forecastOrder: Array(shortlist))
     }
     let limit = SearchLimit(deadline: decision.deadline)
-    var playout = Playout(player: decision.player, limit: limit)
+    let playout = Playout(player: decision.player, limit: limit)
     var ranked = [(index: Int, score: Double)]()
     do {
       for index in shortlist {
         try limit.check()
-        let outcome = try playout.value(
-          after: decision.placements[index], in: decision.position, seed: 0, principal: true)
+        let outcome = try playout.principalValue(
+          after: decision.placements[index], in: decision.position)
         ranked.append((index, outcome + plan.prior * values[index]))
       }
     } catch is SearchLimit.Expired {

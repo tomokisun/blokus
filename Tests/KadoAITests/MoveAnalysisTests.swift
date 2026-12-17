@@ -85,6 +85,7 @@ struct MoveAnalysisTests {
     var playout = Playout(player: player, limit: SearchLimit(deadline: nil))
     let scores = try candidates.map { placement in
       let result = try playout.value(after: placement, in: position, seed: 17, principal: true)
+      #expect(try playout.principalValue(after: placement, in: position) == result)
       return result + plan.prior * territory.value(of: placement)
     }
     let best = try #require(scores.indices.max { scores[$0] < scores[$1] })
