@@ -10,19 +10,20 @@ struct SkillGame: Sendable {
 }
 
 extension Match {
-  func analyzedGame() async throws -> SkillGame {
+  func skillGame(style: ProxyStyle = .ladder, seat: Player = .blue, analyze: Bool = true)
+    async throws -> SkillGame
+  {
     var random = RandomStream(seed: seed)
     var position = Position()
     var analyses = [MoveAnalysis]()
     var times = [Double]()
     while let player = position.turn {
-      let opponent = Opponent(level: levels[player])
-      guard let move = try await opponent.chooseMove(in: position, seed: random.next()) else {
-        throw CalibrationError.missingMove
-      }
-      if player == .blue {
+      let policy: ProxyStyle = player == seat ? style : .ladder
+      let move = try await policy.move(
+        in: position, seat: player, level: levels[player], gameSeed: seed, seed: random.next())
+      if analyze, player == .blue {
         let start = ContinuousClock.now
-        analyses.append(try await MoveAnalysis.analyze(move, in: position))
+        analyses.append(try await MoveAnalysis.analyze(move, in: position, until: nil))
         times.append(start.duration(to: .now).milliseconds)
       }
       try position.play(move)
@@ -64,7 +65,7 @@ enum SkillGames {
   {
     let matches = schedule(rounds: rounds, seed: seed)
     let games = try await SkillWorkers.map(matches, workers: workers) {
-      try await $0.analyzedGame()
+      try await $0.skillGame()
     }
     let times = games.flatMap(\.milliseconds).sorted()
     print("games", games.count, "workers", workers)
