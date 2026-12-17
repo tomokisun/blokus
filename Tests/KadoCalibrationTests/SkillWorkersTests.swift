@@ -10,13 +10,13 @@ struct SkillWorkersTests {
     let concurrency = Concurrency()
     let results = try await SkillWorkers.map(inputs, workers: 99) { value in
       await concurrency.observe()
-      #expect(Opponent.serialSearch)
+      #expect(Opponent.offlineSkillCalibration)
       return value
     }
     #expect(results == inputs)
     #expect(await concurrency.peak <= SkillWorkers.limit)
     #expect(SkillWorkers.limit <= 6)
-    #expect(Opponent.serialSearch == false)
+    #expect(Opponent.offlineSkillCalibration == false)
   }
 
   private actor Concurrency {

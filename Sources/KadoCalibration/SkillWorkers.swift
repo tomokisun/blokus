@@ -10,7 +10,7 @@ enum SkillWorkers {
     operation: @escaping @Sendable (Input) async throws -> Output
   ) async throws -> [Output] {
     let count = min(max(1, workers), limit, inputs.count)
-    return try await Opponent.$serialSearch.withValue(true) {
+    return try await Opponent.$offlineSkillCalibration.withValue(true) {
       try await withThrowingTaskGroup(of: (Int, Output).self) { group in
         var ordered = [Output?](repeating: nil, count: inputs.count)
         var completed = 0

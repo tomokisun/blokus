@@ -1,6 +1,8 @@
 import KadoRules
 
 public struct Opponent: Sendable {
+  @TaskLocal package static var offlineSkillCalibration = false
+
   public let level: Level
 
   public init(level: Level) { self.level = level }
@@ -17,7 +19,8 @@ public struct Opponent: Sendable {
     try Task.checkCancellation()
     guard let player = position.turn else { return nil }
     if level.rawValue > 20 {
-      let limit = SearchLimit(deadline: .now + .milliseconds(185))
+      let limit = SearchLimit(
+        deadline: Self.offlineSkillCalibration ? nil : .now + .milliseconds(185))
       let plan = SearchPlan(level: level.rawValue, pieces: position[player].inventory.piecesLeft)
       let search = TournamentSearch(position: position, player: player, plan: plan, limit: limit)
       let move = try search.select(seed: seed)
@@ -35,7 +38,8 @@ public struct Opponent: Sendable {
       endgame
       ? FinishForecast(player: player, seed: seed, trials: level.rawValue == 20 ? 5 : 2) : nil
     let search = ReplySearch(position: position, player: player, forecast: forecast)
-    let result = try await search.select(from: choices, parallel: parallelReplies)
+    let result = try await search.select(
+      from: choices, parallel: parallelReplies && !Self.offlineSkillCalibration)
     try Task.checkCancellation()
     return result?.move
   }
