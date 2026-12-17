@@ -34,9 +34,8 @@ public struct PlayerState: Equatable, Sendable {
     guard !isOut else { return false }
     var anchors = openCorners
     var blocked = occupied | edges
-    let choices = Placement.covering
     while let bit = anchors.popBit() {
-      for placement in choices[bit] {
+      for placement in Placement.candidates(at: bit, blocked: blocked) {
         if inventory.bits & placement.pieceBit != 0, !blocked.intersects(placement.cells),
           stop(placement)
         {
