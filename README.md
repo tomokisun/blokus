@@ -61,6 +61,8 @@ For separate runs, append one of the following to `swift run -c release KadoCali
 
 ### Refit and validate skill after a ladder change
 
+See the [validation results](SKILL_VALIDATION.md) for timing, held-out bias, convergence by game and normal-table rates by level.
+
 Once the updated calibrated ratings are in place, run these commands from the package root in order. The second invocation rebuilds with the newly generated Swift source.
 
 ```sh
@@ -70,6 +72,6 @@ swift run -c release KadoCalibration benchmark-skill 10 602
 ```
 
 - `fit-skill` rotates mixed quartets so every calibrated level plays blue in every round. It fits only the regular computer policies and atomically replaces `Sources/KadoMatchmaking/CalibratedPerformance.swift`. Use at least two rounds for cross-validation.
-- `validate-skill` uses the requested number of new profiles per level and style. The held-out styles have two consecutive weaker decisions in half of games, prefer larger pieces, or favor slower openings. Each variant's reference Elo is independently fitted against fixed ladder opponents across all four seats using 16 rounds per repetition, with a minimum of 32 rounds. Its reported standard error clusters results by game. No variant contributes to the performance fit.
+- `validate-skill` uses the requested number of new profiles per level and style. In half of its games, the lapse variant plays two adjacent turns at the closest level to 320 Elo below its base. The other variants compare two seeded choices and favor a larger piece for the first ten moves or a shorter reach for the first four. Each variant's reference Elo is independently fitted against fixed ladder opponents across all four seats using 16 rounds per repetition, with a minimum of 32 rounds. Its reported standard error clusters results by game. No variant contributes to the performance fit.
 - Each run plays 25 games. Both systems play their own selected tables using paired game seeds. The results-only profile receives no analyses. The report includes signed performance bias and standard deviation, median and 80th percentile absolute rating errors, and the share within 75 Elo. It checks the 80% target after game three and counts repeated swings outside both sides of that band. Normal-table rates use games 6–25, excluding relief and counting shared places.
-- `benchmark-skill` times blue decisions serially across the ladder. Offline calibration completes every analysis without a deadline so load cannot change the fitted data. Skill commands use at most six concurrent games and search each game serially.
+- `benchmark-skill` times blue decisions serially across the ladder using the public deadline. It reports misses and includes their elapsed time. Offline fitting and validation complete every analysis without a deadline so load cannot change the data. Skill commands use at most six concurrent games and search each game serially.
