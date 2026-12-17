@@ -1,0 +1,122 @@
+import SwiftUI
+
+struct PanelView: View {
+  let panel: Panel
+  let model: GameModel
+  @Environment(\.dismiss) private var dismiss
+
+  var body: some View {
+    NavigationStack {
+      Group {
+        switch panel {
+        case .instructions: InstructionsView()
+        case .settings: SettingsView(model: model)
+        case .privacy: PrivacyView()
+        }
+      }
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .confirmationAction) {
+          Button(Words.done, systemImage: "checkmark") { dismiss() }
+            .accessibilityIdentifier("panel.done")
+        }
+      }
+    }
+    .fontDesign(.rounded)
+    .foregroundStyle(Palette.ink)
+    .tint(Palette.tint)
+    .presentationBackground(Palette.paper)
+  }
+}
+
+private struct SettingsView: View {
+  @Bindable var model: GameModel
+  @State private var confirming = false
+
+  private var version: String {
+    let info = Bundle.main.infoDictionary
+    let release = info?["CFBundleShortVersionString"] as? String ?? ""
+    let build = info?["CFBundleVersion"] as? String ?? ""
+    return "\(release) (\(build))"
+  }
+
+  var body: some View {
+    Form {
+      Section {
+        Picker(selection: $model.preferences.speed) {
+          Text(Words.normal).tag(ComputerSpeed.normal)
+          Text(Words.fast).tag(ComputerSpeed.fast)
+        } label: {
+          Label(Words.speed, systemImage: "speedometer")
+        }
+        .accessibilityIdentifier("settings.speed")
+        Toggle(isOn: $model.preferences.haptics) {
+          Label(Words.haptics, systemImage: "waveform")
+        }
+        .accessibilityIdentifier("settings.haptics")
+        Toggle(isOn: $model.preferences.hints) {
+          Label(Words.hints, systemImage: "lightbulb")
+        }
+        .accessibilityIdentifier("settings.hints")
+      } footer: {
+        Text(Words.hintsBody)
+      }
+      .listRowBackground(Palette.surface)
+      Section {
+        NavigationLink {
+          PrivacyView()
+        } label: {
+          Label(Words.privacy, systemImage: "hand.raised")
+        }
+        .accessibilityIdentifier("settings.privacy")
+        LabeledContent {
+          Text(version).monospacedDigit()
+        } label: {
+          Label(Words.version, systemImage: "info.circle")
+        }
+      }
+      .listRowBackground(Palette.surface)
+      Section {
+        Button(role: .destructive) {
+          confirming = true
+        } label: {
+          Label(Words.reset, systemImage: "arrow.counterclockwise")
+            .foregroundStyle(Palette.warning)
+        }
+        .accessibilityIdentifier("settings.reset")
+      }
+      .listRowBackground(Palette.surface)
+    }
+    .scrollContentBackground(.hidden)
+    .background(Palette.paper)
+    .navigationTitle(Words.settings)
+    .alert(Words.resetTitle, isPresented: $confirming) {
+      Button(Words.reset, role: .destructive) { model.resetProgress() }
+      Button(Words.cancel, role: .cancel) {}
+    } message: {
+      Text(Words.resetBody)
+    }
+  }
+}
+
+private struct PrivacyView: View {
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: Spacing.large) {
+        section(Words.local, Words.localBody)
+        section(Words.offline, Words.offlineBody)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(Spacing.large)
+    }
+    .background(Palette.paper)
+    .navigationTitle(Words.privacy)
+  }
+
+  private func section(_ title: String, _ body: String) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+      Text(body).foregroundStyle(Palette.muted).lineSpacing(4)
+    }
+  }
+}

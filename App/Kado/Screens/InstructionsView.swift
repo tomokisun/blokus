@@ -1,0 +1,102 @@
+import KadoRules
+import SwiftUI
+
+struct InstructionsView: View {
+  @Environment(\.dynamicTypeSize) private var size
+
+  var body: some View {
+    ScrollView {
+      VStack(spacing: 12) {
+        card(.start, Words.lessonStart, Words.startBody)
+        card(.corner, Words.lessonCorner, Words.cornerBody)
+        card(.edge, Words.lessonEdge, Words.edgeBody)
+        card(.others, Words.lessonOthers, Words.othersBody)
+        card(.score, Words.lessonScore, Words.scoreBody)
+      }
+      .padding(Spacing.regular)
+    }
+    .background(Palette.paper)
+    .navigationTitle(Words.instructions)
+  }
+
+  private func card(_ example: Example, _ title: String, _ description: String) -> some View {
+    let layout =
+      size.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+      : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+    return layout {
+      ExampleBoard(example: example)
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 6) {
+        Text(title).font(.headline.bold())
+        Text(description).font(.subheadline).lineSpacing(2)
+          .foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .padding(Spacing.regular)
+    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22))
+    .accessibilityElement(children: .combine)
+  }
+}
+
+private enum Example { case start, corner, edge, others, score }
+
+private struct ExampleBoard: View {
+  let example: Example
+  private let unit: CGFloat = 18
+
+  var body: some View {
+    ZStack(alignment: .topLeading) {
+      MiniGrid()
+        .stroke(Palette.grid, lineWidth: 0.65)
+        .background(Palette.board)
+      switch example {
+      case .start:
+        tile(.v3, at: 2, 0)
+        RoundedRectangle(cornerRadius: 3)
+          .stroke(.white, lineWidth: 1.5).frame(width: 13, height: 13)
+          .offset(x: 2.5, y: unit * 3 + 2.5)
+      case .corner:
+        tile(.o4, at: 2, 0)
+        tile(.v3, at: 0, 2)
+        Circle().fill(.white).stroke(Palette.primaryText, lineWidth: 1.8)
+          .frame(width: 10, height: 10).position(x: unit * 2, y: unit * 2)
+      case .edge, .others:
+        tile(.o4, at: 2, 0)
+        tile(.v3, at: 1, 2, player: example == .edge ? .blue : .red)
+        Image(systemName: example == .edge ? "xmark.circle.fill" : "checkmark.circle.fill")
+          .font(.system(size: 19, weight: .bold))
+          .symbolRenderingMode(.palette)
+          .foregroundStyle(.white, example == .edge ? Palette.warning : Palette.gain)
+          .position(x: unit * 2, y: unit * 2.5)
+      case .score:
+        tile(.t4, at: 0, 0)
+        Text(-4, format: .number).font(.title3.bold()).foregroundStyle(Palette.ink)
+          .position(x: unit * 2.5, y: unit * 3)
+      }
+    }
+    .frame(width: 4 * unit, height: 4 * unit)
+    .clipShape(RoundedRectangle(cornerRadius: 7))
+  }
+
+  private func tile(_ piece: Piece, at row: Int, _ column: Int, player: Player = .blue) -> some View
+  {
+    PieceTile(orientation: piece.initialOrientation, player: player, unit: unit)
+      .offset(x: CGFloat(column) * unit, y: CGFloat(row) * unit)
+  }
+}
+
+private struct MiniGrid: Shape {
+  func path(in rect: CGRect) -> Path {
+    var path = Path()
+    for index in 1...3 {
+      let offset = CGFloat(index) * rect.width / 4
+      path.move(to: CGPoint(x: offset, y: 0))
+      path.addLine(to: CGPoint(x: offset, y: rect.height))
+      path.move(to: CGPoint(x: 0, y: offset))
+      path.addLine(to: CGPoint(x: rect.width, y: offset))
+    }
+    return path
+  }
+}
