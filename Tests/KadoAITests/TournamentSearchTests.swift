@@ -58,7 +58,7 @@ struct TournamentSearchTests {
   }
 
   #if !DEBUG
-    @Test func anOpenBoardWithOverEightHundredMovesRepeatsWithinTheDeadline() async throws {
+    private func openBoard() throws -> Position {
       var position = Position()
       for index in [22, 50, 50, 50, 107, 193, 136, 100, 183, 335, 519, 456, 512, 630, 477, 430] {
         let moves = position.legalMoves()
@@ -66,6 +66,25 @@ struct TournamentSearchTests {
         try position.play(moves[index])
       }
       try #require(position.legalMoves().count > 800)
+      return position
+    }
+
+    @Test func theReferenceFinishesAnOpenBoardPlayoutWithinTheAppDeadline() async throws {
+      let position = try openBoard()
+      let player = try #require(position.turn)
+      let field = Territory(position, for: player)
+      let best = try #require(
+        position.placements().max { field.value(of: $0) < field.value(of: $1) })
+      let start = ContinuousClock.now
+      let result = try await MoveAnalysis.analyze(best.move, in: position)
+      let elapsed = start.duration(to: .now)
+      #expect(elapsed <= .milliseconds(250))
+      #expect(result.rankPercentile == 1)
+      #expect(try #require(result.forecastPercentile) > 0)
+    }
+
+    @Test func anOpenBoardWithOverEightHundredMovesRepeatsWithinTheDeadline() async throws {
+      let position = try openBoard()
       let opponent = Opponent(level: .strongest)
       var selected: [Move] = []
       for _ in 0..<2 {
