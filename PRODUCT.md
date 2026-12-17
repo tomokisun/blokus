@@ -4,58 +4,67 @@ Zero-based rebuild of the App Store app `com.tomokisun.blokus` (App Store Connec
 
 ## Product decisions
 
-- Name: **Kado** (角, "corner"). Home-screen display name `Kado`. App Store name `Kado: Corner Block Duel` (localized per locale, max 30 chars). The word "Blokus" and any Mattel branding, look, or wording must not appear anywhere: app UI, code identifiers shown to users, store metadata, keywords, screenshots.
-- One mode only: **You vs Computer**, 1v1 duel on a **14×14 board**. Each side owns the full set of 21 free polyominoes of size 1–5 (89 squares).
-- Rules: a side's first piece must cover its start square (human `(4,4)`, computer `(9,9)`, 0-indexed row/col). Every later piece must touch at least one same-color piece corner-to-corner and must never share an edge with a same-color piece. Pieces never overlap and stay inside the board. A side with no legal move passes for the rest of the game. The game ends when neither side can move.
-- Scoring shown to the user is positive: squares placed. +15 bonus for placing all 21 pieces, +5 more if the monomino was the last piece placed. Higher score wins; equal is a draw.
-- First move alternates between games (human first in game 1).
+- Name: **Kado** (角, "corner"). Home-screen display name `Kado`. App Store name `Kado: Corner Block Battle` (localized per locale, max 30 chars). The word "Blokus" and any Mattel branding, artwork, or wording must not appear anywhere: app UI, user-visible identifiers, store metadata, keywords, screenshots. The rules below are the standard rules of this classic four-player corner-placement game; only the mechanics are used.
+- One mode only: a **four-player game, you against three computer players**.
 - iPhone only, portrait only, iOS 26.0+. Offline. No accounts, analytics, ads, tracking, or network access.
+
+## Rules (standard four-player game, implemented exactly)
+
+- Board of 400 squares: **20×20**.
+- **Four colours, 21 pieces each** (84 pieces). Each colour has one piece of every free polyomino of size 1–5: 1 one-square, 1 two-square, 2 three-square, 5 four-square, 12 five-square pieces (89 squares per colour). Pieces may be rotated and flipped.
+- Seats and corners, clockwise: **blue** — the human — bottom-left corner; **yellow** — computer — top-left; **red** — computer — top-right; **green** — computer — bottom-right. Play order is **blue, yellow, red, green**, so the human always moves first.
+- A colour's first piece must cover that colour's own corner square.
+- Every later piece must touch at least one piece of the same colour **at a corner**, and must **never share an edge** with a piece of the same colour. There is no restriction on how pieces of different colours touch. Pieces never overlap and stay on the board. A placed piece never moves.
+- A player who cannot place any piece must pass. Because the board only fills up, a player who has to pass is out for the rest of the game.
+- The game ends when no player can place a piece (including players who have placed all 21 pieces).
+- Scoring: each unit square left in a player's unplaced pieces is **−1 point**; a player who placed all 21 pieces gets **+15**, plus **+5** more if their last piece placed was the one-square piece. Highest score wins. Equal scores share the placement.
 
 ## Adaptive difficulty
 
-PO hypothesis: an opponent slightly stronger than the player gives the best experience. Adopted with two adjustments so "slightly stronger" never turns into a losing spiral:
+PO hypothesis: a computer opponent slightly stronger than the player gives the best experience. Adopted, adjusted for a four-player table:
 
-- Target the player's expected win rate at about **40%** rather than lower.
-- **Streak relief**: after 2 consecutive losses the next opponent is matched evenly (50%); after 3 or more, slightly weaker (~60% expected win). Any win returns to the +40% target.
-- **Welcome game**: the very first game is set up so a newcomer is likely to win (~70%), because a first win anchors retention.
+- With three computers, even an equal table gives the player only a 25% chance of finishing 1st; making all three "slightly stronger" would drop it to about one win in seven, which drives players away. So each table has one **rival** that is slightly stronger than the player (head-to-head the player wins about 40%), and the other two seats are tuned so the player's chance of finishing **1st is about 30%** and of finishing in the **top two about 60%**.
+- **Streak relief**: after two consecutive 4th places the next table is one step easier (1st ≈ 40%). Finishing 1st returns to the normal table.
+- **Welcome game**: the very first table is set up so a newcomer is likely to finish 1st (≈ 60%), because a first win anchors retention.
 
 Mechanics:
 
-- Computer strength levels `1…20`. Each level has an Elo rating measured by self-play calibration (round-robin on macOS, results checked in as a table). Adjacent levels should be roughly 50–100 Elo apart, strictly increasing. Level 1 must be beatable by someone playing their first game; it still plays legal, plausible-looking moves. Level 20 is the strongest the device can compute in ≤1.5 s on an iPhone 12-class CPU.
-- Player rating: Elo. Starts at the Elo of level 4. K = 64 for the first 5 games, 32 after.
-- Opponent pick: target Elo = player rating + margin, where margin is the value giving the expected win rates above (≈ +70 normal, 0 after 2 losses, −70 after 3+ losses, −150 for the welcome game). Choose the level whose Elo is closest.
-- Shown to the user: opponent as `Lv N`, the player's rating with the change after each game, and a W–L record. No manual difficulty picker.
-- Resigning counts as a loss.
+- Computer strength levels `1…20`. Each level has an Elo rating measured by self-play calibration (four-player games with mixed levels and rotated seats on macOS, pairwise results fitted with Bradley–Terry, checked in as a table). Ratings strictly increase, adjacent levels roughly 50–100 Elo apart. Level 1 is beatable by someone playing their first game while still making legal, plausible-looking moves. Level 20 is the strongest the device can compute within the time budget.
+- Player rating: Elo, updated after each game from the three pairwise results against the computers (beat = higher final score, equal = half). Starts at the Elo of level 4. Provisional K (double) for the first 5 games.
+- Table selection: from the player's rating, pick the rival and the two other levels using offsets tuned by simulation to hit the placement targets above (normal, relief, welcome). The tuned offsets are part of the calibration output.
+- Shown to the user: each computer seat's `Lv N`, the player's rating with its change after each game, placement history (1st/2nd/3rd/4th counts). No manual difficulty picker.
+- Resigning ends the game immediately as a 4th place.
 
 ## Experience
 
 Screens:
 
-1. **Home** — the app's mark, the next opponent (`Lv N`), the player's rating and record, one primary button (`Play`, or `Resume` when a game is in progress). Secondary: How to play, Settings. Nothing else.
-2. **Game** — board on top, full width with small margins. Compact score header: both sides' colour chip, score, pieces left, whose turn, computer "thinking" state. Below the board: the player's remaining pieces, all 21 visible without scrolling on a 6.1" iPhone, pieces with no legal placement dimmed, plus a selected-piece area with rotate and flip controls. Menu with Resign (confirmation) and Home.
-3. **Result** — win/lose/draw, both scores, rating change, next opponent level, `Play again` as primary, `Home` secondary. The final board stays visible behind it.
-4. **How to play** — three short illustrated cards: cover your start square; touch your own colour only at corners; never side-to-side with your own colour.
-5. **Settings** — haptics, placement hints, reset progress (confirmation), privacy policy link, version.
+1. **Home** — the app's mark, the next table (three computer levels, rival emphasised), the player's rating and record, one primary button (`Play`, or `Resume` when a game is in progress). Secondary: How to play, Settings. Nothing else.
+2. **Game** — board on top, full width with small margins, the human's corner at the bottom-left. Compact header with all four players: colour, remaining squares, pieces left, whose turn, computer "thinking" state, passed/out state, rival marked. Below the board: the human's 21 piece slots, all visible without scrolling on every supported iPhone, unplaceable pieces dimmed, plus a selected-piece area with rotate and flip. Menu with Resign (confirmation) and Home.
+3. **Result** — final placement of all four with official scores (including bonuses), the human's placement and rating change, the next table, `Play again` primary, `Home` secondary. The final board stays visible behind it.
+4. **How to play** — short illustrated cards: start in your corner; touch your own colour only at corners; never side-to-side with your own colour; anything goes with other colours; scoring.
+5. **Settings** — computer speed (Normal / Fast), haptics, placement hints, reset progress (confirmation), privacy policy link, version.
 
 Interaction:
 
-- Primary input is drag and drop from the tray or the selected-piece area onto the board. While dragging, the piece is shown at board-cell scale, lifted above the finger so it is never hidden by it, snapped to the grid. Legal positions show in the player's colour; illegal positions show clearly as invalid. Releasing on a legal position places the piece (haptic + settle animation); anywhere else returns it.
-- Tap a tray piece to select it; tap the selected piece to rotate 90°; a flip control mirrors it. A precise alternative to dragging must exist (for example, tap a board cell to position the selected piece, then confirm), so placement never depends on fine motor control.
-- Placement hints (default on): the player's open corner cells are subtly marked; pieces with no legal placement are dimmed.
-- Computer turn: input disabled, visible thinking state with a minimum 0.6 s so moves never feel instantaneous, the new piece animates in and stays highlighted briefly.
-- When the human has no moves left, say so and play the computer's remaining moves out quickly, with a way to skip to the result.
-- First game: lightweight coach marks that teach the three rules in context and disappear once satisfied.
+- Cells are about 18 pt on a 6.1" iPhone, so placement must be precise without fine motor control:
+  - Drag and drop from the tray or the selected-piece area. While dragging, the piece is shown at board-cell scale, lifted above the finger so it is never hidden, snapped to the grid. Magnetic assist: if the raw position is illegal but a legal placement of the same orientation exists within 1 cell, snap to the nearest legal one. Legal positions show in the player's colour; illegal ones clearly as invalid. Releasing on a legal position places the piece (haptic + settle animation); anywhere else returns it.
+  - The board supports pinch-to-zoom and pan (up to about 2.5×) for players who want bigger cells.
+  - Precise path: tap a tray piece to select, tap the selected piece to rotate 90°, flip control mirrors it; tap a board cell to position a ghost there (same magnetic assist), adjust, then confirm. Fully usable with VoiceOver.
+- Placement hints (default on): the human's open corner cells are subtly marked; pieces with no legal placement are dimmed.
+- Computer turns: input disabled; each computer move is shown one at a time with a visible thinking state (minimum ~0.45 s Normal, ~0.15 s Fast), the new piece animates in and stays outlined briefly so the player can follow what happened.
+- When the human has no moves left, say so and play the computers' remaining moves quickly, with a way to skip to the result.
+- First game: lightweight coach marks that teach the rules in context and disappear once satisfied.
 - Games autosave after every move and resume after the app is killed.
 
 ## Visual design
 
-- Original identity: calm, premium, tactile. Not toy-like primary plastic.
+- Original identity: calm, premium, tactile. Not translucent toy plastic.
+- Four refined player colours in the blue / yellow / red / green families, tuned to be distinguishable for common colour-vision deficiencies; each colour also carries its own subtle shape mark so colour is never the only cue.
 - Light: warm off-white background, board slightly inset with fine grid lines. Dark: deep ink background, same hierarchy.
-- Player colour: a vivid blue. Computer colour: a warm orange. A colour-blind-safe pairing; computer pieces also carry a subtle shape mark so colour is never the only cue.
-- Pieces render as one merged shape with soft rounded cells and a gentle highlight, not as loose squares.
-- SF Pro Rounded for titles and numbers. iOS 26 Liquid Glass for floating controls.
-- Motion uses springs and honours Reduce Motion.
-- New original app icon: two corner-touching polyomino shapes in the two side colours; light, dark and tinted variants.
+- Pieces render as one merged shape with soft rounded cells and a gentle highlight, not as loose squares. Corner start squares are marked in each colour until covered.
+- SF Pro Rounded for titles and numbers. iOS 26 Liquid Glass for floating controls. Springs, honouring Reduce Motion.
+- New original app icon built from corner-touching polyomino shapes in the four colours; light, dark and tinted variants.
 
 ## Localization
 
@@ -63,14 +72,14 @@ All UI strings in a String Catalog: English (source), Japanese, French, Spanish,
 
 ## Accessibility
 
-Dynamic Type for all text outside the board, VoiceOver labels and values for controls and scores, a non-drag placement path, Reduce Motion, colour plus shape distinction.
+Dynamic Type for all text outside the board, VoiceOver labels and values for controls, players and scores, a non-drag placement path, Reduce Motion, colour plus shape distinction.
 
 ## Engineering
 
 - Swift 6, SwiftUI, Observation. No third-party dependencies.
-- All previous code, tests, training tooling and docs are removed. The bundle id, team and Xcode signing settings are kept.
-- Local Swift package with a pure rules target, an AI target, test targets runnable with `swift test` on macOS, and a macOS calibration executable. The iOS app target depends on it.
-- AI runs off the main actor, is cancellable, and is deterministic for a given seed in tests.
+- All previous code, tests, training tooling and docs are removed. Bundle id, team and Xcode signing settings are kept.
+- Local Swift package: a pure rules target, an AI target, a matchmaking target, test targets runnable with `swift test` on macOS, and a macOS calibration executable. The iOS app target depends on it.
+- AI time budget per computer move: ≤ 0.8 s on an iPhone 12-class device (≤ 0.35 s on the development Mac). Runs off the main actor, cancellable, deterministic for a given seed in tests.
 - Persistence: Codable JSON in Application Support with atomic writes (profile, settings, in-progress game).
 - `ITSAppUsesNonExemptEncryption = false`.
 - No code comments. Express intent through names, extracted functions, types, test names and commit messages. Commit in small steps.
@@ -81,4 +90,4 @@ Dynamic Type for all text outside the board, VoiceOver labels and values for con
 - App Store name, subtitle, description, keywords, promotional text and What's New rewritten for all 7 locales. Keywords contain no trademarks.
 - iPhone 6.9" screenshots (1320×2868), 5 per locale, captured from the real app and framed with localized captions in the app's visual language. Old screenshot sets removed from the new version.
 - Privacy policy and support pages live in `/docs` (GitHub Pages source) and describe the app accurately: no data collected.
-- Archive locally with Xcode, upload, attach build 32 to version 2.0.0, submit for review with `asc`.
+- Archive locally with Xcode, upload, attach the build to version 2.0.0, submit for review with `asc`. Automatic release after approval with phased release.
