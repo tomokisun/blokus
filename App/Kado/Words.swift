@@ -37,7 +37,7 @@ enum Words {
   static let fourthPlace = String(localized: "Fourth place")
   static let results = String(localized: "Results")
   static let allBonus = String(localized: "All pieces +15")
-  static let lastBonus = String(localized: "Single last +5")
+  static let lastBonus = String(localized: "Single square last +5")
   static let turn = String(localized: "Current turn")
   static let blue = String(localized: "Blue circle")
   static let yellow = String(localized: "Yellow diamond")

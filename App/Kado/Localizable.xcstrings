@@ -4339,13 +4339,13 @@
         }
       }
     },
-    "Single last +5": {
+    "Single square last +5": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Single last +5"
+            "value": "Single square last +5"
           }
         },
         "ja": {
