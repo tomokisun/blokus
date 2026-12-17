@@ -57,6 +57,36 @@ struct GamePerformanceTests {
     #expect(GamePerformance(analyses: [other, matching]) == GamePerformance(analyses: [matching]))
   }
 
+  @Test func unversionedSavedAnalysesDecodeButNeedReanalysisBeforeRating() throws {
+    let json = """
+      {
+        "player":0,"move":{"orientation":{"piece":0,"index":0},"origin":{"row":19,"column":0}},
+        "piecesPlaced":0,"legalMoveCount":58,"rankPercentile":0.0,"normalizedLoss":3.9,
+        "isForced":false,"matchesReplySearch":false
+      }
+      """
+    let saved = try JSONDecoder().decode(MoveAnalysis.self, from: Data(json.utf8))
+    #expect(saved.analyserID == nil)
+    #expect(Position().isLegal(saved.move))
+    #expect(GamePerformance(analyses: [saved]) == nil)
+    let rescored = try decision(0)
+    #expect(GamePerformance(analyses: [saved, rescored])?.decisionCount == 1)
+  }
+
+  @Test func improvingTheReferenceForTheSameDevelopmentScoreCannotHurt() throws {
+    let move = try #require(Position().legalMoves().first)
+    let values = (0..<48).map(Double.init)
+    let fixed = MoveAnalysis.Quality(values: values, chosen: 32)
+    let ratings = try values.indices.map { chosen in
+      let analysis = MoveAnalysis(
+        player: .blue, move: move, piecesPlaced: 5, values: values, chosen: chosen,
+        analyserID: GamePerformance.analyserID, development: fixed,
+        forecastPercentile: Double(chosen) / Double(values.count - 1))
+      return try #require(GamePerformance(analyses: [analysis])).rating
+    }
+    #expect(zip(ratings, ratings.dropFirst()).allSatisfy(<=))
+  }
+
   @Test func forcedChoicesAndOtherSeatsProvideNoSkillEvidence() throws {
     let exclusions = try [
       decision(0, values: [1, 0]), decision(1, values: [1, 1, 1, 1]),
@@ -86,7 +116,8 @@ struct GamePerformanceTests {
         MoveAnalysis(
           player: .blue, move: move, piecesPlaced: turn, values: [0, 1, 2, 3, 4, 5],
           chosen: turn < 8 ? early : late,
-          matchesReplySearch: turn < 8 ? turn < matches : nil)
+          matchesReplySearch: turn < 8 ? turn < matches : nil,
+          analyserID: GamePerformance.analyserID)
       }
       return try #require(GamePerformance(analyses: decisions)).rating
     }
@@ -101,6 +132,7 @@ struct GamePerformanceTests {
   ) throws -> MoveAnalysis {
     let move = try #require(Position().legalMoves().first)
     return MoveAnalysis(
-      player: player, move: move, piecesPlaced: turn, values: values, chosen: chosen)
+      player: player, move: move, piecesPlaced: turn, values: values, chosen: chosen,
+      analyserID: GamePerformance.analyserID)
   }
 }

@@ -139,7 +139,8 @@ struct SkillMeasurementTests {
     return (0..<16).map { turn in
       MoveAnalysis(
         player: .blue, move: move, piecesPlaced: turn, values: values,
-        chosen: strong ? values.count - 1 : 0, matchesReplySearch: turn < 8 ? strong : nil)
+        chosen: strong ? values.count - 1 : 0, matchesReplySearch: turn < 8 ? strong : nil,
+        analyserID: GamePerformance.analyserID)
     }
   }
 }

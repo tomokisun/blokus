@@ -62,7 +62,9 @@ struct SkillSimulationTests {
   @Test func theFirstGameSharesTheWelcomeTableAndTheBaselineReceivesNoAnalyses() async throws {
     let level = PlayerProfile.startingLevel
     let proxy = ProxyRating(level: level, style: .ladder, elo: Double(level.elo), standardError: 0)
-    let simulation = SkillSimulation(proxy: proxy, seed: 919)
+    let analyser = try #require(
+      RunOptions.analysers.first { $0.identifier == GamePerformance.analyserID })
+    let simulation = SkillSimulation(proxy: proxy, seed: 919, analyser: analyser)
     let run = try await simulation.play(games: 1)
     let step = try #require(run.steps.first)
     var random = RandomStream(seed: simulation.seed)
