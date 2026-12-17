@@ -56,7 +56,8 @@ struct Placements {
 }
 
 struct TableTuner {
-  static let proxies = [4, 7, 10, 13, 16, 18].compactMap(Level.init(rawValue:))
+  static let proxies =
+    [PlayerProfile.startingLevel] + [7, 10, 13, 16, 18].compactMap(Level.init(rawValue:))
 
   let scale: LevelScale
   let workers: Int

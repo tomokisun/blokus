@@ -31,12 +31,14 @@ public struct RatingChange: Equatable, Sendable {
 }
 
 public struct PlayerProfile: Equatable, Codable, Sendable {
+  public static let startingLevel = Level(rawValue: 4)!
+
   public private(set) var rating: Double
   public private(set) var placements = PlacementCounts()
   public private(set) var consecutiveFourths = 0
 
   public init() {
-    rating = Double(Level(rawValue: 4)!.elo)
+    rating = Double(Self.startingLevel.elo)
   }
 
   public init(from decoder: any Decoder) throws {

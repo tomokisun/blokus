@@ -21,6 +21,29 @@ struct ComputerTableTests {
     #expect(try JSONDecoder().decode(ComputerTable.self, from: data) == table)
   }
 
+  @Test func theGeneratedScaleIncreasesFromEightHundredAndReliefLowersTheTable() {
+    #expect(Level.weakest.elo == 800)
+    for (lower, higher) in zip(Level.allCases, Level.allCases.dropFirst()) {
+      #expect(lower.elo < higher.elo)
+    }
+    let scale = LevelScale.calibrated
+    for level in Level.allCases {
+      let rating = Double(level.elo)
+      let normal = scale.table(at: rating, offsets: TableMode.normal.offsets)
+      let relief = scale.table(at: rating, offsets: TableMode.relief.offsets)
+      #expect(normal.rival >= normal.yellow)
+      #expect(normal.rival >= normal.green)
+      #expect(normal.rival > level || level == .strongest)
+      #expect(
+        normal.yellow.elo + normal.red.elo + normal.green.elo > relief.yellow.elo + relief.red.elo
+          + relief.green.elo)
+    }
+    let welcome = PlayerProfile().nextTable
+    #expect(welcome.rival < PlayerProfile.startingLevel)
+    #expect(welcome.yellow <= welcome.rival)
+    #expect(welcome.green <= welcome.rival)
+  }
+
   @Test func incompleteUnanchoredOrNonIncreasingRatingsAreRejected() {
     #expect(LevelScale(ratings: [800, 900]) == nil)
     #expect(LevelScale(ratings: Array(900..<920)) == nil)
