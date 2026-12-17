@@ -3,56 +3,93 @@ import KadoAI
 import KadoMatchmaking
 import KadoRules
 
-enum CalibrationError: Error {
+enum CalibrationError: Error, CustomStringConvertible {
   case missingMove
   case insufficientResults
   case invalidArguments
   case nonIncreasingRatings
+
+  var description: String {
+    switch self {
+    case .invalidArguments: RunOptions.usage
+    case .missingMove: "The opponent failed to produce a legal move on an active turn."
+    case .insufficientResults:
+      "The fit is inconclusive. Increase the round count or adjust the level settings."
+    case .nonIncreasingRatings: "The measured ratings must increase from level one at 800."
+    }
+  }
+}
+
+struct RunOptions {
+  enum Action: String {
+    case calibrate, rate, tune, validate, benchmark
+  }
+
+  static let usage =
+    "Usage: KadoCalibration [calibrate|rate|benchmark|tune|validate <count> <seed>]"
+  let action: Action
+  let count: Int
+  let seed: UInt64
+
+  init(_ arguments: [String]) throws(CalibrationError) {
+    if arguments.isEmpty {
+      action = .calibrate
+      count = 64
+      seed = 20_261_218
+      return
+    }
+    guard arguments.count == 3, let action = Action(rawValue: arguments[0]),
+      let count = Int(arguments[1]), count > 0, let seed = UInt64(arguments[2])
+    else { throw .invalidArguments }
+    self.action = action
+    self.count = count
+    self.seed = seed
+  }
 }
 
 @main
 enum Command {
-  static func main() async throws {
-    let args = Array(CommandLine.arguments.dropFirst())
-    let action = args.first ?? "calibrate"
+  static func main() async {
+    let arguments = Array(CommandLine.arguments.dropFirst())
+    if arguments == ["--help"] {
+      print(RunOptions.usage)
+      return
+    }
+    do {
+      try await run(RunOptions(arguments))
+    } catch {
+      FileHandle.standardError.write(Data("\(error)\n".utf8))
+      exit(EXIT_FAILURE)
+    }
+  }
+
+  private static func run(_ options: RunOptions) async throws {
     let workers = ProcessInfo.processInfo.activeProcessorCount
     let start = ContinuousClock.now
-    let seed: UInt64
-    if args.isEmpty {
-      seed = 20_261_218
-    } else {
-      guard args.count == 3, let value = UInt64(args[2]) else {
-        print("Usage: KadoCalibration [calibrate|rate|benchmark|tune|validate <count> <seed>]")
-        throw CalibrationError.invalidArguments
-      }
-      seed = value
-    }
-    let rounds = args.isEmpty ? 64 : Int(args[1]) ?? 0
-    switch action {
-    case "benchmark" where rounds > 0:
-      try await Benchmark.run(games: rounds, seed: seed)
-    case "rate", "calibrate":
-      guard rounds > 0 else { throw CalibrationError.invalidArguments }
-      let fit = try await rate(rounds: rounds, seed: seed, workers: workers)
-      if action == "calibrate" {
+    let seed = options.seed
+    let count = options.count
+    switch options.action {
+    case .benchmark:
+      try await Benchmark.run(games: count, seed: seed)
+    case .rate, .calibrate:
+      let fit = try await rate(rounds: count, seed: seed, workers: workers)
+      if options.action == .calibrate {
         guard zip(fit.gaps, fit.gapErrors).allSatisfy({ Double($0.0) > 1.96 * $0.1 }) else {
           throw CalibrationError.insufficientResults
         }
         try await generate(
           ratings: fit.rounded, seed: seed, workers: workers, validationGames: 4096)
       }
-    case "tune" where rounds > 0:
+    case .tune:
       try await generate(
-        ratings: Level.allCases.map(\.elo), seed: seed, workers: workers, validationGames: rounds)
-    case "validate" where rounds > 0:
+        ratings: Level.allCases.map(\.elo), seed: seed, workers: workers, validationGames: count)
+    case .validate:
       let scale = LevelScale(ratings: Level.allCases.map(\.elo))!
       let tuner = TableTuner(scale: scale, workers: workers)
       var stream = RandomStream(seed: seed)
       for mode in TableMode.allCases {
-        try await tuner.validate(mode, offsets: mode.offsets, games: rounds, seed: stream.next())
+        try await tuner.validate(mode, offsets: mode.offsets, games: count, seed: stream.next())
       }
-    default:
-      throw CalibrationError.invalidArguments
     }
     print("total", start.duration(to: .now))
   }
