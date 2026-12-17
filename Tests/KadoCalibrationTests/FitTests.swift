@@ -11,6 +11,25 @@ struct FitTests {
     #expect(fit.gapErrors[0] > 0)
   }
 
+  @Test func mixedOrderComparisonsAndTiesRecoverTheSameRatingDifferences() throws {
+    let games = [
+      [Comparison(first: 0, second: 1, result: 0.5)],
+      [Comparison(first: 2, second: 1, result: 1)],
+      [Comparison(first: 1, second: 2, result: 0)],
+      [Comparison(first: 2, second: 1, result: 1)],
+      [Comparison(first: 1, second: 2, result: 1)],
+    ]
+    let fit = try BradleyTerry.fit(games, count: 3)
+    #expect(fit.rounded == [800, 800, 991])
+  }
+
+  @Test func disconnectedLevelsCannotYieldAConfidentFit() {
+    let games = [[Comparison(first: 0, second: 2, result: 0.5)]]
+    #expect(throws: CalibrationError.insufficientResults) {
+      try BradleyTerry.fit(games, count: 3)
+    }
+  }
+
   @Test func everyQuartetVisitsEverySeatExactlyOnce() {
     let games = SelfPlay.schedule(rounds: 1, seed: 42)
     for first in stride(from: 0, to: games.count, by: 4) {
