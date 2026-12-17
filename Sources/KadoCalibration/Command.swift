@@ -22,7 +22,7 @@ enum Command {
       seed = 20_261_218
     } else {
       guard args.count == 3, let value = UInt64(args[2]) else {
-        print("Usage: KadoCalibration [calibrate|rate|benchmark <rounds> <seed>]")
+        print("Usage: KadoCalibration [calibrate|rate|benchmark|tune|validate <count> <seed>]")
         throw CalibrationError.invalidArguments
       }
       seed = value
@@ -38,7 +38,18 @@ enum Command {
         guard zip(fit.gaps, fit.gapErrors).allSatisfy({ Double($0.0) > 1.96 * $0.1 }) else {
           throw CalibrationError.insufficientResults
         }
-        try await generate(ratings: fit.rounded, seed: seed, workers: workers)
+        try await generate(
+          ratings: fit.rounded, seed: seed, workers: workers, validationGames: 4096)
+      }
+    case "tune" where rounds > 0:
+      try await generate(
+        ratings: Level.allCases.map(\.elo), seed: seed, workers: workers, validationGames: rounds)
+    case "validate" where rounds > 0:
+      let scale = LevelScale(ratings: Level.allCases.map(\.elo))!
+      let tuner = TableTuner(scale: scale, workers: workers)
+      var stream = RandomStream(seed: seed)
+      for mode in TableMode.allCases {
+        try await tuner.validate(mode, offsets: mode.offsets, games: rounds, seed: stream.next())
       }
     default:
       throw CalibrationError.invalidArguments
@@ -58,7 +69,9 @@ enum Command {
     return fit
   }
 
-  private static func generate(ratings: [Int], seed: UInt64, workers: Int) async throws {
+  private static func generate(ratings: [Int], seed: UInt64, workers: Int, validationGames: Int)
+    async throws
+  {
     guard let scale = LevelScale(ratings: ratings) else {
       throw CalibrationError.nonIncreasingRatings
     }
@@ -68,7 +81,7 @@ enum Command {
     for mode in TableMode.allCases {
       let choice = try await tuner.tune(mode, seed: random.next())
       offsets[mode] = choice
-      try await tuner.validate(mode, offsets: choice, games: 1536, seed: random.next())
+      try await tuner.validate(mode, offsets: choice, games: validationGames, seed: random.next())
     }
     let source = swiftSource(scale: scale, offsets: offsets)
     let path = URL.currentDirectory().appending(path: "Sources/KadoMatchmaking/Calibrated.swift")

@@ -78,14 +78,14 @@ struct TableTuner {
     let otherRange: ClosedRange<Int>
     switch mode {
     case .normal:
-      rivalRange = 40...120
-      otherRange = -200 ... -30
+      rivalRange = 50...160
+      otherRange = -170...0
     case .relief:
       rivalRange = -40...50
-      otherRange = -260 ... -70
+      otherRange = -240 ... -60
     case .welcome:
-      rivalRange = -170 ... -40
-      otherRange = -320 ... -120
+      rivalRange = -170 ... -50
+      otherRange = -270 ... -100
     }
     var results: [Candidate] = []
     var seen = Set<[Fixture]>()
@@ -137,7 +137,7 @@ struct TableTuner {
       }
       let average = localLoss / Double(candidate.fixtures.count)
       let firstGame = mode == .welcome ? counts[candidate.fixtures[0]]!.loss(for: mode) : 0
-      return (candidate, aggregate.loss(for: mode) + 0.22 * average + 0.5 * firstGame)
+      return (candidate, aggregate.loss(for: mode) + 0.12 * average + 0.45 * firstGame)
     }
     return evaluated.sorted { $0.1 < $1.1 }.prefix(limit).map(\.0)
   }
@@ -146,12 +146,14 @@ struct TableTuner {
     var random = RandomStream(seed: seed)
     let candidates = grid(mode)
     let start = ContinuousClock.now
-    let coarse = try await evaluate(candidates, games: 48, seed: random.next())
-    let finalists = shortlist(candidates, mode: mode, counts: coarse, limit: 24)
-    let refined = try await evaluate(finalists, games: 384, seed: random.next())
+    let pilotGames = 192
+    let refinementGames = 1536
+    let coarse = try await evaluate(candidates, games: pilotGames, seed: random.next())
+    let finalists = shortlist(candidates, mode: mode, counts: coarse, limit: 48)
+    let refined = try await evaluate(finalists, games: refinementGames, seed: random.next())
     let winner = shortlist(finalists, mode: mode, counts: refined, limit: 1)[0]
     print(
-      mode.rawValue, "tuning games", coarse.count * 48 + refined.count * 384,
+      mode.rawValue, "tuning games", coarse.count * pilotGames + refined.count * refinementGames,
       "elapsed", start.duration(to: .now), "offsets", winner.offsets)
     return winner.offsets
   }
