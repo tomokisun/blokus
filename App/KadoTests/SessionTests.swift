@@ -97,4 +97,48 @@ struct SessionTests {
     #expect(model.match == nil)
     #expect(model.preferences.haptics == false)
   }
+
+  @Test func pausingForTheMenuOrBackgroundNeverCommitsAStaleReply() async throws {
+    let model = GameModel(store: .temporary, seed: 87)
+    model.preferences.speed = .fast
+    model.play()
+    #expect(model.place(start))
+    model.setMenu(true)
+    try await Task.sleep(for: .milliseconds(220))
+    #expect(model.match?.history.count == 1)
+    model.setMenu(false)
+    model.setActive(false)
+    try await Task.sleep(for: .milliseconds(220))
+    #expect(model.match?.history.count == 1)
+    model.setActive(true)
+    await model.waitForTurns()
+    #expect(model.match?.history.map(\.player) == [.blue, .yellow, .red, .green])
+  }
+
+  @Test func aSavedMatchWithAnInvalidMoveIsPreservedUntilAnExplicitReset() throws {
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let file = folder.appending(path: "session.json")
+    let store = ArchiveStore(file: file)
+    var game = Match(table: PlayerProfile().nextTable, seed: 47)
+    try game.play(start)
+    try store.save(Archive(match: game))
+    let original = try Data(contentsOf: file)
+    var json = try #require(try JSONSerialization.jsonObject(with: original) as? [String: Any])
+    var match = try #require(json["match"] as? [String: Any])
+    let badMove = Move(
+      orientation: Piece.monomino.initialOrientation, origin: Cell(row: 5, column: 3))
+    let record = try JSONEncoder().encode(GameRecord(moves: [badMove]))
+    match["record"] = try JSONSerialization.jsonObject(with: record)
+    json["match"] = match
+    let broken = try JSONSerialization.data(withJSONObject: json)
+    try broken.write(to: file, options: .atomic)
+    let model = GameModel(store: store)
+    #expect(model.failure == .load)
+    model.play()
+    #expect(try Data(contentsOf: file) == broken)
+    model.resetProgress()
+    #expect(try store.load().match == nil)
+    #expect(model.failure == nil)
+  }
 }

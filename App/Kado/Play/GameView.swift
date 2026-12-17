@@ -59,6 +59,9 @@ struct GameView: View {
     .sensoryFeedback(.success, trigger: match.position[.blue].inventory.piecesLeft) { old, new in
       new < old && model.preferences.haptics
     }
+    .onChange(of: model.humanTurn) { _, allowed in
+      if !allowed && draft.isDragging { draft.cancel() }
+    }
     .onChange(of: match.history.count) { _, _ in
       if match.history.last?.player == .blue {
         withAnimation(reduceMotion ? nil : .slide) { draft.viewport = BoardViewport() }
