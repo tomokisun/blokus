@@ -12,9 +12,13 @@ enum CalibrationError: Error {
 enum Command {
   static func main() async throws {
     let args = Array(CommandLine.arguments.dropFirst())
-    guard args.count == 3, args[0] == "rate", let rounds = Int(args[1]), rounds > 0,
+    guard args.count == 3, let rounds = Int(args[1]), rounds > 0,
       let seed = UInt64(args[2])
     else { throw CalibrationError.invalidArguments }
+    if args[0] == "benchmark" {
+      return try await Benchmark.run(games: rounds, seed: seed)
+    }
+    guard args[0] == "rate" else { throw CalibrationError.invalidArguments }
     let workers = ProcessInfo.processInfo.activeProcessorCount
     let matches = SelfPlay.schedule(rounds: rounds, seed: seed)
     let start = ContinuousClock.now
