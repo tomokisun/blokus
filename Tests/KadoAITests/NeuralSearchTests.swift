@@ -38,7 +38,7 @@ struct NeuralSearchTests {
       })
     let piece = alternative.placement.orientation.piece
     let probe = ScoringProbe(piece: piece)
-    let opponent = NeuralOpponent(level: .guided, evaluator: probe)
+    let opponent = NeuralOpponent(level: .immediate8, evaluator: probe)
     let selected = try await opponent.chooseMove(
       in: position, seed: 33, limit: SearchLimit(deadline: nil))
     #expect(selected?.piece == piece)
@@ -55,7 +55,7 @@ struct NeuralSearchTests {
     var selected = [Move]()
     for leaf in [0, 7] {
       let probe = ScoringProbe(leaf: leaf)
-      let opponent = NeuralOpponent(level: .guided, evaluator: probe)
+      let opponent = NeuralOpponent(level: .immediate8, evaluator: probe)
       let move = try await opponent.chooseMove(
         in: position, seed: 44, limit: SearchLimit(deadline: nil))
       selected.append(try #require(move))
@@ -67,7 +67,7 @@ struct NeuralSearchTests {
   @Test(arguments: [0, 35])
   func aShortDeadlineKeepsALegalFallbackWithoutStartingInference(_ milliseconds: Int) async throws {
     let probe = ScoringProbe()
-    let opponent = NeuralOpponent(level: .lookahead, evaluator: probe)
+    let opponent = NeuralOpponent(level: .reply16, evaluator: probe)
     let position = Position()
     let move = try await opponent.chooseMove(
       in: position, seed: 23, limit: SearchLimit(deadline: .now + .milliseconds(milliseconds)))
