@@ -6,6 +6,17 @@ import Testing
 @testable import KadoMatchmaking
 
 struct ComputerTableTests {
+  @Test func extendingTheLadderPreservesTheOriginalRatingsAndTunedTables() {
+    #expect(
+      Level.allCases.prefix(20).map(\.elo) == [
+        800, 852, 914, 980, 1043, 1096, 1152, 1213, 1275, 1331,
+        1396, 1460, 1517, 1575, 1628, 1683, 1744, 1815, 1904, 1991,
+      ])
+    #expect(TableMode.normal.offsets == TableOffsets(rival: 135, yellow: -20, green: -105))
+    #expect(TableMode.relief.offsets == TableOffsets(rival: 50, yellow: -80, green: -240))
+    #expect(TableMode.welcome.offsets == TableOffsets(rival: -100, yellow: -190, green: -200))
+  }
+
   @Test func eachSeatUsesItsNearestMeasuredLevelAndTiesFavorTheEasierOne() throws {
     let scale = try #require(LevelScale(ratings: (0..<20).map { 800 + $0 * 60 }))
     let offsets = TableOffsets(rival: 70, yellow: -90, green: -121)

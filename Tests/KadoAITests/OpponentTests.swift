@@ -3,6 +3,28 @@ import KadoRules
 import Testing
 
 struct OpponentTests {
+  @Test func theOriginalLevelsKeepTheirSeededOpeningMiddleAndLateMoves() async throws {
+    let expected = [
+      0: [14, 10, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 53, 54, 50, 50, 50],
+      33: [
+        12, 149, 149, 149, 149, 149, 149, 166, 166, 166, 166, 166, 166, 166, 166, 166, 120, 120,
+        120, 126,
+      ],
+      45: [36, 48, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 14, 54, 54, 8, 1],
+    ]
+    var position = Position()
+    for ply in 0...45 {
+      let moves = position.legalMoves()
+      if let indices = expected[ply] {
+        for (level, index) in zip(Level.allCases, indices) {
+          let move = try await Opponent(level: level).chooseMove(in: position, seed: 541)
+          #expect(move == moves[index], "Level \(level.rawValue), ply \(ply)")
+        }
+      }
+      try position.play(moves[(ply * 71 + 5) % moves.count])
+    }
+  }
+
   @Test func seededDecisionsAreRepeatableAndLegalForEverySeatUntilTheGameEnds() async throws {
     var position = Position()
     var decision = 0
