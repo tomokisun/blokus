@@ -18,7 +18,7 @@ struct SearchPlan {
     temperature =
       switch level {
       case 21: 0.90
-      case 22: 0.48
+      case 22: 0.67
       default: 0.11
       }
     prior = pieces > 13 ? 1.0 : pieces > 9 ? 0.55 : 0.25
