@@ -73,7 +73,8 @@ struct Evaluation {
     let collapse = corners.isEmpty ? 8.0 : 0
     if skill == 1 { return strategy - collapse }
     let tidy = Double((cells & sheltered).count) * 0.30 + Double((cells & Self.rim).count) * 0.19
-    let simple = tidy + piece.familiarity + min(1.0, Double(corners.count) * 0.25)
+    let simple =
+      tidy + piece.familiarity + min(1.0, Double(corners.count) * 0.25)
     return simple + skill * (strategy - simple) - collapse
   }
 
@@ -110,7 +111,7 @@ extension Piece {
     }
   }
 
-  fileprivate var familiarity: Double {
+  var familiarity: Double {
     switch self {
     case .monomino: -1.7
     case .domino: 0.0

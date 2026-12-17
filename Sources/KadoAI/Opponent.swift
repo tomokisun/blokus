@@ -22,10 +22,14 @@ public struct Opponent: Sendable {
   ) throws -> [Choice] {
     let field = Evaluation(position, for: player)
     var moves = position.placements()
+    let opening = position[player].inventory.piecesLeft >= 19
+    if level == .weakest {
+      let selected = familiarPiece(in: moves, opening: opening, random: &random)
+      moves.removeAll { $0.orientation.piece != selected }
+    }
     let count = min(moves.count, style.sampleLimit)
     var best: [Choice] = []
     best.reserveCapacity(style.width + 1)
-    let opening = position[player].inventory.piecesLeft >= 19
     for index in 0..<count {
       if index.isMultiple(of: 64) { try Task.checkCancellation() }
       if count < moves.count {
@@ -34,13 +38,38 @@ public struct Opponent: Sendable {
       let move = moves[index]
       let conservative = opening && move.orientation.piece.size < 3
       let value = field.value(of: move, skill: style.skill) - (conservative ? 18 : 0)
-      let priority = value - style.temperature * log(-log(random.unit()))
+      let comfort = level == .weakest ? distanceFromHome(move, player: player) * 0.24 : 0
+      let priority = value - comfort - style.temperature * log(-log(random.unit()))
       if best.count == style.width, priority <= best[best.count - 1].priority { continue }
       let offset = best.firstIndex { priority > $0.priority } ?? best.count
       best.insert(Choice(placement: move, priority: priority), at: offset)
       if best.count > style.width { best.removeLast() }
     }
     return best
+  }
+
+  private func familiarPiece(in moves: [Placement], opening: Bool, random: inout RandomStream)
+    -> Piece?
+  {
+    let available = Set(moves.map { $0.orientation.piece })
+    var selected: Piece?
+    var bestPriority = -Double.infinity
+    for piece in Piece.allCases where available.contains(piece) {
+      let priority =
+        piece.familiarity - log(-log(random.unit())) - (opening && piece.size < 3 ? 18 : 0)
+      if priority > bestPriority {
+        bestPriority = priority
+        selected = piece
+      }
+    }
+    return selected
+  }
+
+  private func distanceFromHome(_ placement: Placement, player: Player) -> Double {
+    let move = placement.move
+    let row = 2 * move.origin.row + move.orientation.height - 1
+    let column = 2 * move.origin.column + move.orientation.width - 1
+    return Double(abs(row - 2 * player.start.row) + abs(column - 2 * player.start.column)) / 2
   }
 }
 
