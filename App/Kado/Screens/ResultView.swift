@@ -64,6 +64,9 @@ struct ResultView: View {
         .monospacedDigit().compactLine()
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Words.ratingChange)
+        .accessibilityValue(
+          [new.formatted(), (new - old).formatted(.number.sign(strategy: .always()))].joined(
+            separator: ", "))
       }
       VStack(spacing: 3) {
         ForEach(match.standings, id: \.self) { player in

@@ -20,10 +20,11 @@ struct GlassControl: View {
     Button(action: action) {
       Image(systemName: symbol)
         .font(.system(size: 17, weight: .semibold, design: .rounded))
-        .frame(minWidth: 24, minHeight: 24)
+        .frame(minWidth: 22, minHeight: 22)
+        .foregroundStyle(prominent ? Color.white : Palette.ink)
     }
     .buttonBorderShape(.circle)
-    .controlSize(.large)
+    .controlSize(.regular)
     .frame(width: 44, height: 44)
     .accessibilityLabel(title)
   }
@@ -41,6 +42,7 @@ struct PrimaryButton: View {
         Text(title).compactLine()
       }
       .font(.title3.bold())
+      .foregroundStyle(.white)
       .frame(maxWidth: .infinity, minHeight: 36)
     }
     .controlSize(.large)

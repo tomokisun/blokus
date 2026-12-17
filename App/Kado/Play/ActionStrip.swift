@@ -17,10 +17,18 @@ struct ActionStrip: View {
         HStack(spacing: 10) {
           Text(Words.noMoves).font(.subheadline.bold()).compactLine()
           Spacer(minLength: 0)
-          Button(Words.skip) { model.skipToResult() }
-            .buttonStyle(.glassProminent).tint(Palette.tint)
-            .disabled(model.skipping).accessibilityIdentifier("game.skip")
+          Button {
+            model.skipToResult()
+          } label: {
+            Text(Words.skip).foregroundStyle(.white)
+          }
+          .buttonStyle(.glassProminent).tint(Palette.tint)
+          .disabled(model.skipping).accessibilityIdentifier("game.skip")
         }
+        .padding(.leading, 16)
+        .padding(.trailing, 5)
+        .padding(.vertical, 4)
+        .glassEffect(.regular, in: .capsule)
       } else if let thinker = model.thinking {
         thinking(thinker)
       } else if let facing = draft.selected {
