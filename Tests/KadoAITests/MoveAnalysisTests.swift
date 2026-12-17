@@ -25,13 +25,29 @@ struct MoveAnalysisTests {
   }
 
   @Test func theReferenceSearchUsesFullStrengthWithoutRandomTieBreaking() async throws {
-    let position = Position()
+    try await verifyReference(in: Position())
+  }
+
+  @Test func aWideBoardStillRecognizesAReplyWinnerBeyondTheFirstFourCandidates() async throws {
+    var position = Position()
+    for _ in 0..<12 {
+      let player = try #require(position.turn)
+      let move = try Choice.reply(in: position, for: player)
+      position.playGenerated(move.placement)
+    }
+    try #require(position.turn == .blue)
+    try #require(position.legalMoves().count > 256)
+    try await verifyReference(in: position, skipping: 4)
+  }
+
+  private func verifyReference(in position: Position, skipping: Int = 0) async throws {
     let field = Evaluation(position, for: .blue)
     let choices = position.placements().map {
       Choice(placement: $0, priority: field.value(of: $0, skill: 1))
     }.sorted { $0.priority > $1.priority }
     let search = ReplySearch(position: position, player: .blue, forecast: nil)
     let winner = try #require(try await search.select(from: Array(choices.prefix(16))))
+    #expect(choices.prefix(skipping).allSatisfy { $0.placement.move != winner.move })
     let analysis = try await MoveAnalysis.analyze(winner.move, in: position, until: nil)
     #expect(analysis.matchesReplySearch == true)
   }

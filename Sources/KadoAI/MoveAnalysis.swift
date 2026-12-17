@@ -87,7 +87,7 @@ extension ReplySearch {
   fileprivate func matches(
     _ chosen: Int, placements: [Placement], values: [Double], deadline: ContinuousClock.Instant?
   ) throws -> Bool {
-    let width = min(16, max(4, 4096 / placements.count))
+    let width = min(16, placements.count)
     var candidates = [Int]()
     candidates.reserveCapacity(width + 1)
     for index in values.indices {
