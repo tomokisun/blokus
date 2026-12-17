@@ -6,6 +6,11 @@ public enum Place: Int, CaseIterable, Codable, Sendable {
 public typealias Scores = Seats<Int>
 
 extension Scores {
+  public func pairwisePoints(for player: Player, against opponent: Player) -> Double {
+    if self[player] == self[opponent] { return 0.5 }
+    return self[player] > self[opponent] ? 1 : 0
+  }
+
   public func place(of player: Player) -> Place {
     let better = Player.allCases.count { self[$0] > self[player] }
     return Place(rawValue: better + 1)!

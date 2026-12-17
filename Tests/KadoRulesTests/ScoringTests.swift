@@ -30,6 +30,9 @@ struct ScoringTests {
 
   @Test func equalScoresShareTheRankAndOnlyStrictlyBetterScoresCountAhead() {
     let scores = Scores(blue: -8, yellow: -24, red: -8, green: -20)
+    #expect(scores.pairwisePoints(for: .blue, against: .red) == 0.5)
+    #expect(scores.pairwisePoints(for: .blue, against: .yellow) == 1)
+    #expect(scores.pairwisePoints(for: .yellow, against: .green) == 0)
     #expect(scores.place(of: .blue) == .first)
     #expect(scores.place(of: .red) == .first)
     #expect(scores.place(of: .green) == .third)

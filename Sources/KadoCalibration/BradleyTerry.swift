@@ -28,7 +28,7 @@ enum BradleyTerry {
           let i = match.levels[a].rawValue - 1
           let j = match.levels[b].rawValue - 1
           if i == j { continue }
-          let result = final[a] == final[b] ? 0.5 : (final[a] > final[b] ? 1.0 : 0.0)
+          let result = final.pairwisePoints(for: a, against: b)
           pairs.append(Comparison(first: i, second: j, result: result))
         }
       }
