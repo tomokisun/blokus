@@ -115,7 +115,10 @@ struct NeuralExperiment {
       let tables = schedule()
       let workers = min(4, SelfPlay.workerLimit, tables.count)
       print("warmup", start.duration(to: .now), "games", tables.count, "workers", workers)
-      let results = try await NeuralTable.play(tables, network: network, workers: workers)
+      let results = try await InferenceSession.withSession(using: network, parallelism: workers) {
+        service in
+        try await NeuralTable.play(tables, network: service, workers: workers)
+      }
       try NeuralResults(games: results).report(mode: mode, entrants: entrants)
     }
     print("elapsed", start.duration(to: .now))
@@ -140,27 +143,35 @@ struct NeuralExperiment {
         }
         reportTimes("inference-\(size)", times: times)
       }
-      for entrant in entrants {
-        var times: [Double] = []
-        var worst = 0
-        var calls = [Double]()
-        for (index, position) in positions.enumerated() {
-          let timing = InferenceTiming(network)
-          let begin = ContinuousClock.now
-          let move = try await entrant.move(in: position, seed: seeds[index], network: timing)
-          let duration = begin.duration(to: .now).milliseconds
-          times.append(duration)
-          if duration >= times[worst] {
-            worst = index
-            calls = timing.calls
-          }
-          guard let move, position.isLegal(move) else { throw CalibrationError.missingMove }
-        }
-        reportTimes(entrant.name, times: times)
-        print(
-          "slowest position", worst, "inference calls ms", calls, "other ms",
-          times[worst] - calls.reduce(0, +))
+      try await InferenceSession.withSession(using: network, parallelism: 1) { service in
+        try await benchmarkMoves(using: service, positions: positions, seeds: seeds)
       }
+    }
+  }
+
+  private func benchmarkMoves(
+    using service: InferenceSession, positions: [Position], seeds: [UInt64]
+  ) async throws {
+    for entrant in entrants {
+      var times: [Double] = []
+      var worst = 0
+      var calls = [Double]()
+      for (index, position) in positions.enumerated() {
+        let timing = InferenceTiming(service)
+        let begin = ContinuousClock.now
+        let move = try await entrant.move(in: position, seed: seeds[index], network: timing)
+        let duration = begin.duration(to: .now).milliseconds
+        times.append(duration)
+        if duration >= times[worst] {
+          worst = index
+          calls = timing.calls
+        }
+        guard let move, position.isLegal(move) else { throw CalibrationError.missingMove }
+      }
+      reportTimes(entrant.name, times: times)
+      print(
+        "slowest position", worst, "inference calls ms", calls, "other ms",
+        times[worst] - calls.reduce(0, +))
     }
   }
 

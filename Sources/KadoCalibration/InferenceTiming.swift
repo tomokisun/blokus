@@ -1,13 +1,12 @@
 import KadoAI
-import KadoNeural
 import Synchronization
 
 final class InferenceTiming: PositionEvaluator {
-  private let model: KadoNetwork
+  private let model: any PositionEvaluator
   private let durations = Mutex<[Double]>([])
   var batchSize: Int { model.batchSize }
 
-  init(_ model: KadoNetwork) {
+  init(_ model: any PositionEvaluator) {
     self.model = model
   }
 

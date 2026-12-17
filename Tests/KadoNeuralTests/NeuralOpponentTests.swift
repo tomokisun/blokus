@@ -57,15 +57,17 @@ struct NeuralOpponentTests {
     @Test func warmDecisionsMeetTheWallClockLimitThroughoutARecordedGame() async throws {
       let network = try await KadoNetwork.prewarm()
       let record = try game()
-      for level in NeuralLevel.allCases {
-        let opponent = NeuralOpponent(level: level, evaluator: network)
-        for ply in stride(from: 0, to: record.moves.count, by: 3) {
-          let position = try GameRecord(moves: Array(record.moves.prefix(ply))).replay()
-          let start = ContinuousClock.now
-          let move = try await opponent.chooseMove(in: position, seed: UInt64(100 + ply))
-          let elapsed = start.duration(to: .now)
-          #expect(elapsed <= .milliseconds(350), "\(level), ply \(ply)")
-          #expect(position.isLegal(try #require(move)))
+      try await InferenceSession.withSession(using: network, parallelism: 1) { session in
+        for level in NeuralLevel.allCases {
+          let opponent = NeuralOpponent(level: level, evaluator: session)
+          for ply in stride(from: 0, to: record.moves.count, by: 3) {
+            let position = try GameRecord(moves: Array(record.moves.prefix(ply))).replay()
+            let start = ContinuousClock.now
+            let move = try await opponent.chooseMove(in: position, seed: UInt64(100 + ply))
+            let elapsed = start.duration(to: .now)
+            #expect(elapsed <= .milliseconds(350), "\(level), ply \(ply)")
+            #expect(position.isLegal(try #require(move)))
+          }
         }
       }
     }

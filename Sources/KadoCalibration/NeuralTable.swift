@@ -1,6 +1,5 @@
 import Foundation
 import KadoAI
-import KadoNeural
 import KadoRules
 
 struct PlayedTable: Sendable {
@@ -15,7 +14,7 @@ struct NeuralTable: Sendable {
   let seed: UInt64
 
   @concurrent
-  func play(_ network: KadoNetwork) async throws -> PlayedTable {
+  func play(_ network: any PositionEvaluator) async throws -> PlayedTable {
     var random = RandomStream(seed: seed)
     var position = Position()
     var moves = [Int](repeating: 0, count: 4)
@@ -36,7 +35,7 @@ struct NeuralTable: Sendable {
       seats: seats, scores: position.finalScores!, moves: moves, nearDeadline: nearDeadline)
   }
 
-  static func play(_ tables: [Self], network: KadoNetwork, workers: Int) async throws
+  static func play(_ tables: [Self], network: any PositionEvaluator, workers: Int) async throws
     -> [PlayedTable]
   {
     try await withThrowingTaskGroup(of: (Int, PlayedTable).self) { group in
