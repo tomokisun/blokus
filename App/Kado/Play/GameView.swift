@@ -8,6 +8,7 @@ struct GameView: View {
   @State private var menu = false
   @State private var confirming = false
   @State private var animatedFrom: Int
+  @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -20,15 +21,20 @@ struct GameView: View {
   var body: some View {
     GeometryReader { proxy in
       let layout = PlayLayout(size: proxy.size)
+      let boardOnly = model.page == .result && typeSize.isAccessibilitySize
       VStack(spacing: layout.gap) {
-        PlayersHeader(match: match) { menu = true }
-          .frame(height: layout.header)
+        if !boardOnly {
+          PlayersHeader(match: match) { menu = true }
+            .frame(height: layout.header)
+        }
         PlayBoard(
           match: match, draft: draft, side: layout.side, enabled: model.humanTurn,
           hints: model.preferences.hints, animatedFrom: animatedFrom)
-        ActionStrip(model: model, match: match, draft: draft, layout: layout)
-        PieceTray(match: match, model: model, draft: draft, layout: layout)
-          .frame(height: layout.tray)
+        if !boardOnly {
+          ActionStrip(model: model, match: match, draft: draft, layout: layout)
+          PieceTray(match: match, model: model, draft: draft, layout: layout)
+            .frame(height: layout.tray)
+        }
       }
       .frame(width: layout.side)
       .padding(.top, layout.top)

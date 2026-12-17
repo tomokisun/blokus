@@ -16,9 +16,14 @@ struct HomeView: View {
   }
 
   private func page(size: CGSize) -> some View {
-    let compact = size.height < 700
+    let large = typeSize.isAccessibilitySize
+    let compact = size.height < 700 || large
+    let brand =
+      large
+      ? AnyLayout(HStackLayout(spacing: Spacing.regular))
+      : AnyLayout(VStackLayout(spacing: compact ? 14 : 21))
     let iconSize = min(
-      size.width * 0.44, size.height * (typeSize.isAccessibilitySize ? 0.14 : 0.225))
+      size.width * 0.44, size.height * (large ? 0.10 : 0.225))
     return VStack(spacing: 0) {
       HStack {
         GlassControl(title: Words.instructions, symbol: "questionmark") {
@@ -31,18 +36,23 @@ struct HomeView: View {
       }
       .padding(.top, Spacing.small)
       Spacer(minLength: Spacing.medium)
-      VStack(spacing: compact ? 14 : 21) {
+      brand {
         Emblem(side: iconSize)
         Text(Words.name)
-          .font(.system(size: compact ? 58 : 72, weight: .heavy, design: .rounded))
+          .font(
+            large
+              ? .largeTitle.weight(.heavy)
+              : .system(size: compact ? 58 : 72, weight: .heavy, design: .rounded)
+          )
+          .compactLine()
           .tracking(-3)
           .foregroundStyle(Palette.ink)
           .accessibilityAddTraits(.isHeader)
       }
-      Spacer(minLength: compact ? 26 : 40)
+      Spacer(minLength: large ? 12 : (compact ? 26 : 40))
       RecordLine(profile: model.profile)
         .padding(.horizontal, Spacing.small)
-      Spacer(minLength: compact ? 26 : 40)
+      Spacer(minLength: large ? 12 : (compact ? 26 : 40))
       VStack(spacing: Spacing.regular) {
         Text(model.match == nil ? Words.nextTable : Words.thisTable)
           .font(.subheadline.weight(.medium))

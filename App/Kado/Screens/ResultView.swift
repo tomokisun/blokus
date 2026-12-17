@@ -17,7 +17,7 @@ struct ResultView: View {
     GeometryReader { geometry in
       let compact = geometry.size.height < 700
       VStack {
-        Spacer(minLength: typeSize.isAccessibilitySize ? 0 : geometry.size.height * 0.22)
+        Spacer(minLength: geometry.size.height * (typeSize.isAccessibilitySize ? 0.075 : 0.22))
         ViewThatFits(in: .vertical) {
           summary(compact: compact)
           ScrollView { summary(compact: compact) }
@@ -37,7 +37,7 @@ struct ResultView: View {
   }
 
   private func summary(compact: Bool) -> some View {
-    VStack(spacing: compact ? 12 : 18) {
+    VStack(spacing: typeSize.isAccessibilitySize ? 7 : (compact ? 12 : 18)) {
       let layout =
         typeSize.isAccessibilitySize
         ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
@@ -95,37 +95,52 @@ private struct ScoreRow: View {
   let player: Player
   let compact: Bool
 
+  @Environment(\.dynamicTypeSize) private var typeSize
+
   var body: some View {
     let state = match.position[player]
     let resigned = player == .blue && match.finish?.resigned == true
-    HStack(spacing: Spacing.small) {
-      Text(Words.rank(match.rank(of: player))).font(.caption.bold())
-        .foregroundStyle(Palette.muted).frame(width: 36)
-      SeatName(player: player, table: match.table)
-      Spacer(minLength: 0)
-      if resigned {
-        Text(Words.resigned).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
-      } else {
-        if state.inventory.piecesLeft == 0 {
-          VStack(alignment: .trailing, spacing: 0) {
-            Text(Words.allBonus)
-            if state.inventory.lastPiece == .monomino { Text(Words.lastBonus) }
+    let bonus = state.inventory.piecesLeft == 0 && !resigned
+    let stacked = typeSize >= .xxLarge
+    VStack(alignment: .leading, spacing: 3) {
+      HStack(spacing: Spacing.small) {
+        Text(Words.rank(match.rank(of: player))).font(.caption.bold())
+          .foregroundStyle(Palette.muted).frame(width: stacked ? nil : 36)
+        SeatName(player: player, table: match.table)
+        Spacer(minLength: 0)
+        if resigned {
+          Text(Words.resigned).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
+        } else {
+          if bonus && !stacked {
+            bonuses(state.inventory, alignment: .trailing)
           }
-          .font(.caption2.weight(.medium)).foregroundStyle(Palette.muted)
+          Text(state.score, format: .number.sign(strategy: .always()))
+            .font(.headline.monospacedDigit().bold())
+            .frame(minWidth: 38, alignment: .trailing)
+            .accessibilityLabel(Words.points(state.score))
         }
-        Text(state.score, format: .number.sign(strategy: .always()))
-          .font(.headline.monospacedDigit().bold())
-          .frame(minWidth: 38, alignment: .trailing)
-          .accessibilityLabel(Words.points(state.score))
+      }
+      .compactLine()
+      if bonus && stacked {
+        bonuses(state.inventory, alignment: .leading)
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
-    .compactLine()
     .padding(.horizontal, 10)
+    .padding(.vertical, stacked ? 4 : 0)
     .frame(minHeight: compact ? 36 : 42)
     .background(
       Player.blue.pigment.opacity(player == .blue ? 0.10 : 0),
       in: RoundedRectangle(cornerRadius: 12)
     )
     .accessibilityElement(children: .combine)
+  }
+
+  private func bonuses(_ inventory: Inventory, alignment: HorizontalAlignment) -> some View {
+    VStack(alignment: alignment, spacing: 0) {
+      Text(Words.allBonus)
+      if inventory.lastPiece == .monomino { Text(Words.lastBonus) }
+    }
+    .font(.caption2.weight(.medium)).foregroundStyle(Palette.muted)
   }
 }
