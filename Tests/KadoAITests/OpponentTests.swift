@@ -29,24 +29,40 @@ struct OpponentTests {
     await #expect(throws: CancellationError.self) { try await request.value }
   }
 
+  @Test func aNoviceOpensWithVariedLargerPieces() async throws {
+    let opponent = Opponent(level: .weakest)
+    var pieces = Set<Piece>()
+    for seed in 0..<128 {
+      let move = try #require(try await opponent.chooseMove(in: Position(), seed: UInt64(seed)))
+      pieces.insert(move.piece)
+    }
+    #expect(pieces.count > 5)
+    #expect(pieces.allSatisfy { $0.size >= 3 })
+  }
+
   @Test func theStrongestLevelWinsMostGamesAgainstThreeNovicesFromEverySeat() async throws {
-    var wins = 0
-    for game in 0..<8 {
-      let expert = Player.allCases[game % 4]
-      var position = Position()
-      var seed = UInt64(game * 1000 + 97)
-      while let player = position.turn {
-        let level: Level = player == expert ? .strongest : .weakest
-        let move = try #require(
-          try await Opponent(level: level).chooseMove(in: position, seed: seed))
-        try position.play(move)
-        seed += 1
+    let wins = try await withThrowingTaskGroup(of: Bool.self) { group in
+      for game in 0..<8 {
+        group.addTask { try await Self.expertWins(game: game) }
       }
-      let scores = try #require(position.finalScores)
-      if Player.allCases.allSatisfy({ $0 == expert || scores[$0] < scores[expert] }) {
-        wins += 1
-      }
+      var wins = 0
+      for try await won in group where won { wins += 1 }
+      return wins
     }
     #expect(wins >= 7)
+  }
+
+  private static func expertWins(game: Int) async throws -> Bool {
+    let expert = Player.allCases[game % 4]
+    var position = Position()
+    var seed = UInt64(game * 1000 + 97)
+    while let player = position.turn {
+      let level: Level = player == expert ? .strongest : .weakest
+      let move = try #require(try await Opponent(level: level).chooseMove(in: position, seed: seed))
+      try position.play(move)
+      seed += 1
+    }
+    let scores = try #require(position.finalScores)
+    return Player.allCases.allSatisfy { $0 == expert || scores[$0] < scores[expert] }
   }
 }
