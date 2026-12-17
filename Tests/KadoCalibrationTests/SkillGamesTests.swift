@@ -5,6 +5,21 @@ import Testing
 @testable import KadoCalibration
 
 struct SkillGamesTests {
+  @Test func timingEveryDecisionKeepsTheSeededScoresEvenIfAnAnalysisExpires() async throws {
+    let match = Match(
+      levels: Seats(blue: .weakest, yellow: .weakest, red: .weakest, green: .weakest),
+      seed: 622)
+    let offline = try await match.skillGame()
+    let timed = try await match.skillGame(analysis: .interactive)
+    let scoresOnly = try await match.skillGame(analysis: .disabled)
+    #expect(offline.scores == timed.scores)
+    #expect(offline.scores == scoresOnly.scores)
+    #expect(offline.analyses.count == timed.milliseconds.count)
+    #expect(timed.analyses.allSatisfy(offline.analyses.contains))
+    #expect(scoresOnly.analyses.isEmpty)
+    #expect(scoresOnly.milliseconds.isEmpty)
+  }
+
   @Test func everyRoundCoversTheEntireLadderAndRotatesEachQuartetThroughBlue() {
     let games = SkillGames.schedule(rounds: 1, seed: 7)
     #expect(Set(games.map(\.levels.blue)) == Set(Level.allCases))

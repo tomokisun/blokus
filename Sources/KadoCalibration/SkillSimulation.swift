@@ -58,7 +58,7 @@ struct SkillSimulation: Sendable {
   private func play(_ table: ComputerTable, seed: UInt64, analyze: Bool) async throws -> SkillGame {
     let levels = Fixture(proxy: proxy.level, table: table).levels
     return try await Match(levels: levels, seed: seed).skillGame(
-      style: proxy.style, analyze: analyze)
+      style: proxy.style, analysis: analyze ? .offline : .disabled)
   }
 
   static func validate(repetitions: Int, seed: UInt64) async throws {

@@ -71,7 +71,7 @@ struct ProxyRating: Sendable {
     let results = try await SkillWorkers.map(Array(matches.indices)) { index in
       let match = matches[index]
       let seat = Player.allCases[(index / size) % Player.allCases.count]
-      let game = try await match.skillGame(style: style, seat: seat, analyze: false)
+      let game = try await match.skillGame(style: style, seat: seat, analysis: .disabled)
       return Result(levels: match.levels, scores: game.scores, seat: seat)
     }
     let groups = Dictionary(grouping: results, by: \.level)

@@ -77,7 +77,7 @@ enum Command {
     case .fitSkill:
       try await SkillCalibration.run(rounds: count, seed: seed)
     case .benchmarkSkill:
-      _ = try await SkillGames.collect(rounds: count, seed: seed, workers: 1)
+      _ = try await SkillGames.collect(rounds: count, seed: seed, benchmark: true)
     case .benchmark:
       try await Benchmark.run(games: count, seed: seed)
     case .rate, .calibrate:

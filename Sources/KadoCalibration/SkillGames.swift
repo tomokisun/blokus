@@ -4,13 +4,34 @@ import KadoMatchmaking
 import KadoRules
 
 struct SkillGame: Sendable {
+  enum Analysis: Sendable {
+    case disabled, offline, interactive
+
+    func evaluate(_ move: Move, in position: Position) async throws -> MoveAnalysis? {
+      switch self {
+      case .disabled:
+        return nil
+      case .offline:
+        return try await MoveAnalysis.analyze(move, in: position, until: nil)
+      case .interactive:
+        do {
+          return try await MoveAnalysis.analyze(move, in: position)
+        } catch MoveAnalysis.AnalysisError.deadlineExceeded {
+          return nil
+        }
+      }
+    }
+  }
+
   let scores: Scores
   let analyses: [MoveAnalysis]
   let milliseconds: [Double]
 }
 
 extension Match {
-  func skillGame(style: ProxyStyle = .ladder, seat: Player = .blue, analyze: Bool = true)
+  func skillGame(
+    style: ProxyStyle = .ladder, seat: Player = .blue, analysis: SkillGame.Analysis = .offline
+  )
     async throws -> SkillGame
   {
     var random = RandomStream(seed: seed)
@@ -21,9 +42,11 @@ extension Match {
       let policy: ProxyStyle = player == seat ? style : .ladder
       let move = try await policy.move(
         in: position, seat: player, level: levels[player], gameSeed: seed, seed: random.next())
-      if analyze, player == .blue {
+      if analysis != .disabled, player == .blue {
         let start = ContinuousClock.now
-        analyses.append(try await MoveAnalysis.analyze(move, in: position, until: nil))
+        if let decision = try await analysis.evaluate(move, in: position) {
+          analyses.append(decision)
+        }
         times.append(start.duration(to: .now).milliseconds)
       }
       try position.play(move)
@@ -60,15 +83,20 @@ enum SkillGames {
     return matches
   }
 
-  static func collect(rounds: Int, seed: UInt64, workers: Int = SkillWorkers.limit)
+  static func collect(rounds: Int, seed: UInt64, benchmark: Bool = false)
     async throws -> [(level: Level, game: SkillGame)]
   {
     let matches = schedule(rounds: rounds, seed: seed)
+    let workers = benchmark ? 1 : SkillWorkers.limit
     let games = try await SkillWorkers.map(matches, workers: workers) {
-      try await $0.skillGame()
+      try await $0.skillGame(analysis: benchmark ? .interactive : .offline)
     }
     let times = games.flatMap(\.milliseconds).sorted()
     print("games", games.count, "workers", workers)
+    if benchmark {
+      let completed = games.reduce(0) { $0 + $1.analyses.count }
+      print("completed", completed, "deadline misses", times.count - completed)
+    }
     print(
       "analysis decisions", times.count, "p50/p95/p99/max ms",
       [
