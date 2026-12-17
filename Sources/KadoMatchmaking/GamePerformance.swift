@@ -6,9 +6,11 @@ public struct GamePerformance: Equatable, Sendable {
   public let decisionCount: Int
 
   public init?(analyses: [MoveAnalysis]) {
-    guard let game = GameQuality(analyses) else { return nil }
+    guard let game = GameQuality(analyses.filter { $0.analyserID == Self.analyserID }) else {
+      return nil
+    }
     decisionCount = game.decisionCount
-    rating = PerformanceCurve.calibrated.rating(for: game)
-    uncertainty = (PerformanceCurve.singleDecisionVariance / Double(decisionCount)).squareRoot()
+    rating = PerformanceModel.calibrated.rating(for: game)
+    uncertainty = (PerformanceModel.singleDecisionVariance / Double(decisionCount)).squareRoot()
   }
 }

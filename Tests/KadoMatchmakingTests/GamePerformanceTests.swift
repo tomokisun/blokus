@@ -35,11 +35,26 @@ struct GamePerformanceTests {
     }
     #expect(zip(ratings, ratings.dropFirst()).allSatisfy(<=))
     #expect(try #require(ratings.first) < #require(ratings.last))
-    let curve = PerformanceCurve.calibrated
-    #expect(curve.weights.indices.allSatisfy { curve.weights[$0] >= 0 })
-    for knot in curve.knots {
-      #expect(abs(curve.rating(at: knot.quality) - knot.elo) < 1e-7)
+    let model = PerformanceModel.calibrated
+    for curve in [model.development, model.territory] {
+      #expect(curve.weights.indices.allSatisfy { curve.weights[$0] >= 0 })
+      for knot in curve.knots {
+        #expect(abs(curve.rating(at: knot.quality) - knot.elo) < 1e-7)
+      }
     }
+  }
+
+  @Test func resultsFromAnotherAnalyserNeverEnterTheCompiledScale() async throws {
+    let position = Position()
+    let move = try #require(position.legalMoves().first)
+    let analyser = MoveAnalyser(identifier: "unfitted") { decision in
+      MoveEvaluation(values: decision.legalMoves.indices.map(Double.init))
+    }
+    let other = try await analyser.analyze(move, in: position, until: nil)
+    let matching = try decision(0)
+    #expect(GamePerformance(analyses: [other]) == nil)
+    #expect(GamePerformance(analyses: [matching]) != nil)
+    #expect(GamePerformance(analyses: [other, matching]) == GamePerformance(analyses: [matching]))
   }
 
   @Test func forcedChoicesAndOtherSeatsProvideNoSkillEvidence() throws {

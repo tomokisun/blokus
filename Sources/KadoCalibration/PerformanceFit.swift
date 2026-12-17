@@ -8,12 +8,11 @@ struct PerformanceSample: Sendable {
   let fold: Int
 
   var elo: Double { Double(level.elo) }
+  var usesTerritory: Bool { level > SelfPlay.anchors.last! }
 }
 
 struct PerformanceFit {
-  private typealias Features = GameQuality.Features
-
-  let curve: PerformanceCurve
+  let model: PerformanceModel
   let singleDecisionVariance: Double
   let validationErrors: [Double]
 
@@ -22,7 +21,7 @@ struct PerformanceFit {
     guard folds.count > 1 else { throw CalibrationError.insufficientResults }
     var errors = [Double](repeating: 0, count: samples.count)
     for fold in folds {
-      let model = try fitCurve(samples.filter { $0.fold != fold })
+      let model = try fitModel(samples.filter { $0.fold != fold })
       for (index, sample) in samples.enumerated() where sample.fold == fold {
         errors[index] = model.rating(for: sample.game) - sample.elo
       }
@@ -33,17 +32,36 @@ struct PerformanceFit {
       } / Double(samples.count)
     guard variance.isFinite, variance > 0 else { throw CalibrationError.insufficientResults }
     return Self(
-      curve: try fitCurve(samples), singleDecisionVariance: variance, validationErrors: errors)
+      model: try fitModel(samples), singleDecisionVariance: variance, validationErrors: errors)
   }
 
-  private static func fitCurve(_ samples: [PerformanceSample]) throws -> PerformanceCurve {
+  private static func fitModel(_ samples: [PerformanceSample]) throws -> PerformanceModel {
+    guard Set(samples.map(\.level)).count == Level.allCases.count else {
+      throw CalibrationError.insufficientResults
+    }
+    let older = samples.filter { !$0.usesTerritory }
+    let newer = samples.filter(\.usesTerritory)
+    guard let lower = older.map(\.elo).max(), let higher = newer.map(\.elo).min() else {
+      throw CalibrationError.insufficientResults
+    }
+    let midpoint = (lower + higher) / 2
+    return try PerformanceModel(
+      development: curve(older, features: \.development, ceiling: midpoint),
+      territory: curve(newer, features: \.territory, floor: midpoint),
+      style: NonnegativeRegression.classifier(samples))
+  }
+
+  private static func curve(
+    _ samples: [PerformanceSample], features: KeyPath<GameQuality, GameQuality.Features>,
+    floor: Double? = nil, ceiling: Double? = nil
+  ) throws -> PerformanceCurve {
     let groups = Dictionary(grouping: samples, by: \.level)
-    guard groups.count == Level.allCases.count else { throw CalibrationError.insufficientResults }
-    let weights = try regression(samples)
+    let inputs = samples.map { $0.game[keyPath: features] }
+    let weights = try NonnegativeRegression.weights(inputs, target: samples.map(\.elo))
     var pools = [Pool]()
-    for level in Level.allCases {
+    for level in groups.keys.sorted() {
       let observations = groups[level]!
-      let total = observations.reduce(0.0) { $0 + ($1.game.features * weights).sum() }
+      let total = observations.reduce(0.0) { $0 + ($1.game[keyPath: features] * weights).sum() }
       var pool = Pool(
         quality: total, elo: Double(level.elo * observations.count), games: observations.count)
       while let last = pools.last, last.mean >= pool.mean {
@@ -55,10 +73,16 @@ struct PerformanceFit {
     var knots = pools.map(\.knot)
     let best = knots[knots.count - 1]
     let previous = knots[knots.count - 2]
-    let halfStep = (best.elo - previous.elo) / 2
+    let maximum = ceiling ?? best.elo + (best.elo - previous.elo) / 2
     let lowerAnchor = knots[max(0, knots.count - 4)]
     let slope = (best.elo - lowerAnchor.elo) / (best.quality - lowerAnchor.quality)
-    knots.append(.init(best.quality + halfStep / slope, best.elo + halfStep))
+    knots.append(.init(best.quality + (maximum - best.elo) / slope, maximum))
+    if let floor {
+      let first = knots[0]
+      let upper = knots[min(3, pools.count - 1)]
+      let slope = (upper.elo - first.elo) / (upper.quality - first.quality)
+      knots.insert(.init(first.quality - (first.elo - floor) / slope, floor), at: 0)
+    }
     return PerformanceCurve(weights: weights, knots: knots)
   }
 
@@ -74,32 +98,5 @@ struct PerformanceFit {
       elo += other.elo
       games += other.games
     }
-  }
-
-  private static func regression(_ samples: [PerformanceSample]) throws -> Features {
-    let n = Double(samples.count)
-    let center = samples.reduce(Features.zero) { $0 + $1.game.features } / n
-    let mean = samples.reduce(0.0) { $0 + $1.elo } / n
-    var covariance = Array(repeating: Features.zero, count: Features.scalarCount)
-    var target = Features.zero
-    for sample in samples {
-      let x = sample.game.features - center
-      target += x * (sample.elo - mean)
-      for i in x.indices { covariance[i] += x * x[i] }
-    }
-    var coefficients = Features.zero
-    let ridge = n * 0.0001
-    for _ in 0..<500 {
-      let previous = coefficients
-      for i in coefficients.indices {
-        coefficients[i] = 0
-        let residual = target[i] - (covariance[i] * coefficients).sum()
-        coefficients[i] = max(0, residual / (covariance[i][i] + ridge))
-      }
-      let change = coefficients - previous
-      if (change * change).sum() < 1e-12 { break }
-    }
-    guard coefficients.sum() > 0 else { throw CalibrationError.insufficientResults }
-    return coefficients / coefficients.sum()
   }
 }

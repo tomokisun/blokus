@@ -9,17 +9,27 @@ struct PerformanceFitTests {
   @Test func theFitPoolsReversalsAndMeasuresErrorsOutsideEachTrainingFold() throws {
     let samples = try trainingGames()
     let result = try PerformanceFit.fit(samples)
-    let knots = result.curve.knots
-    let ladder = knots.filter { $0.elo <= Double(Level.strongest.elo) }
-    #expect(ladder.count < Level.allCases.count)
-    let upper = try #require(knots.last)
+    let base = result.model.development
+    let extensionCurve = result.model.territory
+    #expect(base.knots.count - 1 < SelfPlay.anchors.count)
+    #expect(base.knots.last?.elo == extensionCurve.knots.first?.elo)
+    let upper = try #require(extensionCurve.knots.last)
     #expect(upper.elo > Double(Level.strongest.elo))
-    #expect(zip(knots, knots.dropFirst()).allSatisfy { $0.quality < $1.quality && $0.elo < $1.elo })
-    #expect(result.curve.weights.indices.allSatisfy { result.curve.weights[$0] >= 0 })
+    for curve in [base, extensionCurve] {
+      let knots = curve.knots
+      #expect(
+        zip(knots, knots.dropFirst()).allSatisfy { $0.quality < $1.quality && $0.elo < $1.elo })
+      #expect(curve.weights.indices.allSatisfy { curve.weights[$0] >= 0 })
+    }
+    let style = result.model.style
+    #expect(style.weights.indices.allSatisfy { style.weights[$0] >= 0 })
     #expect(result.validationErrors.count == samples.count)
     #expect(result.singleDecisionVariance > 0)
     let firstSource = SkillCalibration.source(result)
     #expect(try SkillCalibration.source(PerformanceFit.fit(samples)) == firstSource)
+    let otherSource = SkillCalibration.source(result, analyser: .territory)
+    #expect(otherSource.contains(MoveAnalyser.territory.identifier))
+    #expect(otherSource != firstSource)
   }
 
   @Test func trainingWithoutIndependentValidationOrLadderCoverageIsRejected() throws {

@@ -1,10 +1,11 @@
 import Foundation
+import KadoAI
 import KadoMatchmaking
 
 enum SkillCalibration {
-  static func run(rounds: Int, seed: UInt64) async throws {
+  static func run(rounds: Int, seed: UInt64, analyser: MoveAnalyser = .reference) async throws {
     guard rounds >= 2 else { throw CalibrationError.insufficientResults }
-    let games = try await SkillGames.collect(rounds: rounds, seed: seed)
+    let games = try await SkillGames.collect(rounds: rounds, seed: seed, analyser: analyser)
     let roundSize = games.count / rounds
     let samples = games.enumerated().compactMap { index, result -> PerformanceSample? in
       guard let game = GameQuality(result.game.analyses) else { return nil }
@@ -26,25 +27,42 @@ enum SkillCalibration {
     }
     let path = URL.currentDirectory()
       .appending(path: "Sources/KadoMatchmaking/CalibratedPerformance.swift")
-    try source(fit).write(to: path, atomically: true, encoding: .utf8)
+    try source(fit, analyser: analyser).write(to: path, atomically: true, encoding: .utf8)
     print("wrote", path.lastPathComponent)
   }
 
-  static func source(_ fit: PerformanceFit) -> String {
+  static func source(_ fit: PerformanceFit, analyser: MoveAnalyser = .reference) -> String {
     func number(_ value: Double) -> String { String(format: "%.10f", value) }
-    let weights = fit.curve.weights.indices.map { number(fit.curve.weights[$0]) }
-    let knots = fit.curve.knots.map {
-      "      .init(\(number($0.quality)), \(number($0.elo))),"
+    func vector(_ weights: GameQuality.Features) -> String {
+      let values = weights.indices.map { number(weights[$0]) }
+      return """
+        GameQuality.Features(
+                \(values.prefix(4).joined(separator: ", ")),
+                \(values.dropFirst(4).joined(separator: ", ")))
+        """
+    }
+    func curve(_ model: PerformanceCurve) -> String {
+      let knots = model.knots.map { "        .init(\(number($0.quality)), \(number($0.elo)))," }
+      return """
+        PerformanceCurve(
+              weights: \(vector(model.weights)),
+              knots: [
+        \(knots.joined(separator: "\n"))
+              ])
+        """
     }
     return """
-      extension PerformanceCurve {
-        static let calibrated = PerformanceCurve(
-          weights: GameQuality.Features(
-            \(weights.prefix(4).joined(separator: ", ")),
-            \(weights.dropFirst(4).joined(separator: ", "))),
-          knots: [
-      \(knots.joined(separator: "\n"))
-          ])
+      extension GamePerformance {
+        public static let analyserID = \(String(reflecting: analyser.identifier))
+      }
+
+      extension PerformanceModel {
+        static let calibrated = PerformanceModel(
+          development: \(curve(fit.model.development)),
+          territory: \(curve(fit.model.territory)),
+          style: StyleClassifier(
+            weights: \(vector(fit.model.style.weights)),
+            intercept: \(number(fit.model.style.intercept))))
         static let singleDecisionVariance = \(number(fit.singleDecisionVariance))
       }
 
