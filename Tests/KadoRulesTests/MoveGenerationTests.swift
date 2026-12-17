@@ -2,7 +2,22 @@ import KadoRules
 import Testing
 
 struct MoveGenerationTests {
-  @Test func anchorGenerationMatchesExhaustiveCoordinateSearchWithoutDuplicates() throws {
+  @Test func aSinglePieceConnectingTwoOpenCornersAppearsExactlyOnce() throws {
+    var position = Position()
+    try position.play(move(.v3, 18, 0))
+    for player in [Player.yellow, .red, .green] {
+      try position.play(Move(orientation: Piece.monomino.initialOrientation, origin: player.start))
+    }
+    let bridge = move(.t4, 17, 1)
+    #expect(Set(bridge.cells).intersection(position[.blue].openCorners).count == 2)
+    #expect(position.legalMoves().count { $0 == bridge } == 1)
+    try position.play(bridge)
+    #expect(position[.blue].cells.count == 7)
+    #expect(position[.blue].inventory.squaresLeft == 82)
+  }
+
+  @Test(arguments: [0, 37, 479, 1023])
+  func anchorGenerationMatchesExhaustiveCoordinateSearchWithoutDuplicates(_ seed: Int) throws {
     var position = Position()
     var ply = 0
     while let player = position.turn {
@@ -16,7 +31,7 @@ struct MoveGenerationTests {
         #expect(expected.subtracting(generated).isEmpty)
       }
       try #require(legal.isEmpty == false)
-      try position.play(legal[(ply * 163 + 37) % legal.count])
+      try position.play(legal[(ply * 163 + seed) % legal.count])
       ply += 1
     }
     for player in Player.allCases {

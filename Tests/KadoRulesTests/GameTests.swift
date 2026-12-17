@@ -40,6 +40,19 @@ struct GameTests {
     #expect(game == ended)
   }
 
+  @Test func aSavedOpeningHasStableGeometryAndResumesWithYellow() throws {
+    let json = """
+      {"setup":"fourCorners","moves":[
+        {"orientation":{"piece":1,"index":1},"origin":{"row":18,"column":0}}
+      ]}
+      """
+    let record = try JSONDecoder().decode(GameRecord.self, from: Data(json.utf8))
+    let position = try record.replay()
+    #expect(position.turn == .yellow)
+    #expect(position[.blue].inventory.lastPiece == .domino)
+    #expect(Array(position.occupied) == [Cell(row: 18, column: 0), Cell(row: 19, column: 0)])
+  }
+
   @Test func illegalMovesInASaveAreRejectedAtTheFirstInvalidTurn() {
     let record = GameRecord(moves: [move(.domino, 19, 0), move(.o4, 2, 3)])
     #expect(throws: RuleViolation.mustCoverStart) { try Game(record: record) }
