@@ -16,7 +16,7 @@
   }
 
   enum Scenario: String {
-    case opening, midgame
+    case opening, midgame, resume, precise
     case preview = "dragging-preview"
     case win = "result-win"
     case progress = "home-progress"
@@ -32,7 +32,7 @@
         }
         data.profile.finish(scores, against: data.profile.nextTable)
       }
-      if self == .midgame || self == .preview || self == .win {
+      if [.midgame, .preview, .precise, .resume, .win].contains(self) {
         guard let showcase = games.last else { throw CocoaError(.fileReadCorruptFile) }
         var match = Match(table: data.profile.nextTable, seed: showcase.seed)
         let moves = showcase.record.moves
@@ -60,13 +60,15 @@
         skipLessons: arguments.contains("-skip-coach"))
       if arguments.contains("-fast") { model.preferences.speed = .fast }
       switch scenario {
-      case .opening, .midgame, .preview: model.play()
+      case .opening, .midgame, .preview, .precise: model.play()
       case .settings: model.panel = .settings
       case .instructions: model.panel = .instructions
       case .privacy: model.panel = .privacy
       default: break
       }
-      if scenario == .preview, let sample = try? RecordedGame.library().last {
+      if scenario == .preview || scenario == .precise, let sample = try? RecordedGame.library().last
+      {
+        model.previewLifted = scenario == .preview
         model.previewMove = sample.record.moves.dropFirst(32).first
       }
       return model

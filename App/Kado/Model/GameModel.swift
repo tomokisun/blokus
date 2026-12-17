@@ -27,6 +27,7 @@ final class GameModel {
   var panel: Panel?
   #if DEBUG
     var previewMove: Move?
+    var previewLifted = false
   #endif
   var preferences: Preferences {
     didSet { persist() }

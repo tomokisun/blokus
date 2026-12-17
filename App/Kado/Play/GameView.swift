@@ -89,6 +89,11 @@ struct GameView: View {
   private func preparePreview(_ layout: PlayLayout) {
     #if DEBUG
       guard let move = model.previewMove, match.position.isLegal(move) else { return }
+      defer { model.previewMove = nil }
+      guard model.previewLifted else {
+        draft.show(move, in: match.position)
+        return
+      }
       let unit = draft.viewport.unit(layout.side)
       let finger = CGPoint(
         x: layout.board.minX + (CGFloat(move.origin.column + move.orientation.width / 2) + 0.5)
@@ -98,7 +103,6 @@ struct GameView: View {
       draft.drag(
         facing: move.orientation, source: .zero, finger: finger, board: layout.board,
         position: match.position)
-      model.previewMove = nil
     #endif
   }
 }
