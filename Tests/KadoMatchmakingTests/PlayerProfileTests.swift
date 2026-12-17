@@ -1,0 +1,110 @@
+import Foundation
+import KadoAI
+import KadoRules
+import Testing
+
+@testable import KadoMatchmaking
+
+struct PlayerProfileTests {
+  private let win = Scores(blue: 15, yellow: -4, red: -5, green: -8)
+  private let loss = Scores(blue: -12, yellow: -4, red: -5, green: -8)
+
+  @Test func theFirstGameStartsAtLevelFourEloAndUsesTheWelcomeTableOnce() throws {
+    var profile = PlayerProfile()
+    let level = try #require(Level(rawValue: 4))
+    #expect(profile.rating == Double(level.elo))
+    #expect(profile.gamesPlayed == 0)
+    #expect(profile.tableMode == .welcome)
+    checkTable(profile, mode: .welcome)
+    let result = profile.finish(win, against: profile.nextTable)
+    #expect(result.placement == .first)
+    #expect(result.delta > 0)
+    #expect(profile.tableMode == .normal)
+    #expect(profile.placements.first == 1)
+    checkTable(profile, mode: .normal)
+  }
+
+  @Test func threePairwiseResidualsAreAveragedAndKHalvesOnlyAfterFiveGames() throws {
+    let same = try #require(Level(rawValue: 4))
+    let table = ComputerTable(yellow: same, red: same, green: same)
+    var profile = PlayerProfile()
+    let split = Scores(blue: -7, yellow: -3, red: -7, green: -11)
+    for _ in 0..<4 {
+      let result = profile.finish(split, against: table)
+      #expect(result.placement == .second)
+      #expect(result.delta == 0)
+    }
+    let fifth = profile.finish(win, against: table)
+    #expect(fifth.delta == 32)
+    let expected = 1 / (1 + pow(10.0, -32.0 / 400))
+    let sixth = profile.finish(loss, against: table)
+    #expect(abs(sixth.delta + 32 * expected) < 1e-10)
+    #expect(profile.gamesPlayed == 6)
+    #expect(profile.placements.second == 4)
+    #expect(profile.placements.first == 1)
+    #expect(profile.placements.fourth == 1)
+  }
+
+  @Test func aTieAgainstOneSeatAwardsHalfAndAllExpectationsUseThePregameRating() {
+    var profile = PlayerProfile()
+    let before = profile.rating
+    let table = ComputerTable(yellow: .strongest, red: .weakest, green: .weakest)
+    let expected = [table.yellow, table.red, table.green].map {
+      1 / (1 + pow(10.0, (Double($0.elo) - before) / 400))
+    }
+    let change = profile.finish(Scores(blue: -5, yellow: -5, red: -8, green: -6), against: table)
+    #expect(abs(change.delta - 64 * (2.5 - expected.reduce(0, +)) / 3) < 1e-10)
+    #expect(change.placement == .first)
+    #expect(change.previous == before)
+    #expect(change.current == profile.rating)
+  }
+
+  @Test func twoConsecutiveFourthsEnableReliefAndAWinRestoresNormalPlay() throws {
+    var profile = PlayerProfile()
+    profile.finish(loss, against: profile.nextTable)
+    #expect(profile.consecutiveFourths == 1)
+    checkTable(profile, mode: .normal)
+    profile.finish(loss, against: profile.nextTable)
+    #expect(profile.consecutiveFourths == 2)
+    checkTable(profile, mode: .relief)
+    let saved = try JSONEncoder().encode(profile)
+    #expect(try JSONDecoder().decode(PlayerProfile.self, from: saved) == profile)
+    profile.resign(against: profile.nextTable)
+    #expect(profile.consecutiveFourths == 3)
+    checkTable(profile, mode: .relief)
+    profile.finish(win, against: profile.nextTable)
+    #expect(profile.consecutiveFourths == 0)
+    #expect(profile.gamesPlayed == 4)
+    checkTable(profile, mode: .normal)
+  }
+
+  @Test func resigningLosesToAllThreeAndATiedThirdBreaksTheFourthPlaceStreak() {
+    var resigned = PlayerProfile()
+    var played = resigned
+    let table = resigned.nextTable
+    let change = resigned.resign(against: table)
+    #expect(change == played.finish(loss, against: table))
+    #expect(resigned == played)
+    let third = Scores(blue: -11, yellow: -1, red: -11, green: -8)
+    resigned.finish(third, against: resigned.nextTable)
+    resigned.finish(loss, against: resigned.nextTable)
+    #expect(resigned.placements.third == 1)
+    #expect(resigned.consecutiveFourths == 1)
+    checkTable(resigned, mode: .normal)
+  }
+
+  private func checkTable(_ profile: PlayerProfile, mode: TableMode) {
+    #expect(profile.tableMode == mode)
+    let table = profile.nextTable
+    for (actual, offset) in [
+      (table.rival, mode.offsets.rival), (table.yellow, mode.offsets.yellow),
+      (table.green, mode.offsets.green),
+    ] {
+      let target = profile.rating + Double(offset)
+      let expected = Level.allCases.min {
+        abs(Double($0.elo) - target) < abs(Double($1.elo) - target)
+      }
+      #expect(actual == expected)
+    }
+  }
+}
