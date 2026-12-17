@@ -22,6 +22,8 @@
     case progress = "home-progress"
     case instructions, settings, privacy
 
+    var checkpoint: Int { self == .preview ? 28 : 32 }
+
     func state() throws -> Archive {
       var data = Archive()
       if self == .opening { return data }
@@ -36,7 +38,7 @@
         guard let showcase = games.last else { throw CocoaError(.fileReadCorruptFile) }
         var match = Match(table: data.profile.nextTable, seed: showcase.seed)
         let moves = showcase.record.moves
-        for move in moves.prefix(self == .win ? moves.count : 32) { try match.play(move) }
+        for move in moves.prefix(self == .win ? moves.count : checkpoint) { try match.play(move) }
         match.settle(profile: &data.profile)
         data.match = match
       }
@@ -69,7 +71,7 @@
       if scenario == .preview || scenario == .precise, let sample = try? RecordedGame.library().last
       {
         model.previewLifted = scenario == .preview
-        model.previewMove = sample.record.moves.dropFirst(32).first
+        model.previewMove = sample.record.moves.dropFirst(model.match?.history.count ?? 0).first
       }
       return model
     }
