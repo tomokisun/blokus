@@ -1,0 +1,156 @@
+import KadoRules
+import SwiftUI
+
+struct PlayBoard: View {
+  let match: Match
+  let draft: PlacementModel
+  let side: CGFloat
+  let enabled: Bool
+  let hints: Bool
+  let animatedFrom: Int
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  private var step: CGFloat { draft.viewport.unit(side) }
+  private var border: RoundedRectangle { RoundedRectangle(cornerRadius: side / 40) }
+
+  var body: some View {
+    ZStack(alignment: .topLeading) {
+      boardSurface
+        .frame(width: step * 20, height: step * 20)
+        .offset(x: draft.viewport.offset.x, y: draft.viewport.offset.y)
+      BoardTouches(
+        draft: draft, position: match.position, enabled: enabled, reduceMotion: reduceMotion
+      )
+      .frame(width: side, height: side)
+    }
+    .frame(width: side, height: side, alignment: .topLeading)
+    .clipShape(border)
+    .overlay {
+      border.strokeBorder(.black.opacity(0.10), lineWidth: 0.7)
+        .allowsHitTesting(false)
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityIdentifier("board")
+    .accessibilityLabel(Words.board)
+    .accessibilityValue(spokenPosition)
+    .accessibilityHint(draft.selected == nil ? Words.selectHint : Words.cycleHint)
+    .accessibilityAdjustableAction { direction in
+      guard enabled else { return }
+      draft.cycle(in: match.position, forward: direction == .increment)
+    }
+    .accessibilityAction(named: Text(Words.cycle)) {
+      if enabled { draft.cycle(in: match.position, forward: true) }
+    }
+    .accessibilityAction(named: Text(Words.zoomReset)) { draft.viewport = BoardViewport() }
+    .onChange(of: draft.preview) { _, preview in
+      if let preview, !draft.isDragging {
+        draft.viewport = draft.viewport.revealing(preview, side: side)
+      }
+    }
+  }
+
+  private var spokenPosition: String {
+    if let move = draft.preview {
+      let cells = move.cells.map { Words.rowColumn($0.row + 1, $0.column + 1) }
+      return
+        ([Words.label(move.piece), match.position.isLegal(move) ? Words.valid : Words.invalid]
+        + cells)
+        .joined(separator: ", ")
+    }
+    if let piece = draft.selected?.piece {
+      return match.position.playablePieces(for: .blue).contains(piece)
+        ? Words.label(piece) : Words.unavailable
+    }
+    return match.position.turn.map { match.table.name(for: $0) } ?? Words.results
+  }
+
+  private var boardSurface: some View {
+    ZStack(alignment: .topLeading) {
+      GridPaper()
+      ForEach(Player.allCases, id: \.self) { player in
+        if match.position[player].cells.isEmpty {
+          StartSquare(player: player, size: step)
+            .offset(x: CGFloat(player.start.column) * step, y: CGFloat(player.start.row) * step)
+        }
+      }
+      if enabled && hints && !match.position[.blue].cells.isEmpty {
+        ForEach(Array(match.position[.blue].openCorners), id: \.self) { corner in
+          Circle().fill(Player.blue.pigment.opacity(0.52))
+            .frame(width: step * 0.26, height: step * 0.26)
+            .offset(
+              x: (CGFloat(corner.column) + 0.37) * step, y: (CGFloat(corner.row) + 0.37) * step)
+        }
+      }
+      ForEach(match.history) { ply in
+        PlayedTile(ply: ply, unit: step, animate: ply.id >= animatedFrom)
+          .offset(x: CGFloat(ply.move.origin.column) * step, y: CGFloat(ply.move.origin.row) * step)
+      }
+      if enabled, let move = draft.preview {
+        PieceTile(
+          orientation: move.orientation, player: .blue, unit: step,
+          ghost: match.position.isLegal(move)
+        )
+        .offset(x: CGFloat(move.origin.column) * step, y: CGFloat(move.origin.row) * step)
+      }
+    }
+    .allowsHitTesting(false)
+  }
+}
+
+private struct GridPaper: View {
+  var body: some View {
+    Canvas { context, size in
+      let step = size.width / CGFloat(Cell.boardSize)
+      for index in 1..<Cell.boardSize {
+        let origin = step * CGFloat(index)
+        var lines = Path()
+        lines.move(to: CGPoint(x: origin, y: 0))
+        lines.addLine(to: CGPoint(x: origin, y: size.height))
+        lines.move(to: CGPoint(x: 0, y: origin))
+        lines.addLine(to: CGPoint(x: size.width, y: origin))
+        context.stroke(
+          lines, with: .color(Palette.grid), lineWidth: index.isMultiple(of: 5) ? 1 : 0.6)
+      }
+    }
+    .background(Palette.board.shadow(.inner(color: .black.opacity(0.08), radius: 3, y: 1.5)))
+  }
+}
+
+private struct StartSquare: View {
+  let player: Player
+  let size: CGFloat
+
+  var body: some View {
+    ZStack {
+      RoundedRectangle(cornerRadius: size * 0.2)
+        .fill(player.pigment.opacity(0.19))
+        .strokeBorder(player.pigment, lineWidth: size * 0.09)
+      ColorMark(player: player, size: size * 0.47)
+    }
+    .frame(width: size, height: size)
+  }
+}
+
+private struct PlayedTile: View {
+  let ply: Ply
+  let unit: CGFloat
+  let animate: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var settled = false
+  @State private var faded = false
+
+  var body: some View {
+    let entering = animate && !settled && !reduceMotion
+    PieceTile(
+      orientation: ply.move.orientation, player: ply.player, unit: unit, outlined: animate && !faded
+    )
+    .scaleEffect(entering ? 0.78 : 1)
+    .opacity(entering ? 0.2 : 1)
+    .task {
+      guard animate else { return }
+      withAnimation(reduceMotion ? nil : .settle) { settled = true }
+      do { try await Task.sleep(for: .milliseconds(1200)) } catch { return }
+      withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) { faded = true }
+    }
+  }
+}
