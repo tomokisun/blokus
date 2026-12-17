@@ -18,7 +18,9 @@ let package = Package(
       name: "KadoCalibration", dependencies: ["KadoRules", "KadoAI", "KadoMatchmaking"]),
     .testTarget(
       name: "KadoMatchmakingTests", dependencies: ["KadoMatchmaking", "KadoRules", "KadoAI"]),
-    .testTarget(name: "KadoCalibrationTests", dependencies: ["KadoCalibration", "KadoAI", "KadoRules"]),
+    .testTarget(
+      name: "KadoCalibrationTests",
+      dependencies: ["KadoCalibration", "KadoAI", "KadoRules", "KadoMatchmaking"]),
     .testTarget(name: "KadoAITests", dependencies: ["KadoAI", "KadoRules"]),
     .testTarget(name: "KadoRulesTests", dependencies: ["KadoRules"]),
   ],

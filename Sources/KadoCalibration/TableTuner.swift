@@ -1,0 +1,175 @@
+import Foundation
+import KadoAI
+import KadoMatchmaking
+import KadoRules
+
+struct Fixture: Hashable {
+  let proxy: Level
+  let table: ComputerTable
+
+  var levels: Seats<Level> {
+    Seats(blue: proxy, yellow: table.yellow, red: table.red, green: table.green)
+  }
+}
+
+struct Placements {
+  private(set) var games = 0
+  private var wins = 0
+  private var topTwo = 0
+  private var againstRival = 0.0
+
+  mutating func record(_ scores: Scores) {
+    games += 1
+    let place = scores.place(of: .blue)
+    if place == .first { wins += 1 }
+    if place == .first || place == .second { topTwo += 1 }
+    againstRival += scores.pairwisePoints(for: .blue, against: ComputerTable.rivalSeat)
+  }
+
+  mutating func combine(_ other: Self) {
+    games += other.games
+    wins += other.wins
+    topTwo += other.topTwo
+    againstRival += other.againstRival
+  }
+
+  var firstRate: Double { Double(wins) / Double(games) }
+  var topTwoRate: Double { Double(topTwo) / Double(games) }
+  var rivalRate: Double { againstRival / Double(games) }
+
+  var percentages: String {
+    String(
+      format: "first %.2f%% top-two %.2f%% vs rival %.2f%%", firstRate * 100,
+      topTwoRate * 100, rivalRate * 100)
+  }
+
+  func loss(for mode: TableMode) -> Double {
+    func square(_ x: Double) -> Double { x * x }
+    switch mode {
+    case .normal:
+      return 1.5 * square(firstRate - 0.30) + square(topTwoRate - 0.60)
+        + 0.75 * square(rivalRate - 0.40)
+    case .relief: return square(firstRate - 0.40)
+    case .welcome: return square(firstRate - 0.60)
+    }
+  }
+}
+
+struct TableTuner {
+  static let proxies = [4, 7, 10, 13, 16, 18].compactMap(Level.init(rawValue:))
+
+  let scale: LevelScale
+  let workers: Int
+
+  struct Candidate {
+    let offsets: TableOffsets
+    let fixtures: [Fixture]
+  }
+
+  func candidate(_ offsets: TableOffsets) -> Candidate {
+    let fixtures = Self.proxies.map { proxy in
+      Fixture(proxy: proxy, table: scale.table(at: Double(scale[proxy]), offsets: offsets))
+    }
+    return Candidate(offsets: offsets, fixtures: fixtures)
+  }
+
+  private func grid(_ mode: TableMode) -> [Candidate] {
+    let rivalRange: ClosedRange<Int>
+    let otherRange: ClosedRange<Int>
+    switch mode {
+    case .normal:
+      rivalRange = 40...120
+      otherRange = -200 ... -30
+    case .relief:
+      rivalRange = -40...50
+      otherRange = -260 ... -70
+    case .welcome:
+      rivalRange = -170 ... -40
+      otherRange = -320 ... -120
+    }
+    var results: [Candidate] = []
+    var seen = Set<[Fixture]>()
+    for rival in stride(from: rivalRange.lowerBound, through: rivalRange.upperBound, by: 10) {
+      let others = stride(from: otherRange.lowerBound, through: otherRange.upperBound, by: 10)
+      for yellow in others where yellow < rival {
+        for green in others where green < rival {
+          let item = candidate(TableOffsets(rival: rival, yellow: yellow, green: green))
+          if seen.insert(item.fixtures).inserted { results.append(item) }
+        }
+      }
+    }
+    return results
+  }
+
+  private func evaluate(_ candidates: [Candidate], games: Int, seed: UInt64) async throws
+    -> [Fixture: Placements]
+  {
+    var seen = Set<Fixture>()
+    let fixtures = candidates.flatMap(\.fixtures).filter { seen.insert($0).inserted }
+    var stream = RandomStream(seed: seed)
+    var matches: [Match] = []
+    matches.reserveCapacity(fixtures.count * games)
+    for fixture in fixtures {
+      for _ in 0..<games {
+        matches.append(Match(levels: fixture.levels, seed: stream.next()))
+      }
+    }
+    let scores = try await SelfPlay.play(matches, workers: workers)
+    var results = [Fixture: Placements]()
+    for (index, fixture) in fixtures.enumerated() {
+      var outcome = Placements()
+      for score in scores[(index * games)..<((index + 1) * games)] { outcome.record(score) }
+      results[fixture] = outcome
+    }
+    return results
+  }
+
+  private func shortlist(
+    _ candidates: [Candidate], mode: TableMode, counts: [Fixture: Placements], limit: Int
+  ) -> [Candidate] {
+    let evaluated = candidates.map { candidate -> (Candidate, Double) in
+      var aggregate = Placements()
+      var localLoss = 0.0
+      for fixture in candidate.fixtures {
+        let outcome = counts[fixture]!
+        aggregate.combine(outcome)
+        localLoss += outcome.loss(for: mode)
+      }
+      let average = localLoss / Double(candidate.fixtures.count)
+      let firstGame = mode == .welcome ? counts[candidate.fixtures[0]]!.loss(for: mode) : 0
+      return (candidate, aggregate.loss(for: mode) + 0.22 * average + 0.5 * firstGame)
+    }
+    return evaluated.sorted { $0.1 < $1.1 }.prefix(limit).map(\.0)
+  }
+
+  func tune(_ mode: TableMode, seed: UInt64) async throws -> TableOffsets {
+    var random = RandomStream(seed: seed)
+    let candidates = grid(mode)
+    let start = ContinuousClock.now
+    let coarse = try await evaluate(candidates, games: 48, seed: random.next())
+    let finalists = shortlist(candidates, mode: mode, counts: coarse, limit: 24)
+    let refined = try await evaluate(finalists, games: 384, seed: random.next())
+    let winner = shortlist(finalists, mode: mode, counts: refined, limit: 1)[0]
+    print(
+      mode.rawValue, "tuning games", coarse.count * 48 + refined.count * 384,
+      "elapsed", start.duration(to: .now), "offsets", winner.offsets)
+    return winner.offsets
+  }
+
+  @discardableResult
+  func validate(_ mode: TableMode, offsets: TableOffsets, games: Int, seed: UInt64) async throws
+    -> Placements
+  {
+    let selected = candidate(offsets)
+    let validation = try await evaluate([selected], games: games, seed: seed)
+    var aggregate = Placements()
+    for fixture in selected.fixtures {
+      let outcome = validation[fixture]!
+      aggregate.combine(outcome)
+      let seats = Player.allCases.map { fixture.levels[$0].rawValue }
+      print("  seats", seats, "games", outcome.games, outcome.percentages)
+    }
+    print(mode.rawValue, "held-out games", aggregate.games, aggregate.percentages)
+    return aggregate
+  }
+}

@@ -5,7 +5,7 @@ public enum TableMode: String, CaseIterable, Codable, Sendable {
   case normal, relief, welcome
 }
 
-public struct ComputerTable: Equatable, Codable, Sendable {
+public struct ComputerTable: Hashable, Codable, Sendable {
   public static let rivalSeat = Player.red
 
   public let yellow: Level
