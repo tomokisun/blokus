@@ -33,6 +33,7 @@ struct SkillReport {
   let runs: [SkillSimulation.Run]
 
   func printResults() {
+    guard let games = runs.first?.steps.count, games >= PlayerProfile.measuringGames else { return }
     for style in ProxyStyle.allCases {
       summarize(style.rawValue, runs.filter { $0.proxy.style == style })
     }
@@ -42,8 +43,12 @@ struct SkillReport {
       let ladder = sample.filter { $0.proxy.style == .ladder }
       let unmodified = ErrorSummary(ladder.map { $0.steps[2].error })
       let fifth = ErrorSummary(sample.map { $0.steps[4].error })
-      let final = ErrorSummary(sample.map { $0.steps.last!.error })
-      print("  ladder game 3", unmodified.row, "all game 5", fifth.row, "game 25", final.row)
+      if games > PlayerProfile.measuringGames {
+        let final = ErrorSummary(sample.map { $0.steps.last!.error })
+        print("  ladder game 3", unmodified.row, "all game 5", fifth.row, "game", games, final.row)
+      } else {
+        print("  ladder game 3", unmodified.row, "all game 5", fifth.row)
+      }
       let changes = [2, 4].map { index in
         let gaps = sample.map { $0.steps[index].rivalDifference }
         let exact = gaps.count { $0 == 0 }
@@ -55,7 +60,7 @@ struct SkillReport {
     }
     summarize("all", runs)
     print("game | combined median p80 within75 | results-only median p80 within75")
-    for index in 0..<SkillSimulation.games {
+    for index in 0..<games {
       let combined = ErrorSummary(runs.map { $0.steps[index].error })
       let baseline = ErrorSummary(runs.map { $0.steps[index].baselineError })
       print(String(format: "%4d", index + 1), "|", combined.row, "|", baseline.row)
@@ -63,7 +68,9 @@ struct SkillReport {
     let stable = runs.flatMap { $0.steps.dropFirst(PlayerProfile.measuringGames) }
     let changes = stable.map { abs($0.change) }
     let reversals = runs.map { Self.reversals($0.steps.dropFirst(2).map(\.error)) }
-    print("post-measuring mean/max absolute change", changes.mean, changes.max()!)
+    if let maximum = changes.max() {
+      print("post-measuring mean/max absolute change", changes.mean, maximum)
+    }
     print(
       "runs crossing both sides of +/-75 twice after game 3",
       reversals.count { $0 >= 2 }, "of", runs.count)
@@ -97,6 +104,7 @@ struct SkillReport {
       if let scores = step.normalScores { normal.record(scores) }
       if let scores = step.baselineNormalScores { comparison.record(scores) }
     }
+    guard normal.games > 0, comparison.games > 0 else { return }
     print(
       "  normal", normal.games, normal.percentages, "results-only", comparison.games,
       comparison.percentages)

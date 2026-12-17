@@ -6,7 +6,7 @@ import Testing
 @testable import KadoCalibration
 
 struct SkillSimulationTests {
-  @Test(arguments: ["fit-skill", "validate-skill", "benchmark-skill"])
+  @Test(arguments: ["fit-skill", "validate-skill", "validate-measuring", "benchmark-skill"])
   func skillCommandsAcceptExplicitSampleCountsAndSeeds(_ name: String) throws {
     let options = try RunOptions([name, "16", "20261219"])
     #expect(options.action.rawValue == name)
@@ -57,6 +57,21 @@ struct SkillSimulationTests {
   @Test func smallChangesAcrossTheTruthAreNotWideOscillations() {
     #expect(SkillReport.reversals([100, 42, -50, 25, -10, 95, 12]) == 0)
     #expect(SkillReport.reversals([100, 0, -76, 0, 90]) == 2)
+  }
+
+  @Test func stoppingAfterMeasuringPreservesBothProfilesAndTheirRivals() async throws {
+    let level = Level.weakest
+    let proxy = ProxyRating(level: level, style: .ladder, elo: Double(level.elo), standardError: 0)
+    let simulation = SkillSimulation(proxy: proxy, seed: 722)
+    let short = try await simulation.play(games: PlayerProfile.measuringGames)
+    let longer = try await simulation.play(games: PlayerProfile.measuringGames + 1)
+    #expect(short.steps.count == PlayerProfile.measuringGames)
+    #expect(short.steps.allSatisfy { $0.normalScores == nil && $0.baselineNormalScores == nil })
+    for (early, extended) in zip(short.steps, longer.steps) {
+      #expect(early.error == extended.error)
+      #expect(early.baselineError == extended.baselineError)
+      #expect(early.rivalDifference == extended.rivalDifference)
+    }
   }
 
   @Test func theFirstGameSharesTheWelcomeTableAndTheBaselineReceivesNoAnalyses() async throws {

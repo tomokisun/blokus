@@ -29,12 +29,13 @@ struct RunOptions {
     case benchmarkSkill = "benchmark-skill"
     case fitSkill = "fit-skill"
     case validateSkill = "validate-skill"
+    case validateMeasuring = "validate-measuring"
   }
 
   static let analysers = [MoveAnalyser.reference, .territory]
   static let usage = """
     Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|validate <count> <seed>]
-           KadoCalibration fit-skill|validate-skill|benchmark-skill <count> <seed> [analyser-id]
+           KadoCalibration fit-skill|validate-skill|validate-measuring|benchmark-skill <count> <seed> [analyser-id]
     Analysers: \(analysers.map(\.identifier).joined(separator: ", "))
     """
   let action: Action
@@ -54,7 +55,7 @@ struct RunOptions {
       let count = Int(arguments[1]), count > 0, let seed = UInt64(arguments[2])
     else { throw .invalidArguments }
     if arguments.count == 4 {
-      guard [.fitSkill, .validateSkill, .benchmarkSkill].contains(action),
+      guard [.fitSkill, .validateSkill, .validateMeasuring, .benchmarkSkill].contains(action),
         let selected = Self.analysers.first(where: { $0.identifier == arguments[3] })
       else { throw .invalidArguments }
       analyser = selected
@@ -89,8 +90,11 @@ enum Command {
     let seed = options.seed
     let count = options.count
     switch options.action {
-    case .validateSkill:
-      try await SkillSimulation.validate(repetitions: count, seed: seed, analyser: options.analyser)
+    case .validateSkill, .validateMeasuring:
+      let games =
+        options.action == .validateMeasuring ? PlayerProfile.measuringGames : SkillSimulation.games
+      try await SkillSimulation.validate(
+        repetitions: count, seed: seed, analyser: options.analyser, games: games)
     case .fitSkill:
       try await SkillCalibration.run(rounds: count, seed: seed, analyser: options.analyser)
     case .benchmarkSkill:

@@ -72,7 +72,9 @@ struct SkillSimulation: Sendable {
       style: proxy.style, analysis: analyze ? .offline : .disabled, analyser: analyser)
   }
 
-  static func validate(repetitions: Int, seed: UInt64, analyser: MoveAnalyser) async throws {
+  static func validate(
+    repetitions: Int, seed: UInt64, analyser: MoveAnalyser, games: Int = Self.games
+  ) async throws {
     guard analyser.identifier == GamePerformance.analyserID else {
       throw CalibrationError.unfittedAnalyser
     }
@@ -98,7 +100,7 @@ struct SkillSimulation: Sendable {
           print("completed", completed, "of", total, "paired runs")
         }
       },
-      operation: { try await $0.play() })
+      operation: { try await $0.play(games: games) })
     SkillReport(runs: runs).printResults()
   }
 }
