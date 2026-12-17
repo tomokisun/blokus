@@ -1,17 +1,17 @@
 extension LevelScale {
   static let calibrated = LevelScale(
     ratings: [
-      800, 854, 917, 970, 1041, 1099, 1156, 1218, 1282, 1337,
-      1403, 1468, 1520, 1578, 1633, 1688, 1749, 1820, 1908, 1995,
+      800, 852, 914, 980, 1043, 1096, 1152, 1213, 1275, 1331,
+      1396, 1460, 1517, 1575, 1628, 1683, 1744, 1815, 1904, 1991,
     ])!
 }
 
 extension TableMode {
   public var offsets: TableOffsets {
     switch self {
-    case .normal: TableOffsets(rival: 110, yellow: -100, green: -30)
-    case .relief: TableOffsets(rival: 50, yellow: -80, green: -260)
-    case .welcome: TableOffsets(rival: -150, yellow: -190, green: -190)
+    case .normal: TableOffsets(rival: 140, yellow: -20, green: -100)
+    case .relief: TableOffsets(rival: 50, yellow: -80, green: -240)
+    case .welcome: TableOffsets(rival: -100, yellow: -190, green: -200)
     }
   }
 }
