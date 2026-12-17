@@ -1,0 +1,85 @@
+import CoreGraphics
+import KadoRules
+import Testing
+
+@testable import Kado
+
+@MainActor
+struct PlacementTests {
+  @Test func tappingRotatingAndNudgingKeepTheGhostUntilExplicitConfirmation() throws {
+    let model = GameModel(store: .temporary)
+    let draft = PlacementModel()
+    let position = Position()
+    model.play()
+    draft.select(.domino, in: position)
+    draft.target(Cell(row: 18, column: 2), in: position)
+    #expect(draft.preview?.origin == Player.blue.start)
+    draft.rotate(in: position)
+    let turned = try #require(draft.preview)
+    #expect(turned.orientation.height == 2)
+    #expect(position.isLegal(turned))
+    draft.step(.right)
+    #expect(draft.preview?.origin.column == 1)
+    #expect(model.match?.history.isEmpty == true)
+    draft.commit(to: model)
+    #expect(draft.rejections == 1)
+    draft.step(.left)
+    draft.commit(to: model)
+    model.home()
+    #expect(draft.preview == nil)
+    #expect(model.match?.history.first?.move == turned)
+  }
+
+  @Test func aLiftClearsOutsideTheBoardAndRejectsWithoutMutatingTheGame() {
+    let model = GameModel(store: .temporary)
+    model.play()
+    let draft = PlacementModel()
+    let board = CGRect(x: 10, y: 80, width: 360, height: 360)
+    let source = CGPoint(x: 68, y: 550)
+    let finger = CGPoint(x: 18, y: 434)
+    for point in [finger, source] {
+      draft.drag(
+        facing: Piece.i3.initialOrientation, source: source, finger: point,
+        board: board, position: Position())
+      if point == finger {
+        #expect(draft.preview?.origin == Player.blue.start)
+        #expect((draft.lift?.center(unit: 18).y ?? 999) < finger.y - 9)
+      }
+    }
+    #expect(draft.preview == nil)
+    draft.commit(to: model)
+    #expect(draft.lift?.returning == true)
+    draft.returned()
+    #expect(draft.lift == nil)
+    #expect(model.match?.history.isEmpty == true)
+  }
+
+  @Test func zoomPreservesTheFocalCellAndEdgePanningStopsAtTheBoardLimits() {
+    let view = BoardViewport()
+    let point = CGPoint(x: 122, y: 119)
+    var zoom = view.zoomed(to: 4, around: point, now: point, side: 360)
+    #expect(zoom.scale == 2.5)
+    #expect(zoom.cell(at: point, side: 360) == view.cell(at: point, side: 360))
+    let before = zoom.offset
+    zoom = zoom.following(.init(x: 358, y: 140), side: 360)
+    #expect(zoom.offset.x < before.x)
+    zoom = zoom.panned(by: .init(x: 1000, y: -1000), side: 360)
+    #expect(zoom.offset == CGPoint(x: 0, y: -540))
+    #expect(zoom.zoomed(to: 1, around: point, now: point, side: 360) == view)
+  }
+
+  @Test func accessibleCyclingVisitsEveryLegalOrientationAndWrapsBothWays() throws {
+    let position = Position()
+    let draft = PlacementModel()
+    draft.select(.l5, in: position)
+    let choices = position.legalMoves().filter { $0.piece == .l5 }
+    for move in choices {
+      draft.cycle(in: position, forward: true)
+      #expect(draft.preview == move)
+    }
+    draft.cycle(in: position, forward: true)
+    #expect(draft.preview == choices.first)
+    draft.cycle(in: position, forward: false)
+    #expect(draft.preview == choices.last)
+  }
+}

@@ -1,0 +1,153 @@
+import CoreGraphics
+import KadoRules
+import Observation
+
+struct Lift: Equatable {
+  let facing: Orientation
+  let source: CGPoint
+  var finger: CGPoint
+  var returning = false
+
+  func center(unit: CGFloat) -> CGPoint {
+    if returning { return source }
+    return CGPoint(x: finger.x, y: finger.y - 22 - CGFloat(facing.height) * unit / 2)
+  }
+}
+
+enum Step: CaseIterable {
+  case up, left, right, down
+  var delta: Cell {
+    switch self {
+    case .up: Cell(row: -1, column: 0)
+    case .left: Cell(row: 0, column: -1)
+    case .right: Cell(row: 0, column: 1)
+    case .down: Cell(row: 1, column: 0)
+    }
+  }
+}
+
+@MainActor @Observable
+final class PlacementModel {
+  private(set) var selected: Orientation?
+  private(set) var preview: Move?
+  private(set) var lift: Lift?
+  private(set) var snaps = 0
+  private(set) var rejections = 0
+  var viewport = BoardViewport()
+
+  var isDragging: Bool { lift?.returning == false }
+
+  func cancel() {
+    selected = nil
+    preview = nil
+    lift = nil
+  }
+
+  func select(_ piece: Piece, in position: Position) {
+    guard position.turn == .blue, position[.blue].inventory.contains(piece) else { return }
+    if selected?.piece == piece {
+      rotate(in: position)
+    } else {
+      cancel()
+      selected = piece.initialOrientation
+    }
+  }
+
+  func rotate(in position: Position) {
+    guard let selected else { return }
+    orient(selected.rotatedClockwise(), in: position)
+  }
+
+  func flip(in position: Position) {
+    guard let selected else { return }
+    orient(selected.flippedHorizontally(), in: position)
+  }
+
+  private func orient(_ orientation: Orientation, in position: Position) {
+    selected = orientation
+    guard let preview else { return }
+    let center = Cell(
+      row: preview.origin.row + preview.orientation.height / 2,
+      column: preview.origin.column + preview.orientation.width / 2)
+    target(center, in: position)
+  }
+
+  func target(_ cell: Cell, in position: Position) {
+    guard let selected, cell.isOnBoard else { return }
+    let origin = Cell(
+      row: min(Cell.boardSize - selected.height, max(0, cell.row - selected.height / 2)),
+      column: min(Cell.boardSize - selected.width, max(0, cell.column - selected.width / 2)))
+    show(Move(orientation: selected, origin: origin), in: position)
+  }
+
+  func show(_ proposal: Move, in position: Position) {
+    let result = position.assistedMove(near: proposal) ?? proposal
+    selected = result.orientation
+    if preview?.origin != result.origin { snaps += 1 }
+    preview = result
+  }
+
+  func step(_ direction: Step) {
+    guard let preview else { return }
+    let next = Cell(
+      row: preview.origin.row + direction.delta.row,
+      column: preview.origin.column + direction.delta.column)
+    let move = Move(orientation: preview.orientation, origin: next)
+    if move.isOnBoard {
+      self.preview = move
+      snaps += 1
+    }
+  }
+
+  func cycle(in position: Position, forward: Bool) {
+    guard let selected else { return }
+    let legal = position.legalMoves().filter { $0.piece == selected.piece }
+    guard !legal.isEmpty else { return }
+    let index = preview.flatMap { legal.firstIndex(of: $0) } ?? (forward ? -1 : 0)
+    let next = (index + (forward ? 1 : -1) + legal.count) % legal.count
+    show(legal[next], in: position)
+  }
+
+  func drag(
+    facing: Orientation, source: CGPoint, finger: CGPoint, board: CGRect, position: Position
+  ) {
+    guard position.turn == .blue else { return }
+    if !isDragging {
+      lift = Lift(facing: facing, source: source, finger: finger)
+      selected = facing
+    }
+    lift?.finger = finger
+    followFinger(board: board, position: position)
+  }
+
+  func followFinger(board: CGRect, position: Position, pan: Bool = false) {
+    guard let lift, !lift.returning else { return }
+    guard board.contains(lift.finger) else {
+      preview = nil
+      return
+    }
+    let point = CGPoint(x: lift.finger.x - board.minX, y: lift.finger.y - board.minY)
+    if pan { viewport = viewport.following(point, side: board.width) }
+    target(viewport.cell(at: point, side: board.width), in: position)
+  }
+
+  func reject() {
+    rejections += 1
+    if isDragging {
+      lift?.returning = true
+      preview = nil
+    }
+  }
+
+  func returned() {
+    if lift?.returning == true { cancel() }
+  }
+
+  func commit(to model: GameModel) {
+    guard let preview, model.place(preview) else {
+      reject()
+      return
+    }
+    cancel()
+  }
+}
