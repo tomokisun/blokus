@@ -30,7 +30,7 @@ PO hypothesis: a computer opponent slightly stronger than the player gives the b
 Mechanics:
 
 - Computer strength levels `1…20`. Each level has an Elo rating measured by self-play calibration (four-player games with mixed levels and rotated seats on macOS, pairwise results fitted with Bradley–Terry, checked in as a table). Ratings strictly increase, adjacent levels roughly 50–100 Elo apart. Level 1 is beatable by someone playing their first game while still making legal, plausible-looking moves. Level 20 is the strongest the device can compute within the time budget.
-- Player rating: Elo, updated after each game from the three pairwise results against the computers (beat = higher final score, equal = half). Starts at the Elo of level 4. Provisional K (double) for the first 5 games.
+- Player rating: Elo, updated after each game from the three pairwise results against the computers (beat = higher final score, equal = half) and, as described below, from move quality. Starts at the Elo of level 4.
 - Table selection: from the player's rating, pick the rival and the two other levels using offsets tuned by simulation to hit the placement targets above (normal, relief, welcome). The tuned offsets are part of the calibration output.
 - Shown to the user: each computer seat's `Lv N`, the player's rating with its change after each game, placement history (1st/2nd/3rd/4th counts). No manual difficulty picker.
 - Resigning ends the game immediately as a 4th place.
@@ -42,7 +42,15 @@ Mechanics:
 - It is used as move priors and leaf evaluation for a time-bounded search, creating levels above the search-only ladder, calibrated on the same Elo scale. Levels 1…20 and the tuned table offsets stay as they are.
 - Adoption gate for 2.0: ship the neural levels only if, at the same per-move budget, the best neural level beats the best search-only level by at least 100 Elo, the iPhone 12-class worst-case latency estimate stays within 0.8 s per move, and the app grows by at most 15 MB. Otherwise ship search-only and keep the work for a later version.
 - Model specialization is pre-warmed at launch and never blocks Home or the human's turn.
-- Not in 2.0: Foundation Models coaching text (Apple Intelligence devices only, uneven language coverage, risk of wrong advice) and move-quality-based rating (candidate for 2.1).
+- Not in 2.0: Foundation Models coaching text (Apple Intelligence devices only, uneven language coverage, risk of wrong advice).
+
+## Skill estimation from move quality
+
+- Every human decision is analysed in the background by a reference analyser (the strongest search-only evaluation, framework-free so it runs everywhere): how the chosen move ranks among the legal moves and how much value it gave up versus the best move. Forced or near-forced decisions are ignored. Analysis runs while the computers move and never delays play.
+- A calibrated mapping turns a game's move-quality features into a performance rating on the same Elo scale, with a measured per-game uncertainty. It is fitted on computer proxy players with known ratings and validated on proxy players with human-like variation that were not used for fitting.
+- **Measuring phase**: the first 5 games. Game 1 is the welcome table. The rating is shown as measuring (n/5); tables for games 2–5 come from a combined estimate of move quality and pairwise results, so the table matches the player's level within about 3 games.
+- **After measuring**: the shown rating follows pairwise results (K = 32) with a small bounded move-quality nudge that never flips the sign of the result-based change, so finishing 1st never lowers the rating and finishing 4th never raises it.
+- Acceptance by simulation: proxy players across the ladder converge within ±75 Elo of their true rating by game 3 in at least 80% of runs, and the table placement targets still hold over 20+ games.
 
 ## Experience
 
