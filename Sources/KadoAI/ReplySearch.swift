@@ -1,5 +1,9 @@
 import KadoRules
 
+extension Opponent {
+  @TaskLocal package static var serialSearch = false
+}
+
 struct ReplySearch: Sendable {
   let position: Position
   let player: Player
@@ -9,7 +13,7 @@ struct ReplySearch: Sendable {
     guard choices.count > 1 else { return choices.first?.placement }
     let solo = Player.allCases.allSatisfy { $0 == player || position[$0].isOut }
     let values: [Double]
-    if choices.count >= 8 {
+    if choices.count >= 8 && !Opponent.serialSearch {
       values = try await parallelValues(for: choices, solo: solo)
     } else {
       values = try choices.map { try value(of: $0, solo: solo) }
