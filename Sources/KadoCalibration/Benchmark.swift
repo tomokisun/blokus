@@ -10,13 +10,21 @@ enum Benchmark {
     let first = Position().legalMoves()
     print("cold opening", first.count, "moves", opening.duration(to: .now))
     var positions: [Position] = []
+    let anchors = SelfPlay.anchors
     for game in 0..<games {
       var position = Position()
       while let turn = position.turn {
         positions.append(position)
-        let index = (game + 5 * turn.rawValue) % Level.allCases.count
-        let opponent = Opponent(level: Level.allCases[index])
-        guard let move = try await opponent.chooseMove(in: position, seed: random.next()) else {
+        let index =
+          game.isMultiple(of: 2)
+          ? (game / 2 + 5 * turn.rawValue) % anchors.count
+          : anchors.count - 1 - (game / 2 + turn.rawValue) % 4
+        let opponent = Opponent(level: anchors[index])
+        guard
+          let move = try await opponent.chooseMove(
+            in: position, seed: random.next(), parallelReplies: false
+          )
+        else {
           throw CalibrationError.missingMove
         }
         try position.play(move)
@@ -46,7 +54,7 @@ enum Benchmark {
       samples.sort()
       let mean = samples.reduce(0, +) / Double(samples.count)
       let times = [
-        mean, samples[samples.count / 2], samples[samples.count * 95 / 100], samples.last!,
+        mean, samples[samples.count / 2], samples[(samples.count * 95 - 1) / 100], samples.last!,
       ]
       print(
         level.rawValue, samples.count,
