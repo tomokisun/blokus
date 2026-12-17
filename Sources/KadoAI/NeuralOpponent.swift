@@ -5,6 +5,8 @@ package enum NeuralLevel: String, CaseIterable, Codable, Sendable {
   case guided
   case lookahead
   case line
+  case selective
+  case beam
 }
 
 package struct NeuralOpponent: Sendable {
@@ -41,6 +43,16 @@ private struct NeuralSearch {
 
   var remaining: Int { position[player].inventory.piecesLeft }
 
+  private var compact: Bool { level == .selective || level == .beam }
+
+  private var valueWeight: Double {
+    switch level {
+    case .forecast: 1.2
+    case .selective, .beam: remaining > 13 ? 2.4 : remaining > 9 ? 1.6 : 0.65
+    case .guided, .lookahead, .line: remaining > 13 ? 1.0 : remaining > 9 ? 0.65 : 0.25
+    }
+  }
+
   func select(seed: UInt64) async throws -> Move {
     let candidates = PolicyCandidate.ranked(in: position, for: player)
     var selected = candidates[0].placement.move
@@ -50,7 +62,8 @@ private struct NeuralSearch {
       return try solver.select(in: position, placements: candidates.map(\.placement))
     }
     do {
-      let plan = SearchPlan(level: 24, pieces: remaining)
+      let plan =
+        compact ? SearchPlan(compactRaceWith: remaining) : SearchPlan(level: 24, pieces: remaining)
       let width = plan.candidates(for: candidates.count)
       let proposals = level == .lookahead ? 16 : 8
       let useLine = level == .line && remaining > 10
@@ -60,8 +73,7 @@ private struct NeuralSearch {
       if remaining > 19 { return selected }
       let shortlist = Array(priors.prefix(ceiling))
       let estimates = try await values(of: shortlist, seed: seed)
-      let weight: Double =
-        level == .forecast ? 1.2 : remaining > 13 ? 1.0 : remaining > 9 ? 0.65 : 0.25
+      let weight = valueWeight
       let ranked = zip(shortlist, estimates).map { candidate, margin in
         Choice(placement: candidate.placement, priority: candidate.priority + weight * margin)
       }.sorted { $0.priority > $1.priority }
@@ -126,8 +138,44 @@ private struct NeuralSearch {
         try reply(in: &positions[index], mover: mover, random: &random)
       }
     }
+    if level == .beam && remaining >= 11 {
+      return try await bestContinuations(positions, immediate: immediate, seed: seed)
+    }
     let continuation = try await margins(positions)
-    return zip(immediate, continuation).map { 0.35 * $0 + 0.65 * $1 }
+    let first = compact ? 0.55 : 0.35
+    return zip(immediate, continuation).map { first * $0 + (1 - first) * $1 }
+  }
+
+  private func bestContinuations(_ nodes: [Position], immediate: [Double], seed: UInt64)
+    async throws -> [Double]
+  {
+    let predictions = try await evaluate(nodes)
+    var scores = zip(nodes, predictions).map { margin($0, estimate: $1) }
+    var children = [Position]()
+    var parents = [Int]()
+    for index in nodes.indices {
+      let node = nodes[index]
+      guard node.turn == player, let estimate = predictions[index] else { continue }
+      try limit.check()
+      let candidates = PolicyCandidate.ranked(in: node, for: player)
+      let ordered = ordered(candidates, at: node, mover: player, prediction: estimate, seed: seed)
+      for choice in ordered.prefix(2) {
+        var child = node
+        child.playGenerated(choice.placement)
+        children.append(child)
+        parents.append(index)
+      }
+    }
+    var best = Array(repeating: -Double.infinity, count: nodes.count)
+    let values = try await margins(children)
+    for (index, value) in zip(parents, values) {
+      best[index] = max(best[index], value)
+    }
+    for index in scores.indices {
+      let followUp = best[index].isFinite ? best[index] : scores[index]
+      scores[index] = 0.25 * immediate[index] + 0.3 * scores[index] + 0.45 * followUp
+    }
+    return scores
   }
 
   private func reply(in node: inout Position, mover: Player, random: inout RandomStream) throws {

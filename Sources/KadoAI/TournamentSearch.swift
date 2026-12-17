@@ -14,6 +14,13 @@ struct SearchPlan {
     }
   }
 
+  init(compactRaceWith pieces: Int) {
+    temperature = 0.11
+    prior = pieces > 13 ? 1.0 : pieces > 9 ? 0.65 : 0.25
+    width = pieces > 17 ? 1 : pieces > 11 ? 4 : 8
+    trials = pieces > 9 ? 1 : 2
+  }
+
   init(level: Int, pieces: Int) {
     temperature =
       switch level {
