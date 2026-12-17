@@ -3,8 +3,8 @@ import KadoAI
 import Testing
 
 struct LevelTests {
-  @Test func eachOfTheTwentyLevelsRoundTripsAsItsDisplayedNumber() throws {
-    #expect(Level.allCases.map(\.rawValue) == Array(1...20))
+  @Test func everyLevelRoundTripsAsItsDisplayedNumber() throws {
+    #expect(Level.allCases.map(\.rawValue) == Array(1...Level.strongest.rawValue))
     for level in Level.allCases {
       let data = try JSONEncoder().encode(level)
       #expect(String(decoding: data, as: UTF8.self) == String(level.rawValue))
@@ -12,7 +12,7 @@ struct LevelTests {
     }
   }
 
-  @Test(arguments: [-1, 0, 21, 100])
+  @Test(arguments: [-1, 0, Level.strongest.rawValue + 1, 100])
   func invalidLevelsAreRejectedEvenInSaves(_ value: Int) {
     #expect(Level(rawValue: value) == nil)
     #expect(throws: DecodingError.self) {

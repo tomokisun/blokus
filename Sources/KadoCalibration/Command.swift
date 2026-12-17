@@ -22,14 +22,14 @@ enum CalibrationError: Error, CustomStringConvertible {
 
 struct RunOptions {
   enum Action: String {
-    case calibrate, rate, tune, validate, benchmark
+    case calibrate, rate, tune, validate, benchmark, duel
     case benchmarkSkill = "benchmark-skill"
     case fitSkill = "fit-skill"
     case validateSkill = "validate-skill"
   }
 
   static let usage =
-    "Usage: KadoCalibration [calibrate|rate|benchmark|tune|validate|benchmark-skill|fit-skill|validate-skill <count> <seed>]"
+    "Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|validate|benchmark-skill|fit-skill|validate-skill <count> <seed>]"
   let action: Action
   let count: Int
   let seed: UInt64
@@ -67,7 +67,7 @@ enum Command {
   }
 
   private static func run(_ options: RunOptions) async throws {
-    let workers = ProcessInfo.processInfo.activeProcessorCount
+    let workers = SelfPlay.workerLimit
     let start = ContinuousClock.now
     let seed = options.seed
     let count = options.count
@@ -80,14 +80,21 @@ enum Command {
       _ = try await SkillGames.collect(rounds: count, seed: seed, benchmark: true)
     case .benchmark:
       try await Benchmark.run(games: count, seed: seed)
+    case .duel:
+      let matches = SelfPlay.challenge(rounds: count, seed: seed)
+      let scores = try await SelfPlay.play(matches, workers: workers)
+      reportChallenge(matches: matches, scores: scores)
     case .rate, .calibrate:
       let fit = try await rate(rounds: count, seed: seed, workers: workers)
       if options.action == .calibrate {
-        guard zip(fit.gaps, fit.gapErrors).allSatisfy({ Double($0.0) > 1.96 * $0.1 }) else {
+        guard fit.supportsExtension(after: SelfPlay.anchors.count) else {
           throw CalibrationError.insufficientResults
         }
-        try await generate(
-          ratings: fit.rounded, seed: seed, workers: workers, validationGames: 4096)
+        guard let scale = LevelScale(ratings: fit.rounded) else {
+          throw CalibrationError.nonIncreasingRatings
+        }
+        let offsets = Dictionary(uniqueKeysWithValues: TableMode.allCases.map { ($0, $0.offsets) })
+        try write(scale: scale, offsets: offsets)
       }
     case .tune:
       try await generate(
@@ -103,15 +110,39 @@ enum Command {
     print("total", start.duration(to: .now))
   }
 
+  private static func reportChallenge(matches: [Match], scores: [Scores]) {
+    let record = Matchup(
+      .strongest, against: SelfPlay.anchors.last!, matches: matches, scores: scores)
+    var first = 0
+    var outright = 0
+    for (match, final) in zip(matches, scores) {
+      let top = Player.allCases.first { match.levels[$0] == .strongest }!
+      if final.place(of: top) == .first { first += 1 }
+      if Player.allCases.allSatisfy({ $0 == top || final[top] > final[$0] }) { outright += 1 }
+    }
+    print("games", matches.count, "outright first", outright, "including ties", first)
+    print("pairwise W/D/L", record.wins, record.draws, record.losses)
+    print("points", record.rate, "mean margin", record.meanMargin)
+  }
+
   private static func rate(rounds: Int, seed: UInt64, workers: Int) async throws -> RatingFit {
     let matches = SelfPlay.schedule(rounds: rounds, seed: seed)
     let start = ContinuousClock.now
     let scores = try await SelfPlay.play(matches, workers: workers)
-    let fit = try BradleyTerry.fit(matches: matches, scores: scores)
+    let fit = try BradleyTerry.fit(
+      matches: matches, scores: scores, anchors: SelfPlay.anchors.map(\.elo))
     print("games", matches.count, "workers", workers, "elapsed", start.duration(to: .now))
     print("levels", fit.rounded)
     print("gaps", fit.gaps)
     print("game-clustered gap SE", fit.gapErrors.map { String(format: "%.2f", $0) })
+    for index in SelfPlay.anchors.count..<Level.allCases.count {
+      let high = Level.allCases[index]
+      let low = Level.allCases[index - 1]
+      let record = Matchup(high, against: low, matches: matches, scores: scores)
+      print(
+        high.rawValue, "vs", low.rawValue, "W/D/L", record.wins, record.draws, record.losses,
+        "points", record.rate)
+    }
     return fit
   }
 
@@ -129,6 +160,10 @@ enum Command {
       offsets[mode] = choice
       try await tuner.validate(mode, offsets: choice, games: validationGames, seed: random.next())
     }
+    try write(scale: scale, offsets: offsets)
+  }
+
+  private static func write(scale: LevelScale, offsets: [TableMode: TableOffsets]) throws {
     let source = swiftSource(scale: scale, offsets: offsets)
     let path = URL.currentDirectory().appending(path: "Sources/KadoMatchmaking/Calibrated.swift")
     try source.write(to: path, atomically: true, encoding: .utf8)

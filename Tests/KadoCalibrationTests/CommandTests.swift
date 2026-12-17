@@ -5,7 +5,7 @@ import Testing
 @testable import KadoCalibration
 
 struct CommandTests {
-  @Test func noArgumentsReproduceTheFullCalibration() throws {
+  @Test func noArgumentsReproduceTheAnchoredCalibration() throws {
     let options = try RunOptions([])
     #expect(options.action == .calibrate)
     #expect(options.count == 64)

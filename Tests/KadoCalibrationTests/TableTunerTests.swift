@@ -1,3 +1,4 @@
+import KadoAI
 import KadoMatchmaking
 import KadoRules
 import Testing
@@ -17,7 +18,7 @@ struct TableTunerTests {
   }
 
   @Test func finerSearchKeepsTheOriginalAndSimulatesEachDistinctSetOfSeatsOnce() throws {
-    let scale = try #require(LevelScale(ratings: (0..<20).map { 800 + $0 * 60 }))
+    let scale = try #require(LevelScale(ratings: Level.allCases.indices.map { 800 + $0 * 60 }))
     let tuner = TableTuner(scale: scale, workers: 1)
     let initial = TableOffsets(rival: 90, yellow: -30, green: -90)
     let candidates = tuner.neighborhood(of: initial)
@@ -28,7 +29,9 @@ struct TableTunerTests {
   }
 
   @Test func parallelGameSchedulingDoesNotChangeOutcomes() async throws {
-    let sample = Array(SelfPlay.schedule(rounds: 1, seed: 796).prefix(8))
+    let low = Array(Level.allCases.prefix(4))
+    let levels = Seats(blue: low[0], yellow: low[1], red: low[2], green: low[3])
+    let sample = (796..<804).map { Match(levels: levels, seed: UInt64($0)) }
     let serial = try await SelfPlay.play(sample, workers: 1)
     let parallel = try await SelfPlay.play(sample, workers: 3)
     #expect(serial == parallel)

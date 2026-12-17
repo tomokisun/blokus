@@ -17,10 +17,20 @@ struct RatingFit {
   var gaps: [Int] {
     zip(rounded.dropFirst(), rounded).map(-)
   }
+
+  func supportsExtension(after fixedCount: Int) -> Bool {
+    guard (1..<ratings.count).contains(fixedCount), gapErrors.count == ratings.count - 1 else {
+      return false
+    }
+    return zip(gaps, gapErrors).dropFirst(fixedCount - 1).allSatisfy { gap, error in
+      gap >= 40 && Double(gap) > 1.96 * error
+    }
+  }
 }
 
 enum BradleyTerry {
-  static func fit(matches: [Match], scores: [Scores]) throws -> RatingFit {
+  static func fit(matches: [Match], scores: [Scores], anchors: [Int]) throws -> RatingFit {
+    guard matches.count == scores.count else { throw CalibrationError.insufficientResults }
     let games = zip(matches, scores).map { match, final in
       var pairs = [Comparison]()
       for a in Player.allCases {
@@ -34,10 +44,15 @@ enum BradleyTerry {
       }
       return pairs
     }
-    return try fit(games, count: Level.allCases.count)
+    return try fit(games, count: Level.allCases.count, anchors: anchors)
   }
 
-  static func fit(_ games: [[Comparison]], count: Int) throws -> RatingFit {
+  static func fit(_ games: [[Comparison]], count: Int, anchors: [Int] = [800]) throws -> RatingFit {
+    guard anchors.first == 800, anchors.count < count else {
+      throw CalibrationError.insufficientResults
+    }
+    let scale = 400.0 / log(10.0)
+    let free = anchors.count..<count
     let zeros = Array(repeating: 0.0, count: count)
     let empty = Array(repeating: zeros, count: count)
     var totals = empty
@@ -48,17 +63,18 @@ enum BradleyTerry {
       totals[i][j] += 1
       points[i][j] += pair.first == i ? pair.result : 1 - pair.result
     }
-    var logStrength = zeros
+    var logStrength = anchors.map { (Double($0) - 800) / scale }
+    logStrength += Array(repeating: logStrength.last!, count: free.count)
     for _ in 0..<60 {
       var information = empty
       var gradient = zeros
-      information[0][0] = 1
+      for i in anchors.indices { information[i][i] = 1 }
       for i in 0..<count {
-        for j in (i + 1)..<count where totals[i][j] > 0 {
+        for j in max(i + 1, free.lowerBound)..<count where totals[i][j] > 0 {
           let chance = 1 / (1 + exp(logStrength[j] - logStrength[i]))
           let residual = points[i][j] - totals[i][j] * chance
           let curvature = totals[i][j] * chance * (1 - chance)
-          if i != 0 {
+          if free.contains(i) {
             gradient[i] += residual
             information[i][i] += curvature
             information[i][j] -= curvature
@@ -72,18 +88,17 @@ enum BradleyTerry {
       let step = inverse.map { row in zip(row, gradient).reduce(0.0) { $0 + $1.0 * $1.1 } }
       let largest = step.map(abs).max()!
       if largest < 1e-8 {
-        let scale = 400.0 / log(10.0)
-        let errors = gapErrors(games, strength: logStrength, inverse: inverse)
+        let errors = gapErrors(games, strength: logStrength, inverse: inverse, free: free)
         return RatingFit(
           ratings: logStrength.map { 800 + $0 * scale }, gapErrors: errors.map { $0 * scale })
       }
-      for i in 1..<count { logStrength[i] += step[i] / max(1.0, largest / 3) }
+      for i in free { logStrength[i] += step[i] / max(1.0, largest / 3) }
     }
     throw CalibrationError.insufficientResults
   }
 
   private static func gapErrors(
-    _ games: [[Comparison]], strength: [Double], inverse: [[Double]]
+    _ games: [[Comparison]], strength: [Double], inverse: [[Double]], free: Range<Int>
   ) -> [Double] {
     var variances = Array(repeating: 0.0, count: strength.count - 1)
     for pairs in games {
@@ -91,12 +106,12 @@ enum BradleyTerry {
       for pair in pairs {
         let probability = 1 / (1 + exp(strength[pair.second] - strength[pair.first]))
         let residual = pair.result - probability
-        if pair.first != 0 { errors[pair.first] += residual }
-        if pair.second != 0 { errors[pair.second] -= residual }
+        errors[pair.first] += residual
+        errors[pair.second] -= residual
       }
       for gap in variances.indices {
         var influence = 0.0
-        for j in 1..<strength.count {
+        for j in free {
           influence += (inverse[gap + 1][j] - inverse[gap][j]) * errors[j]
         }
         variances[gap] += influence * influence

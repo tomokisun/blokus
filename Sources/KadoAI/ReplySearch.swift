@@ -23,11 +23,11 @@ struct ReplySearch: Sendable {
     return true
   }
 
-  func select(from choices: [Choice]) async throws -> Placement? {
+  func select(from choices: [Choice], parallel: Bool = true) async throws -> Placement? {
     guard choices.count > 1 else { return choices.first?.placement }
     let solo = Player.allCases.allSatisfy { $0 == player || position[$0].isOut }
     let values: [Double]
-    if choices.count >= 8 && !Opponent.serialSearch {
+    if parallel && choices.count >= 8 && !Opponent.serialSearch {
       values = try await parallelValues(for: choices, solo: solo)
     } else {
       values = try choices.map { try value(of: $0, solo: solo) }

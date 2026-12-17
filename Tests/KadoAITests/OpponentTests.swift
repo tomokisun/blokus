@@ -3,6 +3,28 @@ import KadoRules
 import Testing
 
 struct OpponentTests {
+  @Test func theOriginalLevelsKeepTheirSeededOpeningMiddleAndLateMoves() async throws {
+    let expected = [
+      0: [14, 10, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 53, 54, 50, 50, 50],
+      33: [
+        12, 149, 149, 149, 149, 149, 149, 166, 166, 166, 166, 166, 166, 166, 166, 166, 120, 120,
+        120, 126,
+      ],
+      45: [36, 48, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 14, 54, 54, 8, 1],
+    ]
+    var position = Position()
+    for ply in 0...45 {
+      let moves = position.legalMoves()
+      if let indices = expected[ply] {
+        for (level, index) in zip(Level.allCases, indices) {
+          let move = try await Opponent(level: level).chooseMove(in: position, seed: 541)
+          #expect(move == moves[index], "Level \(level.rawValue), ply \(ply)")
+        }
+      }
+      try position.play(moves[(ply * 71 + 5) % moves.count])
+    }
+  }
+
   @Test func seededDecisionsAreRepeatableAndLegalForEverySeatUntilTheGameEnds() async throws {
     var position = Position()
     var decision = 0
@@ -30,13 +52,15 @@ struct OpponentTests {
     }
     let position = game.position
     try #require(position.legalMoves().count >= 8)
-    let expert = Opponent(level: .strongest)
+    let expert = Opponent(level: try #require(Level(rawValue: 20)))
     async let a = expert.chooseMove(in: position, seed: 727)
     async let b = expert.chooseMove(in: position, seed: 727)
     let (first, second) = try await (a, b)
     let selected = try #require(first)
     #expect(position.isLegal(selected))
     #expect(second == selected)
+    let serial = try await expert.chooseMove(in: position, seed: 727, parallelReplies: false)
+    #expect(serial == selected)
   }
 
   @Test func cancellingARequestDoesNotProduceAPlacement() async {

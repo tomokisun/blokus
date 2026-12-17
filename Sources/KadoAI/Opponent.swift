@@ -7,20 +7,35 @@ public struct Opponent: Sendable {
 
   @concurrent
   public func chooseMove(in position: Position, seed: UInt64) async throws -> Move? {
+    try await chooseMove(in: position, seed: seed, parallelReplies: true)
+  }
+
+  @concurrent
+  package func chooseMove(in position: Position, seed: UInt64, parallelReplies: Bool) async throws
+    -> Move?
+  {
     try Task.checkCancellation()
     guard let player = position.turn else { return nil }
+    if level.rawValue > 20 {
+      let limit = SearchLimit(deadline: .now + .milliseconds(185))
+      let plan = SearchPlan(level: level.rawValue, pieces: position[player].inventory.piecesLeft)
+      let search = TournamentSearch(position: position, player: player, plan: plan, limit: limit)
+      let move = try search.select(seed: seed)
+      try Task.checkCancellation()
+      return move
+    }
     var random = RandomStream(seed: seed)
     let style = PlayingStyle(level: level, random: &random)
     let choices = try shortlist(in: position, for: player, style: style, random: &random)
     try Task.checkCancellation()
     let endgame =
       level.rawValue >= 19
-      && position[player].inventory.piecesLeft <= (level == .strongest ? 13 : 9)
+      && position[player].inventory.piecesLeft <= (level.rawValue == 20 ? 13 : 9)
     let forecast =
       endgame
-      ? FinishForecast(player: player, seed: seed, trials: level == .strongest ? 5 : 2) : nil
+      ? FinishForecast(player: player, seed: seed, trials: level.rawValue == 20 ? 5 : 2) : nil
     let search = ReplySearch(position: position, player: player, forecast: forecast)
-    let result = try await search.select(from: choices)
+    let result = try await search.select(from: choices, parallel: parallelReplies)
     try Task.checkCancellation()
     return result?.move
   }
