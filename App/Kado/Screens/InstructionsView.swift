@@ -5,36 +5,43 @@ struct InstructionsView: View {
   @Environment(\.dynamicTypeSize) private var size
 
   var body: some View {
-    ScrollView {
-      VStack(spacing: 12) {
-        card(.start, Words.lessonStart, Words.startBody)
-        card(.corner, Words.lessonCorner, Words.cornerBody)
-        card(.edge, Words.lessonEdge, Words.edgeBody)
-        card(.others, Words.lessonOthers, Words.othersBody)
-        card(.score, Words.lessonScore, Words.scoreBody)
+    GeometryReader { proxy in
+      let compact = proxy.size.height < 660 && !size.isAccessibilitySize
+      ScrollView {
+        VStack(spacing: compact ? 8 : 12) {
+          card(.start, Words.lessonStart, Words.startBody, compact: compact)
+          card(.corner, Words.lessonCorner, Words.cornerBody, compact: compact)
+          card(.edge, Words.lessonEdge, Words.edgeBody, compact: compact)
+          card(.others, Words.lessonOthers, Words.othersBody, compact: compact)
+          card(.score, Words.lessonScore, Words.scoreBody, compact: compact)
+        }
+        .padding(compact ? 12 : Spacing.regular)
       }
-      .padding(Spacing.regular)
+      .scrollBounceBehavior(.basedOnSize)
     }
     .background(Palette.paper)
     .navigationTitle(Words.instructions)
   }
 
-  private func card(_ example: Example, _ title: String, _ description: String) -> some View {
+  private func card(_ example: Example, _ title: String, _ description: String, compact: Bool)
+    -> some View
+  {
     let layout =
       size.isAccessibilitySize
       ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
-      : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+      : AnyLayout(HStackLayout(alignment: .center, spacing: compact ? 12 : 16))
     return layout {
-      ExampleBoard(example: example)
+      ExampleBoard(example: example, unit: compact ? 14 : 18)
         .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 6) {
-        Text(title).font(.headline.bold())
-        Text(description).font(.subheadline).lineSpacing(2)
+      VStack(alignment: .leading, spacing: compact ? 3 : 6) {
+        Text(title).font(compact ? .subheadline.bold() : .headline.bold())
+        Text(description).font(compact ? .footnote : .subheadline).lineSpacing(compact ? 1 : 2)
           .foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .padding(Spacing.regular)
+    .padding(.horizontal, compact ? 12 : Spacing.regular)
+    .padding(.vertical, compact ? 10 : Spacing.regular)
     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22))
     .accessibilityElement(children: .combine)
   }
@@ -44,7 +51,7 @@ private enum Example { case start, corner, edge, others, score }
 
 private struct ExampleBoard: View {
   let example: Example
-  private let unit: CGFloat = 18
+  let unit: CGFloat
 
   var body: some View {
     ZStack(alignment: .topLeading) {
@@ -55,8 +62,8 @@ private struct ExampleBoard: View {
       case .start:
         tile(.v3, at: 2, 0)
         RoundedRectangle(cornerRadius: 3)
-          .stroke(.white, lineWidth: 1.5).frame(width: 13, height: 13)
-          .offset(x: 2.5, y: unit * 3 + 2.5)
+          .stroke(.white, lineWidth: 1.5).frame(width: unit * 0.72, height: unit * 0.72)
+          .offset(x: unit * 0.14, y: unit * 3.14)
       case .corner:
         tile(.o4, at: 2, 0)
         tile(.v3, at: 0, 2)
