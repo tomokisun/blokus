@@ -1,0 +1,438 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		BFD315016DE16320F7E2120C = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				DEVELOPMENT_TEAM = AV9FQ3YF56;
+				CODE_SIGN_STYLE = Automatic;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				MARKETING_VERSION = 2.0.0;
+				CURRENT_PROJECT_VERSION = 32;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				ENABLE_PREVIEWS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				ENABLE_TESTABILITY = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ONLY_ACTIVE_ARCH = YES;
+			};
+		};
+		1D8C0C6B1D22EA8C7669B263 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				DEVELOPMENT_TEAM = AV9FQ3YF56;
+				CODE_SIGN_STYLE = Automatic;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				MARKETING_VERSION = 2.0.0;
+				CURRENT_PROJECT_VERSION = 32;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				ENABLE_PREVIEWS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				VALIDATE_PRODUCT = YES;
+			};
+		};
+		5D7731714D3E69D68AA8D7ED = {
+			isa = XCConfigurationList;
+			buildConfigurations = (BFD315016DE16320F7E2120C, 1D8C0C6B1D22EA8C7669B263);
+			defaultConfigurationName = Release;
+			defaultConfigurationIsVisible = 0;
+		};
+		7431E3DF243C5BE33CFFA0B2 = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+		7E4F36B44FD14113BB8210EA = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Kado.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		6E5BC3C74FAE6ADF5F009A6D = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (Info.plist);
+			target = B71C82542D113CFB006275BE;
+		};
+		14D24AC9696D756492F435B3 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Kado;
+			sourceTree = "<group>";
+			exceptions = (6E5BC3C74FAE6ADF5F009A6D);
+		};
+		91A7E7E74AFB7203498B65AA = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7431E3DF243C5BE33CFFA0B2;
+			productName = KadoRules;
+		};
+		BA28CA9BA91F91357AC612A6 = {
+			isa = PBXBuildFile;
+			productRef = 91A7E7E74AFB7203498B65AA;
+		};
+		B52682A33CD7910A33D2327E = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7431E3DF243C5BE33CFFA0B2;
+			productName = KadoAI;
+		};
+		3FDE408425DEABFF202296CB = {
+			isa = PBXBuildFile;
+			productRef = B52682A33CD7910A33D2327E;
+		};
+		82EA41C36628D52DB6AED28D = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7431E3DF243C5BE33CFFA0B2;
+			productName = KadoMatchmaking;
+		};
+		ECA7704574872A41002F18AC = {
+			isa = PBXBuildFile;
+			productRef = 82EA41C36628D52DB6AED28D;
+		};
+		42F13FCE3324625962FB4EB2 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CA5155F9B2E78E757C98BEEF = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (BA28CA9BA91F91357AC612A6, 3FDE408425DEABFF202296CB, ECA7704574872A41002F18AC);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		990808B870A946848B779737 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AFCFF445B3656CCFDEF72DC5 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.tomokisun.blokus;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				INFOPLIST_FILE = "Kado/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Kado;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+		};
+		3AE983A09E40CC1BC03CDF49 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.tomokisun.blokus;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				INFOPLIST_FILE = "Kado/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Kado;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+		};
+		05CB27A2678D8EABA91B6614 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (AFCFF445B3656CCFDEF72DC5, 3AE983A09E40CC1BC03CDF49);
+			defaultConfigurationName = Release;
+			defaultConfigurationIsVisible = 0;
+		};
+		B71C82542D113CFB006275BE = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 05CB27A2678D8EABA91B6614;
+			buildPhases = (42F13FCE3324625962FB4EB2, CA5155F9B2E78E757C98BEEF, 990808B870A946848B779737);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (14D24AC9696D756492F435B3);
+			name = Kado;
+			packageProductDependencies = (91A7E7E74AFB7203498B65AA, B52682A33CD7910A33D2327E, 82EA41C36628D52DB6AED28D);
+			productName = Kado;
+			productReference = 7E4F36B44FD14113BB8210EA;
+			productType = "com.apple.product-type.application";
+		};
+		F85F7EDE52BBB5EA00C0A6CF = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cFBundle;
+			includeInIndex = 0;
+			path = KadoTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		57C6C7701B71241F1F831A93 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = KadoTests;
+			sourceTree = "<group>";
+			exceptions = ();
+		};
+		0B301B337DC7EC4F3CEAFF27 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B71C824D2D113CFB006275BE;
+			proxyType = 1;
+			remoteGlobalIDString = B71C82542D113CFB006275BE;
+			remoteInfo = Kado;
+		};
+		87A00F3B444AD542344A6CE4 = {
+			isa = PBXTargetDependency;
+			target = B71C82542D113CFB006275BE;
+			targetProxy = 0B301B337DC7EC4F3CEAFF27;
+		};
+		00D1572D41CF474434C46B39 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE37E197A47C93B4B3410DB4 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		72749299EFBA81A7CDB5A364 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F01FE694615B0EC8531BACA7 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.tomokisun.KadoTests;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kado.app/Kado";
+			};
+		};
+		733CD17C94BE5E8C6F7F0946 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.tomokisun.KadoTests;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kado.app/Kado";
+			};
+		};
+		5A64B1FE82EACB287CC44C78 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (F01FE694615B0EC8531BACA7, 733CD17C94BE5E8C6F7F0946);
+			defaultConfigurationName = Release;
+			defaultConfigurationIsVisible = 0;
+		};
+		2AE5F43814E74D43A09BAADD = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A64B1FE82EACB287CC44C78;
+			buildPhases = (00D1572D41CF474434C46B39, DE37E197A47C93B4B3410DB4, 72749299EFBA81A7CDB5A364);
+			buildRules = ();
+			dependencies = (87A00F3B444AD542344A6CE4);
+			fileSystemSynchronizedGroups = (57C6C7701B71241F1F831A93);
+			name = KadoTests;
+			packageProductDependencies = ();
+			productName = KadoTests;
+			productReference = F85F7EDE52BBB5EA00C0A6CF;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		03D885F52EE444B4BF461A69 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cFBundle;
+			includeInIndex = 0;
+			path = KadoUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		49A76B07992222B79BFBCCB5 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = KadoUITests;
+			sourceTree = "<group>";
+			exceptions = ();
+		};
+		D1512E8D4774618086379BC0 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B71C824D2D113CFB006275BE;
+			proxyType = 1;
+			remoteGlobalIDString = B71C82542D113CFB006275BE;
+			remoteInfo = Kado;
+		};
+		D8A484AD6C91F91B533DEA95 = {
+			isa = PBXTargetDependency;
+			target = B71C82542D113CFB006275BE;
+			targetProxy = D1512E8D4774618086379BC0;
+		};
+		DAE7DA52CC212A1873CF07FE = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7431E3DF243C5BE33CFFA0B2;
+			productName = KadoRules;
+		};
+		9A08A0DE69B65C47CBC52388 = {
+			isa = PBXBuildFile;
+			productRef = DAE7DA52CC212A1873CF07FE;
+		};
+		AB584104F6CB5B38D4680C00 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7431E3DF243C5BE33CFFA0B2;
+			productName = KadoAI;
+		};
+		30CD89EDC1A42E7F8A2EE12E = {
+			isa = PBXBuildFile;
+			productRef = AB584104F6CB5B38D4680C00;
+		};
+		10112B0C2549DC9B8F0033DC = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7431E3DF243C5BE33CFFA0B2;
+			productName = KadoMatchmaking;
+		};
+		9EBE73D1932C19D1310B0E99 = {
+			isa = PBXBuildFile;
+			productRef = 10112B0C2549DC9B8F0033DC;
+		};
+		465D8C939AD84564EBE1E503 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6D5DD1876D01F66C25F04463 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (9A08A0DE69B65C47CBC52388, 30CD89EDC1A42E7F8A2EE12E, 9EBE73D1932C19D1310B0E99);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		52F0DD696B2649AA9603FA38 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FB549BC9E9527F99CBF3168E = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.tomokisun.KadoUITests;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				TEST_TARGET_NAME = Kado;
+			};
+		};
+		CE3123880529E237661D4F9F = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.tomokisun.KadoUITests;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				TEST_TARGET_NAME = Kado;
+			};
+		};
+		B61E957BD0B8428FBB0A6F1E = {
+			isa = XCConfigurationList;
+			buildConfigurations = (FB549BC9E9527F99CBF3168E, CE3123880529E237661D4F9F);
+			defaultConfigurationName = Release;
+			defaultConfigurationIsVisible = 0;
+		};
+		DA25568D4260FF93A166722E = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B61E957BD0B8428FBB0A6F1E;
+			buildPhases = (465D8C939AD84564EBE1E503, 6D5DD1876D01F66C25F04463, 52F0DD696B2649AA9603FA38);
+			buildRules = ();
+			dependencies = (D8A484AD6C91F91B533DEA95);
+			fileSystemSynchronizedGroups = (49A76B07992222B79BFBCCB5);
+			name = KadoUITests;
+			packageProductDependencies = (DAE7DA52CC212A1873CF07FE, AB584104F6CB5B38D4680C00, 10112B0C2549DC9B8F0033DC);
+			productName = KadoUITests;
+			productReference = 03D885F52EE444B4BF461A69;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		FE0A091FDBFB3E9C31B7A1BD = {
+			isa = PBXGroup;
+			name = Products;
+			children = (7E4F36B44FD14113BB8210EA, F85F7EDE52BBB5EA00C0A6CF, 03D885F52EE444B4BF461A69);
+			sourceTree = "<group>";
+		};
+		E96857C58F716104CAEAD648 = {
+			isa = PBXGroup;
+			children = (14D24AC9696D756492F435B3, 57C6C7701B71241F1F831A93, 49A76B07992222B79BFBCCB5, FE0A091FDBFB3E9C31B7A1BD);
+			sourceTree = "<group>";
+		};
+		B71C824D2D113CFB006275BE = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					B71C82542D113CFB006275BE = {
+						CreatedOnToolsVersion = 27.0;
+						ProvisioningStyle = Automatic;
+					};
+					2AE5F43814E74D43A09BAADD = {
+						CreatedOnToolsVersion = 27.0;
+						ProvisioningStyle = Automatic;
+						TestTargetID = B71C82542D113CFB006275BE;
+					};
+					DA25568D4260FF93A166722E = {
+						CreatedOnToolsVersion = 27.0;
+						ProvisioningStyle = Automatic;
+						TestTargetID = B71C82542D113CFB006275BE;
+					};
+				};
+			};
+			buildConfigurationList = 5D7731714D3E69D68AA8D7ED;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, ja, fr, es, "zh-Hans", ko, hi, Base);
+			mainGroup = E96857C58F716104CAEAD648;
+			packageReferences = (7431E3DF243C5BE33CFFA0B2);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FE0A091FDBFB3E9C31B7A1BD;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (B71C82542D113CFB006275BE, 2AE5F43814E74D43A09BAADD, DA25568D4260FF93A166722E);
+		};
+	};
+	rootObject = B71C824D2D113CFB006275BE;
+}
