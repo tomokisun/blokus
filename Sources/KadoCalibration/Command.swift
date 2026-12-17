@@ -11,7 +11,7 @@ enum CalibrationError: Error, CustomStringConvertible {
 
   var description: String {
     switch self {
-    case .invalidArguments: RunOptions.usage
+    case .invalidArguments: RunOptions.usage + "\n" + NeuralExperiment.usage
     case .missingMove: "The opponent failed to produce a legal move on an active turn."
     case .insufficientResults:
       "The fit is inconclusive. Increase the round count or adjust the level settings."
@@ -53,10 +53,15 @@ enum Command {
     let arguments = Array(CommandLine.arguments.dropFirst())
     if arguments == ["--help"] {
       print(RunOptions.usage)
+      print(NeuralExperiment.usage)
       return
     }
     do {
-      try await run(RunOptions(arguments))
+      if arguments.first == "neural" {
+        try await NeuralExperiment(Array(arguments.dropFirst())).run()
+      } else {
+        try await run(RunOptions(arguments))
+      }
     } catch {
       FileHandle.standardError.write(Data("\(error)\n".utf8))
       exit(EXIT_FAILURE)

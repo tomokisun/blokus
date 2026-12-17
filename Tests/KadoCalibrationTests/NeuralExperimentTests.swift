@@ -1,0 +1,46 @@
+import KadoAI
+import KadoMatchmaking
+import KadoRules
+import Testing
+
+@testable import KadoCalibration
+
+struct NeuralExperimentTests {
+  @Test func everyExperimentalLineupPlaysFourRotationsAgainstTheChampion() throws {
+    let experiment = try NeuralExperiment(["rate", "3", "712"])
+    let games = experiment.schedule()
+    #expect(games.count == NeuralLevel.allCases.count * 12)
+    for start in stride(from: 0, to: games.count, by: 4) {
+      let group = games[start..<(start + 4)]
+      let reference = games[start].seats.map(\.name).sorted()
+      #expect(games[start].seats.contains(.champion))
+      for player in Player.allCases {
+        #expect(group.map { $0.seats[player.rawValue].name }.sorted() == reference)
+      }
+    }
+  }
+
+  @Test func aDrawnComparisonKeepsAllTwentyFourRatingsFixed() throws {
+    let candidate = Entrant.neural(.immediate8)
+    let scores = Scores(blue: -3, yellow: -3, red: -2, green: -5)
+    let game = PlayedTable(
+      seats: [candidate, .champion, .champion, .champion], scores: scores,
+      moves: [19, 19, 20, 18], nearDeadline: [0, 0, 0, 0])
+    let comparison = NeuralComparison([game], player: candidate, against: .champion)
+    #expect(comparison.wins == 1)
+    #expect(comparison.losses == 1)
+    #expect(comparison.draws == 1)
+    #expect(comparison.gap == 0)
+    let fit = try NeuralResults(games: [game]).ratings(entrants: [candidate])
+    let anchors = Level.allCases.prefix(24).map(\.elo)
+    #expect(fit.rounded == anchors + [try #require(anchors.last)])
+  }
+
+  @Test(arguments: [
+    ["rate", "0", "22"], ["duel", "4", "23"], ["duel", "4", "23", "24"],
+    ["table", "1", "4", "immediate8", "23"], ["benchmark", "1", "22", "missing"],
+  ])
+  func invalidExperimentsCannotStartSelfPlay(_ arguments: [String]) {
+    #expect(throws: CalibrationError.invalidArguments) { try NeuralExperiment(arguments) }
+  }
+}
