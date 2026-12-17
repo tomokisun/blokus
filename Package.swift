@@ -3,17 +3,20 @@ import PackageDescription
 
 let package = Package(
   name: "Kado",
-  platforms: [.iOS(.v26), .macOS(.v26)],
+  platforms: [.iOS("27.0"), .macOS("27.0")],
   products: [
     .library(name: "KadoRules", targets: ["KadoRules"]),
     .library(name: "KadoAI", targets: ["KadoAI"]),
     .library(name: "KadoMatchmaking", targets: ["KadoMatchmaking"]),
     .executable(name: "KadoCalibration", targets: ["KadoCalibration"]),
+    .executable(name: "KadoTraining", targets: ["KadoTraining"]),
   ],
   targets: [
     .target(name: "KadoRules"),
     .target(name: "KadoAI", dependencies: ["KadoRules"]),
     .target(name: "KadoMatchmaking", dependencies: ["KadoRules", "KadoAI"]),
+    .executableTarget(
+      name: "KadoTraining", dependencies: ["KadoRules", "KadoAI"], path: "Training/Export"),
     .executableTarget(
       name: "KadoCalibration", dependencies: ["KadoRules", "KadoAI", "KadoMatchmaking"]),
     .testTarget(

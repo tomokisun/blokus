@@ -1,13 +1,13 @@
 import KadoRules
 
 struct SearchLimit {
-  let deadline: ContinuousClock.Instant
+  let deadline: ContinuousClock.Instant?
 
   struct Expired: Error {}
 
   func check() throws {
     try Task.checkCancellation()
-    if ContinuousClock.now >= deadline { throw Expired() }
+    if let deadline, ContinuousClock.now >= deadline { throw Expired() }
   }
 }
 

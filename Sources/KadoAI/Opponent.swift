@@ -18,9 +18,7 @@ public struct Opponent: Sendable {
     guard let player = position.turn else { return nil }
     if level.rawValue > 20 {
       let limit = SearchLimit(deadline: .now + .milliseconds(185))
-      let plan = SearchPlan(level: level.rawValue, pieces: position[player].inventory.piecesLeft)
-      let search = TournamentSearch(position: position, player: player, plan: plan, limit: limit)
-      let move = try search.select(seed: seed)
+      let move = try tournamentMove(in: position, player: player, seed: seed, limit: limit)
       try Task.checkCancellation()
       return move
     }
@@ -38,6 +36,23 @@ public struct Opponent: Sendable {
     let result = try await search.select(from: choices, parallel: parallelReplies)
     try Task.checkCancellation()
     return result?.move
+  }
+
+  @concurrent
+  package func teachingMove(in position: Position, seed: UInt64) async throws -> Move? {
+    try Task.checkCancellation()
+    guard let player = position.turn else { return nil }
+    precondition((21...24).contains(level.rawValue))
+    return try tournamentMove(
+      in: position, player: player, seed: seed, limit: SearchLimit(deadline: nil))
+  }
+
+  private func tournamentMove(
+    in position: Position, player: Player, seed: UInt64, limit: SearchLimit
+  ) throws -> Move {
+    let plan = SearchPlan(level: level.rawValue, pieces: position[player].inventory.piecesLeft)
+    let search = TournamentSearch(position: position, player: player, plan: plan, limit: limit)
+    return try search.select(seed: seed)
   }
 
   private func shortlist(
