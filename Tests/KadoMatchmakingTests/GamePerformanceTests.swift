@@ -1,0 +1,52 @@
+import KadoRules
+import Testing
+
+@testable import KadoAI
+@testable import KadoMatchmaking
+
+struct GamePerformanceTests {
+  @Test func higherRankAndLowerLossNeverGiveALowerPerformance() throws {
+    let values = (0...100).map(Double.init)
+    let ratings = try values.indices.map { chosen in
+      let analysis = try decision(0, values: values, chosen: chosen)
+      return try #require(GamePerformance(analyses: [analysis])).rating
+    }
+    #expect(zip(ratings, ratings.dropFirst()).allSatisfy(<=))
+    #expect(try #require(ratings.first) < #require(ratings.last))
+    let curve = PerformanceCurve.calibrated
+    #expect(curve.weights.indices.allSatisfy { curve.weights[$0] >= 0 })
+    for knot in curve.knots {
+      #expect(abs(curve.rating(at: knot.quality) - knot.elo) < 1e-7)
+    }
+  }
+
+  @Test func forcedChoicesAndOtherSeatsProvideNoSkillEvidence() throws {
+    let exclusions = try [
+      decision(0, values: [1, 0]), decision(1, values: [1, 1, 1, 1]),
+      decision(2, player: .green),
+    ]
+    let informative = try decision(3)
+    #expect(GamePerformance(analyses: []) == nil)
+    #expect(GamePerformance(analyses: exclusions) == nil)
+    let single = try #require(GamePerformance(analyses: [informative]))
+    #expect(GamePerformance(analyses: exclusions + [informative, informative]) == single)
+  }
+
+  @Test func fourDistinctDecisionsHalveUncertaintyEvenWhenTheyArriveOutOfOrder() throws {
+    let analyses = try (0..<4).map { try decision($0) }
+    let one = try #require(GamePerformance(analyses: Array(analyses.prefix(1))))
+    let four = try #require(GamePerformance(analyses: analyses.reversed()))
+    #expect(four.decisionCount == 4)
+    #expect(four.uncertainty > 0)
+    #expect(2 * four.uncertainty == one.uncertainty)
+    #expect(four == GamePerformance(analyses: analyses))
+  }
+
+  private func decision(
+    _ turn: Int, values: [Double] = [0, 1, 2, 3], chosen: Int = 0, player: Player = .blue
+  ) throws -> MoveAnalysis {
+    let move = try #require(Position().legalMoves().first)
+    return MoveAnalysis(
+      player: player, move: move, piecesPlaced: turn, values: values, chosen: chosen)
+  }
+}
