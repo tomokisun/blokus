@@ -1,7 +1,7 @@
 import torch
 from torch import nn
 
-from dataset import context_size, planes
+from dataset import context_size, margin_scale, planes
 
 
 def convolution(inputs, outputs, size):
@@ -23,7 +23,7 @@ class Residual(nn.Module):
 
 
 class KadoNet(nn.Module):
-    def __init__(self, width=48, blocks=4):
+    def __init__(self, width=48, blocks=4, ownership=False):
         super().__init__()
         self.stem = convolution(planes, width, 3)
         self.inventory = nn.Sequential(nn.Linear(context_size, 128), nn.ReLU())
@@ -33,14 +33,29 @@ class KadoNet(nn.Module):
         self.summary = nn.Sequential(nn.Linear(128 + width, 128), nn.ReLU())
         self.pieces = nn.Linear(128, 21)
         self.values = nn.Linear(128, 4)
+        self.owners = None
+        if ownership:
+            self.owners = nn.Sequential(convolution(width, 24, 1), nn.ReLU(), nn.Conv2d(24, 5, 1))
 
-    def forward(self, board, context):
+    def predictions(self, board, context):
         inventory = self.inventory(context)
         bias = self.broadcast(inventory)[:, :, None, None]
         features = self.tower(torch.relu(self.stem(board) + bias))
         maps = self.spatial(features).flatten(1)
         summary = self.summary(torch.cat((features.mean(dim=(2, 3)), inventory), dim=1))
-        return torch.cat((maps, self.pieces(summary), self.values(summary)), dim=1)
+        margins = self.values(summary)
+        ownership = None
+        if self.owners is not None:
+            ownership = self.owners(features)
+            occupied = board[:, :4]
+            available = 1 - occupied.sum(dim=1, keepdim=True)
+            probabilities = ownership.softmax(dim=1)[:, :4]
+            expected = (occupied + probabilities * available).sum(dim=(2, 3))
+            margins = margins + (expected - expected.mean(dim=1, keepdim=True)) / margin_scale
+        return torch.cat((maps, self.pieces(summary), margins), dim=1), ownership
+
+    def forward(self, board, context):
+        return self.predictions(board, context)[0]
 
 
 def load_model(path):

@@ -12,15 +12,19 @@ from dataset import Samples, margin_scale, policy_logits, records
 from network import KadoNet
 
 
-def losses(net, batch):
+def losses(net, batch, owners=None):
     board, context, moves, priors, targets, teachers, valid, margins = batch
-    outputs = net(board, context)
+    outputs, ownership = net.predictions(board, context)
     logits = policy_logits(outputs, moves, priors)
     weights = valid.float() * (0.55 + 0.45 * (teachers == 24).float())
     per_row = F.cross_entropy(logits, targets, reduction="none")
     policy = (per_row * weights).sum() / weights.sum().clamp_min(1)
     estimate = outputs[:, -4:]
     value = F.mse_loss(estimate, margins)
+    if owners is not None:
+        available = 1 - board[:, :4].sum(dim=1)
+        classification = F.cross_entropy(ownership, owners.long(), reduction="none")
+        value = value + 0.35 * (classification * available).sum() / available.sum()
     return policy, value, logits, estimate
 
 
@@ -57,6 +61,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("data", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--owners", type=Path)
     parser.add_argument("--width", type=int, default=48)
     parser.add_argument("--blocks", type=int, default=4)
     parser.add_argument("--epochs", type=int, default=10)
@@ -71,8 +76,16 @@ def main():
     torch.manual_seed(args.seed)
     torch.mps.manual_seed(args.seed)
     np.random.seed(args.seed)
-    data = Samples(records(args.data), torch.device("mps"))
-    architecture = {"width": args.width, "blocks": args.blocks}
+    rows = records(args.data)
+    data = Samples(rows, torch.device("mps"))
+    owners = None
+    if args.owners is not None:
+        with args.owners.open("rb") as source:
+            if source.read(8) != b"KADOEND1" or args.owners.stat().st_size != 8 + 400 * len(rows):
+                raise ValueError("Incompatible ownership labels")
+        labels = np.memmap(args.owners, dtype=np.uint8, mode="c", offset=8, shape=(len(rows), 20, 20))
+        owners = torch.from_numpy(labels).to(data.device)
+    architecture = {"width": args.width, "blocks": args.blocks, "ownership": owners is not None}
     model = KadoNet(**architecture).to(data.device)
     print("parameters", sum(p.numel() for p in model.parameters()), "device", data.device)
     optimiser = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.0002)
@@ -88,7 +101,8 @@ def main():
         totals = torch.zeros(2, device=data.device)
         for i, ids in enumerate(order.split(args.batch)):
             optimiser.zero_grad(set_to_none=True)
-            policy, value, _, _ = losses(model, data.batch(ids))
+            labels = None if owners is None else owners.index_select(0, ids.to(data.device))
+            policy, value, _, _ = losses(model, data.batch(ids), labels)
             loss = value + 0.25 * policy
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
