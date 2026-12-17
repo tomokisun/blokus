@@ -78,8 +78,7 @@ enum Command {
     case .rate, .calibrate:
       let fit = try await rate(rounds: count, seed: seed, workers: workers)
       if options.action == .calibrate {
-        let steps = zip(fit.gaps, fit.gapErrors).dropFirst(SelfPlay.anchors.count - 1)
-        guard steps.allSatisfy({ $0.0 >= 40 && Double($0.0) > 1.96 * $0.1 }) else {
+        guard fit.supportsExtension(after: SelfPlay.anchors.count) else {
           throw CalibrationError.insufficientResults
         }
         guard let scale = LevelScale(ratings: fit.rounded) else {

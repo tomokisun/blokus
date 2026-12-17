@@ -37,6 +37,15 @@ struct FitTests {
     #expect(fit.gapErrors[1] > 0)
   }
 
+  @Test func everyNewStepNeedsAtLeastFortyEloAndAConfidentPositiveGap() {
+    let small = RatingFit(ratings: [800, 1991, 2030], gapErrors: [0, 1])
+    let uncertain = RatingFit(ratings: [800, 1991, 2051], gapErrors: [0, 31])
+    let clear = RatingFit(ratings: [800, 1991, 2031, 2095], gapErrors: [0, 20, 11])
+    #expect(small.supportsExtension(after: 2) == false)
+    #expect(uncertain.supportsExtension(after: 2) == false)
+    #expect(clear.supportsExtension(after: 2))
+  }
+
   @Test func disconnectedLevelsCannotYieldAConfidentFit() {
     let games = [[Comparison(first: 0, second: 2, result: 0.5)]]
     #expect(throws: CalibrationError.insufficientResults) {

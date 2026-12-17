@@ -55,6 +55,13 @@ struct ComputerTableTests {
     #expect(welcome.green <= welcome.rival)
   }
 
+  @Test func eachNewStepIsAtLeastFortyEloAboveItsPredecessor() {
+    let levels = Level.allCases.dropFirst(19)
+    for (previous, next) in zip(levels, levels.dropFirst()) {
+      #expect(next.elo - previous.elo >= 40)
+    }
+  }
+
   @Test func aWinningPlayerFacesAHigherRivalUntilReachingTheLastRating() {
     var profile = PlayerProfile()
     let win = Scores(blue: 20, yellow: -2, red: -5, green: -8)

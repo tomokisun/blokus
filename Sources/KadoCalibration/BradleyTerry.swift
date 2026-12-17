@@ -17,6 +17,15 @@ struct RatingFit {
   var gaps: [Int] {
     zip(rounded.dropFirst(), rounded).map(-)
   }
+
+  func supportsExtension(after fixedCount: Int) -> Bool {
+    guard (1..<ratings.count).contains(fixedCount), gapErrors.count == ratings.count - 1 else {
+      return false
+    }
+    return zip(gaps, gapErrors).dropFirst(fixedCount - 1).allSatisfy { gap, error in
+      gap >= 40 && Double(gap) > 1.96 * error
+    }
+  }
 }
 
 enum BradleyTerry {
