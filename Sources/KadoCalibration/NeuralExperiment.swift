@@ -27,7 +27,9 @@ enum Entrant: Hashable, Sendable {
     }
   }
 
-  func move(in position: Position, seed: UInt64, network: KadoNetwork) async throws -> Move? {
+  func move(in position: Position, seed: UInt64, network: any PositionEvaluator) async throws
+    -> Move?
+  {
     switch self {
     case .search(let level):
       try await Opponent(level: level).chooseMove(in: position, seed: seed, parallelReplies: false)
@@ -140,13 +142,24 @@ struct NeuralExperiment {
       }
       for entrant in entrants {
         var times: [Double] = []
-        for (position, moveSeed) in zip(positions, seeds) {
+        var worst = 0
+        var calls = [Double]()
+        for (index, position) in positions.enumerated() {
+          let timing = InferenceTiming(network)
           let begin = ContinuousClock.now
-          let move = try await entrant.move(in: position, seed: moveSeed, network: network)
-          times.append(begin.duration(to: .now).milliseconds)
+          let move = try await entrant.move(in: position, seed: seeds[index], network: timing)
+          let duration = begin.duration(to: .now).milliseconds
+          times.append(duration)
+          if duration >= times[worst] {
+            worst = index
+            calls = timing.calls
+          }
           guard let move, position.isLegal(move) else { throw CalibrationError.missingMove }
         }
         reportTimes(entrant.name, times: times)
+        print(
+          "slowest position", worst, "inference calls ms", calls, "other ms",
+          times[worst] - calls.reduce(0, +))
       }
     }
   }
