@@ -15,10 +15,10 @@ public struct Opponent: Sendable {
     try Task.checkCancellation()
     let endgame =
       level.rawValue >= 19
-      && position[player].inventory.piecesLeft <= (level == .strongest ? 13 : 8)
+      && position[player].inventory.piecesLeft <= (level == .strongest ? 13 : 9)
     let forecast =
       endgame
-      ? FinishForecast(player: player, seed: seed, trials: level == .strongest ? 5 : 1) : nil
+      ? FinishForecast(player: player, seed: seed, trials: level == .strongest ? 5 : 2) : nil
     let result = try ReplySearch(position: position, player: player, forecast: forecast).select(
       from: choices)?.move
     try Task.checkCancellation()
@@ -46,7 +46,7 @@ public struct Opponent: Sendable {
       let move = moves[index]
       let conservative = opening && move.orientation.piece.size < 3
       let value = field.value(of: move, skill: style.skill) - (conservative ? 18 : 0)
-      let comfort = level == .weakest ? distanceFromHome(move, player: player) * 0.24 : 0
+      let comfort = level == .weakest ? distanceFromHome(move, player: player) * 0.28 : 0
       let priority = value - comfort + style.temperature * random.gumbel()
       if best.count == style.width, priority <= best[best.count - 1].priority { continue }
       let offset = best.firstIndex { priority > $0.priority } ?? best.count
