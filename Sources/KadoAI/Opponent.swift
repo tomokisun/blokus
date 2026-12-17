@@ -16,6 +16,14 @@ public struct Opponent: Sendable {
   {
     try Task.checkCancellation()
     guard let player = position.turn else { return nil }
+    if level.rawValue > 20 {
+      let limit = SearchLimit(deadline: .now + .milliseconds(185))
+      let plan = SearchPlan(level: level.rawValue, pieces: position[player].inventory.piecesLeft)
+      let search = TournamentSearch(position: position, player: player, plan: plan, limit: limit)
+      let move = try search.select(seed: seed)
+      try Task.checkCancellation()
+      return move
+    }
     var random = RandomStream(seed: seed)
     let style = PlayingStyle(level: level, random: &random)
     let choices = try shortlist(in: position, for: player, style: style, random: &random)
