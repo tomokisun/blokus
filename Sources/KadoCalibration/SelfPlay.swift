@@ -11,7 +11,10 @@ struct Match: Sendable {
     var position = Position()
     while let player = position.turn {
       let agent = Opponent(level: levels[player])
-      guard let move = try await agent.chooseMove(in: position, seed: random.next()) else {
+      guard
+        let move = try await agent.chooseMove(
+          in: position, seed: random.next(), parallelReplies: false)
+      else {
         throw CalibrationError.missingMove
       }
       try position.play(move)
@@ -21,8 +24,11 @@ struct Match: Sendable {
 }
 
 enum SelfPlay {
+  static let workerLimit = min(12, ProcessInfo.processInfo.activeProcessorCount)
+
   static func play(_ matches: [Match], workers: Int) async throws -> [Scores] {
-    try await withThrowingTaskGroup(of: (Int, [Scores]).self) { group in
+    let workers = max(1, min(workers, workerLimit, matches.count))
+    return try await withThrowingTaskGroup(of: (Int, [Scores]).self) { group in
       for worker in 0..<workers {
         group.addTask {
           var results: [Scores] = []

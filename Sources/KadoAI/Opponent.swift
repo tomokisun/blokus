@@ -7,6 +7,13 @@ public struct Opponent: Sendable {
 
   @concurrent
   public func chooseMove(in position: Position, seed: UInt64) async throws -> Move? {
+    try await chooseMove(in: position, seed: seed, parallelReplies: true)
+  }
+
+  @concurrent
+  package func chooseMove(in position: Position, seed: UInt64, parallelReplies: Bool) async throws
+    -> Move?
+  {
     try Task.checkCancellation()
     guard let player = position.turn else { return nil }
     var random = RandomStream(seed: seed)
@@ -15,12 +22,12 @@ public struct Opponent: Sendable {
     try Task.checkCancellation()
     let endgame =
       level.rawValue >= 19
-      && position[player].inventory.piecesLeft <= (level == .strongest ? 13 : 9)
+      && position[player].inventory.piecesLeft <= (level.rawValue == 20 ? 13 : 9)
     let forecast =
       endgame
-      ? FinishForecast(player: player, seed: seed, trials: level == .strongest ? 5 : 2) : nil
+      ? FinishForecast(player: player, seed: seed, trials: level.rawValue == 20 ? 5 : 2) : nil
     let search = ReplySearch(position: position, player: player, forecast: forecast)
-    let result = try await search.select(from: choices)
+    let result = try await search.select(from: choices, parallel: parallelReplies)
     try Task.checkCancellation()
     return result?.move
   }

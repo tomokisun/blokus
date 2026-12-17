@@ -64,7 +64,7 @@ enum Command {
   }
 
   private static func run(_ options: RunOptions) async throws {
-    let workers = ProcessInfo.processInfo.activeProcessorCount
+    let workers = SelfPlay.workerLimit
     let start = ContinuousClock.now
     let seed = options.seed
     let count = options.count
