@@ -52,13 +52,15 @@ struct OpponentTests {
     }
     let position = game.position
     try #require(position.legalMoves().count >= 8)
-    let expert = Opponent(level: .strongest)
+    let expert = Opponent(level: try #require(Level(rawValue: 20)))
     async let a = expert.chooseMove(in: position, seed: 727)
     async let b = expert.chooseMove(in: position, seed: 727)
     let (first, second) = try await (a, b)
     let selected = try #require(first)
     #expect(position.isLegal(selected))
     #expect(second == selected)
+    let serial = try await expert.chooseMove(in: position, seed: 727, parallelReplies: false)
+    #expect(serial == selected)
   }
 
   @Test func cancellingARequestDoesNotProduceAPlacement() async {
