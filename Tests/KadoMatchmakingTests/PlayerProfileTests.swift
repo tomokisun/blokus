@@ -93,6 +93,19 @@ struct PlayerProfileTests {
     checkTable(resigned, mode: .normal)
   }
 
+  @Test(arguments: [(1, -1, 0), (1, 2, 3), (0, 2, 1), (Int.max, 1, 0)])
+  func inconsistentSavedHistoriesCannotProduceANewTable(_ counts: (Int, Int, Int)) {
+    let json = """
+      {
+        "rating": 1000, "consecutiveFourths": \(counts.2),
+        "placements": {"first": \(counts.0), "second": 0, "third": 0, "fourth": \(counts.1)}
+      }
+      """
+    #expect(throws: DecodingError.self) {
+      try JSONDecoder().decode(PlayerProfile.self, from: Data(json.utf8))
+    }
+  }
+
   private func checkTable(_ profile: PlayerProfile, mode: TableMode) {
     #expect(profile.tableMode == mode)
     let table = profile.nextTable

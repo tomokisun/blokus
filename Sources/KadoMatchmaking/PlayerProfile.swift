@@ -39,6 +39,32 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
     rating = Double(Level(rawValue: 4)!.elo)
   }
 
+  public init(from decoder: any Decoder) throws {
+    let values = try decoder.container(keyedBy: CodingKeys.self)
+    rating = try values.decode(Double.self, forKey: .rating)
+    placements = try values.decode(PlacementCounts.self, forKey: .placements)
+    consecutiveFourths = try values.decode(Int.self, forKey: .consecutiveFourths)
+    guard rating.isFinite else {
+      throw DecodingError.dataCorruptedError(
+        forKey: .rating, in: values, debugDescription: "The rating must be finite")
+    }
+    var total = 0
+    for count in [placements.first, placements.second, placements.third, placements.fourth] {
+      guard count >= 0, count < Int.max - total else {
+        throw DecodingError.dataCorruptedError(
+          forKey: .placements, in: values, debugDescription: "Invalid placement history")
+      }
+      total += count
+    }
+    guard (0...placements.fourth).contains(consecutiveFourths),
+      placements.fourth < total || consecutiveFourths == total
+    else {
+      throw DecodingError.dataCorruptedError(
+        forKey: .consecutiveFourths, in: values,
+        debugDescription: "Inconsistent fourth-place streak")
+    }
+  }
+
   public var gamesPlayed: Int {
     placements.first + placements.second + placements.third + placements.fourth
   }
