@@ -66,6 +66,39 @@ struct MoveAnalysisTests {
     try await verifyReference(in: Position())
   }
 
+  @Test func theReferenceRecognizesTheBestDeterministicFinalScoreForecast() async throws {
+    var position = Position()
+    for ply in 0..<48 {
+      let moves = position.legalMoves()
+      try #require(moves.isEmpty == false)
+      try position.play(moves[(ply * 71 + 5) % moves.count])
+    }
+    let player = try #require(position.turn)
+    let plan = SearchPlan(
+      level: Level.strongest.rawValue, pieces: position[player].inventory.piecesLeft)
+    let territory = Territory(position, for: player)
+    let moves = position.placements()
+    try #require(moves.count > 3)
+    let candidates = moves.sorted { territory.value(of: $0) > territory.value(of: $1) }
+      .prefix(plan.candidates(for: moves.count))
+    try #require(candidates.count > 1)
+    var playout = Playout(player: player, limit: SearchLimit(deadline: nil))
+    let scores = try candidates.map { placement in
+      let result = try playout.value(after: placement, in: position, seed: 17, principal: true)
+      return result + plan.prior * territory.value(of: placement)
+    }
+    let best = try #require(scores.indices.max { scores[$0] < scores[$1] })
+    let move = candidates[best].move
+    let first = try await MoveAnalysis.analyze(move, in: position, until: nil)
+    let repeated = try await MoveAnalyser.reference.analyze(move, in: position, until: nil)
+    #expect(first.forecastPercentile == 1)
+    #expect(first == repeated)
+    let staticOnly = try await MoveAnalyser.territory.analyze(move, in: position, until: nil)
+    #expect(staticOnly.forecastPercentile == nil)
+    #expect(staticOnly.rankPercentile == first.rankPercentile)
+    #expect(staticOnly.normalizedLoss == first.normalizedLoss)
+  }
+
   @Test func aWideBoardStillRecognizesAReplyWinnerBeyondTheFirstFourCandidates() async throws {
     var position = Position()
     for _ in 0..<12 {
