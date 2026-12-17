@@ -4,6 +4,7 @@ package enum NeuralLevel: String, CaseIterable, Codable, Sendable {
   case forecast
   case guided
   case lookahead
+  case line
 }
 
 package struct NeuralOpponent: Sendable {
@@ -17,8 +18,7 @@ package struct NeuralOpponent: Sendable {
 
   @concurrent
   package func chooseMove(in position: Position, seed: UInt64) async throws -> Move? {
-    try await chooseMove(
-      in: position, seed: seed, limit: SearchLimit.live)
+    try await chooseMove(in: position, seed: seed, limit: .live)
   }
 
   func chooseMove(in position: Position, seed: UInt64, limit: SearchLimit) async throws -> Move? {
@@ -53,7 +53,8 @@ private struct NeuralSearch {
       let plan = SearchPlan(level: 24, pieces: remaining)
       let width = plan.candidates(for: candidates.count)
       let proposals = level == .lookahead ? 16 : 8
-      let ceiling = candidates.count > 640 ? 4 : max(width, proposals)
+      let useLine = level == .line && remaining > 10
+      let ceiling = candidates.count > 640 ? 4 : useLine ? 8 : max(width, proposals)
       let priors = try await ordered(candidates, seed: seed)
       selected = priors[0].placement.move
       if remaining > 19 { return selected }
@@ -79,11 +80,19 @@ private struct NeuralSearch {
     let input = PositionFeatures(position, perspective: BoardPerspective(player))
     let prediction = try await evaluator.evaluate([input])
     try limit.check()
-    guard let root = prediction.first else { throw NeuralEvaluationError.wrongBatchSize }
-    let encoding = PolicyEncoding(position, for: player)
+    guard prediction.count == 1 else { throw NeuralEvaluationError.wrongBatchSize }
+    return ordered(candidates, at: position, mover: player, prediction: prediction[0], seed: seed)
+  }
+
+  private func ordered(
+    _ candidates: [PolicyCandidate], at node: Position, mover: Player,
+    prediction root: PositionEstimate, seed: UInt64
+  ) -> [Choice] {
+    let encoding = PolicyEncoding(node, for: mover)
     var random = RandomStream(seed: seed)
-    let scale = max(0.65, Self.priorScale(ply: Int((input.context[50] * 84).rounded())))
-    let strength = level == .forecast ? 1.0 : 0.55
+    let ply = Player.allCases.reduce(84) { $0 - node[$1].inventory.piecesLeft }
+    let scale = Self.priorScale(ply: ply)
+    let strength = level == .forecast ? 1.0 : level == .line ? 0.35 : 0.55
     return candidates.prefix(PolicyEncoding.candidates).map { candidate in
       let residual = root.residual(candidate.placement, policy: encoding)
       let value = Double(candidate.prior) + strength * residual / scale + 0.11 * random.gumbel()
@@ -94,11 +103,10 @@ private struct NeuralSearch {
   static func priorScale(ply: Int) -> Double {
     switch ply {
     case ..<16: 9
-    case ..<28: 2
-    case ..<40: 1
-    case ..<48: 0.8
-    case ..<56: 0.65
-    case ..<64: 0.8
+    case ..<28: 1
+    case ..<48: 0.9
+    case ..<56: 0.6
+    case ..<64: 0.9
     default: 1.5
     }
   }
@@ -109,8 +117,11 @@ private struct NeuralSearch {
       child.playGenerated(choice.placement)
       return child
     }
+    if level == .line && remaining > 10 {
+      return try await principalLines(positions, seed: seed)
+    }
     let immediate = try await margins(positions)
-    if level == .guided { return immediate }
+    if level == .guided || level == .line { return immediate }
     for index in positions.indices {
       var random = RandomStream(seed: seed)
       while let mover = positions[index].turn, mover != player, !positions[index][player].isOut {
@@ -138,8 +149,45 @@ private struct NeuralSearch {
     node.playGenerated(best)
   }
 
+  private func principalLines(_ starts: [Position], seed: UInt64) async throws -> [Double] {
+    var nodes = starts
+    var random = RandomStream(seed: seed)
+    var scores = Array(repeating: 0.0, count: nodes.count)
+    let depth = remaining > 14 ? 4 : 8
+    for ply in 0..<depth {
+      let predictions = try await evaluate(nodes)
+      let step = random.next()
+      for index in nodes.indices {
+        let node = nodes[index]
+        let forecast = margin(node, estimate: predictions[index])
+        scores[index] = ply == 0 ? forecast : 0.60 * scores[index] + 0.40 * forecast
+        if ply + 1 == depth || node[player].isOut { continue }
+        guard let mover = node.turn, let estimate = predictions[index] else { continue }
+        try limit.check()
+        let choices = PolicyCandidate.ranked(in: node, for: mover)
+        let line = ordered(choices, at: node, mover: mover, prediction: estimate, seed: step)
+        nodes[index].playGenerated(line[0].placement)
+      }
+    }
+    return scores
+  }
+
   private func margins(_ nodes: [Position]) async throws -> [Double] {
-    var values = Array(repeating: 0.0, count: nodes.count)
+    let predictions = try await evaluate(nodes)
+    return zip(nodes, predictions).map { margin($0, estimate: $1) }
+  }
+
+  private func margin(_ node: Position, estimate: PositionEstimate?) -> Double {
+    if let next = node.turn, let estimate {
+      return estimate.margin(for: player, relativeTo: next)
+    }
+    let scores = node.finalScores!
+    let total = Player.allCases.reduce(0) { $0 + scores[$1] }
+    return Double(scores[player]) - Double(total) / 4
+  }
+
+  private func evaluate(_ nodes: [Position]) async throws -> [PositionEstimate?] {
+    var values = [PositionEstimate?](repeating: nil, count: nodes.count)
     var inputs = [PositionFeatures]()
     var indices = [Int]()
     for (index, child) in nodes.enumerated() {
@@ -147,9 +195,6 @@ private struct NeuralSearch {
       if let next = child.turn {
         inputs.append(PositionFeatures(child, perspective: BoardPerspective(next)))
         indices.append(index)
-      } else if let scores = child.finalScores {
-        let total = Player.allCases.reduce(0) { $0 + scores[$1] }
-        values[index] = Double(scores[player]) - Double(total) / 4
       }
     }
     for start in stride(from: 0, to: inputs.count, by: 8) {
@@ -160,7 +205,7 @@ private struct NeuralSearch {
       guard estimates.count == end - start else { throw NeuralEvaluationError.wrongBatchSize }
       for (offset, estimate) in estimates.enumerated() {
         let index = indices[start + offset]
-        values[index] = estimate.margin(for: player, relativeTo: nodes[index].turn!)
+        values[index] = estimate
       }
     }
     return values

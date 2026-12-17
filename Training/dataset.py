@@ -9,7 +9,10 @@ candidates = 32
 indices_per_move = 28
 policy_size = 1221
 margin_scale = 12.0
-prior_weights = np.array([9.0, 2.0, 1.0, 0.80, 0.65, 0.80, 1.50], dtype=np.float32)
+prior_weights = np.array([
+    [9.0, 9.0, 1.0, 0.9, 0.7, 0.9, 1.5],
+    [9.0, 1.0, 0.9, 0.9, 0.6, 0.9, 1.5],
+], dtype=np.float32)
 phase_ends = np.array([16, 28, 40, 48, 56, 64])
 record = np.dtype([
     ("game", "<u4"),
@@ -68,7 +71,8 @@ class Samples:
         self.shifts = torch.arange(planes, dtype=torch.int32, device=device).view(1, -1, 1)
         self.context = tensor("context", np.float32)
         self.moves = tensor("moves", np.int16)
-        scales = prior_weights[np.searchsorted(phase_ends, rows["ply"], side="right")]
+        phase = np.searchsorted(phase_ends, rows["ply"], side="right")
+        scales = prior_weights[(rows["teacher"] == 24).astype(np.int32), phase]
         self.priors = tensor("priors", np.float32) * torch.from_numpy(scales).to(device)[:, None]
         self.choices = tensor("choice", np.int32)
         self.teachers = tensor("teacher", np.int32)
