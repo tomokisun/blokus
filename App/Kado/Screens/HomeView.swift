@@ -100,8 +100,9 @@ private struct RecordLine: View {
       Text(Words.rank(place)).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
     }
     .compactLine()
-    .frame(maxWidth: .infinity)
+    .frame(maxWidth: .infinity, minHeight: 48)
     .accessibilityElement(children: .ignore)
+    .accessibilityAddTraits(.isStaticText)
     .accessibilityLabel(Words.rank(place))
     .accessibilityValue(Words.times(value))
   }

@@ -57,13 +57,21 @@ struct SeatName: View {
   let player: Player
   let table: ComputerTable
   var compact = false
+  @ScaledMetric(relativeTo: .caption) private var compactSize: CGFloat = 12
 
   var body: some View {
     HStack(spacing: compact ? 4 : 7) {
       ColorMark(player: player, size: compact ? 10 : 15)
       Text(table[player].map { Words.level($0.rawValue) } ?? Words.you)
-        .font(compact ? .caption.bold() : .subheadline.bold())
+        .font(
+          compact
+            ? .system(size: min(compactSize, 15), weight: .bold, design: .rounded)
+            : .subheadline.bold()
+        )
         .compactLine()
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 1)
+        .layoutPriority(1)
       if player == ComputerTable.rivalSeat {
         Image(systemName: "star.fill")
           .font(.system(size: compact ? 9 : 11, weight: .bold))
@@ -71,6 +79,7 @@ struct SeatName: View {
       }
     }
     .accessibilityElement(children: .ignore)
+    .accessibilityAddTraits(.isStaticText)
     .accessibilityLabel(table.name(for: player))
   }
 }
@@ -91,7 +100,10 @@ struct TableLine: View {
   var body: some View {
     HStack(spacing: 0) {
       ForEach([Player.yellow, .red, .green], id: \.self) { player in
-        SeatName(player: player, table: table).frame(maxWidth: .infinity)
+        SeatName(player: player, table: table)
+          .frame(maxWidth: .infinity, minHeight: 44)
+          .accessibilityElement(children: .combine)
+          .accessibilityAddTraits(.isStaticText)
       }
     }
   }

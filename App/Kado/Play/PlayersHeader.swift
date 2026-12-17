@@ -5,6 +5,8 @@ import SwiftUI
 struct PlayersHeader: View {
   let match: Match
   let showMenu: () -> Void
+  @ScaledMetric(relativeTo: .title3) private var numberSize: CGFloat = 20
+  @ScaledMetric(relativeTo: .caption2) private var pieceSize: CGFloat = 11
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
@@ -28,12 +30,14 @@ struct PlayersHeader: View {
       SeatName(player: player, table: match.table, compact: true)
       HStack(alignment: .firstTextBaseline, spacing: 4) {
         Text(inventory.squaresLeft, format: .number)
-          .font(.title3.bold()).contentTransition(.numericText(countsDown: true))
+          .font(.system(size: min(numberSize, 24), weight: .bold, design: .rounded))
+          .contentTransition(.numericText(countsDown: true))
         HStack(spacing: 2) {
           Image(systemName: state.isOut ? "nosign" : "square.stack.3d.up.fill")
             .font(.system(size: 10, weight: .bold))
           Text(inventory.piecesLeft, format: .number)
-            .font(.caption2.bold()).contentTransition(.numericText(countsDown: true))
+            .font(.system(size: min(pieceSize, 14), weight: .bold, design: .rounded))
+            .contentTransition(.numericText(countsDown: true))
         }
         .foregroundStyle(Palette.muted)
       }
@@ -45,7 +49,18 @@ struct PlayersHeader: View {
     .padding(.bottom, 3)
     .frame(maxWidth: .infinity)
     .background(player.pigment.opacity(current ? 0.105 : 0), in: RoundedRectangle(cornerRadius: 14))
-    .opacity(state.isOut ? 0.58 : 1)
+    .foregroundStyle(state.isOut ? Palette.muted : Palette.ink)
+    .accessibilityShowsLargeContentViewer {
+      Label {
+        VStack {
+          Text(match.table.name(for: player))
+          Text(Words.squaresLeft(inventory.squaresLeft))
+          Text(Words.piecesLeft(inventory.piecesLeft))
+        }
+      } icon: {
+        ColorMark(player: player, size: 34)
+      }
+    }
     .animation(reduceMotion ? nil : .easeOut(duration: 0.20), value: inventory.squaresLeft)
     .animation(reduceMotion ? nil : .easeInOut(duration: 0.20), value: current)
     .accessibilityElement(children: .ignore)
