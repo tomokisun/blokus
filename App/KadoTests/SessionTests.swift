@@ -1,0 +1,100 @@
+import Foundation
+import KadoAI
+import KadoMatchmaking
+import KadoRules
+import Testing
+
+@testable import Kado
+
+@MainActor
+struct SessionTests {
+  private let start = Move(
+    orientation: Piece.monomino.initialOrientation, origin: .init(row: 19, column: 0))
+
+  @Test func aHumanMoveIsFollowedByThreeComputersAndAnAtomicResume() async throws {
+    let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let store = ArchiveStore(file: directory.appending(path: "match.json"))
+    let model = GameModel(store: store, seed: 195, paced: false)
+    model.play()
+    #expect(model.lesson == .start)
+    #expect(model.place(start))
+    #expect(model.thinking == .yellow)
+    #expect(model.place(start) == false)
+    #expect(try store.load().match?.history.count == 1)
+    await model.waitForTurns()
+    #expect(model.match?.history.map(\.player) == [.blue, .yellow, .red, .green])
+    #expect(model.humanTurn)
+    #expect(model.lesson == .corner)
+    let restored = GameModel(store: store, paced: false)
+    #expect(restored.page == .home)
+    #expect(restored.homeTable == model.homeTable)
+    restored.play()
+    #expect(restored.match?.history == model.match?.history)
+    #expect(restored.match?.position == model.match?.position)
+
+    while restored.humanTurn {
+      let move = try #require(restored.match?.position.legalMoves().first)
+      #expect(restored.place(move))
+      await restored.waitForTurns()
+    }
+    let match = try #require(restored.match)
+    let scores = try #require(match.position.finalScores)
+    #expect(restored.page == .result)
+    #expect(Player.allCases.allSatisfy { match.position[$0].isOut })
+    #expect(Player.allCases.contains { match.position[$0].hasPassed })
+    var expected = PlayerProfile()
+    let change = expected.finish(scores, against: match.table)
+    #expect(match.rank(of: .blue) == change.placement)
+    #expect(match.finish?.previousRating == change.previous)
+    #expect(restored.profile == expected)
+    let afterKill = GameModel(store: store)
+    #expect(afterKill.page == .result)
+    #expect(afterKill.profile == expected)
+    #expect(afterKill.match?.position.finalScores == scores)
+    afterKill.home()
+    #expect(try store.load().match == nil)
+    afterKill.play()
+    #expect(afterKill.match?.table == expected.nextTable)
+    #expect(afterKill.match?.position.turn == .blue)
+    #expect(afterKill.lesson == nil)
+  }
+
+  @Test func goingHomeInterruptsThinkingAndResumingDoesNotRepeatBlue() async throws {
+    let model = GameModel(store: .temporary, seed: 18)
+    model.play()
+    #expect(model.place(start))
+    let table = model.homeTable
+    model.home()
+    try await Task.sleep(for: .milliseconds(500))
+    #expect(model.match?.history.count == 1)
+    #expect(model.thinking == nil)
+    model.preferences.speed = .fast
+    model.play()
+    await model.waitForTurns()
+    #expect(model.homeTable == table)
+    #expect(model.match?.history.count == 4)
+    #expect(model.humanTurn)
+  }
+
+  @Test func resigningDuringAComputerTurnSettlesOnceAndResetKeepsPreferences() async throws {
+    let model = GameModel(store: .temporary)
+    model.preferences.haptics = false
+    model.play()
+    #expect(model.place(start))
+    model.setMenu(true)
+    model.resign()
+    model.resign()
+    #expect(model.page == .result)
+    let match = try #require(model.match)
+    #expect(match.rank(of: .blue) == .fourth)
+    #expect(match.standings.last == .blue)
+    #expect(match.finish?.resigned == true)
+    #expect(model.profile.placements.fourth == 1)
+    #expect(model.profile.rating < Double(PlayerProfile.startingLevel.elo))
+    model.resetProgress()
+    #expect(model.profile == PlayerProfile())
+    #expect(model.match == nil)
+    #expect(model.preferences.haptics == false)
+  }
+}
