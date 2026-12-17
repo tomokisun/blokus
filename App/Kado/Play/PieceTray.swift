@@ -1,0 +1,104 @@
+import KadoRules
+import SwiftUI
+
+struct PieceTray: View {
+  let match: Match
+  let model: GameModel
+  let draft: PlacementModel
+  let layout: PlayLayout
+
+  var body: some View {
+    let state = match.position[.blue]
+    let playable = match.position.playablePieces(for: .blue)
+    let columns = Array(repeating: GridItem(.flexible(), spacing: layout.slotGap), count: 7)
+    LazyVGrid(columns: columns, spacing: layout.slotGap) {
+      ForEach(Piece.allCases, id: \.self) { piece in
+        Group {
+          if state.inventory.contains(piece) {
+            let chosen = draft.selected?.piece == piece
+            let facing =
+              chosen ? draft.selected ?? piece.initialOrientation : piece.initialOrientation
+            PieceSource(
+              facing: facing, model: model, draft: draft, position: match.position,
+              layout: layout, selectedArea: false, available: playable.contains(piece)
+            )
+            .opacity(model.preferences.hints && !playable.contains(piece) ? 0.32 : 1)
+            .background {
+              RoundedRectangle(cornerRadius: 11)
+                .fill(chosen ? Player.blue.pigment.opacity(0.13) : Palette.surface)
+                .strokeBorder(
+                  chosen ? Player.blue.pigment : Palette.line.opacity(0.62),
+                  lineWidth: chosen ? 1.5 : 0.55)
+            }
+            .accessibilityAddTraits(chosen ? .isSelected : [])
+            .accessibilityIdentifier("piece.\(piece.rawValue)")
+          } else {
+            RoundedRectangle(cornerRadius: 11)
+              .fill(Palette.ink.opacity(0.028))
+              .accessibilityHidden(true)
+          }
+        }
+        .frame(height: layout.slotHeight)
+      }
+    }
+    .disabled(!model.humanTurn)
+    .allowsHitTesting(model.humanTurn)
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(Words.tray)
+  }
+}
+
+struct PieceSource: View {
+  let facing: Orientation
+  let model: GameModel
+  let draft: PlacementModel
+  let position: Position
+  let layout: PlayLayout
+  let selectedArea: Bool
+  let available: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    GeometryReader { proxy in
+      let side = min(proxy.size.width, proxy.size.height)
+      let fit = min(
+        (proxy.size.width - 6) / CGFloat(facing.width),
+        (proxy.size.height - 6) / CGFloat(facing.height))
+      let unit = max(1, min(fit, selectedArea ? layout.side / 20 : side * 0.225))
+      PieceTile(orientation: facing, player: .blue, unit: unit, mark: selectedArea)
+        .opacity(draft.lift?.facing.piece == facing.piece ? 0.28 : 1)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture { choose() }
+        .gesture(drag(in: proxy.frame(in: .named("playfield"))))
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityAddTraits(.isButton)
+    .accessibilityLabel(selectedArea ? Words.rotate : Words.label(facing.piece))
+    .accessibilityValue(available ? Words.size(facing.width, facing.height) : Words.unavailable)
+    .accessibilityHint(selectedArea ? Words.selected : Words.selectHint)
+    .accessibilityAction { choose() }
+  }
+
+  private func choose() {
+    guard model.humanTurn else { return }
+    withAnimation(reduceMotion ? nil : .settle) { draft.select(facing.piece, in: position) }
+  }
+
+  private func drag(in source: CGRect) -> some Gesture {
+    DragGesture(minimumDistance: 5, coordinateSpace: .named("playfield"))
+      .onChanged { event in
+        guard model.humanTurn else { return }
+        draft.drag(
+          facing: facing, source: .init(x: source.midX, y: source.midY),
+          finger: event.location, board: layout.board, position: position)
+      }
+      .onEnded { event in
+        guard model.humanTurn, draft.isDragging else { return }
+        draft.drag(
+          facing: facing, source: .init(x: source.midX, y: source.midY),
+          finger: event.location, board: layout.board, position: position)
+        draft.commit(to: model)
+      }
+  }
+}
