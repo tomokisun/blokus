@@ -7,6 +7,8 @@ struct PieceTests {
     let pieces = Piece.allCases
     let orientations = pieces.flatMap(\.orientations)
     #expect(pieces.count == 21)
+    let sizes = (1...5).map { size in pieces.count { $0.size == size } }
+    #expect(sizes == [1, 1, 2, 5, 12])
     #expect(pieces.map(\.size).reduce(0, +) == 89)
     #expect(orientations.count == 91)
     #expect(Set(orientations.map { Set($0.cells) }).count == 91)
