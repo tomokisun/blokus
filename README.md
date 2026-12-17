@@ -33,7 +33,7 @@ The scheme includes Swift Testing application tests and XCUITests for input, res
 | `-seed 7039` | Fix the seed of the next new game |
 | `-scenario NAME` | Replay a capture in memory without altering the player’s save |
 
-Available scenarios are `opening`, `midgame`, `dragging-preview`, `precise`, `result-win`, `home-progress`, `resume`, `instructions`, `settings` and `privacy`. The capture library is excluded from Release.
+Available scenarios are `opening`, `midgame`, `dragging-preview`, `precise`, `thinking`, `out-of-moves`, `result-win`, `home-progress`, `resume`, `instructions`, `settings` and `privacy`. Computer turns pause for capture in `thinking` and `out-of-moves`. Use Home and Resume to continue, or Skip after blue passes. The capture library is excluded from Release.
 
 Regenerate all three icons from the repository root with `swiftc App/Kado/Design/TileContour.swift App/Tools/GenerateIcon.swift -o /tmp/kado-icon && /tmp/kado-icon`.
 

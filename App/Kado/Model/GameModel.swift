@@ -28,6 +28,7 @@ final class GameModel {
   #if DEBUG
     var previewMove: Move?
     var previewLifted = false
+    @ObservationIgnored var capturePly: UInt64?
   #endif
   var preferences: Preferences {
     didSet { persist() }
@@ -104,6 +105,9 @@ final class GameModel {
 
   func home() {
     stopDriver()
+    #if DEBUG
+      capturePly = nil
+    #endif
     if match?.isOver == true { match = nil }
     page = .home
     menuPresented = false
@@ -205,6 +209,9 @@ final class GameModel {
   private func restartDriver() {
     stopDriver()
     guard page == .game, active, !menuPresented, failure == nil, !humanTurn else { return }
+    #if DEBUG
+      if let capturePly, capturePly == match?.moveSeed, !skipping { return }
+    #endif
     driver = Task { [weak self] in
       do {
         try await self?.advance()

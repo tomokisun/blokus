@@ -25,6 +25,21 @@
       #expect(win.profile.rating > history.profile.rating)
     }
 
+    @Test func computerCapturesAreRealTurnsAndCanStillBeSkippedAfterBluePasses() async throws {
+      let thinking = GameModel.launch(arguments: ["-scenario", "thinking"])
+      #expect(thinking.thinking == .yellow)
+      #expect(thinking.match?.history.count == 33)
+      let out = GameModel.launch(arguments: ["-scenario", "out-of-moves"])
+      #expect(out.humanOut)
+      #expect(out.match?.position.isFinished == false)
+      let priorGames = out.profile.gamesPlayed
+      out.skipToResult()
+      await out.waitForTurns()
+      #expect(out.page == .result)
+      #expect(out.match?.position.isFinished == true)
+      #expect(out.profile.gamesPlayed == priorGames + 1)
+    }
+
     @Test func automaticPassesAndSkipReachTheSameSettledResult() async throws {
       let games = try RecordedGame.library()
       for sample in games {

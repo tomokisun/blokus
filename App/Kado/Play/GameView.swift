@@ -8,6 +8,7 @@ struct GameView: View {
   @State private var menu = false
   @State private var confirming = false
   @State private var animatedFrom: Int
+  @Environment(\.scenePhase) private var scenePhase
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   init(model: GameModel, match: Match) {
@@ -52,7 +53,11 @@ struct GameView: View {
         }
         draft.returned()
       }
-      .onAppear { preparePreview(layout) }
+      .task(id: scenePhase) {
+        guard scenePhase == .active else { return }
+        await Task.yield()
+        if !Task.isCancelled { preparePreview(layout) }
+      }
     }
     .sensoryFeedback(.selection, trigger: draft.snaps) { _, _ in model.preferences.haptics }
     .sensoryFeedback(.warning, trigger: draft.rejections) { _, _ in model.preferences.haptics }
