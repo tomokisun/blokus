@@ -24,10 +24,11 @@ struct RunOptions {
   enum Action: String {
     case calibrate, rate, tune, validate, benchmark
     case benchmarkSkill = "benchmark-skill"
+    case fitSkill = "fit-skill"
   }
 
   static let usage =
-    "Usage: KadoCalibration [calibrate|rate|benchmark|tune|validate|benchmark-skill <count> <seed>]"
+    "Usage: KadoCalibration [calibrate|rate|benchmark|tune|validate|benchmark-skill|fit-skill <count> <seed>]"
   let action: Action
   let count: Int
   let seed: UInt64
@@ -70,6 +71,8 @@ enum Command {
     let seed = options.seed
     let count = options.count
     switch options.action {
+    case .fitSkill:
+      try await SkillCalibration.run(rounds: count, seed: seed)
     case .benchmarkSkill:
       _ = try await SkillGames.collect(rounds: count, seed: seed, workers: 1)
     case .benchmark:
