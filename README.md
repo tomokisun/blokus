@@ -1,6 +1,6 @@
 # Kado
 
-Offline four-player corner placement on a 20×20 board. This Swift 6.2 package targets iOS 26 and macOS 26 and has no external dependencies. The app target is separate.
+Offline four-player corner placement on a 20×20 board. This Swift 6.2 package targets iOS 26 and macOS 26 and has no external dependencies. Open `App/Kado.xcodeproj` and use the shared `Kado` scheme for the iPhone app.
 
 - **KadoRules** owns piece geometry, legal moves, forced passes, scoring and replay. Rows run down from zero. Blue opens at (19, 0), followed by yellow, red and green.
 - **KadoAI** provides 20 seeded levels. `try await Opponent(level: level).chooseMove(in: position, seed: seed)` runs off the main actor, throws on cancellation and returns `nil` at game end.
@@ -20,6 +20,22 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 swift build
 swift test
 ```
+
+The scheme includes Swift Testing application tests and XCUITests for input, resume, resignation and a full match. Lease each simulator with Simlock before use. See `simlock instructions` for the destination and device-set flags.
+
+## Debug launches
+
+| Argument | Effect |
+| --- | --- |
+| `-reset-state` | Clear the local game, profile and preferences |
+| `-skip-coach` | Hide introductory prompts |
+| `-fast` | Use the fast computer pace |
+| `-seed 7039` | Fix the seed of the next new game |
+| `-scenario NAME` | Replay a capture in memory without altering the player’s save |
+
+Available scenarios are `opening`, `midgame`, `dragging-preview`, `precise`, `result-win`, `home-progress`, `resume`, `instructions`, `settings` and `privacy`. The capture library is excluded from Release.
+
+Regenerate all three icons from the repository root with `swiftc App/Kado/Design/TileContour.swift App/Tools/GenerateIcon.swift -o /tmp/kado-icon && /tmp/kado-icon`.
 
 ## Calibration
 
