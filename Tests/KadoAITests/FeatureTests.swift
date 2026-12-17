@@ -60,6 +60,19 @@ struct FeatureTests {
     }
   }
 
+  @Test func defendingAvoidsEdgesThatWouldBlockLikelyFutureSquares() throws {
+    let own = PolicyEncoding.size + 4
+    var components = [Float](repeating: 0, count: PositionEstimate.width)
+    components[own + 1] = 1
+    components[own + 400 + 2] = 1
+    let estimate = try #require(PositionEstimate(components: components))
+    let denied = estimate.priorityAdjustment(for: [0, 402], level: .defend, scale: 1)
+    let blocked = estimate.priorityAdjustment(for: [0, 401], level: .defend, scale: 1)
+    #expect(denied > blocked)
+    #expect(estimate.priorityAdjustment(for: [1], level: .capture, scale: 1) == 1.5)
+    #expect(estimate.priorityAdjustment(for: [2], level: .defend, scale: 1) == 0)
+  }
+
   @Test func predictionsRejectInvalidDataAndMapRelativeMarginsBackToRealSeats() throws {
     var components = [Float](repeating: 0, count: PositionEstimate.width)
     #expect(PositionEstimate(components: []) == nil)

@@ -5,7 +5,9 @@ package protocol PositionEvaluator: Sendable {
 }
 
 package struct PositionEstimate: Sendable {
-  package static let width = PolicyEncoding.size + 4
+  private static let ownMap = PolicyEncoding.size + 4
+  private static let emptyMap = ownMap + PositionFeatures.area
+  package static let width = emptyMap + PositionFeatures.area
   package let components: [Float]
 
   package init?(components: [Float]) {
@@ -18,7 +20,28 @@ package struct PositionEstimate: Sendable {
     return 12 * Double(components[PolicyEncoding.size + index])
   }
 
-  func residual(_ placement: Placement, policy: PolicyEncoding) -> Double {
-    policy.indices(for: placement).reduce(0.0) { $0 + Double(components[Int($1)]) }
+  func priorityAdjustment(for indices: [UInt16], level: NeuralLevel, scale: Double) -> Double {
+    let residual = indices.reduce(0.0) { $0 + Double(components[Int($1)]) }
+    let strength = level == .forecast ? 1.0 : 0.55
+    let base = strength * residual / scale
+    guard level == .defend || level == .capture else { return base }
+    var own = 0.0
+    var rival = 0.0
+    var lost = 0.0
+    for index in indices {
+      let cell = Int(index)
+      if cell < PositionFeatures.area {
+        let probability = Double(components[Self.ownMap + cell])
+        own += probability
+        rival += 1 - probability - Double(components[Self.emptyMap + cell])
+      } else if cell < 2 * PositionFeatures.area {
+        lost += Double(components[Self.ownMap + cell - PositionFeatures.area])
+      }
+    }
+    switch level {
+    case .defend: return base + 0.65 * rival - 1.35 * lost
+    case .capture: return base + 1.5 * own
+    default: return base
+    }
   }
 }

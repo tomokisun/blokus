@@ -45,17 +45,23 @@ class KadoNet(nn.Module):
         summary = self.summary(torch.cat((features.mean(dim=(2, 3)), inventory), dim=1))
         margins = self.values(summary)
         ownership = None
+        projected = None
         if self.owners is not None:
             ownership = self.owners(features)
             occupied = board[:, :4]
             available = 1 - occupied.sum(dim=1, keepdim=True)
-            probabilities = ownership.softmax(dim=1)[:, :4]
-            expected = (occupied + probabilities * available).sum(dim=(2, 3))
+            probabilities = ownership.softmax(dim=1)
+            projected = torch.cat((probabilities[:, 0], probabilities[:, 4]), dim=1).flatten(1)
+            expected = (occupied + probabilities[:, :4] * available).sum(dim=(2, 3))
             margins = margins + (expected - expected.mean(dim=1, keepdim=True)) / margin_scale
-        return torch.cat((maps, self.pieces(summary), margins), dim=1), ownership
+        scores = torch.cat((maps, self.pieces(summary), margins), dim=1)
+        return scores, ownership, projected
 
     def forward(self, board, context):
-        return self.predictions(board, context)[0]
+        scores, _, projected = self.predictions(board, context)
+        if projected is None:
+            return scores
+        return torch.cat((scores, projected), dim=1)
 
 
 def load_model(path):

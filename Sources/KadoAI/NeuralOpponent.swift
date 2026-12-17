@@ -6,10 +6,12 @@ package enum NeuralLevel: String, CaseIterable, Codable, Sendable {
   case immediate16
   case reply8
   case reply16
+  case capture
+  case defend
 
   func proposals(remaining: Int) -> Int {
     switch self {
-    case .immediate16, .reply16: remaining > 10 ? 16 : 8
+    case .immediate16, .reply16, .capture, .defend: remaining > 10 ? 16 : 8
     default: 8
     }
   }
@@ -19,7 +21,7 @@ package enum NeuralLevel: String, CaseIterable, Codable, Sendable {
     case .forecast: 1.2
     case .immediate8: remaining > 13 ? 2.4 : remaining > 9 ? 1.6 : 0.65
     case .immediate16: remaining > 13 ? 3.2 : remaining > 9 ? 2.0 : 0.85
-    case .reply8, .reply16: remaining > 13 ? 4.8 : remaining > 9 ? 3.2 : 1.3
+    case .reply8, .reply16, .capture, .defend: remaining > 13 ? 4.8 : remaining > 9 ? 3.2 : 1.3
     }
   }
 }
@@ -101,10 +103,10 @@ private struct NeuralSearch {
     var random = RandomStream(seed: seed)
     let ply = Player.allCases.reduce(84) { $0 - position[$1].inventory.piecesLeft }
     let scale = Self.priorScale(ply: ply)
-    let strength = level == .forecast ? 1.0 : 0.55
     return candidates.prefix(PolicyEncoding.candidates).map { candidate in
-      let residual = root.residual(candidate.placement, policy: encoding)
-      let value = Double(candidate.prior) + strength * residual / scale + 0.11 * random.gumbel()
+      let indices = encoding.indices(for: candidate.placement)
+      let adjustment = root.priorityAdjustment(for: indices, level: level, scale: scale)
+      let value = Double(candidate.prior) + adjustment + 0.11 * random.gumbel()
       return Choice(placement: candidate.placement, priority: value)
     }.sorted { $0.priority > $1.priority }
   }

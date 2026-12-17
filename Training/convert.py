@@ -1,4 +1,5 @@
 import argparse
+import base64
 import json
 from pathlib import Path
 
@@ -53,8 +54,10 @@ def reference(model, fused, data, games, output):
             inputs = unpack(positions["cells"]), torch.from_numpy(positions["context"].copy())
             expected = model(*inputs)
             torch.testing.assert_close(fused(*inputs), expected, atol=1e-4, rtol=1e-4)
+            outputs = [base64.b64encode(row.numpy().astype("<f4").tobytes()).decode("ascii")
+                       for row in expected]
             cases.append({"index": game["index"], "record": game["record"], "plies": plies,
-                          "outputs": expected.tolist()})
+                          "outputs": outputs})
             if len(cases) == len(selected):
                 break
     if len(cases) != 4:
@@ -72,6 +75,8 @@ def main():
     args = parser.parse_args()
     torch.set_num_threads(2)
     model = load_model(args.weights)
+    if model.owners is None:
+        raise ValueError("The Swift asset requires training with --owners")
     fused = converted_network(load_model(args.weights))
     reference(model, fused, args.data, args.games, args.reference)
     save_asset(fused, args.asset)

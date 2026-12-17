@@ -39,7 +39,8 @@ async def parity(model, path, samples):
             results[name] = {
                 "positions": count, "scalars": delta.size, "max_abs": float(delta.max()),
                 "mean_abs": float(delta.mean()), "policy_max": float(delta[:, :policy_size].max()),
-                "value_max": float(delta[:, policy_size:].max()),
+                "value_max": float(delta[:, policy_size:policy_size + 4].max()),
+                "ownership_max": float(delta[:, policy_size + 4:].max(initial=0)),
             }
     return results
 

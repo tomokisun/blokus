@@ -14,7 +14,7 @@ from network import KadoNet
 
 def losses(net, batch, owners=None):
     board, context, moves, priors, targets, teachers, valid, margins = batch
-    outputs, ownership = net.predictions(board, context)
+    outputs, ownership, _ = net.predictions(board, context)
     logits = policy_logits(outputs, moves, priors)
     weights = valid.float() * (0.55 + 0.45 * (teachers == 24).float())
     per_row = F.cross_entropy(logits, targets, reduction="none")
