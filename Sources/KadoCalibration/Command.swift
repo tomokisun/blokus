@@ -23,10 +23,11 @@ enum CalibrationError: Error, CustomStringConvertible {
 struct RunOptions {
   enum Action: String {
     case calibrate, rate, tune, validate, benchmark
+    case benchmarkSkill = "benchmark-skill"
   }
 
   static let usage =
-    "Usage: KadoCalibration [calibrate|rate|benchmark|tune|validate <count> <seed>]"
+    "Usage: KadoCalibration [calibrate|rate|benchmark|tune|validate|benchmark-skill <count> <seed>]"
   let action: Action
   let count: Int
   let seed: UInt64
@@ -69,6 +70,8 @@ enum Command {
     let seed = options.seed
     let count = options.count
     switch options.action {
+    case .benchmarkSkill:
+      _ = try await SkillGames.collect(rounds: count, seed: seed, workers: 1)
     case .benchmark:
       try await Benchmark.run(games: count, seed: seed)
     case .rate, .calibrate:
@@ -128,7 +131,7 @@ enum Command {
 
   static func swiftSource(scale: LevelScale, offsets: [TableMode: TableOffsets]) -> String {
     let rows = stride(from: 0, to: scale.ratings.count, by: 10).map { index in
-      let values = scale.ratings[index..<(index + 10)].map(String.init).joined(separator: ", ")
+      let values = scale.ratings[index...].prefix(10).map(String.init).joined(separator: ", ")
       return "      \(values),"
     }
     let cases = TableMode.allCases.map { mode in
