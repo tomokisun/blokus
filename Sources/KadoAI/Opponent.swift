@@ -14,7 +14,7 @@ public struct Opponent: Sendable {
     let style = PlayingStyle(level: level, random: &random)
     let choices = try shortlist(in: position, for: player, style: style, random: &random)
     try Task.checkCancellation()
-    return choices.first?.placement.move
+    return try ReplySearch(position: position, player: player).select(from: choices)?.move
   }
 
   private func shortlist(
