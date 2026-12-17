@@ -17,7 +17,7 @@ public struct Opponent: Sendable {
     try Task.checkCancellation()
     guard let player = position.turn else { return nil }
     if level.rawValue > 20 {
-      let limit = SearchLimit(deadline: .now + .milliseconds(185))
+      let limit = SearchLimit.live
       let move = try tournamentMove(in: position, player: player, seed: seed, limit: limit)
       try Task.checkCancellation()
       return move
