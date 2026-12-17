@@ -7,6 +7,7 @@ let package = Package(
   products: [
     .library(name: "KadoRules", targets: ["KadoRules"]),
     .library(name: "KadoAI", targets: ["KadoAI"]),
+    .library(name: "KadoNeural", targets: ["KadoNeural"]),
     .library(name: "KadoMatchmaking", targets: ["KadoMatchmaking"]),
     .executable(name: "KadoCalibration", targets: ["KadoCalibration"]),
     .executable(name: "KadoTraining", targets: ["KadoTraining"]),
@@ -14,16 +15,22 @@ let package = Package(
   targets: [
     .target(name: "KadoRules"),
     .target(name: "KadoAI", dependencies: ["KadoRules"]),
+    .target(
+      name: "KadoNeural", dependencies: ["KadoAI", "KadoRules"],
+      resources: [.copy("Kado.aimodel")]),
     .target(name: "KadoMatchmaking", dependencies: ["KadoRules", "KadoAI"]),
     .executableTarget(
       name: "KadoTraining", dependencies: ["KadoRules", "KadoAI"], path: "Training/Export"),
     .executableTarget(
-      name: "KadoCalibration", dependencies: ["KadoRules", "KadoAI", "KadoMatchmaking"]),
+      name: "KadoCalibration", dependencies: ["KadoRules", "KadoAI", "KadoMatchmaking", "KadoNeural"]),
     .testTarget(
       name: "KadoMatchmakingTests", dependencies: ["KadoMatchmaking", "KadoRules", "KadoAI"]),
     .testTarget(
       name: "KadoCalibrationTests",
       dependencies: ["KadoCalibration", "KadoAI", "KadoRules", "KadoMatchmaking"]),
+    .testTarget(
+      name: "KadoNeuralTests", dependencies: ["KadoNeural", "KadoAI", "KadoRules"],
+      resources: [.copy("Reference.json")]),
     .testTarget(name: "KadoAITests", dependencies: ["KadoAI", "KadoRules"]),
     .testTarget(name: "KadoRulesTests", dependencies: ["KadoRules"]),
   ],
