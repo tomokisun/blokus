@@ -32,7 +32,33 @@ private actor ScoringProbe: PositionEvaluator {
   }
 }
 
+private actor SuspendedEvaluator: PositionEvaluator {
+  let batchSize = 4
+  private(set) var cancelled = false
+
+  func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
+    do {
+      try await Task.sleep(for: .seconds(2))
+    } catch {
+      cancelled = true
+      throw error
+    }
+    return []
+  }
+}
+
 struct NeuralSearchTests {
+  @Test func aStalledEvaluatorIsCancelledAndTheOpponentKeepsALegalMove() async throws {
+    let evaluator = SuspendedEvaluator()
+    let opponent = NeuralOpponent(level: .defend, evaluator: evaluator)
+    let position = Position()
+    _ = position.legalMoves()
+    let move = try await opponent.chooseMove(
+      in: position, seed: 92, limit: SearchLimit(deadline: .now + .milliseconds(450)))
+    #expect(position.isLegal(try #require(move)))
+    #expect(await evaluator.cancelled)
+  }
+
   @Test func theNetworkCanReorderLegalOpeningMoves() async throws {
     let position = Position()
     let candidates = PolicyCandidate.ranked(in: position, for: .blue)

@@ -179,7 +179,23 @@ private struct NeuralSearch {
 
   private func infer(_ features: [PositionFeatures]) async throws -> [PositionEstimate] {
     try inferenceStartLimit.check()
-    let predictions = try await evaluator.evaluate(features)
+    let predictions: [PositionEstimate]
+    if let cutoff = rolloutLimit.deadline {
+      predictions = try await withThrowingTaskGroup(of: [PositionEstimate].self) { tasks in
+        tasks.addTask {
+          try inferenceStartLimit.check()
+          return try await evaluator.evaluate(features)
+        }
+        tasks.addTask {
+          try await Task.sleep(until: cutoff, clock: .continuous)
+          throw SearchLimit.Expired()
+        }
+        defer { tasks.cancelAll() }
+        return try await tasks.next()!
+      }
+    } else {
+      predictions = try await evaluator.evaluate(features)
+    }
     try limit.check()
     guard predictions.count == features.count else { throw NeuralEvaluationError.wrongBatchSize }
     return predictions
