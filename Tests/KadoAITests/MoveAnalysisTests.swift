@@ -11,7 +11,7 @@ struct MoveAnalysisTests {
     let best = try #require(
       moves.max { evaluation.value(of: $0, skill: 1) < evaluation.value(of: $1, skill: 1) })
     let weak = Move(orientation: Piece.monomino.initialOrientation, origin: Player.blue.start)
-    let good = try await MoveAnalysis.analyze(best.move, in: position)
+    let good = try await MoveAnalysis.analyze(best.move, in: position, until: nil)
     let bad = try await MoveAnalysis.analyze(weak, in: position)
     #expect(good.legalMoveCount == position.legalMoves().count)
     #expect(good.isForced == false)
@@ -32,8 +32,15 @@ struct MoveAnalysisTests {
     }.sorted { $0.priority > $1.priority }
     let search = ReplySearch(position: position, player: .blue, forecast: nil)
     let winner = try #require(try await search.select(from: Array(choices.prefix(16))))
-    let analysis = try await MoveAnalysis.analyze(winner.move, in: position)
+    let analysis = try await MoveAnalysis.analyze(winner.move, in: position, until: nil)
     #expect(analysis.matchesReplySearch == true)
+  }
+
+  @Test func expiredAnalysisNeverReturnsStaleEvidence() async throws {
+    let move = try #require(Position().legalMoves().first)
+    await #expect(throws: MoveAnalysis.AnalysisError.deadlineExceeded) {
+      try await MoveAnalysis.analyze(move, in: Position(), until: .now)
+    }
   }
 
   @Test(arguments: [[0.0], [0, 1], [0, 1, 2], [1, 1, 1, 1], [1, 1, 1.01, 1.02]])

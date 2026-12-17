@@ -1,6 +1,10 @@
 import KadoRules
 
 public struct MoveAnalysis: Equatable, Codable, Sendable {
+  public enum AnalysisError: Error, Equatable {
+    case deadlineExceeded
+  }
+
   public enum Phase: String, Codable, Sendable {
     case opening, middle, endgame
   }
@@ -23,8 +27,11 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
   }
 
   @concurrent
-  public static func analyze(_ move: Move, in position: Position) async throws -> Self {
-    try Task.checkCancellation()
+  public static func analyze(
+    _ move: Move, in position: Position,
+    until deadline: ContinuousClock.Instant? = .now.advanced(by: .milliseconds(150))
+  ) async throws -> Self {
+    try checkBudget(deadline)
     guard let player = position.turn else { throw RuleViolation.gameOver }
     var validation = position
     try validation.play(move)
@@ -33,7 +40,7 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
     var values = [Double]()
     values.reserveCapacity(placements.count)
     for (index, placement) in placements.enumerated() {
-      if index.isMultiple(of: 64) { try Task.checkCancellation() }
+      if index.isMultiple(of: 64) { try checkBudget(deadline) }
       values.append(field.value(of: placement, skill: 1))
     }
     let chosen = placements.firstIndex { $0.move == move }!
@@ -41,11 +48,17 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
     let agreement =
       piecesPlaced < 8 && placements.count > 3
       ? try ReplySearch(position: position, player: player, forecast: nil)
-        .matches(chosen, placements: placements, values: values) : nil
-    try Task.checkCancellation()
-    return Self(
+        .matches(chosen, placements: placements, values: values, deadline: deadline) : nil
+    let analysis = Self(
       player: player, move: move, piecesPlaced: piecesPlaced, values: values, chosen: chosen,
       matchesReplySearch: agreement)
+    try checkBudget(deadline)
+    return analysis
+  }
+
+  static func checkBudget(_ deadline: ContinuousClock.Instant?) throws {
+    try Task.checkCancellation()
+    if let deadline, .now >= deadline { throw AnalysisError.deadlineExceeded }
   }
 
   init(
@@ -71,8 +84,9 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
 }
 
 extension ReplySearch {
-  fileprivate func matches(_ chosen: Int, placements: [Placement], values: [Double]) throws -> Bool
-  {
+  fileprivate func matches(
+    _ chosen: Int, placements: [Placement], values: [Double], deadline: ContinuousClock.Instant?
+  ) throws -> Bool {
     let width = min(16, max(4, 4096 / placements.count))
     var candidates = [Int]()
     candidates.reserveCapacity(width + 1)
@@ -84,6 +98,6 @@ extension ReplySearch {
     }
     guard let index = candidates.firstIndex(of: chosen) else { return false }
     let choices = candidates.map { Choice(placement: placements[$0], priority: values[$0]) }
-    return try prefers(index, among: choices)
+    return try prefers(index, among: choices, deadline: deadline)
   }
 }

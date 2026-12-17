@@ -9,10 +9,14 @@ struct ReplySearch: Sendable {
   let player: Player
   let forecast: FinishForecast?
 
-  func prefers(_ index: Int, among choices: [Choice]) throws -> Bool {
+  func prefers(_ index: Int, among choices: [Choice], deadline: ContinuousClock.Instant?) throws
+    -> Bool
+  {
+    try MoveAnalysis.checkBudget(deadline)
     let solo = Player.allCases.allSatisfy { $0 == player || position[$0].isOut }
     let target = try value(of: choices[index], solo: solo)
     for other in choices.indices where other != index {
+      try MoveAnalysis.checkBudget(deadline)
       let score = try value(of: choices[other], solo: solo)
       if score > target || (score == target && other < index) { return false }
     }
