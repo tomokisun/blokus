@@ -38,22 +38,10 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
     }
     let chosen = placements.firstIndex { $0.move == move }!
     let piecesPlaced = Piece.allCases.count - position[player].inventory.piecesLeft
-    let agreement: Bool?
-    if piecesPlaced < 8, placements.count > 3 {
-      let shortlist = placements.indices.sorted { values[$0] > values[$1] }.prefix(16)
-      if shortlist.contains(chosen) {
-        let choices = shortlist.map { Choice(placement: placements[$0], priority: values[$0]) }
-        let search = ReplySearch(position: position, player: player, forecast: nil)
-        let selected = try await Opponent.$serialSearch.withValue(true) {
-          try await search.select(from: choices)
-        }
-        agreement = selected?.move == move
-      } else {
-        agreement = false
-      }
-    } else {
-      agreement = nil
-    }
+    let agreement =
+      piecesPlaced < 8 && placements.count > 3
+      ? try ReplySearch(position: position, player: player, forecast: nil)
+        .matches(chosen, placements: placements, values: values) : nil
     try Task.checkCancellation()
     return Self(
       player: player, move: move, piecesPlaced: piecesPlaced, values: values, chosen: chosen,
@@ -79,5 +67,23 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
     let better = values.count { $0 > score + 1e-9 }
     rankPercentile = 1 - Double(better) / max(1, count - 1)
     normalizedLoss = spread < 0.1 ? 0 : (best - score) / spread
+  }
+}
+
+extension ReplySearch {
+  fileprivate func matches(_ chosen: Int, placements: [Placement], values: [Double]) throws -> Bool
+  {
+    let width = min(16, max(4, 4096 / placements.count))
+    var candidates = [Int]()
+    candidates.reserveCapacity(width + 1)
+    for index in values.indices {
+      if candidates.count == width, values[index] <= values[candidates[width - 1]] { continue }
+      let rank = candidates.firstIndex { values[index] > values[$0] } ?? candidates.count
+      candidates.insert(index, at: rank)
+      if candidates.count > width { candidates.removeLast() }
+    }
+    guard let index = candidates.firstIndex(of: chosen) else { return false }
+    let choices = candidates.map { Choice(placement: placements[$0], priority: values[$0]) }
+    return try prefers(index, among: choices)
   }
 }
