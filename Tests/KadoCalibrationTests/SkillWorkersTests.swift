@@ -31,11 +31,15 @@ struct SkillWorkersTests {
     }
   }
 
-  @Test func limitingSearchConcurrencyPreservesTheSeededDecision() async throws {
-    let opponent = Opponent(level: .strongest)
-    let decision = try await opponent.chooseMove(in: Position(), seed: 345)
+  @Test(arguments: [SelfPlay.anchors.last!, Level.strongest])
+  func limitingSearchConcurrencyPreservesTheSeededOpening(_ level: Level) async throws {
+    let position = Position()
+    let legalMoves = position.legalMoves()
+    let opponent = Opponent(level: level)
+    let decision = try #require(try await opponent.chooseMove(in: position, seed: 345))
+    #expect(legalMoves.contains(decision))
     let result = try await SkillWorkers.map([UInt64(345)]) { seed in
-      try await opponent.chooseMove(in: Position(), seed: seed)
+      try await opponent.chooseMove(in: position, seed: seed)
     }
     #expect(result == [decision])
   }
