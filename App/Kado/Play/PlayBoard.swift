@@ -14,21 +14,23 @@ struct PlayBoard: View {
   private var border: RoundedRectangle { RoundedRectangle(cornerRadius: side / 40) }
 
   var body: some View {
-    ZStack(alignment: .topLeading) {
+    BoardTouches(
+      draft: draft, position: match.position, enabled: enabled, reduceMotion: reduceMotion
+    )
+    .frame(width: side, height: side)
+    .background(alignment: .topLeading) {
       boardSurface
         .frame(width: step * 20, height: step * 20)
         .offset(x: draft.viewport.offset.x, y: draft.viewport.offset.y)
-      BoardTouches(
-        draft: draft, position: match.position, enabled: enabled, reduceMotion: reduceMotion
-      )
-      .frame(width: side, height: side)
+        .accessibilityHidden(true)
     }
-    .frame(width: side, height: side, alignment: .topLeading)
     .clipShape(border)
     .overlay {
       border.strokeBorder(.black.opacity(0.10), lineWidth: 0.7)
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
+    .contentShape([.interaction, .accessibility], Rectangle())
     .accessibilityElement(children: .ignore)
     .accessibilityIdentifier("board")
     .accessibilityLabel(Words.board)

@@ -73,6 +73,31 @@ final class PlayTests: XCTestCase {
     XCTAssertTrue(element("game.prompt", in: app).waitForExistence(timeout: 20))
   }
 
+  func testPinchThenPanPreservesTheVisibleCellUnderTheFinger() {
+    let app = launch(reset: true)
+    tap("home.play", in: app)
+    tap("piece.0", in: app)
+    let board = element("board", in: app)
+    let viewport = board.frame
+    board.pinch(withScale: 2.2, velocity: 1.5)
+    XCTAssertEqual(board.frame, viewport)
+    let lowerLeft = board.coordinate(withNormalizedOffset: .init(dx: 0.025, dy: 0.975))
+    lowerLeft.tap()
+    let confirm = element("piece.confirm", in: app)
+    XCTAssertTrue(confirm.waitForExistence(timeout: 8))
+    XCTAssertFalse(confirm.isEnabled)
+    let start = board.coordinate(withNormalizedOffset: .init(dx: 0.18, dy: 0.82))
+    let end = board.coordinate(withNormalizedOffset: .init(dx: 0.96, dy: 0.04))
+    start.press(forDuration: 0.12, thenDragTo: end)
+    lowerLeft.tap()
+    let legal = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "enabled == true"), object: confirm)
+    XCTAssertEqual(XCTWaiter().wait(for: [legal], timeout: 6), .completed)
+    confirm.tap()
+    XCTAssertTrue(element("game.prompt", in: app).waitForExistence(timeout: 15))
+    XCTAssertFalse(element("piece.0", in: app).exists)
+  }
+
   func testPreciseAdjustmentCanBeAbandonedBeforeConfirmingResignation() {
     let app = launch(reset: true)
     tap("home.play", in: app)
