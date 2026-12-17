@@ -37,7 +37,21 @@ struct SkillReport {
       summarize(style.rawValue, runs.filter { $0.proxy.style == style })
     }
     for level in Level.allCases {
-      summarize("level \(level.rawValue)", runs.filter { $0.proxy.level == level })
+      let sample = runs.filter { $0.proxy.level == level }
+      summarize("level \(level.rawValue)", sample)
+      let ladder = sample.filter { $0.proxy.style == .ladder }
+      let unmodified = ErrorSummary(ladder.map { $0.steps[2].error })
+      let fifth = ErrorSummary(sample.map { $0.steps[4].error })
+      let final = ErrorSummary(sample.map { $0.steps.last!.error })
+      print("  ladder game 3", unmodified.row, "all game 5", fifth.row, "game 25", final.row)
+      let changes = [2, 4].map { index in
+        let gaps = sample.map { $0.steps[index].rivalDifference }
+        let exact = gaps.count { $0 == 0 }
+        let close = gaps.count { abs($0) <= 1 }
+        return "\(exact)/\(close)/\(gaps.count)"
+      }
+      print(
+        "  next rival exact/within-one/total after games 3 and 5", changes.joined(separator: " "))
     }
     summarize("all", runs)
     print("game | combined median p80 within75 | results-only median p80 within75")

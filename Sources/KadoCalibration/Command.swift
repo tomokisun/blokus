@@ -8,10 +8,13 @@ enum CalibrationError: Error, CustomStringConvertible {
   case insufficientResults
   case invalidArguments
   case nonIncreasingRatings
+  case unfittedAnalyser
 
   var description: String {
     switch self {
     case .invalidArguments: RunOptions.usage
+    case .unfittedAnalyser:
+      "The compiled mapping uses \(GamePerformance.analyserID). Refit for this analyser and rebuild."
     case .missingMove: "The opponent failed to produce a legal move on an active turn."
     case .insufficientResults:
       "The fit is inconclusive. Increase the round count or adjust the level settings."
@@ -28,22 +31,36 @@ struct RunOptions {
     case validateSkill = "validate-skill"
   }
 
-  static let usage =
-    "Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|validate|benchmark-skill|fit-skill|validate-skill <count> <seed>]"
+  static let analysers = [MoveAnalyser.reference, .territory]
+  static let usage = """
+    Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|validate <count> <seed>]
+           KadoCalibration fit-skill|validate-skill|benchmark-skill <count> <seed> [analyser-id]
+    Analysers: \(analysers.map(\.identifier).joined(separator: ", "))
+    """
   let action: Action
   let count: Int
   let seed: UInt64
+  let analyser: MoveAnalyser
 
   init(_ arguments: [String]) throws(CalibrationError) {
     if arguments.isEmpty {
       action = .calibrate
       count = 64
       seed = 20_261_218
+      analyser = .reference
       return
     }
-    guard arguments.count == 3, let action = Action(rawValue: arguments[0]),
+    guard (3...4).contains(arguments.count), let action = Action(rawValue: arguments[0]),
       let count = Int(arguments[1]), count > 0, let seed = UInt64(arguments[2])
     else { throw .invalidArguments }
+    if arguments.count == 4 {
+      guard [.fitSkill, .validateSkill, .benchmarkSkill].contains(action),
+        let selected = Self.analysers.first(where: { $0.identifier == arguments[3] })
+      else { throw .invalidArguments }
+      analyser = selected
+    } else {
+      analyser = .reference
+    }
     self.action = action
     self.count = count
     self.seed = seed
@@ -73,11 +90,12 @@ enum Command {
     let count = options.count
     switch options.action {
     case .validateSkill:
-      try await SkillSimulation.validate(repetitions: count, seed: seed)
+      try await SkillSimulation.validate(repetitions: count, seed: seed, analyser: options.analyser)
     case .fitSkill:
-      try await SkillCalibration.run(rounds: count, seed: seed)
+      try await SkillCalibration.run(rounds: count, seed: seed, analyser: options.analyser)
     case .benchmarkSkill:
-      _ = try await SkillGames.collect(rounds: count, seed: seed, benchmark: true)
+      _ = try await SkillGames.collect(
+        rounds: count, seed: seed, analyser: options.analyser, benchmark: true)
     case .benchmark:
       try await Benchmark.run(games: count, seed: seed)
     case .duel:

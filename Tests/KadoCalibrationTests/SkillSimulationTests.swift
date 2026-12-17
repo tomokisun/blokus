@@ -13,6 +13,22 @@ struct SkillSimulationTests {
     #expect(options.count == 16)
     #expect(options.seed == 20_261_219)
     #expect(RunOptions.usage.contains(name))
+    #expect(options.analyser.identifier == MoveAnalyser.reference.identifier)
+    let other = try RunOptions([name, "16", "20261219", MoveAnalyser.territory.identifier])
+    #expect(other.analyser.identifier == MoveAnalyser.territory.identifier)
+    #expect(throws: CalibrationError.invalidArguments) {
+      try RunOptions([name, "16", "20261219", "missing"])
+    }
+  }
+
+  @Test func aMismatchedValidationRunStopsBeforePlayingAnyGames() async {
+    let analyser = MoveAnalyser(identifier: "unknown") { _ in
+      Issue.record("An uncalibrated evaluator ran")
+      return MoveEvaluation(values: [])
+    }
+    await #expect(throws: CalibrationError.unfittedAnalyser) {
+      try await SkillSimulation.validate(repetitions: 1, seed: 514, analyser: analyser)
+    }
   }
 
   @Test func theIndependentProxyFitRecoversTenToOneOddsAgainstAFixedLadder() throws {

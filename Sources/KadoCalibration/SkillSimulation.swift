@@ -5,15 +5,24 @@ import KadoRules
 
 struct SkillSimulation: Sendable {
   static let games = PlayerProfile.measuringGames + 20
+  private static let scale = LevelScale(ratings: Level.allCases.map(\.elo))!
 
   let proxy: ProxyRating
   let seed: UInt64
+  let analyser: MoveAnalyser
+
+  init(proxy: ProxyRating, seed: UInt64, analyser: MoveAnalyser = .reference) {
+    self.proxy = proxy
+    self.seed = seed
+    self.analyser = analyser
+  }
 
   struct Step: Sendable {
     let error: Double
     let baselineError: Double
     let performanceError: Double?
     let change: Double
+    let rivalDifference: Int
     let normalScores: Scores?
     let baselineNormalScores: Scores?
   }
@@ -44,11 +53,13 @@ struct SkillSimulation: Sendable {
       let change = adaptive.finish(game.scores, against: table, analyses: game.analyses)
       baseline.finish(scores, against: comparison)
       let performance = GamePerformance(analyses: game.analyses)
+      let ideal = Self.scale.table(at: proxy.elo, offsets: adaptive.tableMode.offsets)
       steps.append(
         Step(
           error: adaptive.ratingEstimate - proxy.elo,
           baselineError: baseline.ratingEstimate - proxy.elo,
           performanceError: performance.map { $0.rating - proxy.elo }, change: change.delta,
+          rivalDifference: adaptive.nextTable.rival.rawValue - ideal.rival.rawValue,
           normalScores: normal ? game.scores : nil,
           baselineNormalScores: baselineNormal ? scores : nil))
     }
@@ -58,10 +69,14 @@ struct SkillSimulation: Sendable {
   private func play(_ table: ComputerTable, seed: UInt64, analyze: Bool) async throws -> SkillGame {
     let levels = Fixture(proxy: proxy.level, table: table).levels
     return try await Match(levels: levels, seed: seed).skillGame(
-      style: proxy.style, analysis: analyze ? .offline : .disabled)
+      style: proxy.style, analysis: analyze ? .offline : .disabled, analyser: analyser)
   }
 
-  static func validate(repetitions: Int, seed: UInt64) async throws {
+  static func validate(repetitions: Int, seed: UInt64, analyser: MoveAnalyser) async throws {
+    guard analyser.identifier == GamePerformance.analyserID else {
+      throw CalibrationError.unfittedAnalyser
+    }
+    print("analyser", analyser.identifier)
     var stream = RandomStream(seed: seed)
     var simulations = [Self]()
     let referenceRounds = max(32, 16 * repetitions)
@@ -71,7 +86,7 @@ struct SkillSimulation: Sendable {
         style: style, rounds: referenceRounds, seed: stream.next())
       for proxy in ratings {
         for _ in 0..<repetitions {
-          simulations.append(Self(proxy: proxy, seed: stream.next()))
+          simulations.append(Self(proxy: proxy, seed: stream.next(), analyser: analyser))
         }
       }
     }
