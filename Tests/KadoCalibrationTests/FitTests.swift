@@ -23,6 +23,19 @@ struct FitTests {
     #expect(fit.rounded == [800, 800, 991])
   }
 
+  @Test func anchorResultsStayFixedAndOnlyNewRatingsAccumulateUncertainty() throws {
+    let games = [
+      [Comparison(first: 0, second: 1, result: 1)],
+      [Comparison(first: 2, second: 1, result: 1)],
+      [Comparison(first: 1, second: 2, result: 0)],
+      [Comparison(first: 2, second: 1, result: 0)],
+    ]
+    let fit = try BradleyTerry.fit(games, count: 3, anchors: [800, 1991])
+    #expect(fit.rounded == [800, 1991, 2111])
+    #expect(fit.gapErrors[0] == 0)
+    #expect(fit.gapErrors[1] > 0)
+  }
+
   @Test func disconnectedLevelsCannotYieldAConfidentFit() {
     let games = [[Comparison(first: 0, second: 2, result: 0.5)]]
     #expect(throws: CalibrationError.insufficientResults) {

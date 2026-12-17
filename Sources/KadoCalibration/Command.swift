@@ -98,7 +98,7 @@ enum Command {
     let matches = SelfPlay.schedule(rounds: rounds, seed: seed)
     let start = ContinuousClock.now
     let scores = try await SelfPlay.play(matches, workers: workers)
-    let fit = try BradleyTerry.fit(matches: matches, scores: scores)
+    let fit = try BradleyTerry.fit(matches: matches, scores: scores, anchors: [800])
     print("games", matches.count, "workers", workers, "elapsed", start.duration(to: .now))
     print("levels", fit.rounded)
     print("gaps", fit.gaps)
@@ -128,7 +128,8 @@ enum Command {
 
   static func swiftSource(scale: LevelScale, offsets: [TableMode: TableOffsets]) -> String {
     let rows = stride(from: 0, to: scale.ratings.count, by: 10).map { index in
-      let values = scale.ratings[index..<(index + 10)].map(String.init).joined(separator: ", ")
+      let values = scale.ratings.dropFirst(index).prefix(10).map(String.init).joined(
+        separator: ", ")
       return "      \(values),"
     }
     let cases = TableMode.allCases.map { mode in
