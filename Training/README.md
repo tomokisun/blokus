@@ -71,3 +71,7 @@ swift build -c release --product KadoCalibration -j 4
 ```
 
 [Training metrics and hashes](Results/training.json) include the per-epoch validation results, selected checkpoint, held-out outcomes, and parity errors. The input bytes use little-endian numbers. The recorded game file is reproducible independently of the number of workers. The ten-epoch run used Python 3.12.13, PyTorch 2.13.0, coreai-torch 0.4.4 and coreai-core 1.0.0. The Swift builds used Xcode 27.3 RC and macOS 27.0.1 on an Apple M5 Max.
+
+## iOS size probe
+
+Run `uv run --frozen python size.py` from this directory. It cross-builds the package for arm64 iOS 27 and links the same small Swift client with and without the neural player, using Release optimisation and dead stripping. It adds the entire resource bundle to the executable delta and checks the model bytes against the source. This estimates the incremental size without editing the app or requiring its signing identity. A store archive can differ because of signing, thinning and compression.
