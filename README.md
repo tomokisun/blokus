@@ -3,8 +3,8 @@
 Offline four-player corner placement on a 20×20 board. This Swift 6.2 package targets iOS 26 and macOS 26 and has no external dependencies. The app target is separate.
 
 - **KadoRules** owns piece geometry, legal moves, forced passes, scoring and replay. Rows run down from zero. Blue opens at (19, 0), followed by yellow, red and green.
-- **KadoAI** provides 20 seeded levels. `try await Opponent(level: level).chooseMove(in: position, seed: seed)` runs off the main actor, throws on cancellation and returns `nil` at game end.
-- **KadoMatchmaking** supplies `PlayerProfile`, its `nextTable` and calibrated Elo values. Red is the rival. The first five games use K = 64, then 32, applied to the mean of three pairwise residuals.
+- **KadoAI** provides seeded levels and move analysis. `try await Opponent(level: level).chooseMove(in: position, seed: seed)` runs off the main actor, throws on cancellation and returns `nil` at game end.
+- **KadoMatchmaking** supplies `PlayerProfile`, its `nextTable`, calibrated Elo values and `GamePerformance`. Red is the rival. The first five games measure skill.
 - **KadoCalibration** runs parallel self-play, fits ratings and tunes the three tables on macOS.
 
 ## Game lifecycle
@@ -12,13 +12,36 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 1. Start with `Game()` and keep `profile.nextTable` for the whole game. Use `position.turn`, `position[player]` and `position.playablePieces(for:)` for the board and tray.
 2. A move's origin is the top-left of its oriented bounding box. Preview with `position.assistedMove(near:)` and commit with `try game.play(move)`. Passes happen automatically.
 3. Save `game.record`, the table, the profile and the game seed. Restore with `try Game(record: record)`. Use the game seed plus the move count for each decision. Keep display delays in the app.
-4. When `position.finalScores` is available, call `profile.finish(scores, against: table)` once. A resignation uses `profile.resign(against: table)`.
+4. When `position.finalScores` is available, call `profile.finish(scores, against: table, analyses: completed)` once. A resignation uses `profile.resign(against: table)`.
+
+## Measuring skill
+
+Capture the position immediately before each blue move. After the move succeeds, start a task alongside the computer turns. Keep the task handle with the active game.
+
+```swift
+let before = game.position
+try game.play(move)
+let task = Task(priority: .utility) {
+  try await MoveAnalysis.analyze(move, in: before)
+}
+```
+
+Collect successful results for this game as they arrive. Never await pending analyses on the play or result path. Cancel outstanding tasks when leaving the game and ignore late completions from a different game. The analyser runs off the main actor and checks cancellation and a 150 ms deadline. A deadline miss throws `MoveAnalysis.AnalysisError.deadlineExceeded`. Save completed analyses with the in-progress record or replay the record to reanalyse missing decisions. Each blue turn counts at most once, regardless of completion order.
+
+Display `profile.measuringProgress` out of `PlayerProfile.measuringGames` while `profile.shownRating` is nil. After game five, display `shownRating` and `profile.lastChange?.delta`. The returned `RatingChange` contains the placement, previous estimate and current estimate. Use `profile.nextTable` for the next game. It uses `ratingEstimate` even while the number is hidden. Old JSON retains its rating, history and streak. Games already played count towards measuring.
+
+The reference evaluates every legal placement at full strength. It reports the fraction of alternatives no better than the choice, the gap to the best in population standard deviations, legal count and phase. It checks agreement with deterministic reply search for the first eight turns, with up to 16 candidates. Decisions with at most three choices or a standard deviation below 0.1 are forced. `GamePerformance(analyses:)` excludes them and returns nil without usable evidence.
+
+The fitted curve combines weighted mean rank, capped log rank, retained value and reply agreement. Small choice sets and the endgame carry less weight. Nonnegative ridge coefficients and pooled, increasing calibration points keep the mapping monotone. Whole rounds are held out in turn to estimate variance. `uncertainty` is one standard deviation in Elo and scales with the inverse square root of `decisionCount`.
+
+Measuring starts at level four with a broad prior. Performance variance includes a 40 Elo model mismatch term in quadrature. The update uses the average pairwise likelihood to account for the three results sharing one game. The existing `finish(_:against:)` remains available. Without any move evidence the initial update uses K = 64. From game six, K = 32 applies to the mean pairwise residual. The quality adjustment is capped at four Elo and half the size of that change. Shared first places have a floor of zero change.
 
 ## Build and test
 
 ```sh
 swift build
 swift test
+swift test -c release
 ```
 
 ## Calibration
@@ -33,3 +56,18 @@ For separate runs, append one of the following to `swift run -c release KadoCali
 | `tune 4096 20261218` | Retune the checked-in scale, validate per proxy and write offsets |
 | `validate 4096 42` | Check the current tables with 4,096 games per proxy and mode |
 | `benchmark 40 42` | Time legal lists and serial decisions at every level on the same 40 games |
+
+### Refit and validate skill after a ladder change
+
+Once the updated calibrated ratings are in place, run these commands from the package root in order. The second invocation rebuilds with the newly generated Swift source.
+
+```sh
+swift run -c release KadoCalibration fit-skill 256 20261218
+swift run -c release KadoCalibration validate-skill 16 20261219
+swift run -c release KadoCalibration benchmark-skill 10 602
+```
+
+- `fit-skill` rotates mixed quartets so every calibrated level plays blue in every round. It fits only the regular computer policies and atomically replaces `Sources/KadoMatchmaking/CalibratedPerformance.swift`. Use at least two rounds for cross-validation.
+- `validate-skill` uses the requested number of new profiles per level and style. The held-out styles have two consecutive weaker decisions in half of games, prefer larger pieces, or favor slower openings. Each variant's reference Elo is independently fitted against fixed ladder opponents across all four seats using 16 rounds per repetition, with a minimum of 32 rounds. Its reported standard error clusters results by game. No variant contributes to the performance fit.
+- Each run plays 25 games. Both systems play their own selected tables using paired game seeds. The results-only profile receives no analyses. The report includes signed performance bias and standard deviation, median and 80th percentile absolute rating errors, and the share within 75 Elo. It checks the 80% target after game three and counts repeated swings outside both sides of that band. Normal-table rates use games 6–25, excluding relief and counting shared places.
+- `benchmark-skill` times blue decisions serially across the ladder. Offline calibration completes every analysis without a deadline so load cannot change the fitted data. Skill commands use at most six concurrent games and search each game serially.
