@@ -1,0 +1,104 @@
+import KadoRules
+import SwiftUI
+
+struct GameView: View {
+  let model: GameModel
+  let match: Match
+  @State private var draft = PlacementModel()
+  @State private var menu = false
+  @State private var confirming = false
+  @State private var animatedFrom: Int
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  init(model: GameModel, match: Match) {
+    self.model = model
+    self.match = match
+    _animatedFrom = State(initialValue: match.history.count)
+  }
+
+  var body: some View {
+    GeometryReader { proxy in
+      let layout = PlayLayout(size: proxy.size)
+      VStack(spacing: layout.gap) {
+        PlayersHeader(match: match) { menu = true }
+          .frame(height: layout.header)
+        PlayBoard(
+          match: match, draft: draft, side: layout.side, enabled: model.humanTurn,
+          hints: model.preferences.hints, animatedFrom: animatedFrom)
+        ActionStrip(model: model, match: match, draft: draft, layout: layout)
+        PieceTray(match: match, model: model, draft: draft, layout: layout)
+          .frame(height: layout.tray)
+      }
+      .frame(width: layout.side)
+      .padding(.top, layout.top)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+      .overlay(alignment: .topLeading) {
+        if let lift = draft.lift {
+          let unit = draft.viewport.unit(layout.side)
+          PieceTile(orientation: lift.facing, player: .blue, unit: unit)
+            .shadow(color: .black.opacity(0.25), radius: 7, y: 6)
+            .scaleEffect(lift.returning ? 0.53 : 1)
+            .position(lift.center(unit: unit))
+            .animation(reduceMotion ? nil : .settle, value: lift.returning)
+            .allowsHitTesting(false)
+        }
+      }
+      .coordinateSpace(name: "playfield")
+      .task(id: draft.isDragging) { await followEdges(layout: layout) }
+      .task(id: draft.lift?.returning) {
+        guard draft.lift?.returning == true else { return }
+        if !reduceMotion {
+          do { try await Task.sleep(for: .milliseconds(290)) } catch { return }
+        }
+        draft.returned()
+      }
+      .onAppear { preparePreview(layout) }
+    }
+    .sensoryFeedback(.selection, trigger: draft.snaps) { _, _ in model.preferences.haptics }
+    .sensoryFeedback(.warning, trigger: draft.rejections) { _, _ in model.preferences.haptics }
+    .sensoryFeedback(.success, trigger: match.position[.blue].inventory.piecesLeft) { old, new in
+      new < old && model.preferences.haptics
+    }
+    .onChange(of: match.history.count) { _, _ in
+      if match.history.last?.player == .blue {
+        withAnimation(reduceMotion ? nil : .slide) { draft.viewport = BoardViewport() }
+      }
+    }
+    .onChange(of: menu || confirming) { _, presented in model.setMenu(presented) }
+    .confirmationDialog(Words.menu, isPresented: $menu) {
+      Button(Words.home) { model.home() }
+      Button(Words.resign, role: .destructive) { confirming = true }
+      Button(Words.cancel, role: .cancel) {}
+    }
+    .alert(Words.resignTitle, isPresented: $confirming) {
+      Button(Words.resign, role: .destructive) { model.resign() }
+      Button(Words.cancel, role: .cancel) {}
+    } message: {
+      Text(Words.resignBody)
+    }
+  }
+
+  private func followEdges(layout: PlayLayout) async {
+    guard draft.isDragging, draft.viewport.scale > 1 else { return }
+    while !Task.isCancelled, draft.isDragging, model.humanTurn {
+      draft.followFinger(board: layout.board, position: match.position, pan: true)
+      do { try await Task.sleep(for: .milliseconds(16)) } catch { break }
+    }
+  }
+
+  private func preparePreview(_ layout: PlayLayout) {
+    #if DEBUG
+      guard let move = model.previewMove, match.position.isLegal(move) else { return }
+      let unit = draft.viewport.unit(layout.side)
+      let finger = CGPoint(
+        x: layout.board.minX + (CGFloat(move.origin.column + move.orientation.width / 2) + 0.5)
+          * unit,
+        y: layout.board.minY + (CGFloat(move.origin.row + move.orientation.height / 2) + 0.5) * unit
+      )
+      draft.drag(
+        facing: move.orientation, source: .zero, finger: finger, board: layout.board,
+        position: match.position)
+      model.previewMove = nil
+    #endif
+  }
+}
