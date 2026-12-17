@@ -9,27 +9,7 @@ enum Benchmark {
     let opening = ContinuousClock.now
     let first = Position().legalMoves()
     print("cold opening", first.count, "moves", opening.duration(to: .now))
-    var positions: [Position] = []
-    let anchors = SelfPlay.anchors
-    for game in 0..<games {
-      var position = Position()
-      while let turn = position.turn {
-        positions.append(position)
-        let index =
-          game.isMultiple(of: 2)
-          ? (game / 2 + 5 * turn.rawValue) % anchors.count
-          : anchors.count - 1 - (game / 2 + turn.rawValue) % 4
-        let opponent = Opponent(level: anchors[index])
-        guard
-          let move = try await opponent.chooseMove(
-            in: position, seed: random.next(), parallelReplies: false
-          )
-        else {
-          throw CalibrationError.missingMove
-        }
-        try position.play(move)
-      }
-    }
+    let positions = try await corpus(games: games, random: &random)
     let passes = 100
     let start = ContinuousClock.now
     var moves = 0
@@ -60,6 +40,32 @@ enum Benchmark {
         level.rawValue, samples.count,
         times.map { String(format: "%.4f", $0) }.joined(separator: " "))
     }
+  }
+
+  @concurrent
+  static func corpus(games: Int, random: inout RandomStream) async throws -> [Position] {
+    var positions: [Position] = []
+    let anchors = SelfPlay.anchors
+    for game in 0..<games {
+      var position = Position()
+      while let turn = position.turn {
+        positions.append(position)
+        let index =
+          game.isMultiple(of: 2)
+          ? (game / 2 + 5 * turn.rawValue) % anchors.count
+          : anchors.count - 1 - (game / 2 + turn.rawValue) % 4
+        let opponent = Opponent(level: anchors[index])
+        guard
+          let move = try await opponent.chooseMove(
+            in: position, seed: random.next(), parallelReplies: false
+          )
+        else {
+          throw CalibrationError.missingMove
+        }
+        try position.play(move)
+      }
+    }
+    return positions
   }
 }
 

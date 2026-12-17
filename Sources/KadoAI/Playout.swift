@@ -1,7 +1,7 @@
 import KadoRules
 
-struct SearchLimit {
-  static let moveBudget = Duration.milliseconds(185)
+package struct SearchLimit {
+  package static let moveBudget = Duration.milliseconds(185)
   let deadline: ContinuousClock.Instant?
 
   static var live: Self { Self(deadline: .now + moveBudget) }
