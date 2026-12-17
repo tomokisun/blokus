@@ -1,0 +1,61 @@
+import KadoRules
+import Testing
+
+@testable import KadoAI
+
+struct MoveAnalysisTests {
+  @Test func theBestOpeningBeatsSpendingTheSingleSquare() async throws {
+    let position = Position()
+    let moves = position.placements()
+    let evaluation = Evaluation(position, for: .blue)
+    let best = try #require(
+      moves.max { evaluation.value(of: $0, skill: 1) < evaluation.value(of: $1, skill: 1) })
+    let weak = Move(orientation: Piece.monomino.initialOrientation, origin: Player.blue.start)
+    let good = try await MoveAnalysis.analyze(best.move, in: position)
+    let bad = try await MoveAnalysis.analyze(weak, in: position)
+    #expect(good.legalMoveCount == position.legalMoves().count)
+    #expect(good.isForced == false)
+    #expect(good.phase == .opening)
+    #expect(good.rankPercentile == 1)
+    #expect(good.normalizedLoss == 0)
+    #expect(bad.rankPercentile < good.rankPercentile)
+    #expect(bad.normalizedLoss > good.normalizedLoss)
+    #expect(try await MoveAnalysis.analyze(weak, in: position) == bad)
+  }
+
+  @Test(arguments: [[0.0], [0, 1], [0, 1, 2], [1, 1, 1, 1], [1, 1, 1.01, 1.02]])
+  func fewOrIndistinguishableChoicesAreForced(_ values: [Double]) throws {
+    let move = try #require(Position().legalMoves().first)
+    let analysis = MoveAnalysis(
+      player: .blue, move: move, piecesPlaced: 17, values: values, chosen: 0)
+    #expect(analysis.isForced)
+    #expect(analysis.normalizedLoss.isFinite)
+    #expect(analysis.rankPercentile.isFinite)
+    #expect(analysis.phase == .endgame)
+  }
+
+  @Test func equallyGoodPlacementsShareTheBestRank() throws {
+    let move = try #require(Position().legalMoves().first)
+    let analysis = MoveAnalysis(
+      player: .blue, move: move, piecesPlaced: 5, values: [4, 2, 4, 0], chosen: 2)
+    #expect(analysis.rankPercentile == 1)
+    #expect(analysis.isForced == false)
+    #expect(analysis.phase == .middle)
+  }
+
+  @Test func anIllegalChoiceCannotBeAnalyzed() async {
+    let move = Move(orientation: Piece.monomino.initialOrientation, origin: Player.red.start)
+    await #expect(throws: RuleViolation.mustCoverStart) {
+      try await MoveAnalysis.analyze(move, in: Position())
+    }
+  }
+
+  @Test func aCancelledAnalysisDoesNotReturnPartialResults() async throws {
+    let move = try #require(Position().legalMoves().first)
+    let request = Task {
+      withUnsafeCurrentTask { $0?.cancel() }
+      return try await MoveAnalysis.analyze(move, in: Position())
+    }
+    await #expect(throws: CancellationError.self) { try await request.value }
+  }
+}
