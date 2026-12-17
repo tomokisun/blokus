@@ -78,9 +78,7 @@ private struct NeuralSearch {
   private func ordered(_ candidates: [PolicyCandidate], seed: UInt64) async throws -> [Choice] {
     try limit.check()
     let input = PositionFeatures(position, perspective: BoardPerspective(player))
-    let prediction = try await evaluator.evaluate([input])
-    try limit.check()
-    guard prediction.count == 1 else { throw NeuralEvaluationError.wrongBatchSize }
+    let prediction = try await infer([input])
     return ordered(candidates, at: position, mover: player, prediction: prediction[0], seed: seed)
   }
 
@@ -186,6 +184,18 @@ private struct NeuralSearch {
     return Double(scores[player]) - Double(total) / 4
   }
 
+  private func infer(_ features: [PositionFeatures]) async throws -> [PositionEstimate] {
+    try limit.check()
+    if let deadline = limit.deadline, ContinuousClock.now.duration(to: deadline) < .milliseconds(55)
+    {
+      throw SearchLimit.Expired()
+    }
+    let predictions = try await evaluator.evaluate(features)
+    try limit.check()
+    guard predictions.count == features.count else { throw NeuralEvaluationError.wrongBatchSize }
+    return predictions
+  }
+
   private func evaluate(_ nodes: [Position]) async throws -> [PositionEstimate?] {
     var values = [PositionEstimate?](repeating: nil, count: nodes.count)
     var inputs = [PositionFeatures]()
@@ -198,11 +208,8 @@ private struct NeuralSearch {
       }
     }
     for start in stride(from: 0, to: inputs.count, by: 8) {
-      try limit.check()
       let end = min(start + 8, inputs.count)
-      let estimates = try await evaluator.evaluate(Array(inputs[start..<end]))
-      try limit.check()
-      guard estimates.count == end - start else { throw NeuralEvaluationError.wrongBatchSize }
+      let estimates = try await infer(Array(inputs[start..<end]))
       for (offset, estimate) in estimates.enumerated() {
         let index = indices[start + offset]
         values[index] = estimate

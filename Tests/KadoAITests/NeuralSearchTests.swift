@@ -64,12 +64,13 @@ struct NeuralSearchTests {
     #expect(selected[0] != selected[1])
   }
 
-  @Test func anExpiredRequestKeepsALegalFallbackWithoutStartingInference() async throws {
+  @Test(arguments: [0, 35])
+  func aShortDeadlineKeepsALegalFallbackWithoutStartingInference(_ milliseconds: Int) async throws {
     let probe = ScoringProbe()
     let opponent = NeuralOpponent(level: .lookahead, evaluator: probe)
     let position = Position()
     let move = try await opponent.chooseMove(
-      in: position, seed: 23, limit: SearchLimit(deadline: .now))
+      in: position, seed: 23, limit: SearchLimit(deadline: .now + .milliseconds(milliseconds)))
     #expect(position.isLegal(try #require(move)))
     #expect(await probe.calls.isEmpty)
   }
