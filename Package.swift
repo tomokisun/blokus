@@ -7,12 +7,17 @@ let package = Package(
   products: [
     .library(name: "KadoRules", targets: ["KadoRules"]),
     .library(name: "KadoAI", targets: ["KadoAI"]),
+    .library(name: "KadoMatchmaking", targets: ["KadoMatchmaking"]),
     .executable(name: "KadoCalibration", targets: ["KadoCalibration"]),
   ],
   targets: [
     .target(name: "KadoRules"),
     .target(name: "KadoAI", dependencies: ["KadoRules"]),
-    .executableTarget(name: "KadoCalibration", dependencies: ["KadoRules", "KadoAI"]),
+    .target(name: "KadoMatchmaking", dependencies: ["KadoRules", "KadoAI"]),
+    .executableTarget(
+      name: "KadoCalibration", dependencies: ["KadoRules", "KadoAI", "KadoMatchmaking"]),
+    .testTarget(
+      name: "KadoMatchmakingTests", dependencies: ["KadoMatchmaking", "KadoRules", "KadoAI"]),
     .testTarget(name: "KadoCalibrationTests", dependencies: ["KadoCalibration", "KadoAI", "KadoRules"]),
     .testTarget(name: "KadoAITests", dependencies: ["KadoAI", "KadoRules"]),
     .testTarget(name: "KadoRulesTests", dependencies: ["KadoRules"]),
