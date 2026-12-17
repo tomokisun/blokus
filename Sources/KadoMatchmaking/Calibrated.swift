@@ -9,7 +9,7 @@ extension LevelScale {
 extension TableMode {
   public var offsets: TableOffsets {
     switch self {
-    case .normal: TableOffsets(rival: 140, yellow: -20, green: -100)
+    case .normal: TableOffsets(rival: 135, yellow: -20, green: -105)
     case .relief: TableOffsets(rival: 50, yellow: -80, green: -240)
     case .welcome: TableOffsets(rival: -100, yellow: -190, green: -200)
     }
