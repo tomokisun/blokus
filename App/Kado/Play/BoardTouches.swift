@@ -34,7 +34,6 @@ struct BoardTouches: UIViewRepresentable {
     var board: BoardTouches
     private var initial = BoardViewport()
     private var anchor = CGPoint.zero
-    private var dragged: Move?
 
     init(_ board: BoardTouches) { self.board = board }
 
@@ -56,7 +55,7 @@ struct BoardTouches: UIViewRepresentable {
     }
 
     @objc func pinch(_ sender: UIPinchGestureRecognizer) {
-      guard let view = sender.view, !board.draft.isDragging else { return }
+      guard let view = sender.view, !board.draft.followingTouch else { return }
       if sender.state == .began {
         initial = board.draft.viewport
         anchor = sender.location(in: view)
@@ -75,25 +74,15 @@ struct BoardTouches: UIViewRepresentable {
         initial = board.draft.viewport
         let location = sender.location(in: view)
         anchor = CGPoint(x: location.x - delta.x, y: location.y - delta.y)
-        let cell = initial.cell(at: anchor, side: side)
-        if let preview = board.draft.preview, preview.cells.contains(cell) {
-          dragged = preview
-        } else {
-          dragged = nil
-        }
+        board.draft.beginPreviewDrag(at: anchor, side: side)
       }
       guard [.began, .changed, .ended].contains(sender.state) else {
-        dragged = nil
+        board.draft.endPreviewDrag()
         return
       }
-      if let move = dragged {
-        let step = initial.unit(side)
-        let row = move.origin.row + Int((delta.y / step).rounded())
-        let column = move.origin.column + Int((delta.x / step).rounded())
-        let origin = Cell(
-          row: min(Cell.boardSize - move.orientation.height, max(row, 0)),
-          column: min(Cell.boardSize - move.orientation.width, max(column, 0)))
-        board.draft.show(Move(orientation: move.orientation, origin: origin), in: board.position)
+      if board.draft.movingPreview {
+        board.draft.dragPreview(to: sender.location(in: view), side: side, position: board.position)
+        if sender.state == .ended { board.draft.endPreviewDrag() }
       } else {
         board.draft.viewport = initial.panned(by: delta, side: side)
       }

@@ -44,7 +44,7 @@ struct GameView: View {
         }
       }
       .coordinateSpace(name: "playfield")
-      .task(id: draft.isDragging) { await followEdges(layout: layout) }
+      .task(id: draft.followingTouch) { await followEdges(layout: layout) }
       .task(id: draft.lift?.returning) {
         guard draft.lift?.returning == true else { return }
         if !reduceMotion {
@@ -60,7 +60,7 @@ struct GameView: View {
       new < old && model.preferences.haptics
     }
     .onChange(of: model.humanTurn) { _, allowed in
-      if !allowed && draft.isDragging { draft.cancel() }
+      if !allowed && draft.followingTouch { draft.cancel() }
     }
     .onChange(of: match.history.count) { _, _ in
       if match.history.last?.player == .blue {
@@ -82,9 +82,9 @@ struct GameView: View {
   }
 
   private func followEdges(layout: PlayLayout) async {
-    guard draft.isDragging, draft.viewport.scale > 1 else { return }
-    while !Task.isCancelled, draft.isDragging, model.humanTurn {
-      draft.followFinger(board: layout.board, position: match.position, pan: true)
+    guard draft.followingTouch, draft.viewport.scale > 1 else { return }
+    while !Task.isCancelled, draft.followingTouch, model.humanTurn {
+      draft.followEdge(board: layout.board, position: match.position)
       do { try await Task.sleep(for: .milliseconds(16)) } catch { break }
     }
   }

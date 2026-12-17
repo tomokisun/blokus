@@ -28,6 +28,12 @@ enum Step: CaseIterable {
 
 @MainActor @Observable
 final class PlacementModel {
+  private struct GhostDrag {
+    let grabOffset: CGPoint
+    var point: CGPoint
+  }
+
+  private var ghostDrag: GhostDrag?
   private(set) var selected: Orientation?
   private(set) var preview: Move?
   private(set) var lift: Lift?
@@ -37,7 +43,11 @@ final class PlacementModel {
 
   var isDragging: Bool { lift?.returning == false }
 
+  var movingPreview: Bool { ghostDrag != nil }
+  var followingTouch: Bool { movingPreview || isDragging }
+
   func cancel() {
+    ghostDrag = nil
     selected = nil
     preview = nil
     lift = nil
@@ -108,10 +118,51 @@ final class PlacementModel {
     show(legal[next], in: position)
   }
 
+  func beginPreviewDrag(at point: CGPoint, side: CGFloat) {
+    ghostDrag = nil
+    guard !isDragging, let preview,
+      preview.cells.contains(viewport.cell(at: point, side: side))
+    else { return }
+    let unit = viewport.unit(side)
+    let grabOffset = CGPoint(
+      x: point.x - viewport.offset.x - CGFloat(preview.origin.column) * unit,
+      y: point.y - viewport.offset.y - CGFloat(preview.origin.row) * unit)
+    ghostDrag = GhostDrag(grabOffset: grabOffset, point: point)
+  }
+
+  func dragPreview(to point: CGPoint, side: CGFloat, position: Position) {
+    guard let ghostDrag, let selected else { return }
+    self.ghostDrag?.point = point
+    let unit = viewport.unit(side)
+    let row = Int(((point.y - viewport.offset.y - ghostDrag.grabOffset.y) / unit).rounded())
+    let column = Int(((point.x - viewport.offset.x - ghostDrag.grabOffset.x) / unit).rounded())
+    let origin = Cell(
+      row: min(Cell.boardSize - selected.height, max(0, row)),
+      column: min(Cell.boardSize - selected.width, max(0, column)))
+    show(Move(orientation: selected, origin: origin), in: position)
+  }
+
+  func endPreviewDrag() { ghostDrag = nil }
+
+  func followEdge(board: CGRect, position: Position) {
+    if let ghostDrag {
+      let point = ghostDrag.point
+      let edge = CGPoint(
+        x: min(board.width, max(0, point.x)), y: min(board.height, max(0, point.y)))
+      let next = viewport.following(edge, side: board.width)
+      if next != viewport {
+        viewport = next
+        dragPreview(to: point, side: board.width, position: position)
+      }
+    } else {
+      followFinger(board: board, position: position, pan: true)
+    }
+  }
+
   func drag(
     facing: Orientation, source: CGPoint, finger: CGPoint, board: CGRect, position: Position
   ) {
-    guard position.turn == .blue else { return }
+    guard position.turn == .blue, !movingPreview else { return }
     if !isDragging {
       lift = Lift(facing: facing, source: source, finger: finger)
       selected = facing

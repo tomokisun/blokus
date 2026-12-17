@@ -43,7 +43,7 @@ struct PlayBoard: View {
     }
     .accessibilityAction(named: Text(Words.zoomReset)) { draft.viewport = BoardViewport() }
     .onChange(of: draft.preview) { _, preview in
-      if let preview, !draft.isDragging {
+      if let preview, !draft.followingTouch {
         draft.viewport = draft.viewport.revealing(preview, side: side)
       }
     }

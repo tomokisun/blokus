@@ -82,4 +82,27 @@ struct PlacementTests {
     draft.cycle(in: position, forward: false)
     #expect(draft.preview == choices.last)
   }
+
+  @Test func holdingAGhostAtTheViewportEdgePansWithoutCommittingOrLosingTheGrabOffset() throws {
+    let draft = PlacementModel()
+    let position = Position()
+    let board = CGRect(x: 12, y: 68, width: 360, height: 360)
+    let anchor = CGPoint(x: 0, y: 360)
+    draft.viewport = draft.viewport.zoomed(to: 2.5, around: anchor, now: anchor, side: 360)
+    draft.select(.domino, in: position)
+    draft.target(Player.blue.start, in: position)
+    draft.beginPreviewDrag(at: .init(x: 64, y: 338), side: board.width)
+    #expect(draft.movingPreview)
+    draft.dragPreview(to: .init(x: 354, y: 338), side: board.width, position: position)
+    let before = try #require(draft.preview)
+    for _ in 0..<18 { draft.followEdge(board: board, position: position) }
+    let after = try #require(draft.preview)
+    #expect(after.origin.column > before.origin.column)
+    #expect(after.origin.row == before.origin.row)
+    #expect(after.orientation == before.orientation)
+    #expect(draft.viewport.offset.x < 0)
+    draft.endPreviewDrag()
+    #expect(draft.followingTouch == false)
+    #expect(draft.preview == after)
+  }
 }
