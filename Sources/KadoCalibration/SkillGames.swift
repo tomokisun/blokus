@@ -7,15 +7,17 @@ struct SkillGame: Sendable {
   enum Analysis: Sendable {
     case disabled, offline, interactive
 
-    func evaluate(_ move: Move, in position: Position) async throws -> MoveAnalysis? {
+    func evaluate(_ move: Move, in position: Position, using analyser: MoveAnalyser) async throws
+      -> MoveAnalysis?
+    {
       switch self {
       case .disabled:
         return nil
       case .offline:
-        return try await MoveAnalysis.analyze(move, in: position, until: nil)
+        return try await analyser.analyze(move, in: position, until: nil)
       case .interactive:
         do {
-          return try await MoveAnalysis.analyze(move, in: position)
+          return try await analyser.analyze(move, in: position)
         } catch MoveAnalysis.AnalysisError.deadlineExceeded {
           return nil
         }
@@ -30,7 +32,8 @@ struct SkillGame: Sendable {
 
 extension Match {
   func skillGame(
-    style: ProxyStyle = .ladder, seat: Player = .blue, analysis: SkillGame.Analysis = .offline
+    style: ProxyStyle = .ladder, seat: Player = .blue, analysis: SkillGame.Analysis = .offline,
+    analyser: MoveAnalyser = .reference
   )
     async throws -> SkillGame
   {
@@ -44,7 +47,7 @@ extension Match {
         in: position, seat: player, level: levels[player], gameSeed: seed, seed: random.next())
       if analysis != .disabled, player == .blue {
         let start = ContinuousClock.now
-        if let decision = try await analysis.evaluate(move, in: position) {
+        if let decision = try await analysis.evaluate(move, in: position, using: analyser) {
           analyses.append(decision)
         }
         times.append(start.duration(to: .now).milliseconds)
@@ -83,13 +86,16 @@ enum SkillGames {
     return matches
   }
 
-  static func collect(rounds: Int, seed: UInt64, benchmark: Bool = false)
+  static func collect(
+    rounds: Int, seed: UInt64, analyser: MoveAnalyser = .reference, benchmark: Bool = false
+  )
     async throws -> [(level: Level, game: SkillGame)]
   {
     let matches = schedule(rounds: rounds, seed: seed)
+    print("analyser", analyser.identifier)
     let workers = benchmark ? 1 : SkillWorkers.limit
     let games = try await SkillWorkers.map(matches, workers: workers) {
-      try await $0.skillGame(analysis: benchmark ? .interactive : .offline)
+      try await $0.skillGame(analysis: benchmark ? .interactive : .offline, analyser: analyser)
     }
     let times = games.flatMap(\.milliseconds).sorted()
     print("games", games.count, "workers", workers)

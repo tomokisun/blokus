@@ -20,6 +20,18 @@ struct SkillGamesTests {
     #expect(scoresOnly.milliseconds.isEmpty)
   }
 
+  @Test func aDifferentEvaluatorScoresTheSameBlueDecisionsWithoutChangingPlay() async throws {
+    let match = Match(
+      levels: Seats(blue: .weakest, yellow: .weakest, red: .weakest, green: .weakest),
+      seed: 732)
+    let scores = try await match.play()
+    let game = try await match.skillGame(analyser: .territory)
+    #expect(game.scores == scores)
+    #expect(game.analyses.isEmpty == false)
+    #expect(game.analyses.allSatisfy { $0.analyserID == MoveAnalyser.territory.identifier })
+    #expect(game.analyses.allSatisfy { $0.forecastPercentile == nil })
+  }
+
   @Test func everyRoundCoversTheEntireLadderAndRotatesEachQuartetThroughBlue() {
     let games = SkillGames.schedule(rounds: 1, seed: 7)
     #expect(Set(games.map(\.levels.blue)) == Set(Level.allCases))
