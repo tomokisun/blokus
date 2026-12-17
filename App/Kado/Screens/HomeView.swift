@@ -77,17 +77,22 @@ private struct RecordLine: View {
     let layout =
       size.isAccessibilitySize
       ? AnyLayout(VStackLayout(spacing: 18)) : AnyLayout(HStackLayout(spacing: 14))
+    let rating = RatingDisplay(profile)
     layout {
       VStack(spacing: Spacing.hair) {
-        Text(Int(profile.rating.rounded()), format: .number)
+        Text(rating.value)
           .font(.title.bold()).monospacedDigit()
           .foregroundStyle(Palette.primaryText)
           .contentTransition(.numericText())
-        Text(Words.rating).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
+        Text(rating.caption).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
       }
       .compactLine()
       .frame(minWidth: 75)
-      .accessibilityElement(children: .combine)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Words.rating)
+      .accessibilityValue(rating.measuring ? rating.spokenValue : rating.value)
+      .accessibilityAddTraits(.isStaticText)
+      .accessibilityIdentifier("home.rating")
       if !size.isAccessibilitySize {
         Rectangle().fill(Palette.line).frame(width: 1, height: 38)
       }

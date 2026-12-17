@@ -11,7 +11,8 @@ struct ResultView: View {
   @State private var counted = false
 
   private var old: Int { Int(finish.previousRating.rounded()) }
-  private var new: Int { Int(model.profile.rating.rounded()) }
+  private var rating: RatingDisplay { RatingDisplay(model.profile) }
+  private var new: Int { rating.score }
 
   var body: some View {
     GeometryReader { geometry in
@@ -53,9 +54,21 @@ struct ResultView: View {
         .font(.title2.bold()).compactLine()
         if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
         HStack(spacing: 6) {
-          Text(counted ? new : old, format: .number)
-            .font(.title3.bold())
-            .contentTransition(.numericText(countsDown: new < old))
+          if rating.measuring {
+            VStack(alignment: .trailing, spacing: 0) {
+              Text(rating.caption).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
+              Text(
+                Words.progress(
+                  counted ? rating.games : max(0, rating.games - 1), RatingDisplay.sampleCount)
+              )
+              .font(.headline.bold())
+              .contentTransition(.numericText())
+            }
+          } else {
+            Text(counted || rating.games == RatingDisplay.sampleCount ? new : old, format: .number)
+              .font(.title3.bold())
+              .contentTransition(.numericText(countsDown: new < old))
+          }
           Text(counted ? new - old : 0, format: .number.sign(strategy: .always()))
             .font(.subheadline.bold())
             .foregroundStyle(new < old ? Palette.warning : Palette.gain)
@@ -65,7 +78,7 @@ struct ResultView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Words.ratingChange)
         .accessibilityValue(
-          [new.formatted(), (new - old).formatted(.number.sign(strategy: .always()))].joined(
+          [rating.spokenValue, (new - old).formatted(.number.sign(strategy: .always()))].joined(
             separator: ", "))
       }
       VStack(spacing: 3) {

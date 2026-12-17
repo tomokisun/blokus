@@ -11,6 +11,19 @@ struct SessionTests {
   private let start = Move(
     orientation: Piece.monomino.initialOrientation, origin: .init(row: 19, column: 0))
 
+  @Test func theFirstFiveGamesShowProgressBeforeRevealingTheRating() {
+    var profile = PlayerProfile()
+    for count in 0..<5 {
+      let display = RatingDisplay(profile)
+      #expect(display.measuring)
+      #expect(display.value == Words.progress(count, 5))
+      profile.resign(against: profile.nextTable)
+    }
+    let measured = RatingDisplay(profile)
+    #expect(measured.measuring == false)
+    #expect(measured.value == Int(profile.rating.rounded()).formatted())
+  }
+
   @Test func aHumanMoveIsFollowedByThreeComputersAndAnAtomicResume() async throws {
     let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: directory) }

@@ -26,6 +26,7 @@ enum Words {
   static let rival = String(localized: "Rival")
   static let nextTable = String(localized: "Next table")
   static let thisTable = String(localized: "Current table")
+  static let measuring = String(localized: "Measuring")
   static let rating = String(localized: "Rating")
   static let first = String(localized: "1st")
   static let second = String(localized: "2nd")
@@ -116,6 +117,10 @@ enum Words {
   static let saveError = String(localized: "Couldn’t save your progress.")
   static let moveError = String(localized: "The computer couldn’t finish its turn.")
   static let ratingChange = String(localized: "Rating change")
+  static func progress(_ played: Int, _ total: Int) -> String {
+    String(localized: "\(played)/\(total)")
+  }
+
   static func level(_ number: Int) -> String { String(localized: "Lv \(number)") }
   static func rowColumn(_ row: Int, _ column: Int) -> String {
     String(localized: "Row \(row), column \(column)")
