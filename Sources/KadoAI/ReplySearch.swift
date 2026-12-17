@@ -1,34 +1,49 @@
 import KadoRules
 
-struct ReplySearch {
+struct ReplySearch: Sendable {
   let position: Position
   let player: Player
   let forecast: FinishForecast?
 
-  func select(from choices: [Choice]) throws -> Placement? {
+  func select(from choices: [Choice]) async throws -> Placement? {
     guard choices.count > 1 else { return choices.first?.placement }
-    var bestValue = -Double.infinity
-    var best: Placement?
     let solo = Player.allCases.allSatisfy { $0 == player || position[$0].isOut }
-    for choice in choices {
-      try Task.checkCancellation()
-      var next = position
-      next.playGenerated(choice.placement)
-      let value: Double
-      if solo {
-        var remainingNodes = 128
-        value = Double(try finish(next, remainingNodes: &remainingNodes))
-      } else if let forecast {
-        value = 0.20 * choice.priority + (try forecast.value(from: next))
-      } else {
-        value = choice.priority + (try continuation(next))
-      }
-      if value > bestValue {
-        bestValue = value
-        best = choice.placement
-      }
+    let values: [Double]
+    if choices.count >= 8 {
+      values = try await parallelValues(for: choices, solo: solo)
+    } else {
+      values = try choices.map { try value(of: $0, solo: solo) }
     }
-    return best
+    var best = 0
+    for index in values.indices.dropFirst() where values[index] > values[best] {
+      best = index
+    }
+    return choices[best].placement
+  }
+
+  private func parallelValues(for choices: [Choice], solo: Bool) async throws -> [Double] {
+    try await withThrowingTaskGroup(of: (Int, Double).self) { group in
+      for (index, choice) in choices.enumerated() {
+        group.addTask { (index, try value(of: choice, solo: solo)) }
+      }
+      var values = Array(repeating: 0.0, count: choices.count)
+      for try await (index, value) in group { values[index] = value }
+      return values
+    }
+  }
+
+  private func value(of choice: Choice, solo: Bool) throws -> Double {
+    try Task.checkCancellation()
+    var next = position
+    next.playGenerated(choice.placement)
+    if solo {
+      var remainingNodes = 128
+      return Double(try finish(next, remainingNodes: &remainingNodes))
+    }
+    if let forecast {
+      return 0.20 * choice.priority + (try forecast.value(from: next))
+    }
+    return choice.priority + (try continuation(next))
   }
 
   private func continuation(_ afterPlacement: Position) throws -> Double {

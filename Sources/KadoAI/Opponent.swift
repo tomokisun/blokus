@@ -19,10 +19,10 @@ public struct Opponent: Sendable {
     let forecast =
       endgame
       ? FinishForecast(player: player, seed: seed, trials: level == .strongest ? 5 : 2) : nil
-    let result = try ReplySearch(position: position, player: player, forecast: forecast).select(
-      from: choices)?.move
+    let search = ReplySearch(position: position, player: player, forecast: forecast)
+    let result = try await search.select(from: choices)
     try Task.checkCancellation()
-    return result
+    return result?.move
   }
 
   private func shortlist(
@@ -81,7 +81,7 @@ public struct Opponent: Sendable {
   }
 }
 
-struct Choice {
+struct Choice: Sendable {
   let placement: Placement
   let priority: Double
 }

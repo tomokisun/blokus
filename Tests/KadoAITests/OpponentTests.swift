@@ -21,6 +21,24 @@ struct OpponentTests {
     #expect(ended == nil)
   }
 
+  @Test func parallelSearchReturnsTheSameMoveForSimultaneousRequests() async throws {
+    var game = Game()
+    for ply in 0..<32 {
+      let moves = game.position.legalMoves()
+      try #require(moves.isEmpty == false)
+      try game.play(moves[(ply * 71 + 5) % moves.count])
+    }
+    let position = game.position
+    try #require(position.legalMoves().count >= 8)
+    let expert = Opponent(level: .strongest)
+    async let a = expert.chooseMove(in: position, seed: 727)
+    async let b = expert.chooseMove(in: position, seed: 727)
+    let (first, second) = try await (a, b)
+    let selected = try #require(first)
+    #expect(position.isLegal(selected))
+    #expect(second == selected)
+  }
+
   @Test func cancellingARequestDoesNotProduceAPlacement() async {
     let request = Task {
       withUnsafeCurrentTask { $0?.cancel() }
