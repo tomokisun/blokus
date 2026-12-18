@@ -12,7 +12,9 @@ public struct GamePerformance: Equatable, Sendable {
       return nil
     }
     decisionCount = game.decisionCount
-    rating = PerformanceModel.calibrated.estimate(for: game).rating
-    uncertainty = (PerformanceModel.singleDecisionVariance / Double(decisionCount)).squareRoot()
+    let estimate = PerformanceModel.calibrated.estimate(for: game)
+    rating = estimate.rating
+    uncertainty = PerformanceModel.uncertainty.deviation(
+      decisions: decisionCount, betweenCurveVariance: estimate.betweenCurveVariance)
   }
 }

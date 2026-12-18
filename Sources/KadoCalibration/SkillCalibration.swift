@@ -36,8 +36,10 @@ enum SkillCalibration {
         "level", level.rawValue, "out-of-fold samples", residuals.count,
         String(format: "bias %+.1f SD %.1f", residuals.mean, residuals.standardDeviation))
     }
+    print("disagreement weight", fit.uncertainty.disagreementWeight)
     for count in [4, 8, 12, 16, 20] {
-      print("decisions", count, "Elo SD", sqrt(fit.singleDecisionVariance / Double(count)))
+      let deviation = fit.uncertainty.deviation(decisions: count, betweenCurveVariance: 0)
+      print("decisions", count, "minimum Elo SD", deviation)
     }
     let path = URL.currentDirectory()
       .appending(path: "Sources/KadoMatchmaking/CalibratedPerformance.swift")
@@ -104,7 +106,9 @@ enum SkillCalibration {
           development: \(curve(fit.model.development)),
           territory: \(curve(fit.model.territory)),
           style: \(classifier(fit.model.style))\(wideSearch)\(replySearch))
-        static let singleDecisionVariance = \(number(fit.singleDecisionVariance))
+        static let uncertainty = PerformanceUncertainty(
+          singleDecisionVariance: \(number(fit.uncertainty.singleDecisionVariance)),
+          disagreementWeight: \(number(fit.uncertainty.disagreementWeight)))
       }
 
       """

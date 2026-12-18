@@ -15,26 +15,27 @@ struct PerformanceSample: Sendable {
 
 struct PerformanceFit {
   let model: PerformanceModel
-  let singleDecisionVariance: Double
+  let uncertainty: PerformanceUncertainty
   let validationErrors: [Double]
 
   static func fit(_ samples: [PerformanceSample]) throws -> Self {
     let folds = Set(samples.map(\.fold)).sorted()
     guard folds.count > 1 else { throw CalibrationError.insufficientResults }
-    var errors = [Double](repeating: 0, count: samples.count)
+    var predictions = [PerformanceEstimate](repeating: .init(0), count: samples.count)
     for fold in folds {
       let model = try fitModel(samples.filter { $0.fold != fold })
       for (index, sample) in samples.enumerated() where sample.fold == fold {
-        errors[index] = model.estimate(for: sample.game).rating - sample.elo
+        predictions[index] = model.estimate(for: sample.game)
       }
     }
-    let variance =
-      zip(samples, errors).reduce(0.0) { sum, item in
-        sum + Double(item.0.game.decisionCount) * item.1 * item.1
-      } / Double(samples.count)
-    guard variance.isFinite, variance > 0 else { throw CalibrationError.insufficientResults }
-    return Self(
-      model: try fitModel(samples), singleDecisionVariance: variance, validationErrors: errors)
+    let residuals = zip(samples, predictions).map { sample, estimate in
+      PerformanceResidual(
+        error: estimate.rating - sample.elo, decisions: sample.game.decisionCount,
+        betweenCurveVariance: estimate.betweenCurveVariance)
+    }
+    return try Self(
+      model: fitModel(samples), uncertainty: .fit(residuals),
+      validationErrors: residuals.map(\.error))
   }
 
   private static func fitModel(_ samples: [PerformanceSample]) throws -> PerformanceModel {

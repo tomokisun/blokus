@@ -90,5 +90,7 @@ extension PerformanceModel {
           .init(0.8081829357, 1991.0000000000),
           .init(0.8405292162, 2020.0000000000),
         ])))
-  static let singleDecisionVariance = 125047.0493163816
+  static let uncertainty = PerformanceUncertainty(
+    singleDecisionVariance: 94253.8453214080,
+    disagreementWeight: 10.2637742530)
 }

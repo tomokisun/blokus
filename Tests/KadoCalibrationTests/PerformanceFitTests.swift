@@ -24,8 +24,10 @@ struct PerformanceFitTests {
     let style = result.model.style
     #expect(style.weights.indices.allSatisfy { style.weights[$0] >= 0 })
     #expect(result.validationErrors.count == samples.count)
-    #expect(result.singleDecisionVariance > 0)
+    #expect(result.uncertainty.singleDecisionVariance > 0)
+    #expect(result.uncertainty.disagreementWeight >= 0)
     let firstSource = SkillCalibration.source(result)
+    #expect(firstSource.contains("disagreementWeight:"))
     #expect(try SkillCalibration.source(PerformanceFit.fit(samples)) == firstSource)
     let otherSource = SkillCalibration.source(result, analyser: .territory)
     #expect(otherSource.contains(MoveAnalyser.territory.identifier))
