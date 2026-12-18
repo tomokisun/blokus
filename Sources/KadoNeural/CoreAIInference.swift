@@ -100,12 +100,7 @@
       spatial.withUnsafeMutablePointer { pointer, _, _ in
         for index in 0..<count {
           let sample = inputs[inputs.startIndex + index % inputs.count]
-          for plane in 0..<PositionFeatures.planes {
-            let offset = (index * PositionFeatures.planes + plane) * PositionFeatures.area
-            for (cell, bits) in sample.cells.enumerated() {
-              pointer[offset + cell] = Float((bits >> plane) & 1)
-            }
-          }
+          BoardTensor.write(sample, into: pointer.advanced(by: index * BoardTensor.stride))
         }
       }
       let inventory = context.mutableView(as: Float.self)
@@ -113,8 +108,9 @@
       inventory.withUnsafeMutablePointer { pointer, _, _ in
         for index in 0..<count {
           let sample = inputs[inputs.startIndex + index % inputs.count]
-          for (offset, value) in sample.context.enumerated() {
-            pointer[index * PositionFeatures.contextSize + offset] = value
+          sample.context.withUnsafeBufferPointer { values in
+            pointer.advanced(by: index * PositionFeatures.contextSize).update(
+              from: values.baseAddress!, count: values.count)
           }
         }
       }

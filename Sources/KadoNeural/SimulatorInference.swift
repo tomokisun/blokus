@@ -7,7 +7,6 @@
     package nonisolated let batchSize = 4
     private let single: BNNSGraph.Context
     private let batch: BNNSGraph.Context
-    private static let boardSize = PositionFeatures.planes * PositionFeatures.area
 
     package init(weights: PolicyWeights = .original) throws {
       let model = try SimulatorGraph(weights: weights)
@@ -21,7 +20,7 @@
         for key in names {
           let size =
             switch key {
-            case "board": Self.boardSize
+            case "board": BoardTensor.stride
             case "context": PositionFeatures.contextSize
             default: PositionEstimate.width
             }
@@ -39,17 +38,17 @@
         let slice = inputs[start..<min(start + batchSize, inputs.count)]
         let count = slice.count == 1 ? 1 : batchSize
         let graph = count == 1 ? single : batch
-        var board = [Float](repeating: 0, count: Self.boardSize * count)
-        var context = [Float]()
-        for index in 0..<count {
-          let sample = slice[slice.startIndex + index % slice.count]
-          context.append(contentsOf: sample.context)
-          for plane in 0..<PositionFeatures.planes {
-            let offset = (index * PositionFeatures.planes + plane) * PositionFeatures.area
-            for cell in sample.cells.indices {
-              board[offset + cell] = Float((sample.cells[cell] >> plane) & 1)
-            }
+        var board = [Float](unsafeUninitializedCapacity: BoardTensor.stride * count) { data, size in
+          for index in 0..<count {
+            let sample = slice[slice.startIndex + index % slice.count]
+            BoardTensor.write(sample, into: data.baseAddress!.advanced(by: index * BoardTensor.stride))
           }
+          size = data.count
+        }
+        var context = [Float]()
+        context.reserveCapacity(count * PositionFeatures.contextSize)
+        for index in 0..<count {
+          context.append(contentsOf: slice[slice.startIndex + index % slice.count].context)
         }
         let width = PositionEstimate.width
         var prediction = [Float](repeating: 0, count: width * count)
