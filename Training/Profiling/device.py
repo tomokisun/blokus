@@ -46,6 +46,37 @@ def ratios(pairs):
     return dict(median=median(values), low=min(values), high=max(values), values=values)
 
 
+def collect(rows, samples, matched, tag, device, i):
+    totals = defaultdict(lambda: [0, 0])
+    for row in rows:
+        for label, key in [(row["level"], "move"), ("reference", "reference"),
+                           ("territory", "territory")]:
+            wall, cpu = int(row[key + "_ns"]), int(row[key + "_cpu"])
+            samples[tag, device, label].append((wall, cpu))
+            totals[label][0] += wall
+            totals[label][1] += cpu
+    for key, values in totals.items():
+        matched[device, i, key][tag] = values
+    return totals
+
+
+def summarize(samples, matched, blocks):
+    labels = [str(i + 1) for i in range(28)] + ["reference", "territory"]
+    summary = {}
+    for label in labels:
+        row = {}
+        for tag in ["original", "optimized"]:
+            row[tag] = {device: timings(samples[tag, device, label]) for device in ["cpu", "default"]}
+            row[tag]["combined"] = timings(samples[tag, "cpu", label] + samples[tag, "default", label])
+        for device in ["cpu", "default"]:
+            row[device + "_speedup"] = ratios([matched[device, i, label] for i in range(blocks)])
+        row["speedup"] = ratios([matched[d, i, label] for i in range(blocks) for d in ["cpu", "default"]])
+        for key in ["median_ms", "p95_ms", "max_ms"]:
+            row["phone_" + key] = 4 * max(row["optimized"][device][key] for device in ["cpu", "default"])
+        summary[label] = row
+    return summary
+
+
 def benchmark(original, optimized, games, destination, blocks, size, seed):
     if blocks < 6 or blocks % 2 or size <= 0 or size % 28:
         raise ValueError("Use at least six balanced blocks of all 28 levels")
@@ -71,32 +102,11 @@ def benchmark(original, optimized, games, destination, blocks, size, seed):
                 if digest is not None and digest != sha:
                     raise ValueError(f"Device output mismatch in {path}")
                 digest = sha
-                totals = defaultdict(lambda: [0, 0])
-                for row in rows:
-                    for label, key in [(row["level"], "move"), ("reference", "reference"),
-                                       ("territory", "territory")]:
-                        wall, cpu = int(row[key + "_ns"]), int(row[key + "_cpu"])
-                        samples[tag, device, label].append((wall, cpu))
-                        totals[label][0] += wall
-                        totals[label][1] += cpu
-                for key, values in totals.items():
-                    matched[device, i, key][tag] = values
+                totals = collect(rows, samples, matched, tag, device, i)
                 records.append(dict(build=tag, device=device, block=i, digest=sha, ns=totals,
                                     min_load=min(loads), mean_load=mean(loads), max_load=max(loads)))
                 print("verified", path.name, sha[:12], round(mean(loads), 2), flush=True)
-    labels = [str(i + 1) for i in range(28)] + ["reference", "territory"]
-    summary = {}
-    for label in labels:
-        row = {}
-        for tag, _ in launches:
-            row[tag] = {device: timings(samples[tag, device, label]) for device in ["cpu", "default"]}
-            row[tag]["combined"] = timings(samples[tag, "cpu", label] + samples[tag, "default", label])
-        for device in ["cpu", "default"]:
-            row[device + "_speedup"] = ratios([matched[device, i, label] for i in range(blocks)])
-        row["speedup"] = ratios([matched[d, i, label] for i in range(blocks) for d in ["cpu", "default"]])
-        for key in ["median_ms", "p95_ms", "max_ms"]:
-            row["phone_" + key] = 4 * max(row["optimized"][device][key] for device in ["cpu", "default"])
-        summary[label] = row
+    summary = summarize(samples, matched, blocks)
     result = dict(inputs=inputs, launches=records, levels=summary)
     (destination / "result.json").write_text(json.dumps(result, indent=2) + "\n")
 
