@@ -209,5 +209,94 @@
         "max": 284.1462
       }
     }
+  },
+  {
+    "seed": 271133,
+    "kind": "candidate",
+    "seats": [
+      "26",
+      "27",
+      "tree",
+      "26"
+    ],
+    "games": 160,
+    "cpu_only": true,
+    "workers": 3,
+    "first": 43,
+    "top_two": 99,
+    "points_vs_red": 85.0,
+    "timing_ms": {
+      "26": {
+        "median": 14.4463,
+        "p95": 35.1896,
+        "max": 200.4128
+      },
+      "27": {
+        "median": 145.141,
+        "p95": 213.5571,
+        "max": 490.6934
+      },
+      "tree": {
+        "median": 220.1723,
+        "p95": 309.8374,
+        "max": 775.3184
+      }
+    }
+  },
+  {
+    "seed": 271134,
+    "kind": "candidate",
+    "seats": [
+      "27",
+      "tree",
+      "tree",
+      "27"
+    ],
+    "games": 160,
+    "cpu_only": true,
+    "workers": 3,
+    "first": 67,
+    "top_two": 103,
+    "points_vs_red": 96.5,
+    "timing_ms": {
+      "27": {
+        "median": 152.8903,
+        "p95": 322.2606,
+        "max": 931.6523
+      },
+      "tree": {
+        "median": 228.3198,
+        "p95": 465.0515,
+        "max": 1436.8576
+      }
+    }
+  },
+  {
+    "seed": 271135,
+    "kind": "validation",
+    "seats": [
+      "26",
+      "27",
+      "27",
+      "26"
+    ],
+    "games": 256,
+    "cpu_only": true,
+    "workers": 3,
+    "first": 98,
+    "top_two": 163,
+    "points_vs_red": 151.5,
+    "timing_ms": {
+      "26": {
+        "median": 17.5364,
+        "p95": 62.6463,
+        "max": 1183.573
+      },
+      "27": {
+        "median": 160.3741,
+        "p95": 356.193,
+        "max": 1510.3413
+      }
+    }
   }
 ]
