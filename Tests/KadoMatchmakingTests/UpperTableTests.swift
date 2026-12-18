@@ -14,6 +14,17 @@ struct UpperTableTests {
     return try JSONDecoder().decode(PlayerProfile.self, from: Data(json.utf8))
   }
 
+  #if DEBUG
+    @Test func theLongThinkFixtureOnlyOverridesTheThreeComputerSeats() {
+      let table = ComputerTable.longThinkTable
+      #expect(table[.blue] == nil)
+      for seat in Player.allCases where seat != .blue {
+        #expect(table[seat] == .strongest)
+        #expect(table[seat]?.isLongThink == true)
+      }
+    }
+  #endif
+
   @Test func allOriginalTuningPointsAndEveryWelcomeAndReliefOffsetAreUnchanged() {
     for level in Level.allCases {
       for mode in TableMode.allCases where mode != .normal || level <= .strongestSearch {

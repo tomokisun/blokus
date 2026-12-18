@@ -23,3 +23,10 @@ extension TableMode {
       green: interpolate(green, to: yellow, between: lower, and: upper))
   }
 }
+
+#if DEBUG
+  extension ComputerTable {
+    public static let longThinkTable = ComputerTable(
+      yellow: .strongest, red: .strongest, green: .strongest)
+  }
+#endif

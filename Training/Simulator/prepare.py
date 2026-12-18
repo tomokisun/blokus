@@ -34,14 +34,6 @@ extension ComputerTable {
 }
 #endif
 """)
-table.write_text(table.read_text() + """
-#if DEBUG
-extension ComputerTable {
-  public static let longThinkTable = ComputerTable(
-    yellow: .strongest, red: .strongest, green: .strongest)
-}
-#endif
-""")
 scenario = client / "Kado/Debug/Scenario.swift"
 replace(scenario, "case .thinking: 33", 'case .thinking: 33\n      case .resume: ProcessInfo.processInfo.arguments.contains("-long-think-table") ? 33 : 32')
 replace(scenario, "var match = Match(table: data.profile.nextTable, seed: showcase.seed)",

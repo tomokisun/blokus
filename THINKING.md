@@ -35,3 +35,15 @@ throw CancellationError()
 - The single `.decision(Move?)` event is authoritative and bypasses throttling. A finished position yields only `.decision(nil)`. A cancelled task should clear its preview without applying a move.
 - The first iterator request starts the off-actor search. Dropping the iterator or cancelling the consumer stops the producer. Calling `chooseMove` directly creates no reporting task, buffer or presentation rankings.
 - Use `level.isLongThink` to identify extended levels after merging the long-search branch. Keep the existing root-level neural session running. A warm session and the same initial position, seed and work budget are needed to compare like decisions. Real-time safety cutoffs can interrupt work under heavy load.
+
+### Long-turn integration
+
+After merging the long-search branch, `Level.isLongThink` identifies the extended budgets. Keep the same launch task and the same sequence consumer for every level. A board tap can finish the presentation delay while the decision task continues. Dismissing the match cancels that task.
+
+The package supplies a Debug-only `ComputerTable.longThinkTable`. The app can add this line to the existing Debug scenario parser before starting a new match.
+
+```swift
+if arguments.contains("-long-think-table") { model.tableOverride = .longThinkTable }
+```
+
+A persisted match keeps its original table. The [simulator probe](Training/Simulator/prepare.py) also creates its temporary midgame fixture with that table, so a resume test exercises the extended search immediately.
