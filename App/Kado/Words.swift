@@ -29,6 +29,7 @@ enum Words {
   static let players = String(localized: "Players")
   static func moveNumber(_ number: Int) -> String { String(localized: "Move \(number)") }
   static let recentTurns = String(localized: "Recent opponent moves")
+  static let sharedRivalHelp = String(localized: "The star marks your rival for this game.")
   static let rivalHelp = String(localized: "The star marks your strongest opponent.")
   static let headerLegend = String(
     localized: "The bar fills as you cover squares. The number shows pieces left.")

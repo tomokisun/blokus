@@ -1,3 +1,4 @@
+import Foundation
 import KadoMatchmaking
 import KadoRules
 import Testing
@@ -13,6 +14,13 @@ struct BoardExplorerTests {
     #expect(destination.players.first == player)
     #expect(Set(destination.players) == Set(Player.allCases))
     #expect(destination.players.count == 4)
+  }
+
+  @Test func theStarDoesNotClaimAUniqueStrongestPlayerAtATiedTable() throws {
+    let table = try JSONDecoder().decode(
+      ComputerTable.self, from: Data(#"{"yellow":24,"red":24,"green":22}"#.utf8))
+    #expect(table.rivalLegend == Words.sharedRivalHelp)
+    #expect(PlayerProfile().nextTable.rivalLegend == Words.rivalHelp)
   }
 
   @Test func rowsAndColumnsDescribeRealPiecesNeighborsAndBlueContactsInPlayOrder() throws {

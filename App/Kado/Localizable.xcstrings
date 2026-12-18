@@ -7711,6 +7711,23 @@
         }
       }
     },
+    "The star marks your rival for this game.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The star marks your rival for this game."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星は今回のライバルの目印です。"
+          }
+        }
+      }
+    },
     "The star marks your strongest opponent.": {
       "extractionState": "manual",
       "localizations": {

@@ -1,3 +1,4 @@
+import KadoMatchmaking
 import KadoRules
 import Observation
 
@@ -61,6 +62,12 @@ extension Ply {
   var spoken: String {
     ([Words.moveNumber(id + 1), Words.label(player), Words.label(move.piece)]
       + move.cells.map(\.spoken)).joined(separator: ", ")
+  }
+}
+
+extension ComputerTable {
+  var rivalLegend: String {
+    rival > yellow && rival > green ? Words.rivalHelp : Words.sharedRivalHelp
   }
 }
 

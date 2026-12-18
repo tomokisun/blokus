@@ -35,7 +35,8 @@ struct BoardDetails: View {
                 details(SeatStatus(player, in: match))
               }
               Text(Words.headerLegend)
-              Label(Words.rivalHelp, systemImage: "star.fill")
+              Label(match.table.rivalLegend, systemImage: "star.fill")
+                .accessibilityIdentifier("details.rival")
             case .moves:
               MoveList(explorer: explorer)
             case .squares:
