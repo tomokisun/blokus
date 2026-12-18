@@ -17,7 +17,7 @@ struct PlayBoard: View {
 
   @Environment(\.colorSchemeContrast) private var contrast
 
-  private var step: CGFloat { draft.viewport.unit(side) }
+  private var step: CGFloat { side / CGFloat(Cell.boardSize) }
   private var border: RoundedRectangle { RoundedRectangle(cornerRadius: side / 40) }
 
   private var hurry: (() -> Void)? {
@@ -33,7 +33,8 @@ struct PlayBoard: View {
     .frame(width: side, height: side)
     .background(alignment: .topLeading) {
       boardSurface
-        .frame(width: step * 20, height: step * 20)
+        .frame(width: side, height: side)
+        .scaleEffect(draft.viewport.scale, anchor: .topLeading)
         .offset(x: draft.viewport.offset.x, y: draft.viewport.offset.y)
         .accessibilityHidden(true)
     }
