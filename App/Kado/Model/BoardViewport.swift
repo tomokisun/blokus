@@ -41,6 +41,20 @@ struct BoardViewport: Equatable, Sendable {
     return panned(by: CGPoint(x: speed(point.x), y: speed(point.y)), side: side)
   }
 
+  func frame(of move: Move, side: CGFloat) -> CGRect {
+    let size = unit(side)
+    return CGRect(
+      x: offset.x + CGFloat(move.origin.column) * size,
+      y: offset.y + CGFloat(move.origin.row) * size,
+      width: CGFloat(move.orientation.width) * size,
+      height: CGFloat(move.orientation.height) * size)
+  }
+
+  func shows(_ move: Move, side: CGFloat) -> Bool {
+    CGRect(x: 0, y: 0, width: side, height: side).insetBy(dx: -0.01, dy: -0.01)
+      .contains(frame(of: move, side: side))
+  }
+
   func revealing(_ move: Move, side: CGFloat) -> Self {
     let step = unit(side)
     func shift(_ origin: Int, _ length: Int, _ translation: CGFloat) -> CGFloat {

@@ -209,7 +209,20 @@ final class PlacementModel {
     if lift?.returning == true { cancel() }
   }
 
-  func commit(to model: GameModel) {
+  func needsReveal(side: CGFloat) -> Bool {
+    guard let preview else { return false }
+    return !viewport.shows(preview, side: side)
+  }
+
+  func reveal(side: CGFloat) {
+    if let preview { viewport = viewport.revealing(preview, side: side) }
+  }
+
+  func commit(to model: GameModel, side: CGFloat) {
+    if needsReveal(side: side) {
+      if isDragging { reject() } else { reveal(side: side) }
+      return
+    }
     guard let preview, model.place(preview) else {
       reject()
       return

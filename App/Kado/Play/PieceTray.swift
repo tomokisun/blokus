@@ -98,7 +98,7 @@ struct PieceSource: View {
         draft.drag(
           facing: facing, source: .init(x: source.midX, y: source.midY),
           finger: event.location, board: layout.board, position: position)
-        draft.commit(to: model)
+        draft.commit(to: model, side: layout.side)
       }
   }
 }

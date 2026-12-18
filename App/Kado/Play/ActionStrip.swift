@@ -33,7 +33,11 @@ struct ActionStrip: View {
         thinking(thinker)
       } else if let facing = draft.selected {
         VStack(spacing: 2) {
-          if let preview = draft.preview, let violation = match.position.violation(for: preview) {
+          if draft.needsReveal(side: layout.side) {
+            Text(Words.offscreen).font(.caption.bold())
+          } else if let preview = draft.preview,
+            let violation = match.position.violation(for: preview)
+          {
             Text(Words.reason(violation)).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.reason")
           } else if let lesson = model.lesson, layout.controls >= 61 {
@@ -98,12 +102,19 @@ struct ActionStrip: View {
         .popover(isPresented: $adjusting) {
           NudgePad(draft: draft).presentationCompactAdaptation(.popover)
         }
-        let legal = draft.preview.map(match.position.isLegal) == true
-        GlassControl(title: Words.place, symbol: "checkmark", prominent: legal) {
-          draft.commit(to: model)
+        if draft.needsReveal(side: layout.side) {
+          GlassControl(title: Words.returnToPreview, symbol: "viewfinder", prominent: true) {
+            withAnimation(reduceMotion ? nil : .slide) { draft.reveal(side: layout.side) }
+          }
+          .accessibilityIdentifier("piece.reveal")
+        } else {
+          let legal = draft.preview.map(match.position.isLegal) == true
+          GlassControl(title: Words.place, symbol: "checkmark", prominent: legal) {
+            draft.commit(to: model, side: layout.side)
+          }
+          .accessibilityIdentifier("piece.confirm")
+          .disabled(!legal)
         }
-        .accessibilityIdentifier("piece.confirm")
-        .disabled(!legal)
       } else {
         GlassControl(title: Words.cycle, symbol: "scope") {
           draft.cycle(in: match.position, forward: true)

@@ -21,10 +21,10 @@ struct PlacementTests {
     draft.step(.right)
     #expect(draft.preview?.origin.column == 1)
     #expect(model.match?.history.isEmpty == true)
-    draft.commit(to: model)
+    draft.commit(to: model, side: 360)
     #expect(draft.rejections == 1)
     draft.step(.left)
-    draft.commit(to: model)
+    draft.commit(to: model, side: 360)
     model.home()
     #expect(draft.preview == nil)
     #expect(model.match?.history.first?.move == turned)
@@ -47,7 +47,7 @@ struct PlacementTests {
       }
     }
     #expect(draft.preview == nil)
-    draft.commit(to: model)
+    draft.commit(to: model, side: 360)
     #expect(draft.lift?.returning == true)
     draft.returned()
     #expect(draft.lift == nil)
@@ -104,5 +104,27 @@ struct PlacementTests {
     draft.endPreviewDrag()
     #expect(draft.followingTouch == false)
     #expect(draft.preview == after)
+  }
+
+  @Test func aPartlyHiddenPreviewMustBeRevealedBeforeASeparateConfirmation() throws {
+    let position = Position()
+    let model = GameModel(store: .temporary)
+    model.play()
+    let draft = PlacementModel()
+    draft.select(.i5, in: position)
+    draft.target(Player.blue.start, in: position)
+    let anchor = CGPoint(x: 360, y: 0)
+    draft.viewport = draft.viewport.zoomed(to: 2.5, around: anchor, now: anchor, side: 360)
+    #expect(draft.needsReveal(side: 360))
+    draft.commit(to: model, side: 360)
+    #expect(model.match?.history.isEmpty == true)
+    #expect(draft.needsReveal(side: 360) == false)
+    draft.viewport = draft.viewport.panned(by: .init(x: -3, y: 0), side: 360)
+    #expect(draft.needsReveal(side: 360))
+    draft.commit(to: model, side: 360)
+    #expect(model.match?.history.isEmpty == true)
+    draft.commit(to: model, side: 360)
+    #expect(model.match?.history.count == 1)
+    model.home()
   }
 }
