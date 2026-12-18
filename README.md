@@ -29,6 +29,14 @@ The save lives in `Application Support/Kado/session.json`. If decoding fails, th
 
 Tap a seat to inspect counts, numbered moves or neighboring squares. While a piece is selected, tap to preview immediately and pinch to zoom. The locator cycles through legal moves in the current orientation first. The final board reopens for inspection without updating the result again.
 
+### Thinking, planning and feedback
+
+`GameModel.canPrepare` enables the tray, gestures and inspector while an opponent thinks. `PlacementModel` checks a plan in the displayed position with `canPlace(_:for:)` and `assistedMove(near:for:)` for the human seat. Recheck the exact cells after each reply. Only `GameModel.humanTurn` enables confirmation. A drop started during another turn always needs confirmation, even if control returns during the drag. Plans stay in memory and never enter the saved record until played.
+
+`TurnPace` sets the presentation interval. `GameModel.hurry()` shortens the rest of this round while the current search keeps its seed and budget. The stored speed remains the base preference. Orientation, hand position and pace are independent of the rating model.
+
+Use [the motion and haptic values](Training/Results/E1.md#motion-and-touch) when adding interactions. `Haptics` manages the engine and applies the Full, Subtle or Off setting from `Preferences`. The optional Debug trace records frame numbers and pattern decisions. See the [trace check](Training/Results/E1.md#core-haptics) for inspecting a finished capture.
+
 ## Measuring skill
 
 Capture the position immediately before each human move. After the move succeeds, start a task alongside the computer turns. Keep the task handle with the active game.
