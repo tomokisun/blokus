@@ -14,6 +14,16 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 3. Save `game.record`, the table, the profile and the game seed. Restore with `try Game(record: record)`. Use the game seed plus the move count for each decision. Keep display delays in the app.
 4. When `position.finalScores` is available, call `profile.finish(scores, against: table, analyses: completed)` once. A resignation uses `profile.resign(against: table, analyses: completed)`.
 
+## iPhone integration
+
+The main-actor `GameModel` owns navigation and settlement. The computer driver asks `ComputerEngine.choose(in:level:seed:)` for every seat. Use this single dispatch point to route future model-backed levels. The launch task calls `ComputerEngine.prepare()` at utility priority. Add any model specialization there and keep the reference analyser independent.
+
+`Match` stores each successful blue decision with its pre-move position in memory. A separate utility task resolves that queue. The atomic save includes the verified move record, evaluator identifier, completed evaluations and expired decision indices. Replay reconstructs pending decisions without serializing board caches. Home and backgrounding cancel the worker. Receipt settlement reads the completed evidence once, including after interruption during the final pause.
+
+The save lives in `Application Support/Kado/session.json`. If decoding fails, the recovery screen keeps retry and repair available. Repair preserves the original under `Kado/DamagedSaves` before replacing only unreadable sections. Reset progress removes those copies and the learning history, preserving preferences.
+
+Tap a seat to inspect counts, numbered moves or neighboring squares. While a piece is selected, tap to preview immediately and pinch to zoom. The locator cycles through legal moves in the current orientation first. The final board reopens for inspection without updating the result again.
+
 ## Measuring skill
 
 Capture the position immediately before each blue move. After the move succeeds, start a task alongside the computer turns. Keep the task handle with the active game.
@@ -84,19 +94,19 @@ swift test -c release
 
 Release tests include timed decisions across a full game, a repeatability check with 840 legal moves and 24 rotated tables of the strongest player against three level-20 opponents.
 
-The scheme includes Swift Testing application tests and XCUITests for input, resume, resignation and a full match. Lease each simulator with Simlock before use. See `simlock instructions` for the destination and device-set flags.
+The scheme includes Swift Testing application tests and XCUITests for input, resume, targeted save recovery, resignation and five consecutive completed games. Lease each simulator with Simlock before use. See `simlock instructions` for the destination and device-set flags.
 
 ## Debug launches
 
 | Argument | Effect |
 | --- | --- |
-| `-reset-state` | Clear the local game, profile and preferences |
+| `-reset-state` | Clear local games, profile, coaching progress, recovery copies and preferences |
 | `-skip-coach` | Hide introductory prompts |
 | `-fast` | Use the fast computer pace |
 | `-seed 7039` | Fix the seed of the next new game |
-| `-scenario NAME` | Replay a capture in memory without altering the player’s save |
+| `-scenario NAME` | Replay an isolated capture without altering the player’s save |
 
-Available scenarios are `opening`, `midgame`, `dragging-preview`, `precise`, `thinking`, `out-of-moves`, `result-win`, `home-progress`, `resume`, `instructions`, `settings` and `privacy`. Computer turns pause for capture in `thinking` and `out-of-moves`. Use Home and Resume to continue, or Skip after blue passes. The capture library is excluded from Release.
+Available scenarios are `opening`, `second-turn`, `midgame`, `dragging-preview`, `precise`, `thinking`, `out-of-moves`, `first-result`, `result-win`, `final-board`, `home-progress`, `resume`, `instructions`, `settings`, `privacy` and `damaged-save`. The last scenario removes the record from a temporary copy of the resume example. Computer turns pause for capture in `thinking` and `out-of-moves`. Use Home and Resume to continue, or Skip after blue passes. The capture library is excluded from Release.
 
 Regenerate all three icons from the repository root with `swiftc App/Kado/Design/TileContour.swift App/Tools/GenerateIcon.swift -o /tmp/kado-icon && /tmp/kado-icon`.
 
