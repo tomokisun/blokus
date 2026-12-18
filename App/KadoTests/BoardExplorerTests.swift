@@ -6,6 +6,15 @@ import Testing
 
 @MainActor
 struct BoardExplorerTests {
+  @Test(arguments: Player.allCases)
+  func aSeatOpensItsOwnDetailsFirst(_ player: Player) {
+    let destination = DetailDestination.player(player)
+    #expect(destination.selectedPlayer == player)
+    #expect(destination.players.first == player)
+    #expect(Set(destination.players) == Set(Player.allCases))
+    #expect(destination.players.count == 4)
+  }
+
   @Test func rowsAndColumnsDescribeRealPiecesNeighborsAndBlueContactsInPlayOrder() throws {
     var match = Match(table: PlayerProfile().nextTable, seed: 12)
     for player in Player.allCases {

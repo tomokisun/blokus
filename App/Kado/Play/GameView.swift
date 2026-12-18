@@ -6,7 +6,7 @@ struct GameView: View {
   let match: Match
   @State private var draft = PlacementModel()
   @State private var menu = false
-  @State private var details: DetailSection?
+  @State private var details: DetailDestination?
   @State private var confirming = false
   @State private var animatedFrom: Int
   @Environment(\.dynamicTypeSize) private var typeSize
@@ -27,7 +27,7 @@ struct GameView: View {
         if !boardOnly {
           PlayersHeader(
             match: match, speed: model.preferences.speed, compact: layout.header < 70,
-            details: { details = .players }
+            details: { details = .player($0) }
           ) {
             menu = true
           }
@@ -92,7 +92,7 @@ struct GameView: View {
     }
     .onChange(of: menu || confirming || details != nil) { _, presented in model.setMenu(presented) }
     .sheet(item: $details) { section in
-      BoardDetails(match: match, draft: draft, section: section)
+      BoardDetails(match: match, draft: draft, destination: section)
     }
     .confirmationDialog(Words.menu, isPresented: $menu) {
       Button(Words.home) { model.home() }

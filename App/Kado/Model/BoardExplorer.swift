@@ -1,6 +1,31 @@
 import KadoRules
 import Observation
 
+enum DetailDestination: Identifiable, Hashable {
+  case player(Player)
+  case moves
+  case squares
+
+  var id: Self { self }
+  var section: DetailSection {
+    switch self {
+    case .player: .players
+    case .moves: .moves
+    case .squares: .squares
+    }
+  }
+
+  var selectedPlayer: Player? {
+    if case .player(let player) = self { return player }
+    return nil
+  }
+
+  var players: [Player] {
+    guard let selectedPlayer else { return Player.allCases }
+    return [selectedPlayer] + Player.allCases.filter { $0 != selectedPlayer }
+  }
+}
+
 enum DetailSection: String, CaseIterable, Identifiable {
   case players, moves, squares
   var id: String { rawValue }

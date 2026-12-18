@@ -5,7 +5,7 @@ struct FinalBoardView: View {
   let match: Match
   let finish: () -> Void
   @State private var draft = PlacementModel()
-  @State private var section: DetailSection?
+  @State private var section: DetailDestination?
   @Environment(\.dynamicTypeSize) private var size
 
   var body: some View {
@@ -57,6 +57,6 @@ struct FinalBoardView: View {
       .frame(width: side)
       .padding(.horizontal, 12)
     }
-    .sheet(item: $section) { BoardDetails(match: match, draft: draft, section: $0) }
+    .sheet(item: $section) { BoardDetails(match: match, draft: draft, destination: $0) }
   }
 }

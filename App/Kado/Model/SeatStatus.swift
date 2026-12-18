@@ -1,3 +1,4 @@
+import CoreGraphics
 import KadoRules
 
 struct SeatStatus {
@@ -23,8 +24,16 @@ struct SeatStatus {
 
   var active: Bool { activity == .moving || activity == .thinking }
 
-  private static let total = Double(Piece.allCases.reduce(0) { $0 + $1.size })
-  var progress: Double { 1 - Double(inventory.squaresLeft) / Self.total }
+  static let total = Piece.allCases.reduce(0) { $0 + $1.size }
+  var placed: Int { Self.total - inventory.squaresLeft }
+  var progress: Double { Double(placed) / Double(Self.total) }
+
+  static func filledWidth(placed: Int, width: CGFloat, scale: CGFloat) -> CGFloat {
+    if placed == total { return width }
+    let pixels = Int((width * scale).rounded(.down))
+    let used = (pixels * placed + total - 1) / total
+    return CGFloat(used) / scale
+  }
 
   var action: String? {
     switch activity {

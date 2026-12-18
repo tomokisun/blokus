@@ -4,14 +4,18 @@ import SwiftUI
 
 struct BoardDetails: View {
   let draft: PlacementModel
+  let destination: DetailDestination
+  @AccessibilityFocusState private var focusedSeat: Player?
   @State private var explorer: BoardExplorer
   @Environment(\.dynamicTypeSize) private var size
   private var match: Match { explorer.match }
 
-  init(match: Match, draft: PlacementModel, section: DetailSection) {
+  init(match: Match, draft: PlacementModel, destination: DetailDestination) {
+    self.destination = destination
     self.draft = draft
     _explorer = State(
-      initialValue: BoardExplorer(match: match, preview: draft.preview, section: section))
+      initialValue: BoardExplorer(
+        match: match, preview: draft.preview, section: destination.section))
   }
   @Environment(\.dismiss) private var dismiss
 
@@ -27,7 +31,7 @@ struct BoardDetails: View {
           VStack(alignment: .leading, spacing: Spacing.regular) {
             switch explorer.section {
             case .players:
-              ForEach(Player.allCases, id: \.self) { player in
+              ForEach(destination.players, id: \.self) { player in
                 details(SeatStatus(player, in: match))
               }
               Text(Words.headerLegend)
@@ -43,6 +47,10 @@ struct BoardDetails: View {
           .padding(Spacing.regular)
         }
         .id(explorer.section)
+        .task(id: explorer.section) {
+          await Task.yield()
+          if explorer.section == .players { focusedSeat = destination.selectedPlayer }
+        }
       }
       .background(Palette.paper)
       .navigationTitle(Words.details)
@@ -86,6 +94,17 @@ struct BoardDetails: View {
     .fixedSize(horizontal: false, vertical: true)
     .padding(14)
     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18))
-    .accessibilityElement(children: .combine)
+    .overlay {
+      if destination.selectedPlayer == status.player {
+        RoundedRectangle(cornerRadius: 18).strokeBorder(status.player.pigment, lineWidth: 2)
+      }
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(match.table.name(for: status.player))
+    .accessibilityValue(status.value)
+    .accessibilityAddTraits(.isStaticText)
+    .accessibilityAddTraits(destination.selectedPlayer == status.player ? .isSelected : [])
+    .accessibilityIdentifier("details.seat.\(status.player.rawValue)")
+    .accessibilityFocused($focusedSeat, equals: status.player)
   }
 }

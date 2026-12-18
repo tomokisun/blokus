@@ -6,7 +6,7 @@ struct PlayersHeader: View {
   let match: Match
   let speed: ComputerSpeed
   let compact: Bool
-  let details: () -> Void
+  let details: (Player) -> Void
   let showMenu: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -23,7 +23,7 @@ struct PlayersHeader: View {
 
   private func seat(_ status: SeatStatus) -> some View {
     let player = status.player
-    return Button(action: details) {
+    return Button(action: { details(player) }) {
       VStack(spacing: compact ? 4 : 6) {
         SeatName(player: player, table: match.table, style: compact ? .smallHeader : .header)
         ProgressTrack(status: status)
@@ -81,14 +81,18 @@ struct PlayersHeader: View {
 struct ProgressTrack: View {
   let status: SeatStatus
   @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.displayScale) private var displayScale
   var body: some View {
     GeometryReader { proxy in
-      Capsule().fill(Palette.ink.opacity(0.11))
+      let width = SeatStatus.filledWidth(
+        placed: status.placed, width: proxy.size.width, scale: displayScale)
+      Rectangle().fill(Palette.ink.opacity(0.11))
         .overlay(alignment: .leading) {
-          Capsule().fill(status.player.pigment)
-            .frame(width: status.progress > 0 ? max(3, proxy.size.width * status.progress) : 0)
-            .animation(reduced ? nil : .easeOut(duration: 0.12), value: status.progress)
+          Rectangle().fill(status.player.pigment)
+            .frame(width: width)
+            .animation(reduced ? nil : .easeOut(duration: 0.12), value: status.placed)
         }
+        .clipShape(.rect(cornerRadius: 1.5))
     }
     .accessibilityHidden(true)
   }

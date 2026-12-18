@@ -4,6 +4,18 @@ import Testing
 @testable import Kado
 
 struct LayoutTests {
+  @Test(arguments: [2.0, 3.0])
+  func eachPlacedSquareAdvancesTheNarrowestBarByAtLeastAPixel(_ scale: Double) {
+    let width = 62.75
+    var previous = 0.0
+    for placed in 1...SeatStatus.total {
+      let fill = SeatStatus.filledWidth(placed: placed, width: width, scale: scale)
+      #expect((fill - previous) * scale >= 0.999)
+      previous = fill
+    }
+    #expect(previous == width)
+  }
+
   @Test func accessibilityPromptsHaveRoomForTwoLinesAndRetainAllTrayHitAreas() {
     let layout = PlayLayout(size: CGSize(width: 375, height: 647), expanded: true)
     #expect(layout.controls >= 132)
