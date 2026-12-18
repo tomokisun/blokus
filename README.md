@@ -67,7 +67,7 @@ While prewarming or after a model failure, levels 25 and 26 can play a level-24 
 | 25 | 2,307 | Score up to 16 immediate positions before short rollouts |
 | 26 | 2,357 | Combine immediate values with values after opponents reply |
 
-Level 26 scored 65.69% of pairwise points against level 24 in 2,048 independent challenge games, a +112.8 Elo advantage. The [adoption measurements](Training/Results/README.md) include the mixed fit, timing, phone estimate and size probe. All 24 search ratings and all three sets of table offsets remain fixed.
+Level 26 scored 66.58% of pairwise points against level 24 in the [2,048-game integration recheck](Training/Results/README.md#integration-recheck-with-isolated-core-ai-calls), a +119.7 Elo advantage. The report preserves the original adoption study and includes the actual app archive comparison. All 24 search ratings and all three sets of table offsets remain fixed.
 
 ## Search-only opponents
 

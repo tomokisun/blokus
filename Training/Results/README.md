@@ -103,3 +103,19 @@ The combined normal-approximation 95% interval is +101.5 to +124.2 Elo. It treat
 Both players receive the same outer deadline. Neural work also reserves time for outstanding inference. The default compute selection and CPU-only fallback are timed separately. The phone estimates multiply the larger maximum by four. Specialization is a launch operation outside the per-turn measurements.
 
 As a separate integration check, the public API was benchmarked on the same 411 positions with a different sequence of move seeds. With default specialization, level 25 took 12.32 / 29.77 / 61.98 ms and level 26 took 12.36 / 25.60 / 41.27 ms for mean / p95 / maximum. These numbers are corroborating measurements. The gate uses the matched-seed runs above.
+
+## Integration recheck with isolated Core AI calls
+
+An integration stress test found inconsistent predictions when two calls overlapped on a single default-specialized function. Independent function pairs now stay checked out until the final output row is copied. Repeating 64 boards across single and four-position inputs, one, two and four concurrent requests, and default and CPU-only specialization gave 9,216 predictions identical to serial execution. The phone uses one pair.
+
+We repeated the two [timed challenges](../README.md#reproduce-the-evaluation) with the same seeds and four isolated workers. Each game seats one challenger and three level-24 opponents. The following results stand on their own because the original challenges used these seeds too.
+
+| Challenge | Games | Pairwise W / D / L | Points | Elo gap ± game SE |
+| --- | ---: | ---: | ---: | ---: |
+| `neural duel 256 271230 reply16` | 1,024 | 1,925 / 200 / 947 | 65.92% | +114.6 ± 8.2 |
+| `duel 256 271233` | 1,024 | 1,967 / 197 / 908 | 67.24% | +124.9 ± 8.3 |
+| Combined | 2,048 | 3,892 / 397 / 1,855 | 66.58% | +119.7 ± 5.8 |
+
+The 95% interval with errors clustered by game is **+108.3 to +131.1 Elo**. The challenger placed first, including shared firsts, in 961 games. In the instrumented challenge, 0 of 19,627 challenger turns and 4 of 56,240 reference turns reached the 185 ms cutoff. The recheck supports the original adoption decision. The mixed-table ratings remain 2,307 and 2,357.
+
+Unsigned arm64 iPhone Release archives of the app before and after integration contained 2,097,443 and 3,207,893 bytes of app files. The increase of **1,110,450 bytes** includes 133,704 bytes of executable growth and 976,746 bytes for the resource bundle. The model itself is 976,070 bytes. All three model files match the source byte for byte. The only additional file is the resource bundle's property list. The app links Core AI and excludes the training tools, test vectors, simulator implementation and debug launch overrides. These counts exclude signatures, archive debug symbols and store compression.
