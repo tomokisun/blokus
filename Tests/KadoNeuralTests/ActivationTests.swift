@@ -9,6 +9,8 @@ private actor OpeningProbe: PositionEvaluator {
   let piece: Piece
   private(set) var calls = 0
 
+  nonisolated func evaluator(for weights: PolicyWeights) -> (any PositionEvaluator)? { self }
+
   init(preferring piece: Piece) {
     self.piece = piece
   }
@@ -25,6 +27,8 @@ private struct FailingNetwork: PositionEvaluator {
   let batchSize = 4
   let cancellation: Bool
 
+  func evaluator(for weights: PolicyWeights) -> (any PositionEvaluator)? { self }
+
   func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
     if cancellation { throw CancellationError() }
     throw NetworkError.invalidTensor
@@ -33,7 +37,7 @@ private struct FailingNetwork: PositionEvaluator {
 
 @Suite(.serialized)
 struct ActivationTests {
-  @Test func theLaunchTaskServesBothLevelsAndUnregistersOnCancellation() async throws {
+  @Test func theLaunchTaskServesEveryNeuralLevelAndUnregistersOnCancellation() async throws {
     let network = try await KadoNetwork.prewarm()
     try await withThrowingTaskGroup(of: Void.self) { group in
       group.addTask { try await network.serveUntilCancelled() }
@@ -75,7 +79,7 @@ struct ActivationTests {
 
   @Test func onlyThePromotedLevelsUseTheLiveModelAndRevertWhenItStops() async throws {
     let levels = Level.allCases.filter { $0 > .strongestSearch }
-    try #require(levels.count == 2)
+    try #require(levels.count == Level.strongest.rawValue - Level.strongestSearch.rawValue)
     let position = Position()
     let fallback = Opponent(level: .strongestSearch)
     let before = try #require(try await fallback.chooseMove(in: position, seed: 204))
@@ -94,7 +98,7 @@ struct ActivationTests {
         #expect(try await fallback.chooseMove(in: position, seed: 204) == before)
       }
     }
-    #expect(await probe.calls == 2)
+    #expect(await probe.calls == levels.count)
     for level in levels {
       let after = try await Opponent(level: level).chooseMove(in: position, seed: 204)
       #expect(after == before)

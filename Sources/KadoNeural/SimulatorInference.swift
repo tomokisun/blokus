@@ -9,8 +9,8 @@
     private let batch: BNNSGraph.Context
     private static let boardSize = PositionFeatures.planes * PositionFeatures.area
 
-    package init() throws {
-      let model = try SimulatorGraph()
+    package init(weights: PolicyWeights = .original) throws {
+      let model = try SimulatorGraph(weights: weights)
       single = try model.compile(count: 1)
       batch = try model.compile(count: batchSize)
       for (graph, count) in [(single, 1), (batch, batchSize)] {

@@ -1,6 +1,8 @@
 import KadoRules
 
 struct ReplySearch: Sendable {
+  private static let concurrentReplies = 6
+
   let position: Position
   let player: Player
   let forecast: FinishForecast?
@@ -19,29 +21,49 @@ struct ReplySearch: Sendable {
     return true
   }
 
-  func select(from choices: [Choice], parallel: Bool = true) async throws -> Placement? {
+  func select(from choices: [Choice], parallel: Bool = true, reports: ThinkingReports? = nil)
+    async throws -> Placement?
+  {
     guard choices.count > 1 else { return choices.first?.placement }
     let solo = Player.allCases.allSatisfy { $0 == player || position[$0].isOut }
     let values: [Double]
     if parallel && choices.count >= 8 {
-      values = try await parallelValues(for: choices, solo: solo)
+      values = try await parallelValues(for: choices, solo: solo, reports: reports)
     } else {
-      values = try choices.map { try value(of: $0, solo: solo) }
+      values = try choices.map {
+        let score = try value(of: $0, solo: solo)
+        reports?.scored($0.placement.move, value: score)
+        return score
+      }
     }
     var best = 0
     for index in values.indices.dropFirst() where values[index] > values[best] {
       best = index
     }
+    if let reports {
+      let order = values.indices.sorted { values[$0] > values[$1] }
+      reports.rank(
+        order.prefix(3).map { Choice(placement: choices[$0].placement, priority: values[$0]) })
+    }
     return choices[best].placement
   }
 
-  private func parallelValues(for choices: [Choice], solo: Bool) async throws -> [Double] {
+  private func parallelValues(for choices: [Choice], solo: Bool, reports: ThinkingReports?)
+    async throws -> [Double]
+  {
     try await withThrowingTaskGroup(of: (Int, Double).self) { group in
+      var values = Array(repeating: 0.0, count: choices.count)
+      func record(_ index: Int, _ score: Double) {
+        values[index] = score
+        reports?.scored(choices[index].placement.move, value: score)
+      }
       for (index, choice) in choices.enumerated() {
+        if index >= Self.concurrentReplies, let (finished, score) = try await group.next() {
+          record(finished, score)
+        }
         group.addTask { (index, try value(of: choice, solo: solo)) }
       }
-      var values = Array(repeating: 0.0, count: choices.count)
-      for try await (index, value) in group { values[index] = value }
+      for try await (index, score) in group { record(index, score) }
       return values
     }
   }

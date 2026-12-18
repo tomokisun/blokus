@@ -15,8 +15,12 @@ struct Footprint {
       let model = try await KadoNetwork.prewarm()
       try await model.withOpponents(parallelism: 1) {
         let challenger = Opponent(level: .strongest)
-        let selection = try await challenger.chooseMove(in: position, seed: 42)
-        print(String(describing: selection))
+        for try await event in challenger.thinking(in: position, seed: 42) {
+          switch event {
+          case .snapshot(let state): print(state.progress, state.candidates.count)
+          case .decision(let move): print(String(describing: move))
+          }
+        }
       }
     #endif
   }

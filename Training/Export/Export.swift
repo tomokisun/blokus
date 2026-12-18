@@ -1,5 +1,6 @@
 import Foundation
 import KadoAI
+import KadoNeural
 import KadoRules
 
 enum ExportError: Error, CustomStringConvertible {
@@ -18,24 +19,20 @@ enum ExportError: Error, CustomStringConvertible {
 
 struct TrainingGame: Codable, Sendable {
   let index: Int
-  let levels: Seats<Level>
+  let levels: Seats<Int>
   let record: GameRecord
   let scores: Scores
 
   @concurrent
-  static func generate(index: Int, seed: UInt64) async throws -> TrainingGame {
-    let lineups = [
-      [24, 23, 22, 23], [23, 21, 24, 22], [24, 23, 24, 21], [22, 23, 23, 21],
-      [23, 24, 22, 24], [23, 23, 22, 23], [24, 21, 23, 21], [24, 24, 23, 23],
-    ]
-    let group = lineups[(index / 4) % lineups.count]
-    func level(_ seat: Int) -> Level { Level(rawValue: group[(seat + index) % 4])! }
-    let seats = Seats(blue: level(0), yellow: level(1), red: level(2), green: level(3))
+  static func generate(index: Int, seed: UInt64, teachers: Teachers) async throws -> TrainingGame {
+    let seats = teachers.lineup(index: index)
     var random = RandomStream(seed: seed &+ UInt64(index))
     var game = Game()
     while let mover = game.position.turn {
-      let teacher = Opponent(level: seats[mover])
-      guard let move = try await teacher.teachingMove(in: game.position, seed: random.next()) else {
+      guard
+        let move = try await teachers.move(
+          for: seats[mover], in: game.position, seed: random.next())
+      else {
         throw ExportError.missingDecision
       }
       try game.play(move)
@@ -49,6 +46,8 @@ struct TrainingGame: Codable, Sendable {
 struct Export {
   static let usage = """
     KadoTraining selfplay <games> <seed> <games.jsonl>
+    KadoTraining neural <games> <seed> <games.jsonl>
+    KadoTraining trees <games> <seed> <games.jsonl> <checkpoint.aimodel>
     KadoTraining encode <games.jsonl> <positions.bin>
     KadoTraining ownership <games.jsonl> <owners.bin>
     """
@@ -77,14 +76,33 @@ struct Export {
       }
       return
     }
-    guard args.count == 4, args[0] == "selfplay",
+    guard
+      (args.count == 4 && ["neural", "selfplay"].contains(args[0]))
+        || (args.count == 5 && args[0] == "trees"),
       let count = Int(args[1]), count > 0, let seed = UInt64(args[2])
     else { throw ExportError.invalidArguments }
-    try await generate(count: count, seed: seed, url: URL(fileURLWithPath: args[3]))
+    let output = URL(fileURLWithPath: args[3])
+    if args[0] == "trees" {
+      let network = try await KadoNetwork.prewarm(cpuOnly: true, parallelism: 4)
+      let candidate = try await KadoNetwork.prewarm(
+        cpuOnly: true, asset: URL(fileURLWithPath: args[4]), parallelism: 4)
+      try await network.withOpponents(parallelism: 4) {
+        try await InferenceSession.withSession(using: candidate, parallelism: 4) { model in
+          try await generate(count: count, seed: seed, url: output, teachers: .trees(model))
+        }
+      }
+    } else if args[0] == "neural" {
+      let network = try await KadoNetwork.prewarm(cpuOnly: true, parallelism: 4)
+      try await network.withOpponents(parallelism: 4) {
+        try await generate(count: count, seed: seed, url: output, teachers: .neural)
+      }
+    } else {
+      try await generate(count: count, seed: seed, url: output, teachers: .search)
+    }
   }
 
-  static func generate(count: Int, seed: UInt64, url: URL) async throws {
-    let workers = min(12, ProcessInfo.processInfo.activeProcessorCount, count)
+  static func generate(count: Int, seed: UInt64, url: URL, teachers: Teachers) async throws {
+    let workers = min(teachers.workerLimit, ProcessInfo.processInfo.activeProcessorCount, count)
     let start = ContinuousClock.now
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.sortedKeys]
@@ -96,14 +114,18 @@ struct Export {
     var written = 0
     try await withThrowingTaskGroup(of: TrainingGame.self) { group in
       for index in 0..<workers {
-        group.addTask { try await TrainingGame.generate(index: index, seed: seed) }
+        group.addTask {
+          try await TrainingGame.generate(index: index, seed: seed, teachers: teachers)
+        }
       }
       var next = workers
       while let game = try await group.next() {
         pending[game.index] = game
         if next < count {
           let index = next
-          group.addTask { try await TrainingGame.generate(index: index, seed: seed) }
+          group.addTask {
+            try await TrainingGame.generate(index: index, seed: seed, teachers: teachers)
+          }
           next += 1
         }
         while let current = pending.removeValue(forKey: written) {
@@ -112,7 +134,7 @@ struct Export {
           try file.write(contentsOf: bytes)
           written += 1
           decisions += current.record.moves.count
-          if written.isMultiple(of: 128) || written == count {
+          if written.isMultiple(of: 64) || written == count {
             let line =
               "games \(written) moves \(decisions) workers \(workers) elapsed \(start.duration(to: .now))\n"
             try FileHandle.standardError.write(contentsOf: Data(line.utf8))

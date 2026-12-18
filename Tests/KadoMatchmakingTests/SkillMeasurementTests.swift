@@ -48,7 +48,7 @@ struct SkillMeasurementTests {
     #expect(
       strong.nextTable
         == LevelScale.calibrated.table(
-          at: strong.ratingEstimate, offsets: TableMode.normal.offsets))
+          at: strong.ratingEstimate, offsets: TableMode.normal.offsets(at: strong.ratingEstimate)))
   }
 
   @Test func anOldSaveResumesMeasuringOrShowsTheEstablishedRating() throws {

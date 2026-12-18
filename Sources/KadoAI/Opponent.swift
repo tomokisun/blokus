@@ -20,13 +20,20 @@ public struct Opponent: Sendable {
 
   @concurrent
   public func chooseMove(in position: Position, seed: UInt64) async throws -> Move? {
-    try await chooseMove(in: position, seed: seed, parallelReplies: true)
+    try await decide(in: position, seed: seed, parallelReplies: true, reports: nil)
   }
 
   @concurrent
   package func chooseMove(in position: Position, seed: UInt64, parallelReplies: Bool) async throws
     -> Move?
   {
+    try await decide(in: position, seed: seed, parallelReplies: parallelReplies, reports: nil)
+  }
+
+  @concurrent
+  func decide(
+    in position: Position, seed: UInt64, parallelReplies: Bool, reports: ThinkingReports?
+  ) async throws -> Move? {
     try Task.checkCancellation()
     guard let player = position.turn else { return nil }
     if level.usesTerritory {
@@ -37,7 +44,7 @@ public struct Opponent: Sendable {
             throw ModelUnavailable()
           }
           return try await NeuralOpponent(level: tier, evaluator: service).chooseMove(
-            in: position, seed: seed, limit: limit)
+            in: position, seed: seed, limit: limit, reports: reports)
         } catch is CancellationError {
           throw CancellationError()
         } catch {
@@ -48,13 +55,15 @@ public struct Opponent: Sendable {
           #endif
         }
       }
-      let move = try tournamentMove(in: position, player: player, seed: seed, limit: limit)
+      let move = try tournamentMove(
+        in: position, player: player, seed: seed, limit: limit, reports: reports)
       try Task.checkCancellation()
       return move
     }
     var random = RandomStream(seed: seed)
     let style = PlayingStyle(level: level, random: &random)
-    let choices = try shortlist(in: position, for: player, style: style, random: &random)
+    let choices = try shortlist(
+      in: position, for: player, style: style, random: &random, reports: reports)
     try Task.checkCancellation()
     let endgame =
       level.rawValue >= 19
@@ -64,7 +73,7 @@ public struct Opponent: Sendable {
       ? FinishForecast(player: player, seed: seed, trials: level.rawValue == 20 ? 5 : 2) : nil
     let search = ReplySearch(position: position, player: player, forecast: forecast)
     let result = try await search.select(
-      from: choices, parallel: parallelReplies && !Self.offlineSkillCalibration)
+      from: choices, parallel: parallelReplies && !Self.offlineSkillCalibration, reports: reports)
     try Task.checkCancellation()
     return result?.move
   }
@@ -73,22 +82,30 @@ public struct Opponent: Sendable {
   package func teachingMove(in position: Position, seed: UInt64) async throws -> Move? {
     try Task.checkCancellation()
     guard let player = position.turn else { return nil }
+    if let tier = level.neuralLevel {
+      guard let model = await LiveOpponents.shared.current else { throw SearchLimit.Expired() }
+      return try await NeuralOpponent(level: tier, evaluator: model).chooseMove(
+        in: position, seed: seed, limit: SearchLimit(deadline: nil))
+    }
     precondition((21...24).contains(level.rawValue))
     return try tournamentMove(
       in: position, player: player, seed: seed, limit: SearchLimit(deadline: nil))
   }
 
   private func tournamentMove(
-    in position: Position, player: Player, seed: UInt64, limit: SearchLimit
+    in position: Position, player: Player, seed: UInt64, limit: SearchLimit,
+    reports: ThinkingReports? = nil
   ) throws -> Move {
     let plan = SearchPlan(
       level: min(level, .strongestSearch).rawValue, pieces: position[player].inventory.piecesLeft)
-    let search = TournamentSearch(position: position, player: player, plan: plan, limit: limit)
+    let search = TournamentSearch(
+      position: position, player: player, plan: plan, limit: limit, reports: reports)
     return try search.select(seed: seed)
   }
 
   private func shortlist(
-    in position: Position, for player: Player, style: PlayingStyle, random: inout RandomStream
+    in position: Position, for player: Player, style: PlayingStyle, random: inout RandomStream,
+    reports: ThinkingReports?
   ) throws -> [Choice] {
     let field = Evaluation(position, for: player)
     var moves = position.placements()
@@ -98,8 +115,9 @@ public struct Opponent: Sendable {
       moves.removeAll { $0.orientation.piece != selected }
     }
     let count = min(moves.count, style.sampleLimit)
+    let keep = reports == nil ? style.width : max(3, style.width)
     var best: [Choice] = []
-    best.reserveCapacity(style.width + 1)
+    best.reserveCapacity(keep + 1)
     for index in 0..<count {
       if index.isMultiple(of: 64) { try Task.checkCancellation() }
       if count < moves.count {
@@ -110,10 +128,15 @@ public struct Opponent: Sendable {
       let value = field.value(of: move, skill: style.skill) - (conservative ? 18 : 0)
       let comfort = level == .weakest ? distanceFromHome(move, player: player) * 0.28 : 0
       let priority = value - comfort + style.temperature * random.gumbel()
-      if best.count == style.width, priority <= best[best.count - 1].priority { continue }
+      if best.count == keep, priority <= best[best.count - 1].priority { continue }
       let offset = best.firstIndex { priority > $0.priority } ?? best.count
       best.insert(Choice(placement: move, priority: priority), at: offset)
-      if best.count > style.width { best.removeLast() }
+      if best.count > keep { best.removeLast() }
+    }
+    if let reports {
+      reports.budget(1 + (style.width > 1 ? min(best.count, style.width) : 0))
+      reports.rank(best, work: 1)
+      if best.count > style.width { best.removeLast(best.count - style.width) }
     }
     return best
   }

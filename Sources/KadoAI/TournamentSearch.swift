@@ -14,6 +14,25 @@ struct SearchPlan {
     }
   }
 
+  func playoutCount(startingWith width: Int) -> Int {
+    var active = width
+    var samples = trials
+    var total = 0
+    while active > 1 {
+      total += active * samples
+      samples *= 2
+      active -= active / 2
+    }
+    return total
+  }
+
+  init(width: Int, trials: Int, prior: Double) {
+    self.width = width
+    self.trials = trials
+    self.prior = prior
+    temperature = 0.11
+  }
+
   init(compactRaceWith pieces: Int) {
     temperature = 0.11
     prior = pieces > 13 ? 1.0 : pieces > 9 ? 0.65 : 0.25
@@ -58,15 +77,29 @@ struct TournamentSearch {
   let plan: SearchPlan
   let limit: SearchLimit
 
+  private let reports: ThinkingReports?
+
+  init(
+    position: Position, player: Player, plan: SearchPlan, limit: SearchLimit,
+    reports: ThinkingReports? = nil
+  ) {
+    self.position = position
+    self.player = player
+    self.plan = plan
+    self.limit = limit
+    self.reports = reports
+  }
+
   func select(seed: UInt64) throws -> Move {
     let placements = position.placements()
     guard placements.count > 1 else { return placements[0].move }
     if Player.allCases.allSatisfy({ $0 == player || position[$0].isOut }) {
       var solver = SoloSearch(player: player, limit: limit)
-      return try solver.select(in: position, placements: placements)
+      return try solver.select(in: position, placements: placements, reports: reports)
     }
     do {
-      return try select(from: ordered(placements, seed: seed), seed: seed)
+      let choices = try ordered(placements, seed: seed)
+      return try select(from: choices, seed: seed)
     } catch is SearchLimit.Expired {
       return placements[0].move
     }
@@ -90,6 +123,7 @@ struct TournamentSearch {
               principal: visits == 0)
           }
           visits += 1
+          reports?.advance(contenders.count)
         }
         for index in contenders.indices {
           contenders[index].estimate =
@@ -98,6 +132,9 @@ struct TournamentSearch {
         }
         contenders.sort { $0.estimate > $1.estimate }
         selected = contenders[0].choice.placement
+        reports?.rank(
+          contenders.prefix(3).map { Choice(placement: $0.choice.placement, priority: $0.estimate) }
+        )
         contenders.removeLast(contenders.count / 2)
         trials *= 2
       }
@@ -107,20 +144,29 @@ struct TournamentSearch {
     return selected.move
   }
 
-  private func ordered(_ placements: [Placement], seed: UInt64) throws -> [Choice] {
+  private func ordered(_ placements: [Placement], seed: UInt64) throws
+    -> [Choice]
+  {
     let territory = Territory(position, for: player)
     var random = RandomStream(seed: seed)
     let width = plan.candidates(for: placements.count)
+    let keep = reports == nil ? width : max(3, width)
     var best = [Choice]()
-    best.reserveCapacity(width + 1)
+    best.reserveCapacity(keep + 1)
     for (index, placement) in placements.enumerated() {
       if index.isMultiple(of: 64) { try limit.check() }
       let priority = territory.value(of: placement) + plan.temperature * random.gumbel()
-      if best.count == width, priority <= best[width - 1].priority { continue }
+      if best.count == keep, priority <= best[keep - 1].priority { continue }
       let offset = best.firstIndex { priority > $0.priority } ?? best.count
       let choice = Choice(placement: placement, priority: priority)
       best.insert(choice, at: offset)
-      if best.count > width { best.removeLast() }
+      if best.count > keep { best.removeLast() }
+    }
+    if let reports {
+      let actual = min(width, best.count)
+      reports.budget(1 + plan.playoutCount(startingWith: actual))
+      reports.rank(best, work: 1)
+      if best.count > actual { best.removeLast(best.count - actual) }
     }
     return best
   }

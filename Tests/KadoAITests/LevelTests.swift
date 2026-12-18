@@ -4,11 +4,15 @@ import Testing
 @testable import KadoAI
 
 struct LevelTests {
-  @Test func theTwoAdoptedLevelsUseTheirMeasuredSearchProfiles() {
+  @Test func theNeuralLevelsUseTheirMeasuredSearchProfiles() {
     #expect(Level.allCases.prefix(24).allSatisfy { $0.neuralLevel == nil })
-    #expect(Level(rawValue: 25)?.neuralLevel == .immediate16)
-    #expect(Level(rawValue: 26)?.neuralLevel == .reply16)
-    #expect(Level.strongest.rawValue == 26)
+    #expect(Level(rawValue: 25)?.neuralLevel == .preset(.immediate16))
+    #expect(Level(rawValue: 26)?.neuralLevel == .preset(.reply16))
+    #expect(Level.allCases.prefix(26).allSatisfy { !$0.isLongThink })
+    #expect(Level(rawValue: 27)?.neuralLevel == .tree(.compactTree))
+    #expect(Level(rawValue: 28)?.neuralLevel == .tree(.guidedTree, weights: .refined))
+    #expect(Level.strongest.rawValue == 28)
+    #expect(Level.allCases.dropFirst(26).allSatisfy { $0.isLongThink })
   }
 
   @Test func everyLevelRoundTripsAsItsDisplayedNumber() throws {

@@ -1,0 +1,27 @@
+{
+  "smoke-a": [
+    "level=27 snapshots=17 min_interval=101 ms=2113 frames=125 p95=16 max=37 inputs=265 fallback=false / level=27 snapshots=15 min_interval=0 ms=1931 frames=83 p95=33 max=297 inputs=265 fallback=false / level=27 snapshots=14 min_interval=0 ms=1963 frames=87 p95=18 max=275 inputs=265 fallback=false",
+    "before tap live L27 94% \u00d73",
+    "menu 1.941526625 seconds"
+  ],
+  "smoke-b": [
+    "level=27 snapshots=17 min_interval=101 ms=2132 frames=128 p95=16 max=34 at=37 later_max=19 inputs=265 fallback=false / level=27 snapshots=12 min_interval=101 ms=1927 frames=95 p95=33 max=199 at=897 later_max=199 inputs=265 fallback=false / level=27 snapshots=13 min_interval=101 ms=1734 frames=93 p95=16 max=202 at=909 later_max=202 inputs=265 fallback=false",
+    "before tap live L27 43% \u00d73",
+    "menu 0.851004666 seconds"
+  ],
+  "smoke-passive": [
+    "level=27 snapshots=17 min_interval=103 ms=2102 frames=126 p95=16 max=32 at=42 later_max=17 inputs=265 fallback=false / level=27 snapshots=15 min_interval=100 ms=1908 frames=115 p95=16 max=33 at=65 later_max=16 inputs=265 fallback=false / level=27 snapshots=14 min_interval=100 ms=1726 frames=105 p95=16 max=17 at=18 later_max=16 inputs=265 fallback=false"
+  ],
+  "smoke-main": [
+    "level=27 snapshots=17 min_interval=101 ms=2098 frames=126 p95=16 max=32 at=40 later_max=19 inputs=265 fallback=false / level=27 snapshots=15 min_interval=101 ms=1905 frames=116 p95=16 max=16 at=19 later_max=16 inputs=265 fallback=false / level=27 snapshots=14 min_interval=100 ms=1741 frames=106 p95=16 max=17 at=24 later_max=16 inputs=265 fallback=false",
+    "before tap live L27 43% \u00d73",
+    "menu 0.838076625 seconds",
+    "2294.199958 ms screen=home humanTurn=false",
+    "6967.068666 ms played seed=9908263 seat=yellow level=27 minimum=0.15 seconds elapsed=2102.727958 woke=154.5905 commit=3.241916",
+    "8892.580875 ms played seed=9908264 seat=red level=27 minimum=0.15 seconds elapsed=1925.417875 woke=150.305125 commit=0.296042",
+    "10640.513791 ms played seed=9908265 seat=green level=27 minimum=0.15 seconds elapsed=1747.878083 woke=154.282541 commit=0.301917",
+    "2184.425042 ms screen=home humanTurn=false",
+    "5581.045084 ms menu opened at live L27 58% \u00d73 elapsed=813",
+    "6942.802167 ms screen=home humanTurn=false"
+  ]
+}

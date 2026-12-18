@@ -50,6 +50,7 @@ def main():
     parser.add_argument("weights", type=Path)
     parser.add_argument("data", type=Path)
     parser.add_argument("asset", type=Path)
+    parser.add_argument("--expert", type=int, choices=[26, 102])
     args = parser.parse_args()
     torch.set_num_threads(2)
     data = records(args.data)
@@ -59,8 +60,14 @@ def main():
     print("model_sha256", hashlib.sha256((args.asset / "main.mlirb").read_bytes()).hexdigest())
     measured = asyncio.run(parity(model, args.asset, selected))
     print("parity", json.dumps(measured))
-    samples = Samples(data, torch.device("mps"), testing=True)
-    metrics = evaluate(model.to(samples.device), samples, "test", 512)
+    if args.expert is None:
+        samples = Samples(data, torch.device("mps"), testing=True)
+        metrics = evaluate(model.to(samples.device), samples, "test", 512)
+    else:
+        from refine import NeuralGames, evaluate as evaluate_refinement
+
+        samples = NeuralGames(data, args.expert, testing=True)
+        metrics = evaluate_refinement(model.to(samples.device), samples, "test", 512)
     print("held_out", json.dumps(metrics))
 
 

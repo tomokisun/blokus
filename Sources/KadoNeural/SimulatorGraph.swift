@@ -9,13 +9,14 @@
     private typealias Parameters = SimulatorParameters
     private let program: Data
 
-    init() throws {
-      guard let url = Bundle.module.url(forResource: "Kado", withExtension: "aimodel") else {
+    init(weights: PolicyWeights) throws {
+      guard let url = Bundle.module.url(forResource: weights.resource, withExtension: "aimodel")
+      else {
         throw NetworkError.assetMissing
       }
       program = try Data(contentsOf: url.appending(path: "main.mlirb"))
       let digest = SHA256.hash(data: program).map { String(format: "%02x", $0) }.joined()
-      guard digest == Parameters.digest else { throw NetworkError.invalidTensor }
+      guard digest == weights.digest else { throw NetworkError.invalidTensor }
     }
 
     private func floats(at offset: Int, count: Int) -> [Float] {
