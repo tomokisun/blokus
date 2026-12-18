@@ -123,11 +123,15 @@ def paired(records, candidate):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
-    parser.add_argument("kind", choices=["swift", "rust", "optimized"])
+    parser.add_argument("kind", choices=["swift", "rust", "optimized", "final"])
     args = parser.parse_args()
     folder = args.root / "blocks"
     if args.kind == "swift":
         body = swift(folder)
+    elif args.kind == "final":
+        files = ["rust-search-profile.json", "tuned-profile.json"]
+        records = [row for name in files for row in json.loads((folder / name).read_text())]
+        body = paired(records, "rust")
     else:
         path = folder / f"{args.kind}-profile.json"
         body = paired(json.loads(path.read_text()), args.kind)
