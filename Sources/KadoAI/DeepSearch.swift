@@ -7,6 +7,7 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   case followup
   case principal
   case horizon
+  case tree
 
   package static let moveBudget = Duration.seconds(10)
 
@@ -39,7 +40,9 @@ package enum DeepLevel: String, CaseIterable, Sendable {
       return SearchPlan(
         width: pieces > 13 ? 6 : 12, trials: pieces > 12 ? 1 : pieces > 9 ? 2 : 4,
         prior: pieces > 13 ? 1 : pieces > 9 ? 0.5 : 0.15)
-    case .principal, .horizon:
+    case .tree where pieces > 8:
+      return SearchPlan(width: 4, trials: pieces > 12 ? 3 : 7, prior: pieces > 13 ? 1 : 0.45)
+    case .principal, .horizon, .tree:
       return SearchPlan(
         width: pieces > 13 ? 6 : pieces > 8 ? 8 : 16,
         trials: pieces > 13 ? 2 : pieces > 9 ? 3 : 6,
@@ -68,11 +71,12 @@ extension NeuralSearch {
     let refine = (tier == .principal || tier == .horizon) && remaining > 8
     let extended = refine || ((tier == .anticipate || tier == .followup) && remaining > 8)
     let proposals = min(candidates.count, tier == .breadth ? 32 : extended ? 12 : 16)
+    let tree = tier == .tree && remaining > 8 ? PolicyTree(search: self, width: proposals) : nil
     if let reports {
       let games = plan.playoutCount(startingWith: width)
       let work = extended ? (tier == .anticipate ? 14 : 13) : 2
       let extra = refine ? min(8, proposals) * (tier == .principal ? 20 : 48) : 0
-      reports.budget(2 + (remaining > 19 ? 0 : proposals * work + extra + games))
+      reports.budget(2 + (remaining > 19 ? 0 : (tree?.work ?? (proposals * work + extra)) + games))
       reports.rank(
         candidates.prefix(3).map { Choice(placement: $0.placement, priority: Double($0.prior)) },
         work: 1)
@@ -84,7 +88,9 @@ extension NeuralSearch {
       if remaining > 19 { return selected }
       let shortlist = Array(priors.prefix(proposals))
       var ranked: [Choice]
-      if extended {
+      if let tree {
+        ranked = try await tree.select(from: shortlist, best: &selected)
+      } else if extended {
         ranked = try await scenarios(
           shortlist, seed: seed, anticipate: tier == .anticipate, best: &selected)
       } else {
