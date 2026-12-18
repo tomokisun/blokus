@@ -118,3 +118,20 @@ To repeat the probe, run `python3 Training/Simulator/prepare.py` from the reposi
 
 - `KadoUITests/PlayTests/testLongThinkReportsAndCommitsThreeMoves`
 - `KadoUITests/PlayTests/testTheGameMenuRespondsDuringALiveSearch`
+
+## Normal tables near the ceiling
+
+The placement experiment keeps the proxy in blue, which always opens the game. It counts tied places using the game's placement rules. Red comparisons give half a point for ties. These samples measure the player's experience, so unlike the rating experiment they deliberately keep the same seat order. [Inputs, seeds, counts and timings](LongThink/tables.json) are reproducible with `KADO_SKILL_WORKERS=3 .build/release/KadoCalibration neural --cpu seats <games> <seed> <blue> <yellow> <red> <green>`. The 192-game ceiling check used four workers.
+
+| Blue | Yellow / red / green | Games | First | Top two | Points vs red |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 25 | 25 / 27 / 23 | 160 | 37.50% | 70.00% | 55.00% |
+| 25 | 26 / 27 / 25 | 160 | 36.25% | 59.38% | 50.00% |
+| 26 | 26 / 27 / 24 | 160 | 49.38% | 74.38% | 63.44% |
+| 26 | 27 / 27 / 26 | 160 | 32.50% | 60.00% | 54.06% |
+| 27 | 27 / 27 / 24 | 160 | 43.12% | 74.38% | 70.00% |
+| 27 | 27 / 27 / 27 | 192 | 41.67% | 71.35% | 68.49% |
+
+With the ceiling at 27, moving yellow and green up improved top-two rates at both upper anchors. Red remains the rival at +135. Below and through 2,245 the three base offsets stay +135, −20, −105 for red, yellow and green. At 2,307 the upper band reaches +135, +50, 0. A linear interpolation rounds to the nearest Elo between those anchors, then uses the unchanged nearest-level lookup. Welcome and relief are untouched. The blue opening advantage persists even at an all-champion table. Lowering green alone did not close the gap to the 30% / 60% targets.
+
+The 26 / 27 / 27 / 26 run recorded a level-27 maximum of 2,129.40 ms. Including that comparison increases the conservative phone bound to **8.52 seconds**. No safety timer fired.

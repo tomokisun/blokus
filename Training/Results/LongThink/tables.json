@@ -1,0 +1,180 @@
+[
+  {
+    "seed": 271124,
+    "kind": "current",
+    "seats": [
+      "27",
+      "27",
+      "27",
+      "27"
+    ],
+    "games": 192,
+    "cpu_only": true,
+    "workers": 4,
+    "first": 80,
+    "top_two": 137,
+    "points_vs_red": 131.5,
+    "timing_ms": {
+      "27": {
+        "median": 158.8944,
+        "p95": 320.3794,
+        "max": 1182.423
+      }
+    }
+  },
+  {
+    "seed": 271127,
+    "kind": "screen",
+    "seats": [
+      "25",
+      "25",
+      "27",
+      "23"
+    ],
+    "games": 160,
+    "cpu_only": true,
+    "workers": 3,
+    "first": 60,
+    "top_two": 112,
+    "points_vs_red": 88.0,
+    "timing_ms": {
+      "25": {
+        "median": 7.9698,
+        "p95": 20.7546,
+        "max": 48.04
+      },
+      "27": {
+        "median": 141.8948,
+        "p95": 193.316,
+        "max": 294.4585
+      },
+      "23": {
+        "median": 0.446,
+        "p95": 9.5848,
+        "max": 19.059
+      }
+    }
+  },
+  {
+    "seed": 271128,
+    "kind": "screen",
+    "seats": [
+      "25",
+      "26",
+      "27",
+      "25"
+    ],
+    "games": 160,
+    "cpu_only": true,
+    "workers": 3,
+    "first": 58,
+    "top_two": 95,
+    "points_vs_red": 80.0,
+    "timing_ms": {
+      "25": {
+        "median": 8.1546,
+        "p95": 21.1505,
+        "max": 85.4263
+      },
+      "26": {
+        "median": 15.2683,
+        "p95": 36.1415,
+        "max": 84.9348
+      },
+      "27": {
+        "median": 141.565,
+        "p95": 199.553,
+        "max": 329.1807
+      }
+    }
+  },
+  {
+    "seed": 271129,
+    "kind": "screen",
+    "seats": [
+      "26",
+      "26",
+      "27",
+      "24"
+    ],
+    "games": 160,
+    "cpu_only": true,
+    "workers": 3,
+    "first": 79,
+    "top_two": 119,
+    "points_vs_red": 101.5,
+    "timing_ms": {
+      "26": {
+        "median": 15.941,
+        "p95": 42.4716,
+        "max": 237.162
+      },
+      "27": {
+        "median": 147.8456,
+        "p95": 236.1472,
+        "max": 551.122
+      },
+      "24": {
+        "median": 12.275,
+        "p95": 30.1195,
+        "max": 224.6107
+      }
+    }
+  },
+  {
+    "seed": 271130,
+    "kind": "screen",
+    "seats": [
+      "26",
+      "27",
+      "27",
+      "26"
+    ],
+    "games": 160,
+    "cpu_only": true,
+    "workers": 3,
+    "first": 52,
+    "top_two": 96,
+    "points_vs_red": 86.5,
+    "timing_ms": {
+      "26": {
+        "median": 15.7845,
+        "p95": 43.8575,
+        "max": 615.8426
+      },
+      "27": {
+        "median": 144.4799,
+        "p95": 240.2278,
+        "max": 2129.4021
+      }
+    }
+  },
+  {
+    "seed": 271131,
+    "kind": "screen",
+    "seats": [
+      "27",
+      "27",
+      "27",
+      "24"
+    ],
+    "games": 160,
+    "cpu_only": true,
+    "workers": 3,
+    "first": 69,
+    "top_two": 119,
+    "points_vs_red": 112.0,
+    "timing_ms": {
+      "27": {
+        "median": 142.3802,
+        "p95": 215.6268,
+        "max": 654.4926
+      },
+      "24": {
+        "median": 12.2039,
+        "p95": 28.5937,
+        "max": 106.6262
+      }
+    }
+  }
+]
