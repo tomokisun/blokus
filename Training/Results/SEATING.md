@@ -4,39 +4,43 @@ These measurements use the 28 published levels. The old [blue-only study](LONG_T
 
 ## Base offsets
 
-Run `swift run -c release KadoCalibration tune 8192 20261229` to generate [Calibrated.swift](../../Sources/KadoMatchmaking/Calibrated.swift). All offsets are in Elo relative to the profile. The table takes the nearest rated opponent for each role. An exact tie goes to the lower level.
+Run `swift run -c release KadoCalibration tune 8192 20261229`, then `swift run -c release KadoCalibration refine-normal 1024 20270105` to generate [Calibrated.swift](../../Sources/KadoMatchmaking/Calibrated.swift). All offsets are in Elo relative to the profile. The table takes the nearest rated opponent for each role. An exact tie goes to the lower level.
 
 | Mode | Rival | Other 1 | Other 2 | Selection games | Held-out games |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Normal | +50 | −25 | −210 | 163,040 | 49,152 |
+| Normal | +85 | −30 | −240 | 163,040 plus 417,792 refinement games | 49,152 |
 | Relief | −20 | −130 | −200 | 129,696 | 49,152 |
 | Welcome | −100 | −190 | −210 | 73,760 plus 147,456 opening checks | 49,152 |
 
 The initial grid uses 160 games per distinct lineup. The best 48 candidates proceed to 1,536 games per distinct lineup. Normal tables get a third pass with increments of five Elo and 3,072 games per lineup. The objective weights squared deviations for first place, top two and points against the rival by 1.5, 1 and 0.75 respectively. Relief and welcome optimize first place. All three include a penalty for variation across proxies. Welcome also prioritizes the starting level, with a separate check of 16,384 games per distinct opening lineup.
 
-The six proxies are levels 4, 7, 10, 13, 16 and 18. Each plays 8,192 independent evaluation games per mode. For each shuffled table this gives exactly 2,048 games per human colour and level. Tied places count for every tied player. A pairwise tie scores half a point. [Results by level and seat](Seating/base.csv) include all three placement measures in percent.
+The first exact-anchor pass gave +50, −25 and −210. Testing it across 28 anchors yielded 28.75% first and 56.88% top two. With ratings updated between games, first place reached 32.56%. The large swing exposed the importance of rounding to discrete opponent levels.
+
+The refinement evaluates 800 combinations across levels 3–18 at five estimated ratings each. The offsets from each player's true rating are −60, −30, 0, +30 and +60 Elo. It minimizes the sum of the normal objective at the exact anchors and across all five estimates. The 408 distinct lineups each play 1,024 games. The loss dropped from 0.001669 to 0.000159. First and top two reached 29.93% and 60.51% at the anchors and 29.87% and 59.93% across the five estimates.
+
+The separate base test uses `validate 8192 20270106`. The six proxies are levels 4, 7, 10, 13, 16 and 18. Each plays 8,192 independent evaluation games per mode. For each shuffled table this gives exactly 2,048 games per human colour and level. Tied places count for every tied player. A pairwise tie scores half a point. [Results by level and seat](Seating/base.csv) include all three placement measures in percent.
 
 | Seat | Normal first | Normal top two | Against rival | Relief first | Relief top two |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Blue | 37.38% | 68.41% | 49.04% | 48.76% | 77.32% |
-| Yellow | 30.75% | 62.04% | 43.14% | 41.52% | 72.13% |
-| Red | 26.15% | 54.87% | 37.70% | 36.63% | 65.91% |
-| Green | 21.00% | 47.54% | 31.91% | 31.07% | 59.90% |
-| All | 28.82% | 58.22% | 40.45% | 39.50% | 68.81% |
+| Blue | 38.66% | 71.04% | 47.44% | 48.44% | 77.25% |
+| Yellow | 32.24% | 64.81% | 41.44% | 42.06% | 72.52% |
+| Red | 27.04% | 57.31% | 35.58% | 36.88% | 65.88% |
+| Green | 22.71% | 51.37% | 30.84% | 31.31% | 58.40% |
+| All | 30.16% | 61.13% | 38.82% | 39.67% | 68.51% |
 
-The welcome proxy always opens as blue. First place reached 60.34% and top two reached 84.55% across the six proxies. The actual starting level, 980 Elo, drew levels 1, 2 and 1 and won 58.41% of 8,192 games. These are proxy outcomes. Human play may differ.
+The welcome proxy always opens as blue. First place reached 60.42% and top two reached 84.79% across the six proxies. The actual starting level, 980 Elo, drew levels 1, 2 and 1 and won 59.17% of 8,192 games. These are proxy outcomes. Human play may differ.
 
 ## At the ceiling
 
-Run `swift run -c release KadoCalibration ceiling 192 20261230` to screen [nine lineups](Seating/ceiling.csv) with both the human proxy and the rival at level 28. Each has 48 games per human colour. The logged normal loss includes a rival term for comparison with the base optimizer. At the cap the rival cannot be stronger. We chose the closest match to the two normal placement targets, giving first place the same 1.5 weight, and the closest first-place rate for relief.
+Run `swift run -c release KadoCalibration ceiling 192 20261230` to screen [nine lineups](Seating/ceiling.csv) with both the human proxy and the rival at level 28. Each has 48 games per human colour. The logged normal loss includes a rival term for comparison with the base optimizer. At the cap the rival cannot be stronger. We chose the closest match to the two normal placement targets, giving first place the same 1.5 weight, and the closest first-place rate with only one maximum-level opponent for relief. The initial 28/28/26 relief table reached 38.02% in screening but only 31.64% in the first follow-up. Keeping two maximum-strength opponents did not reliably make this seat mix easier.
 
 | Mode | Rival, other 1, other 2 | First | Top two | Against rival |
 | --- | --- | ---: | ---: | ---: |
 | Normal | 28, 28, 27 | 30.21% | 58.33% | 46.61% |
-| Relief | 28, 28, 26 | 38.02% | 65.10% | 50.52% |
+| Relief | 28, 26, 26 | 42.19% | 67.19% | 50.78% |
 
 The [ceiling rule](../../Sources/KadoMatchmaking/UpperTables.swift) linearly interpolates the three target ratings between levels 27 and 28 and holds them fixed above level 28. The ordinary offset fit applies through level 27. Interpolation keeps each target nondecreasing and the rival at least as strong as each other opponent. The star identifies the featured opponent when the strongest level is shared.
 
 ## Independent checks
 
-The screen above selects settings. Use `swift run -c release KadoCalibration validate-ladder 256 20261231` for fresh games at every anchor with those settings. [Skill validation](../../SKILL_VALIDATION.md) reports the separate paired study with ratings updated after each game.
+The screen above selects settings. Use `swift run -c release KadoCalibration validate-ladder 256 20270111` for fresh games at every anchor with those settings. [Skill validation](../../SKILL_VALIDATION.md) reports the separate paired study with ratings updated after each game.

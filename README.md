@@ -104,11 +104,11 @@ Opponent offsets are in Elo and independent of colour. The app uses the closest 
 
 | Table | Rival | First other | Second other |
 | --- | ---: | ---: | ---: |
-| Normal | +50 | −25 | −210 |
+| Normal | +85 | −30 | −240 |
 | Relief | −20 | −130 | −200 |
 | Welcome | −100 | −190 | −210 |
 
-Between levels 27 and 28, normal and relief targets move linearly toward their measured ceiling lineups. They settle at 28/28/27 and 28/28/26 respectively in the same order as the table. These lineups hold above the highest rating. The rival star identifies the featured opponent even when another player shares that level. See [validation by seat](SKILL_VALIDATION.md#table-selection).
+Between levels 27 and 28, normal and relief targets move linearly toward their measured ceiling lineups. They settle at 28/28/27 and 28/26/26 respectively in the same order as the table. These lineups hold above the highest rating. The rival star identifies the featured opponent even when another player shares that level. See the [fit and validation by seat](Training/Results/SEATING.md).
 
 ### Earlier search comparisons
 
@@ -181,9 +181,11 @@ The original neural ratings came from the seven-candidate experiment in the [tra
 | `neural seats 192 271124 27 27 27 27` | Measure the blue seat against three equally strong rivals |
 | `benchmark 12 42` | Time all levels on the same positions, alternating mixed games with levels 17–20 |
 | `validate 4096 42` | Check the current tables with 4,096 games per proxy and mode |
-| `tune 8192 20261229` | Fit base offsets, verify on separate games and regenerate the Swift table |
+| `tune 8192 20261229` | Fit the starting grid on exact ratings for all modes |
+| `refine-normal 1024 20270105` | Complete the normal fit at and between anchors, preserving the two other modes |
+| `validate 8192 20270106` | Verify all three modes against the six calibration levels |
 | `ceiling 192 20261230` | Compare nine capped lineups with a level-28 proxy and rival |
-| `validate-ladder 256 20261231` | Check all 28 anchors and all modes with the final ceiling choices |
+| `validate-ladder 256 20270111` | Check all 28 anchors and all modes with the final ceiling choices |
 
 ### Refit and validate skill after a ladder change
 
@@ -193,8 +195,8 @@ Run the following from the package root. Each generation step updates Swift sour
 
 ```sh
 swift run -c release KadoCalibration fit-skill 128 20261228
-swift run -c release KadoCalibration validate-live 10 20270101
-swift run -c release KadoCalibration measure-live 20 20270102
+swift run -c release KadoCalibration validate-live 10 20270110
+swift run -c release KadoCalibration measure-live 20 20270112
 ```
 
 - `fit-skill` seats every level in every colour in each round. It scores the decisions of all four players separately, holds out entire rounds and writes `Sources/KadoMatchmaking/CalibratedPerformance.swift`. Set `KADO_FIT_EXPORT` to a file path to retain training observations.
