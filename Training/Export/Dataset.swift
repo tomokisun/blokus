@@ -46,7 +46,10 @@ struct Dataset {
         PolicyEncoding.candidates)
       guard let best = candidates.first else { throw ExportError.invalidRecord }
       let target = candidates.firstIndex { $0.placement.move == move }
-      let level = game.levels[player].rawValue
+      let level = game.levels[player]
+      guard Level(rawValue: level) != nil || level == 101 || level == 102 else {
+        throw ExportError.invalidRecord
+      }
       var gameID = UInt32(game.index).littleEndian
       withUnsafeBytes(of: &gameID) { data.append(contentsOf: $0) }
       data.append(contentsOf: [
