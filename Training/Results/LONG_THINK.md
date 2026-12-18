@@ -101,3 +101,16 @@ cd ..
 ```
 
 The previous pipeline's checkpoint can be placed at `Training/runs/verified/kado.pt` or passed by its actual path. The logged hashes identify this run. Retraining on MPS can introduce floating-point differences.
+
+## Simulator check
+
+The [probe](../Simulator/prepare.py) exports the committed package and the app snapshot at `74ab3a0` to a temporary project. The source worktree's app remains unchanged. The debug-only `-long-think-table` option in that copy resumes a recorded game at ply 33 with all three computers at the current strongest level. A small HUD reads the actual sequence on the main actor. It records progress, candidate legality, network work, display-link callbacks and the menu event. The app session still owns the visual treatment of the candidates.
+
+On the iPhone 17 Pro Max simulator running iOS 27.2, the level-27 Debug turns took 2.10, 1.92 and 1.75 seconds, including the trip through the app's computer driver. The three searches each evaluated 265 positions with no fallback. The 17, 15 and 14 snapshots were at least 100 ms apart. The live menu test opened the game menu at 58% work, cancelled the active turn and returned Home without committing that move. Both UI tests passed.
+
+The [recordings](LongThink/27-simulator.json) show an instrumentation effect. Repeated accessibility queries from the test runner coincided with 199–297 ms display-link gaps. In two runs without polling during play, all six turns had a p95 below 17 ms and a longest callback gap below 34 ms. The UI test observes the main run loop, not physical screen refresh or power. The first test deliberately keeps the **test runner** quiet while the app plays. A slow observer originally received queued snapshots together after a long frame. Delivery now coalesces on the consuming actor as well as at the producer. This follow-up is on the deep branch, leaving the handoff branch fixed.
+
+To repeat the probe, run `python3 Training/Simulator/prepare.py` from the repository. In the printed temporary directory, use the `Client/Kado.xcodeproj` project and `Kado` scheme. Lease an iPhone 17 Pro Max through Simlock, follow its device-set instructions, and run these two Debug UI tests serially on the granted destination. Release the lease afterwards.
+
+- `KadoUITests/PlayTests/testLongThinkReportsAndCommitsThreeMoves`
+- `KadoUITests/PlayTests/testTheGameMenuRespondsDuringALiveSearch`
