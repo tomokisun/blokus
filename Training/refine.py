@@ -18,7 +18,11 @@ class NeuralGames(Samples):
         super().__init__(rows, torch.device("mps"), testing=testing)
         rows = rows[-self.size:] if testing else rows[:self.size]
         phase = np.searchsorted([8, 16, 28, 40, 48, 56, 64], rows["ply"], side="right")
-        scale = np.array([9, 1.45, 0.75, 0.75, 0.87, 0.69, 0.81, 1.47], dtype=np.float32)
+        scales = {
+            26: [9, 1.45, 0.75, 0.75, 0.87, 0.69, 0.81, 1.47],
+            102: [8.64, 0.94, 0.70, 0.77, 0.85, 0.64, 0.64, 1.14],
+        }
+        scale = np.array(scales[expert], dtype=np.float32)
         self.priors = torch.from_numpy(rows["priors"] * scale[phase, None]).to(self.device)
 
     def batch(self, indices):
