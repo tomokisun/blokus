@@ -1,0 +1,13 @@
+{
+    "campaign": "search",
+    "games": 16384,
+    "decisions": 1207257,
+    "file_sha256": "e409c5b00056a956394e578f7df0c9868e8abb78df56f71b27d274c9c7799059",
+    "original_schema_sha256": "e409c5b00056a956394e578f7df0c9868e8abb78df56f71b27d274c9c7799059",
+    "scores_verified": true,
+    "binaries": {
+        "positions.bin": "3b0e9a8cb0e317f92017e41654a1f50e43cadc97aebfa38e2b9c0a282c4b8638",
+        "owners.bin": "7cade8a699faa73768131e0d70ee56a2e7961c5aeca4086356a3d86589c0d550"
+    },
+    "matches": true
+}

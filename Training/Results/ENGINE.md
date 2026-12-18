@@ -35,15 +35,86 @@ python3 Training/Profiling/blocks.py "$X"
 python3 Training/Profiling/summary.py "$X" swift
 ```
 
-## Fixed decision corpus
+## Rules, records and independent tree checks
 
-The first 2,752 mixed level 21–24 games from the 271225 campaign form the corpus. The input JSONL SHA-256 is `553464e05a47e8f4ba7a72d9f1e83ce57a06e66fd5aafd8bb8bc099f5857f555`. For each successive position, cycle through levels 1–28 and draw the seed from a single stream starting at 38105. Record the chosen move, check legality, run both analysers on that move, then advance by the historical move to keep the same positions available to every build. Save nanosecond timings separately. Sorted-key JSON includes the development spread and optional forecast fields.
+The [Rust workspace](../Engine/README.md) uses compact corner buckets with per-piece ranges and three-lane overlap masks. One process drives many independent searches through a synchronous PyTorch callback. The callback gets packed cells and context, then returns policy and margin values. A separate model-specific queue preserves game and leaf order. Optional double buffering overlaps an independent group of games with inference. The full ownership head remains part of the network and contributes to margins.
 
-The reference contains 50,400 decisions, 1,800 per level, and 100,800 analyses. The concatenated SHA-256 is `35b93d66b853e4d06c37b0654c037c8252c983607de6f45c774528ddef8937bd`. The first 1,680 decisions also matched on the instrumented build with serial replies. The [per-level profile](Engine/device-phases-original.json) is a diagnostic CPU-only sample under shared load. Signposts and serial execution affect the fractions. Use the paired Release measurements for speed comparisons.
+The mixed corpus contains **202,783 nonterminal positions** plus 2,752 terminal positions. It includes 27,062 decisions with at most five pieces left and 13,175 after a pass. For each board the independent Swift exporter supplies the next player, pass mask, all four scores, every seat's ordered legal list and every byte of the mover's 24 planes and 208 context floats. Terminal features use blue. All 194,663,048 listed moves, scores and features matched. Both legacy binary files were identical under `cmp` and the existing Python checker passed.
+
+[Historical replay](Engine/legacy-replay.json) regenerated all 16,384 games and 1,207,257 placements in the original search campaign. The JSONL, policy/value rows and ownership labels all reproduced the three SHA-256 digests archived in [training.json](training.json). The independent replay command checks legality, completion and each seat's official score. The two checked-in reference files also contain eight complete games, 587 actions, 595 boards and 595,056 legal list entries. They passed the same differential check. Four of those games belong to the search campaign.
+
+The [validation record](Engine/validation.json) includes the fixture and result digests. On two recorded games, supplying the original Core AI outputs to Rust reproduced every one of 34,769 evaluation inputs in order and all 75 decisions per tier. Running MPS independently also matched all 150 decisions against Core AI. This test fixes the search inputs and seeds, so a disagreement cannot contaminate the following position.
+
+| Full tree on a fixed corpus of 16 games | Level 27 | Level 28 |
+| --- | ---: | ---: |
+| MPS Float16 against Float32 | 583/593 (98.31%) | 588/593 (99.16%) |
+| MPS BFloat16 against Float32 | 561/593 (94.60%) | 571/593 (96.29%) |
+
+The 99% gate is per tier. **Self-play stays Float32**, including on CUDA with TF32 disabled. These measurements concern the final move after search. Reduced precision is restricted to the fixed-position diagnostic and CUDA training. With one and four workers, four games produced the same 295 decisions, 69,214 network evaluations and byte-identical game, policy/value, ownership and visit files. The separate overlap test matched all four files across eight games, 593 moves, 138,418 evaluations and 8,207 batches using one sequential worker versus four overlapping workers. Device, checkpoints, PyTorch build and cohort size were held fixed.
+
+### Reproduction
+
+Use empty destination paths. The commands assume macOS arm64 with the macOS 27 SDK. `X` is the profiling directory above. The Cargo target directory can be anywhere inside this worktree. The Linux link check uses a second, isolated compiler and verified Debian packages. It does not launch the linked program.
 
 ```sh
-python3 Training/Profiling/replay.py "$X/profiling/original/.build/release/KadoTraining" "$X/corpus.jsonl" "$X/before"
-"$X/profiling/original-meter/.build/release/KadoTraining" decisions 0 1680 38105 cpu "$X/corpus.jsonl" "$X/profile-before"
-cmp "$X/profile-before/decisions.jsonl" "$X/before/000000/decisions.jsonl"
-python3 Training/Profiling/phases.py "$X/profile-before/phases.csv"
+T="$PWD/Training"
+P="$T/.venv/bin/python"
+export CARGO_TARGET_DIR="$X/cargo-target" CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0
+export UV_CACHE_DIR="$X/uv-cache" OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
+(cd Training && uv sync --frozen --python 3.12.13)
+M="$T/Engine/Cargo.toml"
+cargo test --manifest-path "$M" --locked --workspace --all-features -- --test-threads=1
+cargo test --manifest-path "$M" --locked --release --workspace --all-features -- --test-threads=1
+cargo fmt --manifest-path "$M" --all --check
+cargo clippy --manifest-path "$M" --locked --workspace --all-targets --all-features -- -D warnings
+cargo build --manifest-path "$M" --release --locked --features profile
+cp "$CARGO_TARGET_DIR/release/libkado_pipeline.dylib" "$X/libmeter.dylib"
+cargo build --manifest-path "$M" --release --locked
+E="$CARGO_TARGET_DIR/release/kado-engine"
+python3 Training/Profiling/linux.py "$X/rebuilt-linux"
+swift build -c release --product KadoTraining -j 4
+S="$PWD/.build/release/KadoTraining"
+"$E" legacy 16384 271225 "$X/legacy.jsonl" 2
+"$P" Training/replay.py search "$X/legacy.jsonl" --engine "$E" --encode
+head -n 2752 "$X/legacy.jsonl" > "$X/corpus.jsonl"
+"$S" differential "$X/corpus.jsonl" "$X/corpus.kadx"
+"$E" diff "$X/corpus.kadx"
+"$E" encode "$X/corpus.jsonl" "$X/corpus-encoded"
+"$S" encode "$X/corpus.jsonl" "$X/corpus-pv.bin"
+"$S" ownership "$X/corpus.jsonl" "$X/corpus-end.bin"
+cmp "$X/corpus-encoded/positions.bin" "$X/corpus-pv.bin"
+cmp "$X/corpus-encoded/owners.bin" "$X/corpus-end.bin"
+"$P" Training/check.py "$X/corpus-encoded/positions.bin" "$X/corpus-encoded/owners.bin"
+python3 Training/Profiling/fixtures.py "$X/fixtures.jsonl"
+"$S" differential "$X/fixtures.jsonl" "$X/fixtures.kadx"
+"$E" diff "$X/fixtures.kadx"
+"$P" Training/recover.py "$X/checkpoints" --engine "$E"
+head -n 2 "$X/corpus.jsonl" > "$X/pair.jsonl"
+head -n 16 "$X/corpus.jsonl" > "$X/precision.jsonl"
+"$X/profiling/original/.build/release/KadoTraining" tape "$X/pair.jsonl" "$X/tree.kadx"
+"$E" tape "$X/tree.kadx"
+A="$X/checkpoints/level27.pt"
+B="$X/checkpoints/level28.pt"
+"$P" Training/precision.py "$X/precision.jsonl" "$A" "$B" "$X/precision" --workers 2 --reduced float16 bfloat16
+python3 Training/Profiling/compare_tape.py "$X/tree.kadx" "$X/precision/float32/moves.jsonl"
+for workers in 1 4
+do
+  "$P" Training/engine.py mixed "$X/mixed-$workers" "$A" "$B" --device mps --games 4 --seed 34002 --workers "$workers" --batch 64 --inflight 4 --encode
+done
+"$P" Training/engine.py mixed "$X/double-1" "$A" "$B" --device mps --games 8 --seed 34002 --workers 1 --batch 64 --inflight 4 --encode
+"$P" Training/engine.py mixed "$X/double-4" "$A" "$B" --device mps --games 8 --seed 34002 --workers 4 --batch 64 --inflight 4 --encode --overlap
+for name in teachers.jsonl positions.bin owners.bin visits.bin
+do
+  cmp "$X/mixed-1/$name" "$X/mixed-4/$name"
+  cmp "$X/double-1/$name" "$X/double-4/$name"
+done
 ```
+
+#
+## Phone gate and handoff
+
+X1 contains **zero production generations, zero size comparisons and zero new levels**. There are no new Elo estimates or confidence intervals. The current anchors remain 2,421 at 27 and 2,508 at 28. Both 48-channel, four-block networks still have 238,545 parameters each. The assets are unchanged at 976,070 and 976,072 bytes. The [previous arm64 link comparison](LONG_THINK.md) measured total growth of 2,425,201 bytes at that revision. No new model assets enter the app in this track.
+
+After approval, compare widths and depths at matched estimated phone time using converted Core AI assets. For a future level, require a median of at most 1.5 seconds and a bound of at most 10 seconds including concurrent load. Each asset must stay within 4 MB and combined app growth within 15 MB. Test each finalist in 1,024 seat-rotated games through KadoCalibration, hold all existing ratings fixed in the Bradley–Terry fit and require at least +50 Elo with a 95% lower bound strictly above +25. Stop at the first failure. Add qualifying profiles only above 28 with their reference vectors and simulator parameters.
+
+The PM owns any subsequent ceiling retune. Recheck normal and relief lineups from the first newly affected nearest-level boundary through the new cap, with balanced human colours, randomized rival seats and held-out rotations. Target about 30% first and 60% top two in normal games, and about 40% first in relief games. Check rival strength where a stronger seat exists and report the capped case separately. Keep the blue welcome case as a control. The [current shuffled-seat study](SEATING.md) is the reference.
