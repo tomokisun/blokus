@@ -1,6 +1,8 @@
 import KadoRules
 
 public struct MoveAnalysis: Equatable, Codable, Sendable {
+  package static let replyCandidateLimit = 16
+
   public enum AnalysisError: Error, Equatable {
     case deadlineExceeded, invalidEvaluation
   }
@@ -89,7 +91,7 @@ extension ReplySearch {
   func matches(
     _ chosen: Int, placements: [Placement], values: [Double], deadline: ContinuousClock.Instant?
   ) throws -> Bool {
-    let width = min(16, placements.count)
+    let width = min(MoveAnalysis.replyCandidateLimit, placements.count)
     var candidates = [Int]()
     candidates.reserveCapacity(width + 1)
     for index in values.indices {

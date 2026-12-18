@@ -9,6 +9,8 @@ package struct GameQuality: Sendable {
   package let territory: Features
   package let style: Features
   package let choices: Features?
+  package let replies: Features
+  package let hasReplyEvidence: Bool
   package let decisionCount: Int
 
   package init?(_ analyses: [MoveAnalysis]) {
@@ -20,6 +22,7 @@ package struct GameQuality: Sendable {
     var endgame = PhaseQuality()
     var searched = 0.0
     var matches = 0.0
+    var observedReplies = 0
     for decision in analyses.sorted(by: { $0.piecesPlaced < $1.piecesPlaced }) {
       guard decision.player == .blue, !decision.isForced, decision.legalMoveCount > 3,
         Piece.allCases.indices.contains(decision.piecesPlaced),
@@ -38,6 +41,7 @@ package struct GameQuality: Sendable {
         development.record(decision)
         if let agreed = decision.matchesReplySearch {
           searched += 1
+          if decision.development != nil { observedReplies += 1 }
           if agreed { matches += 1 }
         }
       }
@@ -50,6 +54,10 @@ package struct GameQuality: Sendable {
     let agreement = matches / max(1, searched)
     decisionCount = seen.count
     choices = profile.features
+    hasReplyEvidence = observedReplies >= 4 && opening.average != nil && middle.average != nil
+    replies = Features(
+      agreement, agreement * agreement, early.replyCandidate, late.replyCandidate,
+      middleGame.replyAgreement, start.topFour, start.precision, start.best)
     self.development = Features(
       early.rank, early.logRank, early.retained, late.rank, late.logRank, late.retained,
       agreement, agreement * agreement)
@@ -72,6 +80,9 @@ package struct GameQuality: Sendable {
     var precision = 0.0
     var forecast = 0.0
     var best = 0.0
+    var replyCandidate = 0.0
+    var replyAgreement = 0.0
+    var topFour = 0.0
     private var weight = 0.0
 
     var average: Self? { weight > 0 ? self : nil }
@@ -88,10 +99,17 @@ package struct GameQuality: Sendable {
       func blend(_ original: Double, _ reference: Double) -> Double {
         0.75 * original + 0.25 * reference
       }
+      func included(_ rank: Double, among n: Int) -> Double {
+        ((1 - rank) * (count - 1)).rounded() < Double(n) ? 1 : 0
+      }
       let primaryRank = decision.rankPercentile
       let primaryLoss = decision.normalizedLoss
       let otherRank = decision.development?.rankPercentile ?? primaryRank
       let otherLoss = decision.development?.normalizedLoss ?? primaryLoss
+      let candidate = included(otherRank, among: MoveAnalysis.replyCandidateLimit)
+      replyCandidate += fraction * (candidate - replyCandidate)
+      replyAgreement += fraction * ((decision.matchesReplySearch == true ? 1 : 0) - replyAgreement)
+      topFour += fraction * (included(primaryRank, among: 4) - topFour)
       let retainedValue = max(0, 1 - primaryLoss / 3)
       let forecastRank = decision.forecastPercentile ?? primaryRank
       rank += fraction * (blend(otherRank, primaryRank) - rank)
@@ -112,26 +130,42 @@ package struct PerformanceModel: Sendable {
   package let territory: PerformanceCurve
   package let style: StyleClassifier
   package let wideSearch: WideSearch?
+  package let replySearch: ReplySearch?
 
   package init(
     development: PerformanceCurve, territory: PerformanceCurve, style: StyleClassifier,
-    wideSearch: WideSearch? = nil
+    wideSearch: WideSearch? = nil, replySearch: ReplySearch? = nil
   ) {
     self.development = development
     self.territory = territory
     self.style = style
     self.wideSearch = wideSearch
+    self.replySearch = replySearch
   }
 
   package func rating(for game: GameQuality) -> Double {
     let weight = style.probability(game.style)
-    let base = development.rating(for: game.development)
+    var base = development.rating(for: game.development)
+    if let replySearch, game.hasReplyEvidence {
+      let probability = replySearch.classifier.probability(game.replies)
+      base += probability * (replySearch.curve.rating(for: game.replies) - base)
+    }
     var upper = territory.rating(for: game.territory)
     if let wideSearch, let features = game.choices {
       let probability = wideSearch.classifier.probability(features)
       upper += probability * (wideSearch.elo - upper)
     }
     return base + weight * (upper - base)
+  }
+
+  package struct ReplySearch: Sendable {
+    package let classifier: StyleClassifier
+    package let curve: PerformanceCurve
+
+    package init(classifier: StyleClassifier, curve: PerformanceCurve) {
+      self.classifier = classifier
+      self.curve = curve
+    }
   }
 
   package struct WideSearch: Sendable {
