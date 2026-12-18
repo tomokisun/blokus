@@ -1,0 +1,789 @@
+{
+  "gains" : {
+    "full" : 1,
+    "off" : 0,
+    "subtle" : 0.52
+  },
+  "haptics" : [
+    {
+      "minimumMS" : 76,
+      "motion" : "touch",
+      "name" : "touchDown",
+      "priority" : 1,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.17,
+          "offset" : 0,
+          "sharpness" : 0.26
+        }
+      ]
+    },
+    {
+      "minimumMS" : 96,
+      "motion" : "lift",
+      "name" : "lift",
+      "priority" : 3,
+      "pulses" : [
+        {
+          "attack" : 44,
+          "decay" : 25,
+          "intensity" : 0.33,
+          "offset" : 0,
+          "sharpness" : 0.38
+        }
+      ]
+    },
+    {
+      "minimumMS" : 46,
+      "motion" : "magnet",
+      "name" : "cell",
+      "priority" : 0,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.1,
+          "offset" : 0,
+          "sharpness" : 0.45
+        }
+      ]
+    },
+    {
+      "minimumMS" : 76,
+      "motion" : "magnet",
+      "name" : "snap",
+      "priority" : 4,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.47,
+          "offset" : 0,
+          "sharpness" : 0.9
+        }
+      ]
+    },
+    {
+      "minimumMS" : 180,
+      "motion" : "magnet",
+      "name" : "illegal",
+      "priority" : 2,
+      "pulses" : [
+        {
+          "attack" : 6,
+          "decay" : 31,
+          "intensity" : 0.24,
+          "offset" : 0,
+          "sharpness" : 0.1
+        }
+      ]
+    },
+    {
+      "minimumMS" : 180,
+      "motion" : "magnet",
+      "name" : "edge",
+      "priority" : 1,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.23,
+          "offset" : 0,
+          "sharpness" : 0.18
+        }
+      ]
+    },
+    {
+      "minimumMS" : 180,
+      "motion" : "magnet",
+      "name" : "zoomLimit",
+      "priority" : 1,
+      "pulses" : [
+        {
+          "attack" : 8,
+          "decay" : 37,
+          "intensity" : 0.26,
+          "offset" : 0,
+          "sharpness" : 0.22
+        }
+      ]
+    },
+    {
+      "minimumMS" : 76,
+      "motion" : "turn",
+      "name" : "rotate",
+      "priority" : 4,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.44,
+          "offset" : 0,
+          "sharpness" : 0.78
+        }
+      ]
+    },
+    {
+      "minimumMS" : 96,
+      "motion" : "turn",
+      "name" : "flip",
+      "priority" : 4,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.35,
+          "offset" : 0,
+          "sharpness" : 0.59
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.37,
+          "offset" : 65,
+          "sharpness" : 0.84
+        }
+      ]
+    },
+    {
+      "minimumMS" : 96,
+      "motion" : "lift",
+      "name" : "plan",
+      "priority" : 4,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.28,
+          "offset" : 0,
+          "sharpness" : 0.56
+        }
+      ]
+    },
+    {
+      "cells" : 1,
+      "minimumMS" : 96,
+      "motion" : "settle",
+      "name" : "place",
+      "priority" : 6,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.79,
+          "offset" : 0,
+          "sharpness" : 0.35
+        },
+        {
+          "attack" : 4,
+          "decay" : 36,
+          "intensity" : 0.37,
+          "offset" : 11,
+          "sharpness" : 0.14
+        }
+      ]
+    },
+    {
+      "minimumMS" : 96,
+      "motion" : "settle",
+      "name" : "springBack",
+      "priority" : 5,
+      "pulses" : [
+        {
+          "attack" : 28,
+          "decay" : 58,
+          "intensity" : 0.34,
+          "offset" : 0,
+          "sharpness" : 0.17
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.16,
+          "offset" : 114,
+          "sharpness" : 0.42
+        }
+      ]
+    },
+    {
+      "minimumMS" : 96,
+      "motion" : "settle",
+      "name" : "computer",
+      "priority" : 3,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.23,
+          "offset" : 0,
+          "sharpness" : 0.28
+        }
+      ]
+    },
+    {
+      "minimumMS" : 96,
+      "motion" : "settle",
+      "name" : "rival",
+      "priority" : 3,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.28,
+          "offset" : 0,
+          "sharpness" : 0.32
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.13,
+          "offset" : 42,
+          "sharpness" : 0.77
+        }
+      ]
+    },
+    {
+      "minimumMS" : 260,
+      "motion" : "magnet",
+      "name" : "candidate",
+      "priority" : 0,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.085,
+          "offset" : 0,
+          "sharpness" : 0.53
+        }
+      ]
+    },
+    {
+      "minimumMS" : 250,
+      "motion" : "lift",
+      "name" : "yourTurn",
+      "priority" : 3,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.21,
+          "offset" : 0,
+          "sharpness" : 0.4
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.3,
+          "offset" : 68,
+          "sharpness" : 0.65
+        }
+      ]
+    },
+    {
+      "minimumMS" : 250,
+      "motion" : "settle",
+      "name" : "blockedPlan",
+      "priority" : 5,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.32,
+          "offset" : 0,
+          "sharpness" : 0.22
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.19,
+          "offset" : 77,
+          "sharpness" : 0.15
+        }
+      ]
+    },
+    {
+      "minimumMS" : 250,
+      "motion" : "dissolve",
+      "name" : "pass",
+      "priority" : 4,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.32,
+          "offset" : 0,
+          "sharpness" : 0.47
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.21,
+          "offset" : 68,
+          "sharpness" : 0.28
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.11,
+          "offset" : 139,
+          "sharpness" : 0.1
+        }
+      ]
+    },
+    {
+      "minimumMS" : 500,
+      "motion" : "travel",
+      "name" : "play",
+      "priority" : 3,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.46,
+          "offset" : 0,
+          "sharpness" : 0.51
+        }
+      ]
+    },
+    {
+      "minimumMS" : 500,
+      "motion" : "travel",
+      "name" : "playAgain",
+      "priority" : 3,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.5,
+          "offset" : 0,
+          "sharpness" : 0.6
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.21,
+          "offset" : 51,
+          "sharpness" : 0.36
+        }
+      ]
+    },
+    {
+      "minimumMS" : 500,
+      "motion" : "travel",
+      "name" : "board",
+      "priority" : 4,
+      "pulses" : [
+        {
+          "attack" : 82,
+          "decay" : 62,
+          "intensity" : 0.34,
+          "offset" : 0,
+          "sharpness" : 0.29
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.21,
+          "offset" : 210,
+          "sharpness" : 0.56
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.235,
+          "offset" : 292,
+          "sharpness" : 0.56
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.26,
+          "offset" : 374,
+          "sharpness" : 0.56
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.285,
+          "offset" : 456,
+          "sharpness" : 0.56
+        }
+      ]
+    },
+    {
+      "minimumMS" : 96,
+      "motion" : "touch",
+      "name" : "setting",
+      "priority" : 2,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.24,
+          "offset" : 0,
+          "sharpness" : 0.74
+        }
+      ]
+    },
+    {
+      "minimumMS" : 250,
+      "motion" : "lift",
+      "name" : "lesson",
+      "priority" : 2,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.21,
+          "offset" : 0,
+          "sharpness" : 0.46
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.34,
+          "offset" : 62,
+          "sharpness" : 0.72
+        }
+      ]
+    },
+    {
+      "minimumMS" : 96,
+      "motion" : "travel",
+      "name" : "panel",
+      "priority" : 2,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.18,
+          "offset" : 0,
+          "sharpness" : 0.4
+        }
+      ]
+    },
+    {
+      "minimumMS" : 96,
+      "motion" : "touch",
+      "name" : "hurry",
+      "priority" : 2,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.2,
+          "offset" : 0,
+          "sharpness" : 0.68
+        }
+      ]
+    },
+    {
+      "minimumMS" : 96,
+      "motion" : "lift",
+      "name" : "rank",
+      "priority" : 3,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.36,
+          "offset" : 0,
+          "sharpness" : 0.38
+        }
+      ]
+    },
+    {
+      "minimumMS" : 76,
+      "motion" : "touch",
+      "name" : "score",
+      "priority" : 1,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.11,
+          "offset" : 0,
+          "sharpness" : 0.5
+        }
+      ]
+    },
+    {
+      "minimumMS" : 76,
+      "motion" : "roll",
+      "name" : "rating",
+      "priority" : 1,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.15,
+          "offset" : 0,
+          "sharpness" : 0.69
+        }
+      ]
+    },
+    {
+      "minimumMS" : 500,
+      "motion" : "settle",
+      "name" : "win",
+      "priority" : 5,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.24,
+          "offset" : 0,
+          "sharpness" : 0.34
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.36,
+          "offset" : 82,
+          "sharpness" : 0.45
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.49,
+          "offset" : 160,
+          "sharpness" : 0.57
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.67,
+          "offset" : 242,
+          "sharpness" : 0.75
+        }
+      ]
+    },
+    {
+      "minimumMS" : 500,
+      "motion" : "dissolve",
+      "name" : "finish",
+      "priority" : 5,
+      "pulses" : [
+        {
+          "attack" : 9,
+          "decay" : 52,
+          "intensity" : 0.32,
+          "offset" : 0,
+          "sharpness" : 0.21
+        }
+      ]
+    },
+    {
+      "cells" : 2,
+      "minimumMS" : 96,
+      "motion" : "settle",
+      "name" : "place",
+      "priority" : 6,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.79,
+          "offset" : 0,
+          "sharpness" : 0.35
+        },
+        {
+          "attack" : 4,
+          "decay" : 36,
+          "intensity" : 0.37,
+          "offset" : 11,
+          "sharpness" : 0.14
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.27,
+          "offset" : 58,
+          "sharpness" : 0.63
+        }
+      ]
+    },
+    {
+      "cells" : 3,
+      "minimumMS" : 96,
+      "motion" : "settle",
+      "name" : "place",
+      "priority" : 6,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.79,
+          "offset" : 0,
+          "sharpness" : 0.35
+        },
+        {
+          "attack" : 4,
+          "decay" : 36,
+          "intensity" : 0.37,
+          "offset" : 11,
+          "sharpness" : 0.14
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.27,
+          "offset" : 58,
+          "sharpness" : 0.63
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.22700001,
+          "offset" : 96,
+          "sharpness" : 0.63
+        }
+      ]
+    },
+    {
+      "cells" : 4,
+      "minimumMS" : 96,
+      "motion" : "settle",
+      "name" : "place",
+      "priority" : 6,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.79,
+          "offset" : 0,
+          "sharpness" : 0.35
+        },
+        {
+          "attack" : 4,
+          "decay" : 36,
+          "intensity" : 0.37,
+          "offset" : 11,
+          "sharpness" : 0.14
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.27,
+          "offset" : 58,
+          "sharpness" : 0.63
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.22700001,
+          "offset" : 96,
+          "sharpness" : 0.63
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.18400002,
+          "offset" : 134,
+          "sharpness" : 0.63
+        }
+      ]
+    },
+    {
+      "cells" : 5,
+      "minimumMS" : 96,
+      "motion" : "settle",
+      "name" : "place",
+      "priority" : 6,
+      "pulses" : [
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.79,
+          "offset" : 0,
+          "sharpness" : 0.35
+        },
+        {
+          "attack" : 4,
+          "decay" : 36,
+          "intensity" : 0.37,
+          "offset" : 11,
+          "sharpness" : 0.14
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.27,
+          "offset" : 58,
+          "sharpness" : 0.63
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.22700001,
+          "offset" : 96,
+          "sharpness" : 0.63
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.18400002,
+          "offset" : 134,
+          "sharpness" : 0.63
+        },
+        {
+          "attack" : 0,
+          "decay" : 0,
+          "intensity" : 0.141,
+          "offset" : 172,
+          "sharpness" : 0.63
+        }
+      ]
+    }
+  ],
+  "motions" : [
+    {
+      "bounce" : 0.06,
+      "durationMS" : 160,
+      "name" : "touch"
+    },
+    {
+      "bounce" : 0.04,
+      "durationMS" : 115,
+      "name" : "magnet"
+    },
+    {
+      "bounce" : 0.16,
+      "durationMS" : 240,
+      "name" : "lift"
+    },
+    {
+      "bounce" : 0.08,
+      "durationMS" : 300,
+      "name" : "turn"
+    },
+    {
+      "bounce" : 0.19,
+      "durationMS" : 340,
+      "name" : "settle"
+    },
+    {
+      "bounce" : 0.08,
+      "durationMS" : 480,
+      "name" : "travel"
+    },
+    {
+      "durationMS" : 160,
+      "name" : "dissolve"
+    },
+    {
+      "durationMS" : 580,
+      "name" : "roll"
+    },
+    {
+      "durationMS" : 120,
+      "name" : "progress"
+    },
+    {
+      "durationMS" : 780,
+      "name" : "breathe"
+    }
+  ]
+}
