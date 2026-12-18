@@ -81,6 +81,11 @@ class Samples:
         self.moves = tensor("moves", np.int16)
         phase = np.searchsorted(phase_ends, rows["ply"], side="right")
         scales = prior_weights[(rows["teacher"] == 24).astype(np.int32), phase]
+        guided = rows["teacher"] == 28
+        if guided.any():
+            limits = [8, 16, 28, 40, 48, 64]
+            schedule = np.array([8.64, 0.94, 0.70, 0.77, 0.85, 0.64, 1.14], dtype=np.float32)
+            scales[guided] = schedule[np.searchsorted(limits, rows["ply"][guided], side="right")]
         self.priors = tensor("priors", np.float32) * torch.from_numpy(scales).to(device)[:, None]
         self.choices = tensor("choice", np.int32)
         self.teachers = tensor("teacher", np.int32)
