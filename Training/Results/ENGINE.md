@@ -1,12 +1,12 @@
 # Offline training engine
 
-**The new engine reproduced all moves in the matched games.** Median throughput improved 2.12× for the 23/24 teachers and 1.53× for the 27/28 teachers. The optimized Swift paths matched 50,400 seeded decisions and both analysers. The ladder stays at 28. No GPU was rented.
+**The new engine reproduced all moves in the matched games.** Median throughput improved 2.14× for the 23/24 teachers and 1.63× for the 27/28 teachers. The optimized Swift paths matched 50,400 seeded decisions and both analysers. The ladder stays at 28. No GPU was rented.
 
 ## Matched measurements
 
 The Mac was an 18-core M5 Max running macOS 27.0.1, Xcode 27.3 (27C47), Swift 6.4.4 and Rust 1.95.0. The reference is `38ebda0601edb4fff5ee35b1d75334348a62dde7`. The profiling driver extracts the Swift package sources directly from that commit. Each throughput run uses a warmed Release executable. A second build emits signposts and counts nested time once. The timed interval covers playing the games, including task scheduling. Specialization, placement table construction and writing game records are outside the interval. CPU time is process-wide, so four occupied cores can consume four CPU seconds per wall second. GPU readings come from IORegistry for the entire machine. They include unrelated clients, even for CPU-only runs.
 
-The new rule supersedes the original load cutoff. The absolute sweep started when load was below 12. Samples retain the one-minute load throughout the timed work, including subsequent busy intervals. No run is discarded for load. Six matched pairs use the same seeds, games, worker count and visit schedules within each pair. The order reverses every other pair. Ratios are candidate positions per wall second divided by reference positions per wall second. Report the median of the six ratios and the full minimum to maximum range. CPU ratios use CPU seconds per position. All times, digests, worker counts and load readings are recorded with their respective measurements.
+The new rule supersedes the original load cutoff. The absolute sweep started when load was below 12. Samples retain the one-minute load throughout the timed work, including subsequent busy intervals. No run is discarded for load. Each matched pair uses the same seed, games, worker count and visit schedules. The order reverses every other pair. There are two sets of six pairs per teacher pipeline. Ratios divide candidate positions per wall second by reference positions per wall second. The tables give the median of the paired ratios and the full minimum to maximum range. CPU ratios use CPU seconds per position. All times, digests, worker counts and load readings are recorded with their respective measurements.
 
 ## Published Swift teachers
 
@@ -39,25 +39,27 @@ python3 Training/Profiling/summary.py "$X" swift
 
 ## Rust versus pinned Swift
 
-**Both full comparisons produced identical moves in all six pairs**, including their signposted reruns. The [raw blocks, timestamps, digests, component totals and paired ratios](Engine/final-pairs.json) include all busy periods. Ratios below are the median and observed range of the six block ratios. They differ from the ratio of the aggregate rates.
+**Every one of the 960 paired games reproduced the same moves, 71,004 in total.** The [combined measurements](Engine/combined-pairs.json) retain the first six pairs and the six [additional pairs](Engine/repeat-pairs.json) on new seeds. The [first series](Engine/final-pairs.json) also includes separate instrumented repeats. Ratios below summarize all 12 uninstrumented block pairs per pipeline. Aggregate rates weight long-running blocks more heavily, so dividing those rates need not give the median ratio.
 
 | Teachers | Workers per implementation | Matched games / positions | Wall speed ratio | CPU-time ratio |
 | --- | ---: | ---: | ---: | ---: |
-| 23/24 | 12 | 288 / 21,390 | **2.12** (1.54–2.44) | 2.12 (2.08–2.16) |
-| 27/28 | 4 | 192 / 14,153 | **1.53** (0.96–2.11) | 3.65 (3.23–3.90) |
+| 23/24 | 12 | 576 / 42,751 | **2.14** (1.54–2.44) | 2.14 (2.08–2.26) |
+| 27/28 | 4 | 384 / 28,253 | **1.63** (0.96–2.11) | 3.73 (3.23–4.22) |
 
 | Work and implementation | Positions/s | Games/h | Wall s | CPU s | CPU % | GPU % | Load min / mean / max |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 23/24 Swift | 1,472.84 | 71,390 | 14.52 | 146.25 | 1,007.0 | 28.11 | 83.18 / 123.26 / 180.57 |
-| 23/24 Rust | 3,008.78 | 145,839 | 7.11 | 69.04 | 971.1 | 29.55 | 83.18 / 124.36 / 169.15 |
-| 27/28 Swift default | 36.58 | 1,786 | 386.96 | 1,177.28 | 304.2 | 27.52 | 14.07 / 80.55 / 198.64 |
-| 27/28 Rust MPS | 52.76 | 2,577 | 268.25 | 324.44 | 120.9 | 59.01 | 19.05 / 112.84 / 318.26 |
+| 23/24 Swift | 1,534.94 | 74,451 | 27.85 | 290.38 | 1,042.6 | 23.09 | 11.44 / 71.04 / 180.57 |
+| 23/24 Rust | 3,225.62 | 156,456 | 13.25 | 134.73 | 1,016.5 | 21.75 | 12.20 / 70.62 / 169.15 |
+| 27/28 Swift default | 41.35 | 2,023 | 683.22 | 2,132.94 | 312.2 | 28.59 | 7.14 / 49.41 / 198.64 |
+| 27/28 Rust MPS | 63.87 | 3,125 | 442.33 | 570.17 | 128.9 | 63.68 | 9.18 / 70.54 / 318.26 |
 
-The tree comparison runs 32 identical games per block with four game workers on both sides. Rust coalesces requests from two groups of 16. PyTorch is limited to two host threads and the normal CPU search scheduler never exceeds 12 workers. [Batch-size selection](Engine/batches.json) used an independent seed and four configurations. The best observed wall throughput used overlapping groups of 16 and a 128-position batch limit. One final pair was slower in Rust. Its Swift block ran at load 17.08 and its Rust block at 100.17.
+The first series gave 2.12× (1.54–2.44) and 1.53× (0.96–2.11). When the load eased the second gave 2.14× (2.09–2.25) and 1.66× (1.61–1.86), respectively. The additional tree blocks averaged loads of 10.05 for Swift and 10.20 for Rust.
+
+The tree comparison runs 32 identical games per block with four game workers on both sides. Rust coalesces requests from two groups of 16. PyTorch is limited to two host threads and the normal CPU search scheduler never exceeds 12 workers. [Batch-size selection](Engine/batches.json) used an independent seed and four configurations. The best observed wall throughput used overlapping groups of 16 and a 128-position batch limit. One of the 12 tree pairs was slower in Rust. Its Swift block ran at load 17.08 and its Rust block at 100.17.
 
 ### Interpreting the tree profile
 
-In the matched tree blocks, the median share of decision time spent in inference, including queued requests, was 69.03% for Swift and 96.08% for Rust. Queueing alone accounted for 0.70% and 62.01%. The Rust clock starts when the game yields a request and ends when its result is returned. It measures the time waiting for other games to reach the batch boundary and for the earlier batches to run. The Swift clock starts before dispatch to the inference session. Summing simultaneous waits overstates the time the device spent computing. Across the six normal Rust blocks the callback ran for 231.80 s covering 3,320,075 leaf and root evaluations in 52,278 batches.
+In the six instrumented pairs from the first tree series, the median share of decision time spent in inference, including queued requests, was 69.03% for Swift and 96.08% for Rust. Queueing alone accounted for 0.70% and 62.01%. The Rust clock starts when the game yields a request and ends when its result is returned. It measures the time waiting for other games to reach the batch boundary and for the earlier batches to run. The Swift clock starts before dispatch to the inference session. Summing simultaneous waits overstates the time the device spent computing. Across the six corresponding uninstrumented Rust blocks the callback ran for 231.80 s covering 3,320,075 leaf and root evaluations in 52,278 batches.
 
 | Per-decision instrumented time, including wait | Swift median ms | Rust median ms | Median ratio (range) |
 | --- | ---: | ---: | ---: |
@@ -257,6 +259,7 @@ Use the environment and freshly created output paths above. Keep one suite activ
 "$P" Training/Profiling/pairs.py "$X" scale
 "$P" Training/Profiling/batching.py "$X" compare
 python3 Training/Profiling/summary.py "$X" final
+"$P" Training/Profiling/confirm.py "$X"
 ```
 
 Two earlier comparisons are retained to show which changes earned a retest. Use a separate fresh `X` and the same pinned Swift executables for each. To reproduce an earlier implementation inside the current worktree, extract only its training sources with `git archive "$revision" Training | tar -xf - -C "$destination"` into an empty scratch directory. Build the selected workspace and profiling library with the Cargo commands above and run its profiling scripts. The second comparison used revision `c41ea19` with the `batching.py` tuning and comparison commands above. For [the initial single-group run](Engine/initial-pairs.json), use the training sources from `ff1e9e7` and `pairs.py "$X" rust --stages`. Its 27/28 wall-time ratio was 0.98 (0.59–2.49), despite a 2.95 CPU-time ratio. The first run used 12 games per block. After reducing padding, avoiding copies of unused maps, and choosing a batching policy independently, the [32-game pairs before ARM specialization](Engine/batched-pairs.json) reached 1.85 (1.05–2.53). These are each comparisons against the pinned Swift teachers. The games per block and host load changed, so the difference between these ratios cannot be attributed solely to the batching changes.
@@ -291,9 +294,9 @@ BASE="$X/profiling/original/.build/release/KadoTraining"
 "$P" Training/Profiling/corpus.py "$X" "$S" "$E" "$X/blocks/scale-mixed-4-rust/teachers.jsonl"
 ```
 
-The final archive originally contained 2,048 games with the intermediate network. Only the four games at indices 1920–1923 were available in the checked-in refined reference. They account for 297 distinct moves and passed the differential test including official terminal scores. In total the two complete campaigns and these four more games cover **20,484 games / 1,509,301 moves**. The other 2,044 tree games could not be verified. The first four search fixtures are duplicates and are counted only once.
+The archived tree campaign contained 2,048 games with the intermediate network. Only the four games at indices 1920–1923 were available in the checked-in refined reference. They account for 297 moves and passed the differential test including official terminal scores. In total the two complete campaigns and these four more games cover **20,484 games / 1,509,301 moves**. The other 2,044 tree games could not be verified. The first four search fixtures are duplicates and are counted only once.
 
-Neither the old tree JSONL nor the intermediate `Refined.aimodel` was in this worktree. Only the original, published tree and an earlier unrelated program were present in the reachable model history. [Two attempts to reproduce the archived supervised training](Engine/historical-recovery.json) used exactly the archived inputs, revision `a0458a3` and seed 271226 on MPS. Initial losses agreed between attempts, then diverged by step 20. First-epoch policy NLLs were 1.1183095 and 1.1183085 versus 1.1197480 in the archive. Neither matched, so both were stopped at this check. No approximate model was counted as the old teacher.
+Neither the old tree JSONL nor the intermediate `Refined.aimodel` was in this worktree. The reachable model history had three program digests. None matched the intermediate network. [Two attempts to reproduce the archived supervised training](Engine/historical-recovery.json) used exactly the archived inputs, revision `a0458a3` and seed 271226 on MPS. Initial losses agreed between attempts, then diverged by step 20. First-epoch policy NLLs were 1.1183095 and 1.1183085 versus 1.1197480 in the archive. Neither matched, so both were stopped at this check. No approximate model was counted as the old teacher.
 
 For the historical recovery check, use a fresh directory per attempt. An archived-validation mismatch returns a nonzero status. The second phase requires an exact original checkpoint.
 
