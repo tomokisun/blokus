@@ -136,4 +136,19 @@ final class InputRegressionTests: XCTestCase {
       tap("piece.cancel")
     }
   }
+
+  func testJapaneseNudgeDirectionsHaveJapaneseLabels() {
+    launch(["-scenario", "precise"], language: "ja")
+    tap("piece.adjust")
+    for label in ["上へ", "左へ", "右へ", "下へ"] {
+      let direction = app.buttons[label]
+      XCTAssertTrue(direction.waitForExistence(timeout: 6), label)
+      XCTAssertTrue(direction.isHittable)
+    }
+    XCTAssertFalse(app.buttons["Move left"].exists)
+    print("Directions", app.buttons.allElementsBoundByIndex.map(\.label))
+    captureScreen("ja-nudge")
+    app.buttons["左へ"].tap()
+    XCTAssertTrue(element("piece.confirm").exists)
+  }
 }
