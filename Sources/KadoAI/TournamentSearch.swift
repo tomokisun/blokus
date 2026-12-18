@@ -26,6 +26,13 @@ struct SearchPlan {
     return total
   }
 
+  init(width: Int, trials: Int, prior: Double) {
+    self.width = width
+    self.trials = trials
+    self.prior = prior
+    temperature = 0.11
+  }
+
   init(compactRaceWith pieces: Int) {
     temperature = 0.11
     prior = pieces > 13 ? 1.0 : pieces > 9 ? 0.65 : 0.25

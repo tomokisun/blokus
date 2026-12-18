@@ -1,0 +1,88 @@
+import KadoRules
+
+package enum DeepLevel: String, CaseIterable, Sendable {
+  case breadth
+  case finish
+
+  package static let moveBudget = Duration.seconds(10)
+
+  @concurrent
+  package func chooseMove(
+    in position: Position, seed: UInt64, evaluator: any PositionEvaluator
+  ) async throws -> Move? {
+    let limit = SearchLimit(deadline: .now + Self.moveBudget)
+    return try await select(in: position, seed: seed, evaluator: evaluator, limit: limit)
+  }
+
+  func select(
+    in position: Position, seed: UInt64, evaluator: any PositionEvaluator, limit: SearchLimit,
+    reports: ThinkingReports? = nil
+  ) async throws -> Move? {
+    try Task.checkCancellation()
+    guard let player = position.turn else { return nil }
+    let search = NeuralSearch(
+      level: .reply16, evaluator: evaluator, position: position, player: player, limit: limit,
+      reports: reports)
+    let move = try await search.deepen(self, seed: seed)
+    try Task.checkCancellation()
+    return move
+  }
+
+  func plan(pieces: Int) -> SearchPlan {
+    if pieces > 17 { return SearchPlan(width: 1, trials: 0, prior: 1) }
+    switch self {
+    case .breadth:
+      return SearchPlan(
+        width: pieces > 13 ? 6 : 12, trials: pieces > 12 ? 1 : pieces > 9 ? 2 : 4,
+        prior: pieces > 13 ? 1 : pieces > 9 ? 0.5 : 0.15)
+    case .finish:
+      return SearchPlan(
+        width: pieces > 13 ? 6 : pieces > 10 ? 10 : 16,
+        trials: pieces > 13 ? 2 : pieces > 10 ? 4 : 8,
+        prior: pieces > 13 ? 0.65 : pieces > 9 ? 0.25 : 0.05)
+    }
+  }
+}
+
+extension NeuralSearch {
+  func deepen(_ tier: DeepLevel, seed: UInt64) async throws -> Move {
+    let candidates = PolicyCandidate.ranked(in: position, for: player)
+    var selected = candidates[0].placement.move
+    guard candidates.count > 1 else { return selected }
+    if Player.allCases.allSatisfy({ $0 == player || position[$0].isOut }) {
+      var solver = SoloSearch(player: player, limit: limit)
+      return try solver.select(
+        in: position, placements: candidates.map(\.placement), reports: reports)
+    }
+    let plan = tier.plan(pieces: remaining)
+    let width = min(candidates.count, plan.width)
+    let proposals = min(candidates.count, tier == .breadth ? 32 : 16)
+    if let reports {
+      let games = plan.playoutCount(startingWith: width)
+      reports.budget(2 + (remaining > 19 ? 0 : proposals * 2 + games))
+      reports.rank(
+        candidates.prefix(3).map { Choice(placement: $0.placement, priority: Double($0.prior)) },
+        work: 1)
+    }
+    do {
+      let priors = try await ordered(candidates, seed: seed)
+      selected = priors[0].placement.move
+      reports?.rank(priors, work: 1)
+      if remaining > 19 { return selected }
+      let shortlist = Array(priors.prefix(proposals))
+      let estimates = try await values(of: shortlist, seed: seed)
+      let weight = level.valueWeight(remaining: remaining)
+      let ranked = zip(shortlist, estimates).map { candidate, margin in
+        Choice(placement: candidate.placement, priority: candidate.priority + weight * margin)
+      }.sorted { $0.priority > $1.priority }
+      selected = ranked[0].placement.move
+      reports?.rank(ranked)
+      if width == 1 { return selected }
+      let tournament = TournamentSearch(
+        position: position, player: player, plan: plan, limit: limit, reports: reports)
+      return try tournament.select(from: Array(ranked.prefix(width)), seed: seed)
+    } catch is SearchLimit.Expired {
+      return selected
+    }
+  }
+}

@@ -54,7 +54,7 @@ package struct NeuralOpponent: Sendable {
   }
 }
 
-private struct NeuralSearch {
+struct NeuralSearch {
   let level: NeuralLevel
   let evaluator: any PositionEvaluator
   let position: Position
@@ -118,7 +118,7 @@ private struct NeuralSearch {
     }
   }
 
-  private func ordered(_ candidates: [PolicyCandidate], seed: UInt64) async throws -> [Choice] {
+  func ordered(_ candidates: [PolicyCandidate], seed: UInt64) async throws -> [Choice] {
     try limit.check()
     let input = PositionFeatures(position, perspective: BoardPerspective(player))
     let prediction = try await infer([input])
@@ -146,7 +146,7 @@ private struct NeuralSearch {
     }
   }
 
-  private func values(of candidates: [Choice], seed: UInt64) async throws -> [Double] {
+  func values(of candidates: [Choice], seed: UInt64) async throws -> [Double] {
     var positions = candidates.map { choice in
       var child = position
       child.playGenerated(choice.placement)
@@ -193,7 +193,7 @@ private struct NeuralSearch {
     node.playGenerated(best)
   }
 
-  private func infer(_ features: [PositionFeatures]) async throws -> [PositionEstimate] {
+  func infer(_ features: [PositionFeatures]) async throws -> [PositionEstimate] {
     try inferenceStartLimit.check()
     let predictions: [PositionEstimate]
     if let cutoff = rolloutLimit.deadline {
@@ -217,7 +217,7 @@ private struct NeuralSearch {
     return predictions
   }
 
-  private func margins(_ nodes: [Position]) async throws -> [Double] {
+  func margins(_ nodes: [Position]) async throws -> [Double] {
     var values = [Double](repeating: 0, count: nodes.count)
     var inputs = [PositionFeatures]()
     var indices = [Int]()
