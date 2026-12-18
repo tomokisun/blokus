@@ -28,7 +28,7 @@ package enum NeuralLevel: String, CaseIterable, Codable, Sendable {
 
 enum NeuralProfile: Equatable, Sendable {
   case preset(NeuralLevel)
-  case tree(DeepLevel)
+  case tree(DeepLevel, weights: PolicyWeights = .original)
 }
 
 package struct NeuralOpponent: Sendable {
@@ -56,9 +56,12 @@ package struct NeuralOpponent: Sendable {
     guard let player = position.turn else { return nil }
     let move: Move
     switch profile {
-    case .tree(let tier):
+    case .tree(let tier, let weights):
+      guard let selected = evaluator.evaluator(for: weights) else {
+        throw Opponent.ModelUnavailable()
+      }
       return try await tier.select(
-        in: position, seed: seed, evaluator: evaluator, limit: DeepLevel.limit, reports: reports)
+        in: position, seed: seed, evaluator: selected, limit: DeepLevel.limit, reports: reports)
     case .preset(let level):
       let search = NeuralSearch(
         level: level, evaluator: evaluator, position: position, player: player, limit: limit,

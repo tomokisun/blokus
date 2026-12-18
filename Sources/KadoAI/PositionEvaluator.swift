@@ -1,8 +1,20 @@
 import KadoRules
 
+package enum PolicyWeights: Sendable {
+  case original
+  case refined
+}
+
 package protocol PositionEvaluator: Sendable {
   var batchSize: Int { get }
+  func evaluator(for weights: PolicyWeights) -> (any PositionEvaluator)?
   func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate]
+}
+
+extension PositionEvaluator {
+  package func evaluator(for weights: PolicyWeights) -> (any PositionEvaluator)? {
+    weights == .original ? self : nil
+  }
 }
 
 package struct PositionEstimate: Sendable {
