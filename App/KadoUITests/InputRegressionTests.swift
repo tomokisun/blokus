@@ -113,4 +113,27 @@ final class InputRegressionTests: XCTestCase {
     XCTAssertLessThan(selected.frame.minY, displayed("details.seat.0").frame.minY)
     captureScreen("green-details")
   }
+
+  func testInspectorReturnsEverySpokenCellAndCandidateNumberUnchanged() {
+    launch(["-scenario", "midgame"])
+    for (piece, count) in [(4, 1), (7, 2), (12, 1)] {
+      tap("piece.\(piece)")
+      for _ in 0..<count { tap("piece.locate") }
+      let before = displayed("board").value as? String
+      XCTAssertNotNil(before)
+      captureScreen("inspect-\(piece)-before")
+      tap("seat.0")
+      app.buttons["Squares"].tap()
+      let row = displayed("cell.row").label
+      let column = displayed("cell.column").label
+      captureScreen("inspect-\(piece)-cell")
+      tap("cell.preview")
+      let confirm = displayed("piece.confirm")
+      XCTAssertTrue(confirm.isEnabled)
+      XCTAssertEqual(displayed("board").value as? String, before)
+      print("Inspector", piece, row, column, before ?? "")
+      captureScreen("inspect-\(piece)-after")
+      tap("piece.cancel")
+    }
+  }
 }
