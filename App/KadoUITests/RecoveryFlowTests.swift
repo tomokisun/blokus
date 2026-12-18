@@ -21,6 +21,7 @@ final class RecoveryFlowTests: XCTestCase {
     let accept = app.buttons["confirmation.accept"]
     XCTAssertTrue(accept.waitForExistence(timeout: 6))
     XCTAssertTrue(app.staticTexts["confirmation.body"].label.contains("backed up"))
+    captureScreen("evidence-repair")
     app.buttons["confirmation.cancel"].tap()
     XCTAssertTrue(accept.waitForNonExistence(timeout: 5))
     XCTAssertTrue(retry.exists)
@@ -30,6 +31,7 @@ final class RecoveryFlowTests: XCTestCase {
     let play = app.buttons["home.play"]
     XCTAssertTrue(play.waitForExistence(timeout: 12))
     XCTAssertFalse(app.buttons["home.resume"].exists)
+    captureScreen("evidence-repaired")
     let rating = app.descendants(matching: .any)["home.rating"]
     XCTAssertTrue((rating.value as? String)?.contains("1,239") == true)
     app.buttons["home.settings"].tap()

@@ -18,9 +18,11 @@ final class AccessibilityTests: XCTestCase {
     app.buttons["seat.0"].tap()
     let cells = app.buttons["Squares"]
     XCTAssertTrue(cells.waitForExistence(timeout: 10))
+    captureScreen("evidence-players")
     cells.tap()
     let preview = app.buttons["cell.preview"]
     XCTAssertTrue(preview.waitForExistence(timeout: 10))
+    captureScreen("evidence-squares")
     preview.tap()
     let confirm = app.buttons["piece.confirm"]
     XCTAssertTrue(confirm.waitForExistence(timeout: 10))

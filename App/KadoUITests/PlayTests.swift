@@ -139,6 +139,7 @@ final class PlayTests: XCTestCase {
       resign.tap()
       XCTAssertTrue(confirmation.waitForExistence(timeout: 8), app.debugDescription)
       XCTAssertEqual(confirmation.label, "Resign this game?")
+      if action == "Cancel" { captureScreen("evidence-resign") }
       app.buttons[action == "Cancel" ? "confirmation.cancel" : "confirmation.accept"].tap()
       XCTAssertTrue(confirmation.waitForNonExistence(timeout: 8))
       if action == "Cancel" { XCTAssertTrue(element("piece.7", in: app).exists) }
@@ -146,6 +147,7 @@ final class PlayTests: XCTestCase {
     XCTAssertTrue(element("result.again", in: app).waitForExistence(timeout: 15))
     XCTAssertTrue(element("result.notMeasured", in: app).exists)
     XCTAssertFalse(element("score.1", in: app).exists)
+    captureScreen("evidence-resigned")
     tap("result.home", in: app)
     XCTAssertTrue(element("home.play", in: app).waitForExistence(timeout: 10))
   }
@@ -174,6 +176,7 @@ final class PlayTests: XCTestCase {
     let question = restored.staticTexts["confirmation.title"]
     XCTAssertTrue(question.waitForExistence(timeout: 10))
     XCTAssertEqual(question.label, "Reset progress?")
+    captureScreen("evidence-reset")
     restored.buttons["confirmation.cancel"].tap()
     tap("panel.done", in: restored)
     XCTAssertTrue(element("home.resume", in: restored).waitForExistence(timeout: 10))
@@ -203,10 +206,7 @@ final class PlayTests: XCTestCase {
         XCTAssertEqual(rating.label, "Rating")
         XCTAssertTrue((rating.value as? String)?.contains("Rating change") == true)
       }
-      let capture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-      capture.name = "complete-game-\(game)"
-      capture.lifetime = .keepAlways
-      add(capture)
+      captureScreen("complete-game-\(game)")
       if game < 5 {
         tap("result.again", in: app)
         XCTAssertTrue(element("piece.0", in: app).waitForExistence(timeout: 15))

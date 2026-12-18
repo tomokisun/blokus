@@ -13,13 +13,6 @@ final class PlacementReviewTests: XCTestCase {
     return app
   }
 
-  private func snapshot(_ name: String) {
-    let capture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-    capture.name = name
-    capture.lifetime = .keepAlways
-    add(capture)
-  }
-
   func testOpeningDistinguishesAnImpossibleShapeFromOneThatNeedsTurning() {
     let app = launch("opening")
     app.buttons["piece.18"].tap()
@@ -47,7 +40,7 @@ final class PlacementReviewTests: XCTestCase {
       ).tap()
       XCTAssertFalse(confirm.isEnabled)
       XCTAssertEqual(app.staticTexts["piece.reason"].label, "Overlaps another piece")
-      snapshot("overlap-" + player)
+      captureScreen("overlap-" + player)
     }
     board.coordinate(withNormalizedOffset: .init(dx: 0.225, dy: 0.525)).tap()
     XCTAssertTrue(confirm.isEnabled)
@@ -60,11 +53,11 @@ final class PlacementReviewTests: XCTestCase {
     XCTAssertTrue(confirm.isEnabled)
     XCTAssertTrue(app.buttons["piece.0"].exists)
     app.buttons["piece.adjust"].tap()
-    snapshot("zoomed-adjustment")
+    captureScreen("zoomed-adjustment")
     app.buttons["Move right"].tap()
     XCTAssertFalse(confirm.isEnabled)
     XCTAssertTrue(app.staticTexts["piece.reason"].exists)
-    snapshot("zoomed-adjustment-invalid")
+    captureScreen("zoomed-adjustment-invalid")
   }
 
   func testRepeatedLocatorTapsPreferTheRotatedFacingAndReachDistinctCandidates() {
