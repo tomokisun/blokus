@@ -75,7 +75,8 @@ struct GameView: View {
               model.haptics.play(.panel)
               details = match.latestSoloMove.map { .move($0.id) } ?? .moves
             }
-            .opacity(entered && !model.clearing ? 1 : 0)
+            .opacity(entered && !model.clearing && model.page == .game ? 1 : 0)
+            .animation(Motion.dissolve.animation, value: model.page)
             .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
             ZStack {
               if draft.adjusting, draft.preview != nil, model.canPrepare {
@@ -87,7 +88,8 @@ struct GameView: View {
             .frame(height: layout.tray)
             .animation(Motion.dissolve.animation, value: draft.adjusting)
             .offset(y: !entered && !reduceMotion ? 16 : 0)
-            .opacity(entered && !model.clearing ? 1 : 0)
+            .opacity(entered && !model.clearing && model.page == .game ? 1 : 0)
+            .animation(Motion.dissolve.animation, value: model.page)
             .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
           }
         }

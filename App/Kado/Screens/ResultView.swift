@@ -11,6 +11,7 @@ struct ResultView: View {
   @State private var revealed = Set<Player>()
   @State private var counted = Set<Player>()
   @State private var rolled = 0
+  @State private var reviewReady = false
   @State private var accent: HapticCue?
 
   private var won: Bool { match.rank(of: match.human) == .first }
@@ -70,6 +71,12 @@ struct ResultView: View {
     }
     .background { Color.black.opacity(0.16).ignoresSafeArea() }
     .task { await reveal() }
+    .task {
+      if !reduceMotion {
+        do { try await Task.sleep(for: Motion.travel.duration) } catch { return }
+      }
+      withAnimation(Motion.dissolve.animation) { reviewReady = true }
+    }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("result")
   }
@@ -126,6 +133,9 @@ struct ResultView: View {
     }
     .buttonStyle(.glass)
     .background(Palette.surface.opacity(0.92), in: Capsule())
+    .opacity(reviewReady ? 1 : 0)
+    .allowsHitTesting(reviewReady)
+    .accessibilityHidden(!reviewReady)
     .accessibilityIdentifier("result.board")
   }
 
