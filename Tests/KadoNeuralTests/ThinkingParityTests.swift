@@ -43,4 +43,31 @@ extension ActivationTests {
       }
     }
   }
+
+  #if !DEBUG
+    @Test func longSearchesCompleteLegalTurnsWithinThePhoneAllowanceOnBothBackends() async throws {
+      let url = try #require(Bundle.module.url(forResource: "Reference", withExtension: "json"))
+      let games = try JSONDecoder().decode([Example].self, from: Data(contentsOf: url))
+      let corpus = try games.flatMap { example in
+        try [9, 22, 35, 48, 60].map { ply in
+          try GameRecord(moves: Array(example.record.moves.prefix(ply))).replay()
+        }
+      }
+      for cpuOnly in [false, true] {
+        let network = try await KadoNetwork.prewarm(cpuOnly: cpuOnly)
+        try await network.withOpponents(parallelism: 1) {
+          for level in Level.allCases where level.isLongThink {
+            let agent = Opponent(level: level)
+            for (index, position) in corpus.enumerated() {
+              let start = ContinuousClock.now
+              let move = try await agent.chooseMove(in: position, seed: UInt64(index + 129))
+              let duration = start.duration(to: .now)
+              #expect(position.isLegal(try #require(move)))
+              #expect(duration * 4 <= .seconds(10))
+            }
+          }
+        }
+      }
+    }
+  #endif
 }

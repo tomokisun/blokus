@@ -73,6 +73,20 @@ struct ThinkingTests {
     await #expect(throws: CancellationError.self) { try await task.value }
   }
 
+  @Test func cancellingAfterAFastPreviewNeverAppliesTheBufferedDecision() async {
+    let task = Task {
+      let opponent = Opponent(level: .weakest)
+      var stream = opponent.thinking(in: Position(), seed: 481).makeAsyncIterator()
+      guard case .snapshot = try await stream.next() else {
+        Issue.record("Missing candidate preview")
+        return
+      }
+      withUnsafeCurrentTask { $0?.cancel() }
+      _ = try await stream.next()
+    }
+    await #expect(throws: CancellationError.self) { try await task.value }
+  }
+
   @Test func aFinishedGameOnlyReportsTheAbsenceOfAMove() async throws {
     var position = Position()
     while let move = position.legalMoves().first { try position.play(move) }
