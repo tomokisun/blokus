@@ -13,14 +13,21 @@ struct SessionTests {
 
   @Test func theFirstFiveGamesShowProgressBeforeRevealingTheRating() {
     var profile = PlayerProfile()
+    for _ in 0..<5 {
+      profile.resign(against: profile.nextTable)
+      #expect(RatingDisplay(profile).change == nil)
+      #expect(RatingDisplay(profile).games == 0)
+    }
     for count in 0..<5 {
       let display = RatingDisplay(profile)
       #expect(display.measuring)
       #expect(display.value == Words.progress(count, 5))
-      profile.resign(against: profile.nextTable)
+      profile.finish(
+        Scores(blue: -8, yellow: -10, red: -11, green: -12), against: profile.nextTable)
     }
     let measured = RatingDisplay(profile)
     #expect(measured.measuring == false)
+    #expect(measured.change != nil)
     #expect(measured.value == Int(profile.rating.rounded()).formatted())
   }
 

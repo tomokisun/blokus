@@ -2,20 +2,29 @@ import Foundation
 import KadoMatchmaking
 
 struct RatingDisplay: Equatable {
-  static let sampleCount = 5
-  let score: Int
+  let score: Int?
+  let previous: Int?
   let games: Int
 
-  init(_ profile: PlayerProfile) {
-    score = Int(profile.rating.rounded())
-    games = profile.gamesPlayed
+  init(_ profile: PlayerProfile, previousRating: Double? = nil) {
+    games = profile.measuringProgress
+    score = profile.shownRating.flatMap { Int(exactly: $0.rounded()) }
+    previous = (profile.lastChange?.previous ?? previousRating).flatMap {
+      Int(exactly: $0.rounded())
+    }
   }
 
-  var measuring: Bool { games < Self.sampleCount }
+  var measuring: Bool { score == nil }
   var caption: String { measuring ? Words.measuring : Words.rating }
 
   var value: String {
-    measuring ? Words.progress(games, Self.sampleCount) : score.formatted()
+    score?.formatted() ?? Words.progress(games, PlayerProfile.measuringGames)
+  }
+
+  var change: Int? {
+    guard let score, let previous else { return nil }
+    let (difference, overflow) = score.subtractingReportingOverflow(previous)
+    return overflow ? nil : difference
   }
 
   var spokenValue: String { [caption, value].joined(separator: ", ") }

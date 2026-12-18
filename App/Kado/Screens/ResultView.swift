@@ -10,9 +10,9 @@ struct ResultView: View {
   @Environment(\.dynamicTypeSize) private var typeSize
   @State private var counted = false
 
-  private var old: Int { Int(finish.previousRating.rounded()) }
-  private var rating: RatingDisplay { RatingDisplay(model.profile) }
-  private var new: Int { rating.score }
+  private var rating: RatingDisplay {
+    RatingDisplay(model.profile, previousRating: finish.previousRating)
+  }
 
   var body: some View {
     GeometryReader { geometry in
@@ -37,6 +37,28 @@ struct ResultView: View {
     .accessibilityIdentifier("result")
   }
 
+  private var ratingView: some View {
+    VStack(alignment: typeSize.isAccessibilitySize ? .center : .trailing, spacing: 1) {
+      Text(rating.caption).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
+      HStack(spacing: 6) {
+        if let score = rating.score, let previous = rating.previous, let delta = rating.change {
+          Text(counted ? score : previous, format: .number)
+            .font(.title3.bold())
+            .contentTransition(.numericText(countsDown: delta < 0))
+          Text(counted ? delta : 0, format: .number.sign(strategy: .always(includingZero: false)))
+            .font(.subheadline.bold())
+            .foregroundStyle(delta < 0 ? Palette.warning : Palette.gain)
+            .contentTransition(.numericText(countsDown: delta < 0))
+        } else {
+          Text(rating.value).font(.headline.bold())
+        }
+      }
+      .monospacedDigit()
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("result.rating")
+  }
+
   private func summary(compact: Bool) -> some View {
     VStack(spacing: typeSize.isAccessibilitySize ? 7 : (compact ? 12 : 18)) {
       let layout =
@@ -53,33 +75,7 @@ struct ResultView: View {
         }
         .font(.title2.bold()).compactLine()
         if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-        HStack(spacing: 6) {
-          if rating.measuring {
-            VStack(alignment: .trailing, spacing: 0) {
-              Text(rating.caption).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
-              Text(
-                Words.progress(
-                  counted ? rating.games : max(0, rating.games - 1), RatingDisplay.sampleCount)
-              )
-              .font(.headline.bold())
-              .contentTransition(.numericText())
-            }
-          } else {
-            Text(counted || rating.games == RatingDisplay.sampleCount ? new : old, format: .number)
-              .font(.title3.bold())
-              .contentTransition(.numericText(countsDown: new < old))
-          }
-          Text(counted ? new - old : 0, format: .number.sign(strategy: .always()))
-            .font(.subheadline.bold())
-            .foregroundStyle(new < old ? Palette.warning : Palette.gain)
-            .contentTransition(.numericText(countsDown: new < old))
-        }
-        .monospacedDigit().compactLine()
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Words.ratingChange)
-        .accessibilityValue(
-          [rating.spokenValue, (new - old).formatted(.number.sign(strategy: .always()))].joined(
-            separator: ", "))
+        ratingView
       }
       VStack(spacing: 3) {
         ForEach(match.standings, id: \.self) { player in
