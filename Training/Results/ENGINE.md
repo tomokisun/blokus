@@ -189,57 +189,59 @@ python3 Training/Profiling/replay.py "$O" "$X/corpus.jsonl" "$X/after" --referen
 cmp "$X/profile-after/decisions.jsonl" "$X/before/000000/decisions.jsonl"
 python3 Training/Profiling/phases.py "$X/profile-after/phases.csv"
 python3 Training/Profiling/device.py "$X/profiling/original/.build/release/KadoTraining" "$O" "$X/corpus.jsonl" "$X/device"
+python3 Training/Profiling/device.py "$X/profiling/original/.build/release/KadoTraining" "$O" "$X/corpus.jsonl" "$X/device-extra" --seed 38112
+python3 Training/Profiling/combine.py "$X/device" "$X/device-extra" > "$X/device-all.json"
 ```
 
 ### Release timing by level
 
-[Device blocks](Engine/device.json) use seed 38111 and the same 1,680 decisions within each block. Each of six paired blocks runs once per build on each specialization. All 20,160 decisions and both analysis results per build matched. A level contributes 60 decisions to each of 12 pairs, 720 timings per build. The analyser rows cover all 20,160 decisions each. The reference is always the same pinned Swift build.
+Each series ran six alternating paired blocks of 1,680 decisions on each specialization. The [first series](Engine/device.json) used seed 38111 at one-minute loads of 12.60–428.86. The [second series](Engine/device-extra.json) used seed 38112 at 7.25–10.64. Both used the same two executable hashes and input corpus. The [pooled result](Engine/device-all.json) includes all 24 pairs. All 40,320 choices and both analyses per build matched across the two series. A level contributes 60 decisions per pair, 1,440 timings per build. The analyser rows cover all 40,320 decisions each.
 
-The ratio is the median before/after wall-time ratio across the 12 pairs. The interval shows every pair's range. The two time columns are arithmetic means per call across both backends. The phone columns multiply the higher of the two Mac measurements by four, separately for each statistic. That allowance covers an older CPU and the possibility of CPU inference. No physical phone was measured. The runs allow the full deterministic analysis, so long-tail analysis times can exceed the live cut-off.
+The ratio is the median before/after wall-time ratio across the 24 pairs. The interval is the full observed range. The two time columns are arithmetic means per call across both backends. The phone columns multiply the higher Mac figure from the two specializations by four, separately for each statistic. That allowance covers an older CPU and the possibility of CPU inference. No physical phone was measured. The runs allow the full deterministic analysis, so long-tail analysis times can exceed the live cut-off.
 
 | Specialization | Build | Move wall s | Move CPU s | Load minimum / mean of block means / maximum |
 | --- | --- | ---: | ---: | --- |
-| CPU only | Before | 134.98 | 95.73 | 12.60 / 182.61 / 402.65 |
-| CPU only | After | 117.54 | 85.32 | 17.22 / 208.19 / 406.16 |
-| Default | Before | 148.84 | 84.50 | 14.45 / 230.30 / 428.86 |
-| Default | After | 118.48 | 69.02 | 13.35 / 226.78 / 422.03 |
+| CPU only | Before | 199.73 | 162.28 | 7.44 / 95.60 / 402.65 |
+| CPU only | After | 172.69 | 141.79 | 7.35 / 108.31 / 406.16 |
+| Default | Before | 216.49 | 136.84 | 7.59 / 119.36 / 428.86 |
+| Default | After | 172.59 | 110.40 | 7.25 / 117.64 / 422.03 |
 
-Every level has a positive median improvement on each specialization and lower mean process CPU. **Levels 11 and 21 have slower arithmetic mean wall times** under contention. For example, the slowest optimized level 21 sample took 37.39 ms wall and 1.38 ms CPU. The level 2 high ratio includes a 22.61 ms reference decision using just 0.049 ms CPU. No high-load stalls were removed.
+All 28 levels improved in median paired speed, mean wall time and mean CPU time when pooled. The median of the 28 level ratios was **1.28×**. Contention matters. Levels 11 and 21 had slower mean wall time in the first series alone. The largest optimized level 21 sample took 37.39 ms wall and 1.38 ms CPU. The high level 2 ratio includes a 22.61 ms reference decision that used 0.049 ms CPU. No stalls were removed.
 
 | Level | Paired wall ratio, median (range) | Wall ms before → after | CPU ms before → after | Phone ms after, median / p95 / max |
 | --- | ---: | ---: | ---: | ---: |
-| 1 | 1.44 (0.80–2.36) | 0.0186 → 0.0128 | 0.0184 → 0.0124 | 0.0382 / 0.104 / 2.075 |
-| 2 | 1.28 (0.82–39.81) | 0.0423 → 0.0085 | 0.0110 → 0.0089 | 0.0281 / 0.0728 / 0.420 |
-| 3 | 1.35 (0.46–1.83) | 0.0124 → 0.0102 | 0.0127 → 0.0100 | 0.0335 / 0.0855 / 2.515 |
-| 4 | 1.29 (0.71–3.32) | 0.0173 → 0.0123 | 0.0139 → 0.0115 | 0.0405 / 0.0982 / 1.775 |
-| 5 | 1.26 (0.64–5.95) | 0.0215 → 0.0125 | 0.0148 → 0.0123 | 0.0438 / 0.108 / 1.117 |
-| 6 | 1.24 (0.96–1.43) | 0.0149 → 0.0121 | 0.0153 → 0.0125 | 0.0447 / 0.107 / 0.689 |
-| 7 | 1.19 (0.64–1.35) | 0.0156 → 0.0142 | 0.0159 → 0.0133 | 0.0488 / 0.116 / 2.164 |
-| 8 | 1.22 (0.78–1.54) | 0.0163 → 0.0138 | 0.0167 → 0.0138 | 0.0519 / 0.123 / 0.821 |
-| 9 | 1.33 (0.62–5.37) | 0.0225 → 0.0143 | 0.0176 → 0.0144 | 0.0556 / 0.123 / 1.462 |
-| 10 | 1.24 (0.78–1.84) | 0.0190 → 0.0149 | 0.0177 → 0.0146 | 0.0517 / 0.127 / 1.510 |
-| 11 | 1.29 (0.13–2.73) | 0.0243 → 0.0267 | 0.0184 → 0.0153 | 0.0566 / 0.138 / 33.03 |
-| 12 | 1.23 (0.77–5.22) | 0.0288 → 0.0174 | 0.0194 → 0.0157 | 0.0590 / 0.144 / 3.860 |
-| 13 | 1.24 (0.48–1.88) | 0.0200 → 0.0173 | 0.0196 → 0.0157 | 0.0517 / 0.142 / 6.039 |
-| 14 | 1.24 (0.95–1.48) | 0.0228 → 0.0188 | 0.0229 → 0.0188 | 0.0532 / 0.212 / 0.788 |
-| 15 | 1.29 (1.06–7.05) | 0.0349 → 0.0193 | 0.0241 → 0.0193 | 0.0558 / 0.203 / 1.229 |
-| 16 | 1.27 (0.75–1.74) | 0.0877 → 0.0724 | 0.0830 → 0.0663 | 0.130 / 1.136 / 6.866 |
-| 17 | 1.32 (0.13–4.46) | 0.208 → 0.187 | 0.129 → 0.103 | 0.284 / 1.229 / 213.72 |
-| 18 | 1.32 (0.80–7.54) | 0.369 → 0.205 | 0.234 → 0.185 | 0.518 / 2.313 / 16.07 |
-| 19 | 1.40 (0.80–1.86) | 0.584 → 0.425 | 0.533 → 0.378 | 1.387 / 3.829 / 25.20 |
-| 20 | 1.26 (0.52–2.84) | 2.240 → 1.823 | 6.130 → 4.239 | 3.318 / 29.04 / 330.28 |
-| 21 | 1.44 (0.24–2.16) | 0.226 → 0.244 | 0.212 → 0.147 | 0.242 / 3.165 / 149.55 |
-| 22 | 1.40 (0.83–2.01) | 0.520 → 0.410 | 0.445 → 0.319 | 0.300 / 7.486 / 99.07 |
-| 23 | 1.37 (1.00–2.08) | 2.771 → 1.961 | 2.075 → 1.559 | 1.009 / 38.46 / 188.98 |
-| 24 | 1.36 (0.74–2.58) | 14.95 → 10.89 | 10.21 → 7.627 | 26.02 / 169.55 / 886.69 |
-| 25 | 1.11 (0.65–2.30) | 12.85 → 11.13 | 7.768 → 6.643 | 35.65 / 131.40 / 582.50 |
-| 26 | 1.12 (0.69–1.74) | 20.58 → 16.98 | 12.30 → 10.57 | 57.46 / 221.50 / 787.07 |
-| 27 | 1.15 (0.59–1.66) | 120.06 → 103.64 | 76.65 → 66.20 | 422.76 / 1104.46 / 4914.91 |
-| 28 | 1.15 (0.61–1.68) | 218.41 → 179.60 | 133.30 → 116.11 | 754.42 / 2064.76 / 6442.34 |
-| Reference analysis | 1.40 (0.80–2.33) | 1.679 → 1.173 | 1.199 → 0.884 | 0.884 / 22.13 / 847.85 |
-| Territory analysis | 1.23 (0.86–2.09) | 0.240 → 0.186 | 0.185 → 0.152 | 0.111 / 4.414 / 246.33 |
+| 1 | 1.59 (0.80–2.36) | 0.0154 → 0.0102 | 0.0156 → 0.0103 | 0.0320 / 0.0837 / 2.075 |
+| 2 | 1.31 (0.82–39.81) | 0.0244 → 0.0067 | 0.0091 → 0.0072 | 0.0225 / 0.0600 / 0.420 |
+| 3 | 1.30 (0.46–1.83) | 0.0102 → 0.0082 | 0.0105 → 0.0083 | 0.0278 / 0.0717 / 2.515 |
+| 4 | 1.29 (0.71–3.32) | 0.0132 → 0.0096 | 0.0117 → 0.0095 | 0.0343 / 0.0863 / 1.775 |
+| 5 | 1.27 (0.64–5.95) | 0.0158 → 0.0102 | 0.0126 → 0.0103 | 0.0390 / 0.0892 / 1.117 |
+| 6 | 1.24 (0.96–1.43) | 0.0127 → 0.0103 | 0.0132 → 0.0107 | 0.0412 / 0.0965 / 0.689 |
+| 7 | 1.25 (0.64–1.35) | 0.0133 → 0.0115 | 0.0137 → 0.0112 | 0.0427 / 0.102 / 2.164 |
+| 8 | 1.24 (0.78–1.54) | 0.0140 → 0.0115 | 0.0145 → 0.0117 | 0.0462 / 0.110 / 0.821 |
+| 9 | 1.30 (0.62–5.37) | 0.0176 → 0.0121 | 0.0153 → 0.0124 | 0.0472 / 0.113 / 1.462 |
+| 10 | 1.26 (0.78–1.84) | 0.0158 → 0.0124 | 0.0153 → 0.0124 | 0.0470 / 0.116 / 1.510 |
+| 11 | 1.26 (0.13–2.73) | 0.0188 → 0.0187 | 0.0160 → 0.0131 | 0.0476 / 0.122 / 33.03 |
+| 12 | 1.26 (0.77–5.22) | 0.0213 → 0.0140 | 0.0167 → 0.0134 | 0.0475 / 0.127 / 3.860 |
+| 13 | 1.28 (0.48–1.88) | 0.0170 → 0.0142 | 0.0170 → 0.0136 | 0.0466 / 0.132 / 6.039 |
+| 14 | 1.26 (0.95–1.48) | 0.0201 → 0.0162 | 0.0202 → 0.0164 | 0.0472 / 0.177 / 0.788 |
+| 15 | 1.30 (1.06–7.05) | 0.0264 → 0.0167 | 0.0211 → 0.0168 | 0.0497 / 0.180 / 1.229 |
+| 16 | 1.27 (0.75–1.74) | 0.0729 → 0.0592 | 0.0707 → 0.0562 | 0.102 / 0.944 / 6.866 |
+| 17 | 1.30 (0.13–4.46) | 0.157 → 0.134 | 0.117 → 0.0924 | 0.243 / 1.101 / 213.72 |
+| 18 | 1.30 (0.80–7.54) | 0.280 → 0.176 | 0.211 → 0.166 | 0.448 / 1.984 / 16.07 |
+| 19 | 1.43 (0.80–1.86) | 0.512 → 0.366 | 0.485 → 0.342 | 1.253 / 3.277 / 25.20 |
+| 20 | 1.46 (0.52–2.84) | 1.686 → 1.291 | 5.934 → 4.034 | 2.141 / 15.84 / 330.28 |
+| 21 | 1.47 (0.24–2.16) | 0.199 → 0.180 | 0.192 → 0.131 | 0.213 / 2.446 / 149.55 |
+| 22 | 1.46 (0.83–2.01) | 0.444 → 0.328 | 0.405 → 0.282 | 0.264 / 6.084 / 99.07 |
+| 23 | 1.40 (1.00–2.08) | 2.234 → 1.582 | 1.879 → 1.377 | 0.921 / 29.54 / 188.98 |
+| 24 | 1.40 (0.74–2.58) | 11.69 → 8.445 | 9.282 → 6.791 | 23.47 / 102.95 / 886.69 |
+| 25 | 1.20 (0.65–2.30) | 9.819 → 8.414 | 6.641 → 5.581 | 29.44 / 78.97 / 582.50 |
+| 26 | 1.18 (0.69–1.74) | 15.58 → 12.89 | 10.37 → 8.768 | 46.47 / 121.70 / 787.07 |
+| 27 | 1.18 (0.59–1.66) | 88.55 → 75.41 | 63.11 → 53.68 | 271.44 / 891.44 / 4914.91 |
+| 28 | 1.16 (0.61–1.68) | 157.56 → 130.32 | 108.81 → 93.66 | 501.70 / 1577.84 / 6442.34 |
+| Reference analysis | 1.44 (0.80–2.33) | 1.331 → 0.926 | 1.086 → 0.779 | 0.777 / 17.46 / 847.85 |
+| Territory analysis | 1.26 (0.86–2.09) | 0.194 → 0.151 | 0.167 → 0.134 | 0.0960 / 3.675 / 246.33 |
 
-Level 28 after optimization measured 170.68 / 516.19 / 1,610.59 ms on CPU and 188.60 / 450.07 / 1,047.17 ms on default specialization (median / p95 / maximum). The conservative estimate is 0.754 / 2.065 / 6.442 s.
+Level 28 after optimization measured 125.42 / 379.95 / 1,610.59 ms on CPU and 110.20 / 394.46 / 1,047.17 ms on default specialization (median / p95 / maximum). The pooled conservative estimate is **0.502 / 1.578 / 6.442 s**. The separate higher-load run's median was 0.754 s, compared with 0.482 s in the lower-load run. The largest observed decision across both runs supplies the bound.
 
 ## Reproduce the matched runs
 
@@ -311,19 +313,19 @@ python3 Training/Profiling/test_summary.py
 python3 Training/size.py --baseline 02dd243
 ```
 
-Swift passed 204 Debug and 211 Release tests. The Rust workspace passed 12 tests in both profiles, formatting and Clippy with warnings denied. The Linux x86-64 build also linked the executable and dynamic library, including the exported `kado_run` symbol. It was cross-linked from macOS. No Linux or CUDA execution is claimed.
+Swift passed 204 Debug and 211 Release tests. All 18 Python training and job tests and all five profiling and restoration tests passed. The Rust workspace passed 12 tests in both profiles, formatting and Clippy with warnings denied. The Linux x86-64 build also linked the executable and dynamic library, including the exported `kado_run` symbol. It was cross-linked from macOS. No Linux or CUDA execution is claimed.
 
 ## RunPod readiness
 
-**Spend was USD 0.00. No Pod was created, started or resumed.** The [ledger and Pod check](Engine/runpod-ledger.md) record the read-only inventory. The [upload list](../RunPod/upload.txt) plus a verified, reserialized level-28 input produced a local context of 38 files, 1,133,214 bytes. No upload or registry push occurred. The [job instructions](../RunPod/README.md) cover mounting durable storage, changing the production plan after approval and checking deletion. The Pod supervisor removes the key from the child environment and attempts termination on normal completion, failure, timeout and catchable shutdown signals. Actual cloud termination is untested. A hard kill, failed host or loss of API access can defeat in-Pod cleanup.
+**Spend was USD 0.00. No Pod was created, started or resumed.** The [ledger and Pod check](Engine/runpod-ledger.md) record the read-only inventory. The [upload list](../RunPod/upload.txt) plus a verified, reserialized level-28 input produced a local context of [38 verified files](Engine/context.json), 1,133,863 bytes. No upload or registry push occurred. The [job instructions](../RunPod/README.md) cover mounting durable storage, changing the production plan after approval and checking deletion. The Pod supervisor removes the key from the child environment and attempts termination on normal completion, failure, timeout and catchable shutdown signals. Actual cloud termination is untested. A hard kill, failed host or loss of API access can defeat in-Pod cleanup.
 
 The pinned Linux image uses the official [PyTorch 2.8.0 CUDA 12.8 cuDNN 9 runtime](https://hub.docker.com/v2/repositories/pytorch/pytorch/tags/2.8.0-cuda12.8-cudnn9-runtime), NumPy 2.2.6 and a Rust 1.91.1 build stage. The [Dockerfile](../RunPod/Dockerfile) pins both base digests. The standalone CPU and MPS recovery checks reproduced 32,400 recorded output scalars on 16 positions per checkpoint within tolerance. For 28 the maximum error was 3.37e−5 on CPU and 6.62e−6 on MPS. The ignored original PyTorch files were absent. The dry run used parameters recovered from the fused model. It preserves inference, freezes reconstructed normalization statistics and starts a fresh optimizer. An original unfused checkpoint is preferable for continuing training.
 
 ### Local smoke test
 
-The [MPS smoke run](Engine/smoke.json) used the allowlisted sources and a freshly built library. It generated 12 games and 880 positions, checked the existing binary formats, trained for one epoch on root visits, margins and ownership, then played and replayed one four-game rotation. The split was 294 / 294 / 292 positions. The test challenger recorded 5 wins, 0 draws and 7 losses in 12 pairwise comparisons. No winner was promoted. A second invocation validated the checkpoint and skipped the completed directory.
+The [MPS smoke run](Engine/smoke.json) used the allowlisted sources and a freshly built library. It generated 12 games and 880 positions, checked the existing binary formats, trained for one epoch on root visits, margins and ownership, then played and replayed one four-game rotation. The split was 294 / 294 / 292 positions. The test challenger recorded 5 wins, 0 draws and 7 losses in 12 pairwise comparisons. No winner was promoted. A second invocation verified the saved teacher, candidate, surviving checkpoint, record, training targets and arena assignments, then skipped the completed directory.
 
-The test candidate converted to a 976,070-byte Core AI asset. The maximum absolute differences against PyTorch were 9.42e−6 over 32 single inputs and 1.12e−5 over 512 batch inputs. The latter resampled the 292 test positions. The generated simulator parameter shapes and offsets were identical to the existing ones. The test asset remains outside the app.
+The test candidate converted to a 976,063-byte Core AI asset. The maximum absolute differences against PyTorch were 8.23e−6 over 32 single inputs and 8.58e−6 over 512 batch inputs. The latter resampled the 292 test positions. The generated simulator parameter shapes and offsets were identical to the existing ones. The test asset remains outside the app.
 
 ```sh
 C=$("$P" Training/RunPod/pack.py --checkpoint restored)
