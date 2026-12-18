@@ -7,6 +7,11 @@ struct NeuralResults {
   let games: [PlayedTable]
 
   func report(mode: NeuralExperiment.Mode, entrants: [Entrant]) throws {
+    if mode == .seats {
+      var placements = Placements()
+      for game in games { placements.record(game.scores) }
+      print("seats", entrants.map(\.name), "games", games.count, placements.percentages)
+    }
     var field = [Entrant]()
     for game in games {
       for seat in game.seats where !field.contains(seat) { field.append(seat) }
@@ -14,12 +19,14 @@ struct NeuralResults {
     for player in field {
       var scores = [Int]()
       var first = 0
+      var times = [Double]()
       var turns = 0
       var late = 0
       for game in games {
         for seat in Player.allCases where game.seats[seat.rawValue] == player {
           scores.append(game.scores[seat])
           if game.scores.place(of: seat) == .first { first += 1 }
+          times += game.milliseconds[seat.rawValue]
           turns += game.moves[seat.rawValue]
           late += game.nearDeadline[seat.rawValue]
         }
@@ -28,6 +35,12 @@ struct NeuralResults {
       print(
         player.name, "seats", scores.count, "first", first, "mean score", mean,
         "moves", turns, "at or past cutoff", late)
+      if !times.isEmpty {
+        times.sort()
+        print(
+          player.name, "median/p95/max ms", times[times.count / 2],
+          times[(times.count * 95 - 1) / 100], times.last!)
+      }
     }
     for player in field where entrants.contains(player) {
       for rival in field where player != rival {

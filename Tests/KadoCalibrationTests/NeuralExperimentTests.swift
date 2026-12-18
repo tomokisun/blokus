@@ -38,6 +38,14 @@ struct NeuralExperimentTests {
     #expect(try #require(fit.gapErrors.last) > 0)
   }
 
+  @Test func placementValidationKeepsTheProxyInBlueAndUsesFreshGames() throws {
+    let experiment = try NeuralExperiment(["seats", "17", "23", "25", "24", "26", "23"])
+    let games = experiment.schedule()
+    #expect(games.count == 17)
+    #expect(Set(games.map(\.seed)).count == 17)
+    #expect(games.allSatisfy { $0.seats == experiment.entrants })
+  }
+
   @Test func aDrawnComparisonKeepsAllTwentyFourRatingsFixed() throws {
     let candidate = Entrant.neural(.immediate8)
     let scores = Scores(blue: -3, yellow: -3, red: -2, green: -5)

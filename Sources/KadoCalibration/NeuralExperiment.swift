@@ -59,7 +59,7 @@ enum Entrant: Hashable, Sendable {
 
 struct NeuralExperiment {
   enum Mode: String {
-    case rate, duel, table, benchmark, compare
+    case rate, duel, table, benchmark, compare, seats
   }
 
   static let usage = """
@@ -67,6 +67,7 @@ struct NeuralExperiment {
     KadoCalibration neural duel <rounds> <seed> <candidate>
     KadoCalibration neural table <rounds> <seed> <blue> <yellow> <red> <green>
     KadoCalibration neural compare <rounds> <seed> <blue> <yellow> <red> <green>
+    KadoCalibration neural seats <games> <seed> <blue> <yellow> <red> <green>
     Deep search: \(DeepLevel.allCases.map(\.rawValue).joined(separator: ", "))
     KadoCalibration neural benchmark <games> <seed> [candidates...]
     Candidates: \(NeuralLevel.allCases.map(\.rawValue).joined(separator: ", "))
@@ -84,7 +85,7 @@ struct NeuralExperiment {
     guard chosen.count == arguments.count - 3 else { throw CalibrationError.invalidArguments }
     switch mode {
     case .rate where !chosen.isEmpty, .duel where chosen.count != 1, .table where chosen.count != 4,
-      .compare where chosen.count != 4:
+      .compare where chosen.count != 4, .seats where chosen.count != 4:
       throw CalibrationError.invalidArguments
     default: break
     }
@@ -102,6 +103,7 @@ struct NeuralExperiment {
       var groups: [[Entrant]] = []
       switch mode {
       case .benchmark: break
+      case .seats: tables.append(NeuralTable(seats: entrants, seed: random.next()))
       case .compare, .table: groups = [entrants]
       case .duel: groups = [[entrants[0], .champion, .champion, .champion]]
       case .rate:
@@ -138,7 +140,8 @@ struct NeuralExperiment {
       let results = try await InferenceSession.withSession(using: network, parallelism: workers) {
         service in
         try await LiveOpponents.shared.withSession(service) {
-          try await Opponent.$offlineSkillCalibration.withValue(mode == .compare) {
+          try await Opponent.$offlineSkillCalibration.withValue(mode == .compare || mode == .seats)
+          {
             try await NeuralTable.play(tables, network: service, workers: workers)
           }
         }
