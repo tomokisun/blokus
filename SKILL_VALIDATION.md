@@ -1,136 +1,184 @@
-# Skill validation on the search ladder
+# Skill validation for the 26-level ladder
 
-After three games **2,463 of 2,880 profiles (85.52%)** were within 75 Elo of their reference. The results-only baseline reached **381 (13.23%)**. The overall target was 80%. Across both seeds, 23 of 24 base levels reached the 70% goal. Level 18 finished one profile short at 83 of 120 (69.17%).
+After three games, **2,645 of 3,120 profiles (84.78%)** were within 75 Elo of their reference. Results alone reached 404 (12.95%). The pooled sample cleared the 80% overall target and the 70% target for each of the 26 levels. The lowest rate was 73.33% at level 18.
 
-The [reproduction commands](README.md#refit-and-validate-skill-after-a-ladder-change) use the `territory-playout-v1` analyser and the 800–2,245 Elo ladder from `02dd243`. Both runs use the same fitted model and the rating rules from `c8ac64a`. Protection for a shared or outright first or last score begins with the first visible rating on game five. All measurements used Release builds on the development Mac. The study uses computer proxies. Human accuracy and iPhone timing remain unmeasured.
+The separate confirmation seed reached **886 of 1,040 (85.19%)**. Its games were reserved until after the mapping was chosen. They are excluded from the pooled column.
 
-| Check | Seed | Profile pairs | Combined within 75 | Results only within 75 | Median / p80 absolute error | Results-only median / p80 |
+| Check | Seed | Profile pairs | Within 75 | Results alone | Median / p80 | Results median / p80 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Main, 25 games | 20261219 | 960 | 83.23% | 13.44% | 36.2 / 69.2 | 447.0 / 895.9 |
-| Independent, 5 games | 20261220 | 1,920 | 86.67% | 13.12% | 31.3 / 63.6 | 441.2 / 906.3 |
+| Main, 25 games | 20261219 | 1,040 | 81.83% | 12.60% | 35.8 / 71.5 | 476.8 / 993.2 |
+| Repeat, 5 games | 20261220 | 2,080 | 86.25% | 13.12% | 33.8 / 64.3 | 497.1 / 1001.8 |
+| Confirmation, 5 games | 20261221 | 1,040 | 85.19% | 13.08% | 33.8 / 65.9 | 470.2 / 988.6 |
 
-Each check covered the full ladder, with an equal number of profiles for each style and base level. The main check had 40 profiles per level. Levels 6, 18 and 19 fell short of 70%, so the second check used a fresh seed and 80 profiles per level. All levels reached 70% in the second check. The combined percentages pool counts across both seeds. Only the main check measures games 6–25.
+In 20,402 normal games after measuring, blue placed first 30.07% of the time, reached the top two 58.46% of the time and earned 40.38% of the points against the rival.
+
+## Study design
+
+The [reproduction commands](README.md#refit-and-validate-skill-after-a-ladder-change) run on macOS 27 in Release. The 26 fixed Elo ratings range from 800 to 2,357. The three sets of table offsets are unchanged. Blue plays first. Each simulation compares two new profiles with the same player and game seeds. One profile combines move quality with pairwise results. The other uses results alone. Each selects its own opponents as it learns.
+
+There are four equally represented styles. One plays the calibrated policy throughout. Three independent variants simulate two consecutive weaker decisions in half of their games, a preference for larger pieces or a more cautious opening. Only unmodified players contribute to the training set. Each variant’s reference rating comes from separate games against known players with seats rotated. Each variant uses 4,480 reference games in the main check, 8,960 in the repeat and 4,480 in the confirmation. Their ratings have sampling uncertainty. These are computer players, so the measurements cannot establish accuracy for people.
+
+Each level has 40 new profiles in the main check and 80 in the repeat. The pooled rates count successes out of 120 per level. The main check continues through game 25 to measure the usual table after the first five games. The repeat ends at game five. A success counts only if the estimate is within 75 Elo immediately after the indicated game.
 
 ## Reference and fit
 
-The reference scores every placement with level 24’s territory evaluation and uses a deterministic final-score playout per shortlisted contender when the chosen move is in contention. It retains the original development and reply signals. A level-20 player can match the original reply search more often than a stronger territory player does. Treating that agreement as a single ordering across both families loses information. The new model fits separate monotone curves and infers their relative weights from the moves alone.
+The `territory-playout-v1` reference still uses the level-24 search without any Core AI calls. It evaluates all legal placements and plays a deterministic continuation for each contender when the selected move is on the shortlist. It records reply agreement and development scores as well. Forced moves are ignored. The network chooses moves only for level 25 or 26, including blue when it simulates those levels. It never scores blue’s decisions for the estimator.
 
-The fit used 3,072 mixed, rotated games with 128 blue games per level. Five-fold validation held out entire rounds. One-game RMSE was 79.22 Elo. The fitted uncertainty is `sqrt(103826.70 / decisions)` Elo, or 80.56 for 16 usable decisions. Measuring also allows 40 Elo of model mismatch in quadrature.
+Many strong alternatives receive lower scores from this reference than the level-24 choice. Giving all six territory levels a single monotone curve can pool distinct levels. The fit retains separate development and territory curves. Two refinements use evidence already in the record.
 
-In the final [serial benchmark](README.md#refit-and-validate-skill-after-a-ladder-change), all 4,147 blue decisions in 240 games returned within the default 250 ms budget. Latency in milliseconds was 0.34 at the median, 5.42 at p95, 8.76 at p99 and 58.10 at the maximum with `benchmark-skill 10 602`. The Release test also requires the reference to finish a shortlisted move on a board with over 800 legal moves within 250 ms.
+- Consistent reply choices distinguish the upper development players. From level 17, the standard policy usually examines several responses. A classifier estimates how much weight to give a curve fitted to levels 17–20. It uses reply agreement, precision and the frequency with which the chosen move reaches the 16-candidate development shortlist. It requires at least four reply observations and evidence spanning the opening and middle game.
+- The higher policies often consider alternatives within a shortlist of 32 placements. The strength of this signal depends on the immediate loss and how the choice also ranked in the forecast. An alternative by itself can be a mistake. A second classifier checks for the precision characteristic of levels 23–26 before that signal moves the estimate toward the top of the ladder. Only the training step sees the level labels.
 
-Before removing the reply cache from the single principal line, `benchmark-skill 128 20261218` replayed all 52,696 decisions serially. Five expired, with a maximum elapsed time of 320.20 ms including expired requests. The smaller final benchmark cannot rule out rare overruns. The analyser checks the deadline cooperatively and throws on expiry. The app drops expired evaluations without waiting for them. In a separate five-game UI test with the optimized iOS app on an iPhone 17 simulator, 90 of 91 blue decisions completed and one expired. Replaying the 328 placements with the saved evidence reproduced all five profiles and opponent selections.
+Both refinements are fitted inside each training fold. The runtime mapping sees only blue’s decisions. The subsequent rating update also accounts for the table and pairwise results. Sparse records stay on the general curves. The analyser identifier and the contents of saved decisions are unchanged.
 
-The two original six-worker fits and the final refit each analysed 52,696 decisions with deadlines disabled for reproducibility. They generated byte-identical Swift files. Their respective maxima were 245.55, 1,073.49 and 920.63 ms. Elapsed time includes scheduling delays. System load varied across runs, so these maxima do not establish a speedup. The integration runs use the principal line without its reply cache. Tests compare utilities for every candidate. Offline validation disables analysis deadlines for repeatability.
+The fit used 128 rounds of 28 games. Each round adds two sampled levels to the full ladder, forms seven quartets and rotates each through all four seats. Five-fold validation holds out entire rounds. The 3,584 games contained 61,953 blue moves before filtering. Held-out single-game RMSE was 75.23 Elo. Uncertainty is `sqrt(94973.62 / decisions)` Elo, or 77.04 for 16 informative decisions. Measuring adds a 40 Elo model-mismatch term in quadrature.
 
-An isolated refit with `fit-skill 12 12506 territory-v1` exercised the alternate analyser on 288 games. The generated mapping was rebuilt and passed 27 focused Release tests. The shipped mapping retains the default analyser ID.
+A concurrency check found that overlapping requests on one default-specialized Core AI function could return different outputs for identical inputs. The corrected arena gives each active request its own function pair until the tensors have been copied. Separate two-worker and four-worker fits produced byte-identical [Swift coefficients](Sources/KadoMatchmaking/CalibratedPerformance.swift) with SHA-256 `7b16e7967260d9f6c8331c48ed004b97cee73c3ae6ce042d90b85bc56b58a92f`. Only runs with isolated inference are included here. Concurrent validation jobs shared at most six game workers and six corresponding inference slots. Each game searched its candidates serially.
 
-## Error by level
+## Effect of the refinements
 
-The two game-three columns and their pooled result include all styles. “AI only” covers the 30 unmodified profiles per level across both seeds. Median and p80 show the main check’s absolute Elo error at game three. The last column measures the main check after 25 games.
+Replaying the same 3,584 games through the two-curve fit from `9893d66` and the final fit gives the following round-held-out root mean squared errors in Elo. The final replay exactly reproduced the generated Swift source.
 
-| Level | Elo | Main 3 | Repeat 3 | Pooled 3 | Pooled 5 | AI only 3 | Median / p80 | Main 25 |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 800 | 100.00% | 91.25% | 94.17% | 98.33% | 100.00% | 17.6 / 27.6 | 97.50% |
-| 2 | 852 | 85.00% | 85.00% | 85.00% | 92.50% | 80.00% | 34.7 / 65.6 | 92.50% |
-| 3 | 914 | 87.50% | 88.75% | 88.33% | 92.50% | 93.33% | 38.2 / 62.6 | 87.50% |
-| 4 | 980 | 72.50% | 93.75% | 86.67% | 97.50% | 96.67% | 29.9 / 79.5 | 92.50% |
-| 5 | 1,043 | 80.00% | 88.75% | 85.83% | 88.33% | 76.67% | 42.7 / 64.4 | 95.00% |
-| 6 | 1,096 | 67.50% | 87.50% | 80.83% | 83.33% | 86.67% | 53.7 / 79.9 | 95.00% |
-| 7 | 1,152 | 85.00% | 90.00% | 88.33% | 93.33% | 93.33% | 46.3 / 66.3 | 82.50% |
-| 8 | 1,213 | 85.00% | 82.50% | 83.33% | 92.50% | 76.67% | 29.2 / 65.3 | 82.50% |
-| 9 | 1,275 | 72.50% | 85.00% | 80.83% | 90.83% | 73.33% | 41.2 / 85.0 | 95.00% |
-| 10 | 1,331 | 92.50% | 82.50% | 85.83% | 93.33% | 90.00% | 39.3 / 64.8 | 92.50% |
-| 11 | 1,396 | 87.50% | 91.25% | 90.00% | 96.67% | 83.33% | 38.3 / 71.6 | 92.50% |
-| 12 | 1,460 | 90.00% | 88.75% | 89.17% | 92.50% | 93.33% | 34.5 / 57.0 | 85.00% |
-| 13 | 1,517 | 80.00% | 92.50% | 88.33% | 95.83% | 90.00% | 28.4 / 72.1 | 100.00% |
-| 14 | 1,575 | 90.00% | 92.50% | 91.67% | 92.50% | 100.00% | 32.5 / 54.7 | 97.50% |
-| 15 | 1,628 | 90.00% | 86.25% | 87.50% | 94.17% | 86.67% | 26.2 / 55.2 | 80.00% |
-| 16 | 1,683 | 75.00% | 90.00% | 85.00% | 92.50% | 80.00% | 35.0 / 75.5 | 92.50% |
-| 17 | 1,744 | 75.00% | 75.00% | 75.00% | 85.83% | 83.33% | 44.6 / 77.3 | 97.50% |
-| 18 | 1,815 | 62.50% | 72.50% | 69.17% | 82.50% | 66.67% | 58.1 / 103.2 | 97.50% |
-| 19 | 1,904 | 67.50% | 73.75% | 71.67% | 78.33% | 70.00% | 54.7 / 91.2 | 92.50% |
-| 20 | 1,991 | 97.50% | 83.75% | 88.33% | 90.83% | 83.33% | 34.6 / 57.8 | 92.50% |
-| 21 | 2,049 | 90.00% | 86.25% | 87.50% | 92.50% | 93.33% | 22.1 / 43.9 | 95.00% |
-| 22 | 2,113 | 100.00% | 90.00% | 93.33% | 95.00% | 93.33% | 21.9 / 48.4 | 67.50% |
-| 23 | 2,174 | 90.00% | 96.25% | 94.17% | 96.67% | 96.67% | 37.2 / 55.1 | 57.50% |
-| 24 | 2,245 | 75.00% | 86.25% | 82.50% | 85.00% | 100.00% | 50.7 / 76.3 | 90.00% |
+| Base levels | Games | Two curves | Final mapping |
+| --- | ---: | ---: | ---: |
+| 1–20 | 2,755 | 80.88 | 78.00 |
+| 21–26 | 829 | 95.78 | 65.18 |
+| 25–26 only | 276 | 115.49 | 74.63 |
+| All | 3,584 | 84.56 | 75.23 |
 
-## Upper levels and opponent selection
+The main and repeat seeds helped diagnose the initial wider-search fit. At level 18, 35 of 41 game-three misses were underestimates. At level 21, 31 of 40 were overestimates. The revised reply and precision signals address those two failure modes. The classifiers, coefficients and uncertainty use only the original training rounds.
 
-Level 20 reached 88.33% across both checks, compared with 54.69% in the earlier 20-level study. The opponent pool, sample size and fitted curve also changed, so the difference cannot be attributed solely to the stronger evaluator.
+## Analysis budget
 
-At levels 18 and 19, single-game errors were more variable than at the top. By game five, 82.50% and 78.33% of profiles respectively were in range. For level 18, another two games brought the selected rival within one step of the intended rival for 111 of 120 profiles, up from 103.
+A serial Release run of `benchmark-skill 10 602` completed all 4,836 blue decisions across 280 games within the public 250 ms deadline on the development Mac. Latency was 0.30 ms at the median, 4.37 ms at p95, 6.47 ms at p99 and 8.71 ms at the maximum. A previous run under load had a maximum of 76.49 ms. Offline fitting and validation disable deadlines so that training data are independent of scheduling delays.
 
-Level 24 still shows some downward bias. Both top levels often choose nearly optimal territory openings, and the performance curve ends at 2,280.5 Elo. One held-out level-24 variant’s estimated reference was 2,296 in the main check. All 120 level-24 profiles nevertheless faced the intended rival in game four. No higher rival is available. The top tables favored blue more than the overall targets. For levels 22 and 23, accuracy fell between games five and 25 in the main check.
+The app drops expired assessments. Across three optimized simulator games at the forced 25/26/25 table, 38 of 39 assessments were retained. One game on the larger simulator marked blue's eleventh assessment expired. The record alone does not identify the cause. Replaying each game with its retained decisions reproduced its exact saved profile. Repeating the same seed with all assessments restored the same estimate on both simulators. The games had identical board records and official results. iPhone hardware timing remains unmeasured.
 
-The rival counts below compare the selected rival with the rival the reference Elo would select under the same normal or relief offsets. Counts are out of 120 and “near” includes exact matches and one adjacent level. Bias and SD describe signed single-game performance error across 1,000 games per row in the main check. The final two columns use only normal tables in games 6–25.
+## Accuracy by level
 
-| Level | Bias | SD | Game 4 exact | Game 4 near | Game 6 exact | Game 6 near | First | Top two |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 18 | -29.4 | 110.4 | 48 | 103 | 56 | 111 | 31.94% | 61.36% |
-| 19 | -44.2 | 102.2 | 40 | 102 | 47 | 109 | 36.58% | 64.68% |
-| 20 | -23.1 | 76.8 | 61 | 115 | 75 | 116 | 32.53% | 62.78% |
-| 21 | -6.2 | 73.7 | 72 | 111 | 78 | 115 | 31.52% | 61.27% |
-| 22 | +3.9 | 62.0 | 73 | 114 | 82 | 117 | 36.16% | 63.59% |
-| 23 | +18.2 | 53.8 | 119 | 120 | 120 | 120 | 40.33% | 65.61% |
-| 24 | -45.9 | 57.7 | 120 | 120 | 120 | 120 | 47.74% | 72.93% |
+The numbers 3, 5 and 25 identify the completed game. Rates are the share within 75 Elo. Unmodified covers the 30 regular profiles per level in the pooled sample. Median and p80 refer to absolute game-three errors in the main check. Confirmation uses 40 profiles per level, so a single extra success changes its level rate by 2.5 percentage points.
+
+| Level | Elo | Main 3 | Repeat 3 | Pooled 3 | Confirmation 3 | Unmodified 3 | Median / p80 | Pooled 5 | Main 25 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 800 | 92.50% | 91.25% | 91.67% | 82.50% | 100.00% | 17.9 / 54.7 | 95.83% | 100.00% |
+| 2 | 852 | 82.50% | 90.00% | 87.50% | 87.50% | 76.67% | 30.3 / 60.3 | 90.83% | 92.50% |
+| 3 | 914 | 85.00% | 91.25% | 89.17% | 82.50% | 96.67% | 35.2 / 60.9 | 95.83% | 87.50% |
+| 4 | 980 | 85.00% | 87.50% | 86.67% | 80.00% | 93.33% | 26.3 / 72.7 | 94.17% | 77.50% |
+| 5 | 1,043 | 70.00% | 88.75% | 82.50% | 77.50% | 80.00% | 52.8 / 84.0 | 90.83% | 92.50% |
+| 6 | 1,096 | 80.00% | 93.75% | 89.17% | 87.50% | 90.00% | 31.8 / 65.0 | 94.17% | 92.50% |
+| 7 | 1,152 | 77.50% | 88.75% | 85.00% | 87.50% | 90.00% | 44.2 / 75.6 | 90.83% | 90.00% |
+| 8 | 1,213 | 80.00% | 85.00% | 83.33% | 77.50% | 66.67% | 40.2 / 72.2 | 89.17% | 90.00% |
+| 9 | 1,275 | 77.50% | 75.00% | 75.83% | 85.00% | 80.00% | 33.2 / 78.3 | 85.83% | 100.00% |
+| 10 | 1,331 | 85.00% | 87.50% | 86.67% | 90.00% | 93.33% | 35.3 / 55.4 | 92.50% | 92.50% |
+| 11 | 1,396 | 80.00% | 86.25% | 84.17% | 90.00% | 83.33% | 42.0 / 65.4 | 93.33% | 80.00% |
+| 12 | 1,460 | 85.00% | 86.25% | 85.83% | 87.50% | 90.00% | 36.2 / 58.8 | 94.17% | 95.00% |
+| 13 | 1,517 | 92.50% | 90.00% | 90.83% | 97.50% | 83.33% | 26.6 / 44.1 | 95.83% | 87.50% |
+| 14 | 1,575 | 90.00% | 98.75% | 95.83% | 87.50% | 96.67% | 26.2 / 57.1 | 95.00% | 75.00% |
+| 15 | 1,628 | 75.00% | 81.25% | 79.17% | 92.50% | 80.00% | 44.2 / 87.0 | 85.83% | 75.00% |
+| 16 | 1,683 | 92.50% | 92.50% | 92.50% | 85.00% | 90.00% | 25.9 / 56.1 | 95.83% | 97.50% |
+| 17 | 1,744 | 85.00% | 82.50% | 83.33% | 90.00% | 93.33% | 24.1 / 67.5 | 93.33% | 97.50% |
+| 18 | 1,815 | 65.00% | 77.50% | 73.33% | 72.50% | 86.67% | 49.4 / 92.3 | 84.17% | 100.00% |
+| 19 | 1,904 | 75.00% | 76.25% | 75.83% | 60.00% | 76.67% | 37.9 / 78.5 | 83.33% | 95.00% |
+| 20 | 1,991 | 67.50% | 92.50% | 84.17% | 80.00% | 96.67% | 56.4 / 105.8 | 85.83% | 97.50% |
+| 21 | 2,049 | 82.50% | 71.25% | 75.00% | 90.00% | 90.00% | 26.8 / 64.4 | 83.33% | 75.00% |
+| 22 | 2,113 | 87.50% | 80.00% | 82.50% | 82.50% | 90.00% | 27.7 / 58.2 | 95.00% | 90.00% |
+| 23 | 2,174 | 95.00% | 91.25% | 92.50% | 95.00% | 96.67% | 33.5 / 51.6 | 98.33% | 82.50% |
+| 24 | 2,245 | 85.00% | 86.25% | 85.83% | 95.00% | 100.00% | 38.8 / 68.8 | 86.67% | 72.50% |
+| 25 | 2,307 | 75.00% | 85.00% | 81.67% | 90.00% | 93.33% | 46.8 / 87.3 | 86.67% | 62.50% |
+| 26 | 2,357 | 80.00% | 86.25% | 84.17% | 82.50% | 80.00% | 41.8 / 72.4 | 87.50% | 90.00% |
+
+### Differences across smaller samples
+
+We replayed the groups that fell below 70% in an individual check with their original seeds and reference fits. The repeat cleared 70% at every level. The two other checks have 10 profiles per style and level.
+
+- In the main check, level 18 was in range in 26 of 40 cases. All 14 misses were underestimates. The larger-piece variant accounted for six of them. Its independently fitted reference was 1,873 Elo, 58 above the regular player. Its game-three estimate averaged 92.5 Elo below that reference.
+- Level 20 reached 27 of 40 in the main check. All 13 misses were underestimates. Six came from clustered lapses and five from larger pieces. The latter variant's 2,055 Elo reference exceeded the top of the development curve (2,020). The regular and cautious players each reached 9 of 10. In the repeat, level 20 reached 74 of 80.
+- On the reserved seed, level 19 reached 24 of 40, with 15 underestimates and one overestimate. The cautious variant reached 2 of 10. Its first four moves favor a shorter reach and its independently fitted reference was 1,957 Elo, 53 above the unmodified player. Its average game-three estimate fell 119.5 Elo short. The unmodified, lapse and larger-piece variants reached 6, 9 and 7 of 10 respectively. These results reveal sensitivity to opening style. The reserved seed was kept out of further tuning.
+
+## Opponents and normal placements
+
+The next rival was within one level of the rival selected at the reference Elo in 2,865 cases (91.83%) after three games and 2,993 (95.93%) after five. Both comparisons use the same normal or relief mode. Exact and near counts are out of 120. Near includes exact matches. Bias and SD describe single-game performance minus reference Elo in the main check.
+
+| Level | Bias | SD | Game 4 exact | Game 4 near | Game 6 exact | Game 6 near | Normal games | First | Top two | Against rival |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | -19.2 | 35.2 | 40 | 107 | 45 | 111 | 772 | 23.58% | 50.39% | 31.99% |
+| 2 | +19.6 | 65.5 | 68 | 108 | 76 | 110 | 770 | 24.55% | 49.35% | 29.29% |
+| 3 | -24.5 | 78.2 | 58 | 111 | 73 | 115 | 781 | 24.33% | 53.14% | 34.51% |
+| 4 | +12.4 | 88.3 | 45 | 103 | 50 | 112 | 785 | 27.26% | 54.39% | 35.54% |
+| 5 | -2.5 | 85.8 | 56 | 110 | 68 | 116 | 771 | 26.46% | 59.01% | 37.09% |
+| 6 | -16.7 | 91.6 | 55 | 108 | 60 | 115 | 778 | 26.09% | 57.07% | 36.38% |
+| 7 | -13.6 | 92.1 | 49 | 106 | 57 | 111 | 785 | 30.06% | 58.85% | 38.34% |
+| 8 | -4.0 | 92.1 | 53 | 108 | 53 | 114 | 790 | 25.70% | 58.48% | 37.03% |
+| 9 | -19.1 | 89.9 | 44 | 98 | 61 | 110 | 788 | 28.30% | 59.90% | 37.37% |
+| 10 | -8.7 | 88.7 | 49 | 111 | 65 | 114 | 783 | 28.22% | 56.07% | 38.51% |
+| 11 | +16.1 | 86.6 | 51 | 106 | 60 | 119 | 788 | 26.40% | 57.36% | 35.85% |
+| 12 | -21.4 | 82.8 | 47 | 104 | 53 | 110 | 786 | 27.86% | 56.11% | 36.96% |
+| 13 | +8.1 | 78.6 | 54 | 114 | 62 | 117 | 791 | 27.05% | 57.14% | 37.61% |
+| 14 | +5.9 | 79.8 | 57 | 116 | 66 | 114 | 786 | 31.42% | 59.54% | 39.63% |
+| 15 | +40.6 | 82.6 | 56 | 110 | 43 | 116 | 774 | 24.55% | 51.94% | 34.04% |
+| 16 | -6.0 | 93.6 | 69 | 116 | 88 | 120 | 784 | 26.28% | 55.87% | 37.37% |
+| 17 | -19.4 | 92.1 | 68 | 114 | 71 | 118 | 790 | 29.49% | 60.00% | 38.23% |
+| 18 | -39.5 | 92.8 | 40 | 109 | 47 | 116 | 790 | 32.15% | 61.65% | 39.94% |
+| 19 | -29.7 | 86.7 | 35 | 112 | 58 | 114 | 791 | 35.52% | 61.69% | 45.20% |
+| 20 | -48.8 | 58.5 | 68 | 109 | 73 | 112 | 787 | 35.20% | 61.88% | 46.76% |
+| 21 | +21.7 | 86.0 | 62 | 102 | 64 | 112 | 783 | 32.95% | 57.34% | 39.46% |
+| 22 | +4.4 | 78.7 | 51 | 111 | 72 | 118 | 788 | 32.74% | 59.77% | 40.42% |
+| 23 | +22.1 | 48.4 | 40 | 120 | 33 | 120 | 785 | 30.06% | 54.14% | 37.52% |
+| 24 | +41.1 | 52.1 | 104 | 118 | 105 | 119 | 782 | 30.43% | 56.91% | 44.76% |
+| 25 | -33.7 | 93.3 | 114 | 115 | 117 | 120 | 795 | 45.53% | 75.09% | 69.12% |
+| 26 | -47.0 | 80.1 | 115 | 119 | 118 | 120 | 799 | 48.56% | 75.72% | 69.52% |
+
+Normal placement targets apply across the ladder. At the upper limit, the rival cannot be stronger than level 26 even when the usual +135 Elo offset would call for it. The top two levels therefore win more often than the overall target. Shared places count for every tied player. A pairwise tie with the rival counts as half a point. Normal games include only games 6–25 and exclude relief.
+
+| Style | Normal games | First | Top two | Against rival |
+| --- | ---: | ---: | ---: | ---: |
+| Calibrated players | 5,080 | 29.35% | 57.97% | 40.12% |
+| Clustered lapses | 5,113 | 29.69% | 57.74% | 39.20% |
+| Larger pieces | 5,111 | 29.70% | 58.68% | 40.07% |
+| Cautious opening | 5,098 | 31.52% | 59.44% | 42.12% |
+| All profiles | 20,402 | 30.07% | 58.46% | 40.38% |
+| Results only | 20,621 | 67.62% | 83.54% | 72.02% |
 
 ## Proxy variation
 
-Unmodified proxies use the calibrated ladder. The main check used 3,840 independent games per held-out style with rotated seats to estimate reference ratings against fixed ladder opponents. SE is the mean game-clustered standard error of those estimates. Bias and SD describe signed per-game performance minus the reference across 24,000 games. The results-only and combined systems play their own selected tables using paired seeds.
+SE is the mean game-clustered standard error of each variant’s measured reference Elo across levels. Regular players use fixed ratings. All accuracy columns refer to game three.
 
-| Style | Reference SE | Bias | SD | Game 3 combined | Results only |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Calibrated AI | — | -2.6 | 81.1 | 86.25% | 11.25% |
-| Clustered lapses | 24.0 | -6.0 | 93.6 | 77.92% | 15.83% |
-| Large pieces | 23.2 | -8.0 | 78.3 | 87.08% | 11.25% |
-| Cautious opening | 23.5 | -21.5 | 81.0 | 81.67% | 15.42% |
-| All | — | -9.5 | 84.0 | 83.23% | 13.44% |
-
-In the independent check, each held-out style had 7,680 fresh reference games. Their mean reference SE ranged from 16.4 to 16.9 Elo. The three styles reached 83.96%, 88.54% and 86.88% respectively at game three.
+| Style | Main SE | Repeat SE | Confirmation SE | Main | Repeat | Pooled | Confirmation | Results alone, pooled |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Calibrated players | — | — | — | 86.54% | 89.04% | 88.21% | 90.38% | 12.18% |
+| Clustered lapses | 23.4 | 16.4 | 23.2 | 81.92% | 83.08% | 82.69% | 81.15% | 13.72% |
+| Larger pieces | 22.7 | 16.2 | 22.8 | 81.15% | 85.38% | 83.97% | 83.85% | 11.92% |
+| Cautious opening | 23.0 | 16.2 | 23.4 | 77.69% | 87.50% | 84.23% | 85.38% | 13.97% |
+| All profiles | — | — | — | 81.83% | 86.25% | 84.78% | 85.19% | 12.95% |
 
 ## Convergence in the main check
 
-The game-three target is measured at game three, even if a player was already in range earlier. After the five measuring games, p80 stayed between 53.1 and 60.4 Elo. Mean and maximum absolute updates were 10.0 and 24.2 Elo. From game three onwards, 0 of 960 profiles went from outside one edge of the ±75 band to beyond the other edge and back.
+After measuring, the mean absolute rating change was 9.94 Elo and the largest was 24.14. Of the 1,040 profiles, 0 crossed from more than 75 Elo on one side to more than 75 on the other at least twice from game three onward.
 
-| Game | Combined median | p80 | Within 75 | Results-only median | p80 | Within 75 |
+| Game | Median | p80 | Within 75 | Results median | Results p80 | Results within 75 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 51.4 | 103.2 | 66.56% | 500.2 | 959.8 | 10.52% |
-| 2 | 39.9 | 78.9 | 77.92% | 476.9 | 926.4 | 13.02% |
-| 3 | 36.2 | 69.2 | 83.23% | 447.0 | 895.9 | 13.44% |
-| 4 | 32.5 | 61.8 | 87.40% | 417.1 | 862.6 | 14.06% |
-| 5 | 30.0 | 58.1 | 88.96% | 385.0 | 830.5 | 14.58% |
-| 6 | 29.4 | 55.2 | 90.62% | 373.3 | 814.1 | 15.83% |
-| 7 | 28.8 | 56.1 | 91.88% | 357.6 | 798.4 | 16.15% |
-| 8 | 28.3 | 54.5 | 91.77% | 341.7 | 782.5 | 16.88% |
-| 9 | 27.2 | 54.9 | 92.40% | 331.0 | 765.8 | 18.23% |
-| 10 | 29.0 | 53.7 | 91.77% | 319.9 | 749.9 | 18.85% |
-| 11 | 28.7 | 53.1 | 90.94% | 308.3 | 733.6 | 19.58% |
-| 12 | 27.6 | 54.6 | 91.98% | 297.3 | 718.1 | 21.15% |
-| 13 | 29.5 | 55.8 | 91.46% | 284.5 | 701.6 | 21.98% |
-| 14 | 30.3 | 56.5 | 91.04% | 270.0 | 685.8 | 22.29% |
-| 15 | 29.5 | 58.6 | 91.04% | 260.5 | 669.7 | 23.33% |
-| 16 | 29.4 | 56.9 | 90.31% | 246.1 | 653.4 | 23.96% |
-| 17 | 30.7 | 57.8 | 90.31% | 234.0 | 647.6 | 25.00% |
-| 18 | 30.2 | 57.8 | 90.52% | 223.6 | 631.4 | 25.00% |
-| 19 | 30.3 | 56.6 | 90.00% | 214.8 | 615.1 | 25.94% |
-| 20 | 30.9 | 59.6 | 89.90% | 204.0 | 599.4 | 26.56% |
-| 21 | 31.6 | 58.8 | 90.52% | 197.9 | 582.8 | 28.02% |
-| 22 | 30.6 | 59.5 | 90.31% | 186.3 | 566.9 | 28.02% |
-| 23 | 32.0 | 59.4 | 89.38% | 180.1 | 551.5 | 29.48% |
-| 24 | 33.1 | 58.7 | 89.27% | 171.7 | 535.3 | 30.73% |
-| 25 | 33.0 | 60.4 | 89.58% | 163.3 | 519.3 | 32.50% |
-
-## Normal tables in the main check
-
-Shared places count for all tied players. The rival column scores a tie as half a point.
-
-| Style | Games | First | Top two | Against rival |
-| --- | ---: | ---: | ---: | ---: |
-| Calibrated AI | 4,709 | 28.52% | 57.89% | 39.07% |
-| Clustered lapses | 4,723 | 31.25% | 59.54% | 40.00% |
-| Large pieces | 4,723 | 30.02% | 60.05% | 39.31% |
-| Cautious opening | 4,700 | 32.11% | 60.47% | 42.45% |
-| All | 18,855 | 30.47% | 59.49% | 40.20% |
-| Results only | 19,049 | 65.12% | 82.17% | 70.10% |
+| 1 | 51.6 | 103.7 | 66.15% | 540.1 | 1057.1 | 9.71% |
+| 2 | 39.9 | 77.8 | 78.37% | 507.3 | 1023.7 | 11.44% |
+| 3 | 35.8 | 71.5 | 81.83% | 476.8 | 993.2 | 12.60% |
+| 4 | 34.4 | 65.5 | 85.58% | 443.5 | 959.9 | 13.56% |
+| 5 | 31.0 | 61.6 | 87.69% | 423.1 | 927.8 | 14.13% |
+| 6 | 31.9 | 61.4 | 89.04% | 407.5 | 911.4 | 15.00% |
+| 7 | 32.3 | 59.8 | 89.71% | 390.9 | 895.7 | 15.48% |
+| 8 | 32.2 | 58.7 | 89.52% | 383.3 | 879.9 | 16.63% |
+| 9 | 30.9 | 58.4 | 90.38% | 367.7 | 863.2 | 16.92% |
+| 10 | 32.1 | 57.9 | 90.67% | 354.6 | 847.2 | 17.40% |
+| 11 | 31.7 | 58.7 | 90.10% | 341.9 | 831.0 | 18.65% |
+| 12 | 30.9 | 59.8 | 90.10% | 331.3 | 815.4 | 19.33% |
+| 13 | 30.1 | 59.1 | 89.71% | 318.7 | 798.9 | 20.00% |
+| 14 | 31.2 | 59.9 | 90.10% | 303.2 | 783.1 | 20.58% |
+| 15 | 30.9 | 59.3 | 90.29% | 294.7 | 767.0 | 21.44% |
+| 16 | 31.7 | 59.2 | 89.71% | 285.6 | 750.7 | 22.69% |
+| 17 | 32.5 | 58.5 | 90.38% | 270.5 | 734.3 | 23.17% |
+| 18 | 31.7 | 59.0 | 90.19% | 258.6 | 718.6 | 23.56% |
+| 19 | 32.2 | 60.0 | 90.10% | 249.5 | 702.7 | 24.04% |
+| 20 | 31.7 | 61.1 | 89.62% | 239.2 | 686.6 | 25.29% |
+| 21 | 32.1 | 60.4 | 89.62% | 226.9 | 670.4 | 27.12% |
+| 22 | 32.1 | 61.2 | 90.29% | 215.8 | 653.9 | 27.60% |
+| 23 | 32.2 | 61.6 | 90.19% | 205.7 | 641.9 | 28.27% |
+| 24 | 31.9 | 61.3 | 88.94% | 195.5 | 626.4 | 28.85% |
+| 25 | 33.2 | 60.7 | 87.98% | 188.3 | 610.0 | 29.33% |
