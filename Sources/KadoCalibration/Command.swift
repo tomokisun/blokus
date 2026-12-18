@@ -165,7 +165,8 @@ enum Command {
   private static func rate(rounds: Int, seed: UInt64, workers: Int) async throws -> RatingFit {
     let matches = SelfPlay.schedule(rounds: rounds, seed: seed)
     let start = ContinuousClock.now
-    let scores = try await Opponent.$offlineSkillCalibration.withValue(Level.strongest.isLongThink) {
+    let scores = try await Opponent.$offlineSkillCalibration.withValue(Level.strongest.isLongThink)
+    {
       try await SelfPlay.play(matches, workers: workers)
     }
     let fit = try BradleyTerry.fit(

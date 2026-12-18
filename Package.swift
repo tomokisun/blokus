@@ -20,9 +20,11 @@ let package = Package(
       resources: [.copy("Kado.aimodel")]),
     .target(name: "KadoMatchmaking", dependencies: ["KadoRules", "KadoAI"]),
     .executableTarget(
-      name: "KadoTraining", dependencies: ["KadoRules", "KadoAI", "KadoNeural"], path: "Training/Export"),
+      name: "KadoTraining", dependencies: ["KadoRules", "KadoAI", "KadoNeural"],
+      path: "Training/Export"),
     .executableTarget(
-      name: "KadoCalibration", dependencies: ["KadoRules", "KadoAI", "KadoMatchmaking", "KadoNeural"]),
+      name: "KadoCalibration",
+      dependencies: ["KadoRules", "KadoAI", "KadoMatchmaking", "KadoNeural"]),
     .testTarget(
       name: "KadoMatchmakingTests", dependencies: ["KadoMatchmaking", "KadoRules", "KadoAI"]),
     .testTarget(
