@@ -242,12 +242,56 @@ struct SkillMeasurementTests {
     }
   }
 
-  private func evidence(strong: Bool) throws -> [MoveAnalysis] {
+  @Test(arguments: Player.allCases)
+  func theDealtPlayerAloneSuppliesThePlacementRatingAndEligibleDecisions(_ seat: Player) throws {
+    var random = RandomStream(seed: 97)
+    let seating = Seating(human: seat, using: &random)
+    let own = try evidence(strong: true, seat: seat)
+    let someoneElse = try evidence(strong: false, seat: seat.next)
+    var profile = PlayerProfile()
+    let table = profile.nextTable.assigning(seating)
+    profile.resign(against: table, analyses: someoneElse + own.prefix(7))
+    #expect(profile.measuringProgress == 0)
+    profile.resign(against: table, analyses: someoneElse + own.prefix(8))
+    #expect(profile.measuringProgress == 1)
+    #expect(profile.consecutiveFourths == 2)
+    #expect(profile.lastChange?.human == seat)
+    var original = PlayerProfile()
+    let originalAnalyses = try evidence(strong: true)
+    profile = PlayerProfile()
+    var scores = Scores(blue: 0, yellow: 0, red: 0, green: 0)
+    scores[seat] = first.blue
+    scores[seating.rival] = first.red
+    scores[seating.firstOther] = first.yellow
+    scores[seating.secondOther] = first.green
+    for _ in 0..<7 {
+      let table = original.nextTable
+      let expected = original.finish(first, against: table, analyses: originalAnalyses)
+      let actual = profile.finish(
+        scores, against: table.assigning(seating), analyses: someoneElse + own)
+      #expect(actual.human == seat)
+      #expect(actual.placement == .first)
+      #expect(abs(actual.current - expected.current) < 1e-8)
+    }
+    #expect(profile.placements.first == 7)
+    #expect(profile.consecutiveFourths == 0)
+    #expect(
+      try JSONDecoder().decode(PlayerProfile.self, from: JSONEncoder().encode(profile)) == profile)
+  }
+
+  @Test func aHistoricalRatingChangeWithoutAColourIsBlue() throws {
+    let data = Data(#"{"placement":2,"previous":1184.8,"current":1190.2}"#.utf8)
+    let change = try JSONDecoder().decode(RatingChange.self, from: data)
+    #expect(change.human == .blue)
+    #expect(change.placement == .second)
+  }
+
+  private func evidence(strong: Bool, seat: Player = .blue) throws -> [MoveAnalysis] {
     let move = try #require(Position().legalMoves().first)
     let values = (0..<128).map(Double.init)
     return (0..<16).map { turn in
       MoveAnalysis(
-        player: .blue, move: move, piecesPlaced: turn, values: values,
+        player: seat, move: move, piecesPlaced: turn, values: values,
         chosen: strong ? values.count - 1 : 0, matchesReplySearch: turn < 8 ? strong : nil,
         analyserID: GamePerformance.analyserID)
     }

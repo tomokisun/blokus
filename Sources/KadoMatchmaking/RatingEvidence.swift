@@ -8,7 +8,7 @@ struct RatingEvidence {
   init(at rating: Double, against table: ComputerTable, points: (Player) -> Double) {
     var difference = 0.0
     var curvature = 0.0
-    for opponent in Player.allCases where opponent != .blue {
+    for opponent in table.computers {
       let gap = Double(table[opponent]!.elo) - rating
       let expectation = 1 / (1 + pow(10, gap / 400))
       difference += points(opponent) - expectation

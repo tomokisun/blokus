@@ -32,11 +32,22 @@ public struct PlacementCounts: Equatable, Codable, Sendable {
 }
 
 public struct RatingChange: Equatable, Codable, Sendable {
+  public let human: Player
   public let placement: Place
   public let previous: Double
   public let current: Double
 
   public var delta: Double { current - previous }
+}
+
+extension RatingChange {
+  public init(from decoder: any Decoder) throws {
+    let fields = try decoder.container(keyedBy: CodingKeys.self)
+    human = try fields.decodeIfPresent(Player.self, forKey: .human) ?? .blue
+    placement = try fields.decode(Place.self, forKey: .placement)
+    previous = try fields.decode(Double.self, forKey: .previous)
+    current = try fields.decode(Double.self, forKey: .current)
+  }
 }
 
 public struct PlayerProfile: Equatable, Codable, Sendable {
@@ -134,13 +145,13 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
   public mutating func finish(
     _ scores: Scores, against table: ComputerTable, analyses: [MoveAnalysis]
   ) -> RatingChange {
-    guard canRecordGame else { return unchanged(scores.place(of: .blue)) }
-    let performance = GamePerformance(analyses: analyses)
+    guard canRecordGame else { return unchanged(scores.place(of: table.human), for: table.human) }
+    let performance = GamePerformance(analyses: analyses, for: table.human)
     return update(
-      placement: scores.place(of: .blue), against: table, performance: performance,
-      isLast: scores.isLast(.blue)
+      placement: scores.place(of: table.human), against: table, performance: performance,
+      isLast: scores.isLast(table.human)
     ) {
-      scores.pairwisePoints(for: .blue, against: $0)
+      scores.pairwisePoints(for: table.human, against: $0)
     }
   }
 
@@ -148,11 +159,11 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
   public mutating func resign(
     against table: ComputerTable, analyses: [MoveAnalysis] = []
   ) -> RatingChange {
-    guard canRecordGame else { return unchanged(.fourth) }
-    let performance = GamePerformance(analyses: analyses)
+    guard canRecordGame else { return unchanged(.fourth, for: table.human) }
+    let performance = GamePerformance(analyses: analyses, for: table.human)
     let qualifies = (performance?.decisionCount ?? 0) >= Self.minimumResignationDecisions
     if isMeasuring && !qualifies {
-      return record(.fourth, previous: rating)
+      return record(.fourth, previous: rating, for: table.human)
     }
     return update(placement: .fourth, against: table, performance: performance, isLast: true) { _ in
       0
@@ -182,17 +193,20 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
       if placement == .first { rating = max(previous, rating) }
       if isLast { rating = min(previous, rating) }
     }
-    return record(placement, previous: previous)
+    return record(placement, previous: previous, for: table.human)
   }
 
-  private func unchanged(_ placement: Place) -> RatingChange {
-    RatingChange(placement: placement, previous: rating, current: rating)
+  private func unchanged(_ placement: Place, for human: Player) -> RatingChange {
+    RatingChange(human: human, placement: placement, previous: rating, current: rating)
   }
 
-  private mutating func record(_ placement: Place, previous: Double) -> RatingChange {
+  private mutating func record(_ placement: Place, previous: Double, for human: Player)
+    -> RatingChange
+  {
     placements.record(placement)
     consecutiveFourths = placement == .fourth ? consecutiveFourths + 1 : 0
-    let change = RatingChange(placement: placement, previous: previous, current: rating)
+    let change = RatingChange(
+      human: human, placement: placement, previous: previous, current: rating)
     lastChange = change
     return change
   }
