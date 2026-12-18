@@ -47,10 +47,25 @@ struct GameTests {
       ]}
       """
     let record = try JSONDecoder().decode(GameRecord.self, from: Data(json.utf8))
+    #expect(record.human == .blue)
     let position = try record.replay()
     #expect(position.turn == .yellow)
     #expect(position[.blue].inventory.lastPiece == .domino)
     #expect(Array(position.occupied) == [Cell(row: 18, column: 0), Cell(row: 19, column: 0)])
+  }
+
+  @Test(arguments: Player.allCases)
+  func theHumanColourSurvivesReplayWithoutChangingTheFirstTurn(_ human: Player) throws {
+    var game = Game(human: human)
+    #expect(game.position.turn == .blue)
+    for seat in Player.allCases {
+      try #require(game.position.turn == seat)
+      try game.play(Move(orientation: Piece.monomino.initialOrientation, origin: seat.start))
+    }
+    let restored = try JSONDecoder().decode(
+      GameRecord.self, from: JSONEncoder().encode(game.record))
+    #expect(restored.human == human)
+    #expect(try Game(record: restored) == game)
   }
 
   @Test func illegalMovesInASaveAreRejectedAtTheFirstInvalidTurn() {

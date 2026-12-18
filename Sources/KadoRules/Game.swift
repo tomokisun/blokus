@@ -4,11 +4,20 @@ public struct GameRecord: Equatable, Codable, Sendable {
   }
 
   public let setup: Setup
+  public let human: Player
   public fileprivate(set) var moves: [Move]
 
-  public init(moves: [Move] = []) {
+  public init(moves: [Move] = [], human: Player = .blue) {
+    self.human = human
     setup = .fourCorners
     self.moves = moves
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let fields = try decoder.container(keyedBy: CodingKeys.self)
+    setup = try fields.decode(Setup.self, forKey: .setup)
+    human = try fields.decodeIfPresent(Player.self, forKey: .human) ?? .blue
+    moves = try fields.decode([Move].self, forKey: .moves)
   }
 
   public func replay() throws(RuleViolation) -> Position {
@@ -22,9 +31,9 @@ public struct Game: Equatable, Sendable {
   public private(set) var position: Position
   public private(set) var record: GameRecord
 
-  public init() {
+  public init(human: Player = .blue) {
     position = Position()
-    record = GameRecord()
+    record = GameRecord(human: human)
   }
 
   public init(record: GameRecord) throws(RuleViolation) {
