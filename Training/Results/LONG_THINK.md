@@ -21,7 +21,9 @@ The [1,024 scorecards](LongThink/27.txt) contain 256 games per seat and 19,322 c
 | Phone estimate, slower single-player path at each percentile | 578.76 | 847.83 | 1,082.57 |
 | Phone estimate including concurrent game load | 555.67 | 1,015.63 | 3,375.25 |
 
-The four-worker run completed without a safety cutoff. The longest observed move across those tests gives a **3.38 second** phone estimate. The deterministic budget controls the work on every device. In live play the wall timer leaves a small reserve for returning a result. The last fully ranked root is available when a batch expires. Cancelling the caller stops its search and abandons any in-flight inference.
+The four-worker run completed without a safety cutoff. The longest observed move across those tests gives a 3.38-second phone estimate. A later three-worker comparison against the refined tree profiles recorded a slower level-27 decision at 1,630.23 ms (6.52 seconds projected). The deterministic budget controls the work on every device. In live play the wall timer leaves a small reserve for returning a result. The last fully ranked root is available when a batch expires. Cancelling the caller stops its search and abandons any in-flight inference.
+
+A separate five-second Instruments Core AI trace of the numeric level 27 benchmark recorded 2,166 four-input and 141 single-input MPSGraph executions, including warm-up probes. The ANE hardware interval table was empty. No per-move ANE duration, wattage, heat or battery life is inferred from that absence. The CPU clock is process CPU time, not joules. These measurements do not identify the backend a phone will select.
 
 ## Evaluation protocol
 
@@ -77,6 +79,8 @@ The original checkpoint has a 48-channel tower, four residual blocks and 238,545
 
 The split used 3,584 training games, 256 validation games and 256 test games. The candidate starts from the first checkpoint and learns from the two strongest teachers. Training transforms legal-move indices, ownership labels and board planes together. The priors use phase scales estimated on the first 1,024 training games. On the validation split, top-choice agreement with level 26 increased from 50.00% to 56.61%. Epoch 12 was selected. The test split gave 56.35% agreement, 88.23% top-four recall and a margin MAE of 3.649. See [metrics and checksums](refinement.json).
 
+In a 224-game comparison with isolated default function pairs, the refined 401-position tree beat level 27 by +77.25 Elo (CI +32.29 to +122.21). With 793 evaluations it scored +49.98 (CI +5.50 to +94.46) and took up to 2,758.58 ms on the Mac. The smaller search won 112 comparisons, tied 19 and lost 93 against the larger one. Only the 401-position candidate advanced to a separate adoption match.
+
 The converted research asset occupies 976,065 bytes. The maximum absolute errors relative to PyTorch were 7.93e−6 over 32 individual positions and 6.02e−6 over 512 batched positions. The experiments load a separate model only for named challengers, leaving the numeric anchors on the shipped checkpoint.
 
 A second experiment ranked frequent opening continuations by seat from the same training split. It required 128 observed games per line and shrank the empirical point rate towards the seat average. The opening book on its own gained +8.4 Elo in 512 independent games with a 95% interval of −13.5 to +30.3. That improvement is inconclusive.
@@ -95,7 +99,7 @@ uv run --frozen python check.py runs/deep/positions.bin runs/deep/owners.bin
 uv run --frozen python openings.py runs/deep/teachers.jsonl
 uv run --frozen python -u refine.py runs/verified/kado.pt runs/deep/positions.bin runs/deep/owners.bin runs/deep/kado.pt
 uv run --frozen python convert.py runs/deep/kado.pt runs/deep/positions.bin runs/deep/teachers.jsonl runs/deep/Refined.aimodel runs/deep/Reference.json
-uv run --frozen python verify.py runs/deep/kado.pt runs/deep/positions.bin runs/deep/Refined.aimodel
+uv run --frozen python verify.py runs/deep/kado.pt runs/deep/positions.bin runs/deep/Refined.aimodel --expert 26
 cd ..
 .build/release/KadoCalibration neural --model Training/runs/deep/Refined.aimodel compare 56 271117 tree 26 26 26
 ```
