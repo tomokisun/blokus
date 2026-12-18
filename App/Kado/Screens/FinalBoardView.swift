@@ -44,8 +44,7 @@ struct FinalBoardView: View {
               VStack(alignment: .leading, spacing: 4) {
                 Text(Words.lastMove).font(.subheadline.bold())
                 if !size.isAccessibilitySize {
-                  Text(match.table.name(for: last.player)).font(.subheadline)
-                    .foregroundStyle(Palette.muted)
+                  SeatName(player: last.player, table: match.table)
                 }
               }
               Spacer()

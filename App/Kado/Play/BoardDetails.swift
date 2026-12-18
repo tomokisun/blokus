@@ -88,10 +88,7 @@ struct BoardDetails: View {
 
   private func details(_ status: SeatStatus) -> some View {
     VStack(alignment: .leading, spacing: Spacing.small) {
-      HStack {
-        ColorMark(player: status.player, size: 18)
-        Text(match.table.name(for: status.player)).font(.headline.bold())
-      }
+      SeatName(player: status.player, table: match.table)
       ProgressTrack(status: status).frame(height: 6)
       if let action = status.action { Text(action).bold().foregroundStyle(status.player.accent) }
       Text(Words.squaresLeft(status.inventory.squaresLeft))
