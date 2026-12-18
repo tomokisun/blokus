@@ -5,11 +5,20 @@ package struct SearchLimit {
   package static let longMoveBudget = Duration.seconds(10)
   let deadline: ContinuousClock.Instant?
 
-  static var long: Self { Self(deadline: .now + longMoveBudget - .milliseconds(50)) }
+  private static let deliveryReserve = Duration.milliseconds(50)
+
+  static var long: Self {
+    #if DEBUG
+      let reserve = Duration.milliseconds(200)
+    #else
+      let reserve = deliveryReserve
+    #endif
+    return Self(deadline: .now + longMoveBudget - reserve)
+  }
 
   static var live: Self {
     #if DEBUG
-      long
+      Self(deadline: .now + longMoveBudget - deliveryReserve)
     #else
       Self(deadline: .now + moveBudget)
     #endif
