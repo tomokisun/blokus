@@ -35,6 +35,19 @@ python3 Training/Profiling/blocks.py "$X"
 python3 Training/Profiling/summary.py "$X" swift
 ```
 
+## Isolated engine stages
+
+The [six single-worker pairs](Engine/components.json) use 4,705 decisions from the same 64 games. One minute load ranged from 25.65 to 29.82. The mean block loads were 27.32 for Swift and 27.73 for Rust. The table gives cumulative wall and process CPU seconds, followed by median ratios and full ranges. For rows that exercise the CPU directly, use these timings in preference to extrapolating from the fine-grained signposts.
+
+| Work per block | Swift wall / CPU s | Rust wall / CPU s | Wall ratio | CPU ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Generate current moves 16 times | 1.859 / 1.667 | 0.856 / 0.826 | 2.10 (1.97–2.51) | 2.02 (1.82–2.24) |
+| Evaluate every move three times | 2.330 / 1.788 | 1.777 / 1.393 | 1.37 (0.70–1.95) | 1.27 (1.15–1.55) |
+| Run one seeded playout every 12th decision | 2.483 / 1.682 | 1.648 / 1.203 | 1.46 (1.20–1.98) | 1.43 (1.26–1.47) |
+| Encode the boards four times | 4.205 / 2.869 | 1.318 / 0.982 | 3.36 (2.52–3.94) | 2.79 (2.70–3.31) |
+
+Preparation and the initial legal lists are outside the timer. Each pair has identical work checksums. Playout and encoding times here include the legal move generation they invoke. These standalone costs overlap, so do not sum them. The Mac uses ARM NEON for reach and population counts. The Linux x86-64 build uses portable fixed-width integer operations.
+
 ## Rules, records and independent tree checks
 
 The [Rust workspace](../Engine/README.md) uses compact corner buckets with per-piece ranges and three-lane overlap masks. One process drives many independent searches through a synchronous PyTorch callback. The callback gets packed cells and context, then returns policy and margin values. A separate model-specific queue preserves game and leaf order. Optional double buffering overlaps an independent group of games with inference. The full ownership head remains part of the network and contributes to margins.
@@ -79,6 +92,8 @@ S="$PWD/.build/release/KadoTraining"
 "$E" legacy 16384 271225 "$X/legacy.jsonl" 2
 "$P" Training/replay.py search "$X/legacy.jsonl" --engine "$E" --encode
 head -n 2752 "$X/legacy.jsonl" > "$X/corpus.jsonl"
+python3 Training/Profiling/prepare.py "$X/profiling" stages
+python3 Training/Profiling/stages.py "$X" "$CARGO_TARGET_DIR/release/stages"
 "$S" differential "$X/corpus.jsonl" "$X/corpus.kadx"
 "$E" diff "$X/corpus.kadx"
 "$E" encode "$X/corpus.jsonl" "$X/corpus-encoded"
@@ -113,6 +128,8 @@ done
 ```
 
 ## Fixed decision corpus
+
+The optimized Swift generator skips used pieces through contiguous candidate ranges. Scoring operates directly on occupied masks. The final version removes an experimental second footprint table that increased scoring cost. The encoder counts moves in fixed storage, iterates set bits through four precomputed screen maps and streams policy indices in their original order. Stable shortlists retain the earlier option on ties. Both Core AI and Accelerate expand the same binary cells 16 at a time. No public level, app API, model, offset, rating or skill-estimation parameter changed.
 
 The first 2,752 mixed level 21–24 games from the 271225 campaign form the corpus. The input JSONL SHA-256 is `553464e05a47e8f4ba7a72d9f1e83ce57a06e66fd5aafd8bb8bc099f5857f555`. For each successive position, cycle through levels 1–28 and draw the seed from a single stream starting at 38105. Record the chosen move, check legality, run both analysers on that move, then advance by the historical move to keep the same positions available to every build. Save nanosecond timings separately. Sorted-key JSON includes the development spread and optional forecast fields.
 
