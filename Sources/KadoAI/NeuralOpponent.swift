@@ -113,7 +113,7 @@ struct NeuralSearch {
       let tournament = TournamentSearch(
         position: position, player: player, plan: plan, limit: rolloutLimit, reports: reports)
       return try tournament.select(from: Array(ranked.prefix(width)), seed: seed)
-    } catch is SearchLimit.Expired {
+    } catch is SearchLimit.Expired where !Opponent.offlineSkillCalibration {
       return selected
     }
   }
@@ -170,7 +170,7 @@ struct NeuralSearch {
       let continuation = try await margins(positions)
       let first = level == .forecast ? 0.35 : 0.55
       return zip(immediate, continuation).map { first * $0 + (1 - first) * $1 }
-    } catch is SearchLimit.Expired {
+    } catch is SearchLimit.Expired where !Opponent.offlineSkillCalibration {
       guard !immediate.isEmpty else { throw SearchLimit.Expired() }
       return immediate
     }
@@ -216,6 +216,9 @@ struct NeuralSearch {
     }
     try limit.check()
     guard predictions.count == features.count else { throw NeuralEvaluationError.wrongBatchSize }
+    #if DEBUG
+      Opponent.traceNeural?(.positionsEvaluated(predictions.count))
+    #endif
     return predictions
   }
 

@@ -3,6 +3,17 @@ import KadoRules
 public struct Opponent: Sendable {
   @TaskLocal package static var offlineSkillCalibration = false
 
+  #if DEBUG
+    public enum NeuralEvent: Sendable {
+      case positionsEvaluated(Int)
+      case fallback
+    }
+
+    @TaskLocal public static var traceNeural: (@Sendable (NeuralEvent) -> Void)?
+  #endif
+
+  package struct ModelUnavailable: Error {}
+
   public let level: Level
 
   public init(level: Level) { self.level = level }
@@ -27,14 +38,21 @@ public struct Opponent: Sendable {
     guard let player = position.turn else { return nil }
     if level.usesTerritory {
       let limit = Self.offlineSkillCalibration ? SearchLimit(deadline: nil) : .live
-      if let tier = level.neuralLevel, let service = await LiveOpponents.shared.current {
+      if let tier = level.neuralLevel {
         do {
+          guard let service = await LiveOpponents.shared.current else {
+            throw ModelUnavailable()
+          }
           return try await NeuralOpponent(level: tier, evaluator: service).chooseMove(
             in: position, seed: seed, limit: limit, reports: reports)
         } catch is CancellationError {
           throw CancellationError()
         } catch {
           try Task.checkCancellation()
+          if Self.offlineSkillCalibration { throw error }
+          #if DEBUG
+            Self.traceNeural?(.fallback)
+          #endif
         }
       }
       let move = try tournamentMove(
