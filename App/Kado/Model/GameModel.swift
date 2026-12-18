@@ -36,6 +36,20 @@ final class GameModel {
     var previewMove: Move?
     var previewLifted = false
     @ObservationIgnored var capturePly: UInt64?
+    @ObservationIgnored private var heldDecision: AsyncStream<Void>.Continuation?
+
+    private func pauseForCapture(_ seed: UInt64) async throws {
+      guard capturePly == seed, !skipping, !hurrying else { return }
+      let signal = AsyncStream<Void>.makeStream()
+      heldDecision = signal.continuation
+      for await _ in signal.stream { break }
+      try Task.checkCancellation()
+    }
+
+    private func releaseCapture() {
+      heldDecision?.finish()
+      heldDecision = nil
+    }
   #endif
   var preferences: Preferences {
     didSet { persist() }
@@ -291,12 +305,18 @@ final class GameModel {
   func hurry() {
     guard thinking != nil, !hurrying, !humanOut else { return }
     hurrying = true
+    #if DEBUG
+      releaseCapture()
+    #endif
     presentationDelay?.cancel()
   }
 
   func skipToResult() {
     guard page == .game, humanOut else { return }
     skipping = true
+    #if DEBUG
+      releaseCapture()
+    #endif
     presentationDelay?.cancel()
     if driver == nil { restartDriver() }
   }
@@ -362,6 +382,9 @@ final class GameModel {
 
   private func stopDriver() {
     driver?.cancel()
+    #if DEBUG
+      releaseCapture()
+    #endif
     presentationDelay?.cancel()
     presentationDelay = nil
     driver = nil
@@ -375,9 +398,6 @@ final class GameModel {
     guard page == .game, active, !menuPresented, failure == nil else { return }
     defer { analyzePendingMoves() }
     guard !humanTurn else { return }
-    #if DEBUG
-      if let capturePly, capturePly == match?.moveSeed, !skipping { return }
-    #endif
     driver = Task { [weak self] in
       do {
         try await self?.advance()
@@ -442,6 +462,9 @@ final class GameModel {
       }
       guard let move = try await reply(to: current, level: level) else { throw InvalidReply() }
       try Task.checkCancellation()
+      #if DEBUG
+        try await pauseForCapture(current.moveSeed)
+      #endif
       try await wait(pace().readingTime(after: .now - start))
       chosenReply = current.perspective.screen(move)
       try await wait(pace().decisionTime(after: .now - start))

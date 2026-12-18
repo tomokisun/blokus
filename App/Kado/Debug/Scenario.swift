@@ -176,6 +176,9 @@
         skipLessons: arguments.contains("-skip-coach"))
       model.forcedHuman = override
       model.tableOverride = table
+      if arguments.contains("-hold-reply") {
+        model.capturePly = data?.match?.moveSeed ?? value(after: "-seed").flatMap(UInt64.init)
+      }
       if arguments.contains("-fast") { model.preferences.speed = .fast }
       switch scenario {
       case .opening, .second, .midgame, .preview, .precise: model.play()

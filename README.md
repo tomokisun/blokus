@@ -157,11 +157,12 @@ The scheme includes Swift Testing application tests and XCUITests for input, res
 | `-long-think-table` | Three level-28 opponents |
 | `-engine-trace` | Include registration, candidate counts, inference and turn times in the Debug log |
 | `-seed 7039` | Fix the seed of the next new game |
+| `-hold-reply` | Hold the first computed reply in a seeded computer opening until a hurry tap |
 | `-scenario NAME` | Replay an isolated capture without altering the player’s save |
 
 Use `-scenario opening -human-color green -long-think-table` for three maximum-strength replies immediately after launch. For an isolated colour-specific capture, use `-scenario midgame -human-color yellow`. Filter the unified log by subsystem `Kado` and category `Neural` to see readiness, accepted prediction counts, fallback, decision time and the time from turn start to save. A forced placement or unopposed finish can need zero predictions. A decision can also run out of time for a new batch. Only Debug builds include this trace.
 
-Available scenarios are `opening`, `second-turn`, `midgame`, `dragging-preview`, `precise`, `thinking`, `out-of-moves`, `first-result`, `result-win`, `final-board`, `home-progress`, `resume`, `instructions`, `settings`, `privacy` and `damaged-save`. The last scenario removes the record from a temporary copy of the resume example. Computer turns pause for capture in `thinking` and `out-of-moves`. Use Home and Resume to continue, or Skip after the human passes. The capture library is excluded from Release.
+Available scenarios are `opening`, `second-turn`, `midgame`, `dragging-preview`, `precise`, `thinking`, `out-of-moves`, `first-result`, `result-win`, `final-board`, `home-progress`, `resume`, `instructions`, `settings`, `privacy` and `damaged-save`. The last scenario removes the record from a temporary copy of the resume example. `thinking` and `out-of-moves` hold a computed reply after search. Tap to hurry, use Home and Resume or skip after the human passes. The capture library is excluded from Release.
 
 Regenerate all three icons from the repository root with `swiftc App/Kado/Design/TileContour.swift App/Tools/GenerateIcon.swift -o /tmp/kado-icon && /tmp/kado-icon`.
 
