@@ -1,5 +1,6 @@
 import KadoAI
 import KadoRules
+import Synchronization
 import Testing
 
 @testable import KadoMatchmaking
@@ -49,16 +50,40 @@ struct DecisionHistoryTests {
       using: .reference, until: .now + .seconds(3))
     history.resolve(0, result: accepted)
     for index in 1..<4 { history.resolve(index, result: .failure(.timeout)) }
+    let started = Mutex([Int: ContinuousClock.Instant]())
     let slow = MoveAnalyser(identifier: GamePerformance.analyserID) { item in
-      #expect(item.piecesPlaced == 1)
+      let end = try #require(item.deadline)
+      started.withLock { $0[item.piecesPlaced] = end }
       try await Task.sleep(for: .seconds(4))
       return MoveEvaluation(values: item.legalMoves.indices.map(Double.init))
     }
     let start = ContinuousClock.now
     let result = try await history.settling(using: slow, budget: .milliseconds(40))
     #expect(ContinuousClock.now - start < .seconds(1))
+    let attempts = started.withLock { $0 }
+    #expect(attempts.keys.sorted() == [1, 2])
+    #expect(Set(attempts.values).count == 1)
     #expect(result.completed == history.completed)
     #expect(result.failures == history.failures)
+  }
+
+  @Test func retriesThatReturnOutOfOrderStillSettleInDecisionOrder() async throws {
+    var history = try decisions(4)
+    for index in 0..<4 { history.resolve(index, result: .failure(.timeout)) }
+    let signal = AsyncStream<Void>.makeStream()
+    let analyser = MoveAnalyser(identifier: GamePerformance.analyserID) { item in
+      if item.piecesPlaced == 0 {
+        for await _ in signal.stream { break }
+      } else if item.piecesPlaced == 2 {
+        signal.continuation.yield()
+        signal.continuation.finish()
+      }
+      return MoveEvaluation(values: item.legalMoves.indices.map(Double.init))
+    }
+    let result = try await history.settling(using: analyser)
+    #expect(result.completed.map(\.piecesPlaced) == [0, 1, 2, 3])
+    #expect(result.recoveredTimeouts == [0, 1, 2, 3])
+    #expect(result.failures.isEmpty)
   }
 
   @Test func cancellingTheFinalAnalysisLeavesTheHistoryAvailableForResume() async throws {

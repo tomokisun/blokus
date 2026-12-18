@@ -114,14 +114,34 @@ public struct DecisionHistory: Sendable {
       history.resolve(item.index, result: result)
     }
     let retries = history.timedOut
+    let recovered = try await history.retryTimeouts(using: analyser, until: end)
+    try Task.checkCancellation()
     history.timedOut.removeAll()
-    for item in retries {
-      try Task.checkCancellation()
-      let result = try await item.boundedEvaluation(using: analyser, until: end)
+    for (item, result) in zip(retries, recovered) {
       history.record(item, result: result)
     }
-    try Task.checkCancellation()
     return history
+  }
+
+  private typealias Outcome = Result<MoveAnalysis, DecisionFailure>
+
+  private func retryTimeouts(
+    using analyser: MoveAnalyser, until end: ContinuousClock.Instant
+  ) async throws -> [Outcome] {
+    guard !timedOut.isEmpty else { return [] }
+    return try await withThrowingTaskGroup(of: (Int, Outcome).self) { group in
+      var ordered = Array(repeating: Outcome.failure(.timeout), count: timedOut.count)
+      for (index, item) in timedOut.enumerated() {
+        if index >= 2, let (slot, result) = try await group.next() {
+          ordered[slot] = result
+        }
+        try Task.checkCancellation()
+        guard .now < end else { break }
+        group.addTask { (index, try await item.boundedEvaluation(using: analyser, until: end)) }
+      }
+      for try await (slot, result) in group { ordered[slot] = result }
+      return ordered
+    }
   }
 }
 
