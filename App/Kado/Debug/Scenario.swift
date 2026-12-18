@@ -104,6 +104,8 @@
         return arguments.dropFirst(index + 1).first
       }
       let scenario = value(after: "-scenario").flatMap(Scenario.init(rawValue:))
+      let name = value(after: "-human-color") ?? value(after: "-human-colour")
+      let override = Player.allCases.first { String(describing: $0) == name?.lowercased() }
       if scenario == .damaged, let damaged = try? Scenario.damagedSample() {
         return GameModel(store: damaged)
       }
@@ -117,7 +119,14 @@
         store: store, archive: data,
         seed: value(after: "-seed").flatMap(UInt64.init),
         skipLessons: arguments.contains("-skip-coach"))
-      if arguments.contains("-neural-table") { model.tableOverride = .neuralTable }
+      model.forcedHuman = override
+      if arguments.contains("-long-think-table") {
+        model.tableOverride = .longThinkTable
+      } else if arguments.contains("-mixed-long-table") {
+        model.tableOverride = .mixedLongTable
+      } else if arguments.contains("-neural-table") {
+        model.tableOverride = .neuralTable
+      }
       if arguments.contains("-fast") { model.preferences.speed = .fast }
       switch scenario {
       case .opening, .second, .midgame, .preview, .precise: model.play()

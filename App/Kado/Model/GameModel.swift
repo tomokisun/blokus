@@ -29,6 +29,7 @@ final class GameModel {
   var panel: Panel?
   #if DEBUG
     var tableOverride: ComputerTable?
+    var forcedHuman: Player?
     var previewMove: Move?
     var previewLifted = false
     @ObservationIgnored var capturePly: UInt64?
@@ -82,9 +83,11 @@ final class GameModel {
 
   var nextTable: ComputerTable {
     #if DEBUG
-      if let tableOverride { return tableOverride }
+      let seating = forcedHuman.map { Seating(human: $0) } ?? seatCycle.next
+      return (tableOverride ?? profile.nextTable).assigning(seating)
+    #else
+      return profile.nextTable.assigning(seatCycle.next)
     #endif
-    return profile.nextTable.assigning(seatCycle.next)
   }
 
   var homeTable: ComputerTable { match?.table ?? nextTable }
@@ -123,6 +126,11 @@ final class GameModel {
       nextSeed = nil
       var random = SystemRandomNumberGenerator()
       seatCycle.deal(using: &random)
+      #if DEBUG
+        if let match {
+          NeuralTrace.record("dealt human=\(match.human) rival=\(match.table.rivalSeat)")
+        }
+      #endif
       persist()
     }
     skipping = false

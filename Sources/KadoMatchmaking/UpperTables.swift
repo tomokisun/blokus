@@ -53,6 +53,10 @@ extension TableMode {
 
 #if DEBUG
   extension ComputerTable {
+    public static let mixedLongTable = ComputerTable(
+      firstOther: Level(rawValue: 27)!, rival: Level(rawValue: 28)!,
+      secondOther: Level(rawValue: 27)!)
+
     public static let longThinkTable = ComputerTable(
       firstOther: .strongest, rival: .strongest, secondOther: .strongest)
   }

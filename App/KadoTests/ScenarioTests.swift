@@ -7,6 +7,22 @@
 
   @MainActor
   struct ScenarioTests {
+    @Test(arguments: Player.allCases)
+    func theMixedLongThinkTableLeavesTheForcedSeatFree(_ human: Player) throws {
+      let model = GameModel.launch(arguments: [
+        "-human-color", String(describing: human), "-scenario", "opening", "-mixed-long-table",
+      ])
+      let match = try #require(model.match)
+      #expect(match.human == human)
+      #expect(match.table[human] == nil)
+      #expect(
+        match.table.computers.compactMap { match.table[$0]?.rawValue }.sorted() == [27, 27, 28])
+      #expect(match.table[match.table.rivalSeat]?.rawValue == 28)
+      #expect(match.table.uniqueLeader)
+      #expect(!ComputerTable.longThinkTable.assigning(match.table.seating).uniqueLeader)
+      model.home()
+    }
+
     @Test func forcingANeuralTablePreservesTheHumanOpeningAndDoesNotRewriteSavedSeats() throws {
       let opening = GameModel.launch(arguments: ["-scenario", "opening", "-neural-table"])
       let match = try #require(opening.match)
