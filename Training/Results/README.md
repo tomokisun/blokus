@@ -119,3 +119,17 @@ We repeated the two [timed challenges](../README.md#reproduce-the-evaluation) wi
 The 95% interval with errors clustered by game is **+108.3 to +131.1 Elo**. The challenger placed first, including shared firsts, in 961 games. In the instrumented challenge, 0 of 19,627 challenger turns and 4 of 56,240 reference turns reached the 185 ms cutoff. The recheck supports the original adoption decision. The mixed-table ratings remain 2,307 and 2,357.
 
 Unsigned arm64 iPhone Release archives of the app before and after integration contained 2,097,443 and 3,208,525 bytes of app files. The increase of **1,111,082 bytes** includes 134,336 bytes of executable growth and 976,746 bytes for the resource bundle. The model itself is 976,070 bytes. All three model files match the source byte for byte. The only additional file is the resource bundle's property list. The app links Core AI and excludes the training tools, test vectors, simulator implementation and debug launch overrides. These counts exclude signatures, archive debug symbols and store compression.
+
+### Timing after integration
+
+The integrated Release benchmark replayed the same 411 positions on macOS with `neural benchmark 6 260403 24 immediate16 reply16`. These are whole decisions after warmup, in milliseconds. The public API check used `benchmark 6 260403` and its own sequence of move seeds.
+
+| Level | Default mean / p95 / max | CPU only mean / p95 / max | Public API mean / p95 / max |
+| --- | ---: | ---: | ---: |
+| 24 | 6.27 / 17.17 / 22.54 | 6.63 / 17.94 / 26.63 | 6.29 / 17.02 / 23.23 |
+| 25 | 5.42 / 12.18 / 15.51 | 4.95 / 10.91 / 14.51 | 6.16 / 12.87 / 19.13 |
+| 26 | 8.48 / 17.52 / 38.69 | 8.46 / 17.31 / 37.98 | 10.69 / 20.95 / 26.24 |
+
+Fresh installs opened directly on a blue turn with `-scenario opening -neural-table`. Time from app initialization to input eligibility and model readiness was 145 / 174 ms on iPhone 17 Pro Max and 180 / 631 ms on iPhone SE (3rd generation). These are optimized Debug simulator measurements. The simulator SDK lacks Core AI, so the simulator used the [equivalent Accelerate graph](../README.md#core-ai) with the same bundled weights. The phone archive uses Core AI. No physical phone was timed.
+
+At seed 7039, two normal games on Pro Max and a fast game on SE each ran 71 moves. All 57 computer turns with choices used accepted predictions, and one forced turn required none. No move fell back to level 24. Complete three-seat rounds took 2.77 seconds at the median and 3.10 seconds at the maximum on Normal, and 0.55 and 0.86 seconds respectively on Fast. The computer move with the longest computation took 61.61 ms. The [skill report](../../SKILL_VALIDATION.md#analysis-budget) covers blue’s separate background analysis.
