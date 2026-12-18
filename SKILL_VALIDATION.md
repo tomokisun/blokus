@@ -50,9 +50,27 @@ The main and repeat seeds helped diagnose the initial wider-search fit. At level
 
 ## Analysis budget
 
-A serial Release run of `benchmark-skill 10 602` completed all 4,836 blue decisions across 280 games within the public 250 ms deadline on the development Mac. Latency was 0.30 ms at the median, 4.37 ms at p95, 6.47 ms at p99 and 8.71 ms at the maximum. A previous run under load had a maximum of 76.49 ms. Offline fitting and validation disable deadlines so that training data are independent of scheduling delays.
+A serial Release run of `benchmark-skill 10 602` completed all 4,836 blue decisions across 280 games within the public 250 ms deadline on the development Mac. Latency was 0.30 ms at the median, 4.37 ms at p95, 6.47 ms at p99 and 8.71 ms at the maximum. A previous run under load had a maximum of 76.49 ms. Fitting and the original offline checks disable the analysis deadline to keep the samples independent of scheduling.
 
-The app drops expired assessments. Across three optimized simulator games at the forced 25/26/25 table, 38 of 39 assessments were retained. One game on the larger simulator marked blue's eleventh assessment expired. The record alone does not identify the cause. Replaying each game with its retained decisions reproduced its exact saved profile. Repeating the same seed with all assessments restored the same estimate on both simulators. The games had identical board records and official results. iPhone hardware timing remains unmeasured.
+The app records timeouts, analysis errors and verification mismatches separately. Only timeouts qualify for one retry during the final board pause. The app gives all remaining work a shared 1.5 seconds and permits two simultaneous retries. Older saves with ambiguous failures retain those as unknown. A settled result stays final.
+
+## Convergence with deadlines
+
+The Release simulations below used the app’s 250 ms deadline for each blue decision. Settlement had a shared 375 ms on the Mac, allowing for four times that duration on a phone. These simulations time the analysis itself. They do not model device contention during play. Physical iPhone timing remains unmeasured.
+
+| Mode and seed | Profiles | Games per profile | Within 75 at game 3 | Results alone | Within 75 at game 5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `validate-live 10 60148623` | 1,040 | 25 | 83.94% | 12.79% | 88.46% |
+| `measure-live 20 75933` | 2,080 | 5 | 86.39% | 12.26% | 93.03% |
+| Pooled | 3,120 | | 85.58% | 12.44% | 91.51% |
+
+Across the two seeds the shares within 75 Elo after games one through five were 66.47%, 78.81%, 85.58%, 89.13% and 91.51%. Blue placed first in 30.71% of 20,388 normal games after measuring, reached the top two in 59.00% and scored 41.07% against the rival.
+
+Level 19 was the only level below 70% at game three on these seeds. It reached 79 of 120, with 40 underestimates among 41 misses. The cautious opening reached 15 of 30. Replaying all 120 profiles without the deadline produced identical estimates, changes and next rivals after each of the five games. The sensitivity to opening style also appears in the original confirmation below.
+
+Three more `measure-live` checks repeated the original main, repeat and confirmation seeds with 10, 20 and 10 profiles per style and level. The reported medians, p80s and shares within 75 matched the original offline checks for all five games on each seed. Across all five timed runs, 996,701 blue decisions in 57,200 games produced one timeout. The retry succeeded in 10.37 ms. There were no analysis errors or verification mismatches.
+
+A Debug simulator game produced six timeouts in a single record. Replaying that record with the two concurrent retries recovered all six in 0.897 s on iPhone SE (3rd generation) and 0.896 s on iPhone 17 Pro Max. Both estimates matched the unlimited replay.
 
 ## Accuracy by level
 
