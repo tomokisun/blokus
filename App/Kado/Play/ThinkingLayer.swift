@@ -39,11 +39,8 @@ struct ThinkingLayer: View {
         PieceTile(orientation: facing, player: player, unit: unit, mark: item.id == 0)
           .overlay {
             if !item.resolving {
-              TileShape(
-                contour: TileGeometry.all[facing]!.contour, unit: unit, gap: unit * 0.037,
-                radius: unit * 0.19
-              )
-              .stroke(player.accent, lineWidth: max(1, unit * 0.065))
+              TileShape.piece(facing, unit: unit)
+                .stroke(player.accent, lineWidth: max(1, unit * 0.065))
             }
           }
           .overlay(alignment: .topTrailing) {

@@ -7,6 +7,12 @@ struct TileShape: Shape {
   let gap: CGFloat
   let radius: CGFloat
 
+  static func piece(_ orientation: Orientation, unit: CGFloat) -> Self {
+    Self(
+      contour: TileGeometry.all[orientation]!.contour, unit: unit,
+      gap: max(0.35, unit * 0.037), radius: unit * 0.19)
+  }
+
   func path(in rect: CGRect) -> Path {
     Path(contour.path(unit: unit, gap: gap, radius: radius))
   }
@@ -15,7 +21,6 @@ struct TileShape: Shape {
 struct TileFinish: View {
   let silhouette: TileShape
   let player: Player
-  var outlined = false
 
   var body: some View {
     let unit = silhouette.unit
@@ -32,12 +37,6 @@ struct TileFinish: View {
         silhouette.stroke(.white.opacity(0.36), lineWidth: max(0.55, unit * 0.065))
           .offset(y: max(0.55, unit * 0.055))
           .mask(silhouette)
-      }
-      .overlay {
-        if outlined {
-          silhouette.stroke(.white.opacity(0.98), lineWidth: min(2, unit * 0.085))
-            .shadow(color: player.pigment.opacity(0.84), radius: 2)
-        }
       }
       .shadow(color: .black.opacity(0.12), radius: max(0.5, unit * 0.07), y: max(0.6, unit * 0.08))
   }
@@ -67,17 +66,15 @@ struct PieceTile: View {
   let orientation: Orientation
   let player: Player
   let unit: CGFloat
-  var outlined = false
   var mark = true
   var ghost: Bool?
   var showBadge = true
   var planned = false
+  var increasedContrast: Bool?
   @Environment(\.colorSchemeContrast) private var contrast
 
   private var shape: TileShape {
-    TileShape(
-      contour: TileGeometry.all[orientation]!.contour,
-      unit: unit, gap: max(0.35, unit * 0.037), radius: unit * 0.19)
+    .piece(orientation, unit: unit)
   }
 
   private var center: Cell { TileGeometry.all[orientation]!.center }
@@ -104,9 +101,9 @@ struct PieceTile: View {
             x: (CGFloat(center.column) + 0.5) * unit, y: (CGFloat(center.row) + 0.5) * unit)
         }
       } else {
-        TileFinish(silhouette: tile, player: player, outlined: outlined)
+        TileFinish(silhouette: tile, player: player)
         if mark {
-          let strong = contrast == .increased
+          let strong = increasedContrast ?? (contrast == .increased)
           let size = min(unit * 0.65, max(strong ? 10 : 8, unit * (strong ? 0.5 : 0.43)))
           Image(systemName: player.symbol)
             .font(.system(size: size, weight: .bold))

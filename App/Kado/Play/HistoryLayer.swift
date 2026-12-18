@@ -40,7 +40,7 @@ private struct PlayedTile: View {
   @State private var rippling = false
 
   var body: some View {
-    PieceTile(orientation: ply.move.orientation, player: ply.player, unit: unit, outlined: latest)
+    BoardTile(orientation: ply.move.orientation, player: ply.player, unit: unit, outlined: latest)
       .animation(Motion.dissolve.animation, value: latest)
       .overlay(alignment: .topLeading) {
         if rippling {
@@ -112,8 +112,7 @@ private struct CellWave: View {
       alignment: .topLeading
     )
     .clipShape(
-      TileShape(
-        contour: TileGeometry.all[facing]!.contour, unit: unit, gap: 0.55, radius: unit * 0.19)
+      TileShape.piece(facing, unit: unit)
     )
     .onAppear { finished = true }
   }
