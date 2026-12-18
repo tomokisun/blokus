@@ -48,7 +48,6 @@ struct PlayersHeader: View {
       .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
     .buttonStyle(.plain)
-    .accessibilityElement(children: .ignore)
     .accessibilityLabel(match.table.name(for: player))
     .accessibilityValue(status.value)
     .accessibilityHint(Words.showDetails)
