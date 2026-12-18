@@ -42,24 +42,39 @@ struct ActionStrip: View {
           {
             Text(Words.reason(violation)).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.reason")
+          } else if draft.followingTouch && draft.preview != nil {
+            Text(draft.isDragging ? Words.releasePrompt : Words.valid)
+              .font(.caption.bold()).foregroundStyle(Palette.primaryText)
           } else if let candidate = draft.candidate {
             HStack {
-              if candidate.turned { Text(Words.turnedForFit) }
+              if candidate.turned {
+                Text(Words.turnedForFit)
+              } else if model.teaches(.tap) {
+                Text(Words.confirmPrompt)
+              }
               Text(Words.candidateNumber(candidate.number, candidate.count)).monospacedDigit()
             }.font(.caption.bold()).accessibilityElement(children: .combine)
-          } else if let lesson = model.lesson, layout.controls >= 61 {
+          } else if draft.preview != nil {
+            Text(model.teaches(.tap) ? Words.confirmPrompt : Words.valid)
+              .font(.caption.bold()).foregroundStyle(Palette.primaryText)
+          } else if model.teaches(.tap) {
+            Text(Words.tapPrompt).font(.caption.bold()).foregroundStyle(Palette.primaryText)
+          } else if model.teaches(.locator) {
+            Label(Words.scopePrompt, systemImage: "scope").font(.caption.bold())
+              .foregroundStyle(Palette.primaryText)
+          } else if let lesson = model.lesson {
             Text(lesson.title).font(.caption.bold()).foregroundStyle(Palette.primaryText)
-              .compactLine()
           }
           controls(for: facing)
         }
       } else {
         HStack(spacing: 8) {
-          Image(systemName: model.lesson?.symbol ?? "hand.tap")
+          Image(systemName: model.lesson?.symbol ?? "hand.tap").accessibilityHidden(true)
           Text(model.lesson?.title ?? Words.choose).compactLine()
         }
         .font(.subheadline.bold())
         .foregroundStyle(model.lesson == nil ? Palette.muted : Palette.primaryText)
+        .accessibilityElement(children: .combine)
         .accessibilityIdentifier("game.prompt")
       }
     }
@@ -163,7 +178,7 @@ struct NudgePad: View {
 extension Lesson {
   fileprivate var title: String {
     switch self {
-    case .start: Words.startHint
+    case .start: Words.dragStart
     case .corner: Words.cornerHint
     case .edge: Words.edgeHint
     }

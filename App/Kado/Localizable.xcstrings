@@ -1284,6 +1284,53 @@
         }
       }
     },
+    "Browse places the piece fits. Your current orientation comes first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse places the piece fits. Your current orientation comes first."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置ける位置を順に表示します。今の向きで置ける位置が優先です。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcourez les positions possibles, en priorité dans l’orientation actuelle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorre las posiciones posibles. Se prioriza la orientación actual."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依次查看可放的位置，优先显示当前朝向。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "놓을 수 있는 위치를 현재 방향부터 차례로 보여 줘요."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जहाँ टुकड़ा रख सकते हैं वे जगहें देखें। पहले मौजूदा दिशा के विकल्प दिखेंगे।"
+          }
+        }
+      }
+    },
     "Can place here": {
       "extractionState": "manual",
       "localizations": {
@@ -2177,6 +2224,100 @@
         }
       }
     },
+    "Drag a piece to the blue corner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag a piece to the blue corner"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左下の青い角に駒をドラッグ"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glissez une pièce sur le coin bleu"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra una pieza al rincón azul"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动拼块盖住左下角蓝格"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파란 모서리로 조각을 끌어 놓으세요"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टुकड़ा नीले कोने तक खींचें"
+          }
+        }
+      }
+    },
+    "Drag a piece. Release when you see a checkmark to place it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag a piece. Release when you see a checkmark to place it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駒をドラッグして、✓が出たら指を離すと置けます。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glissez la pièce et relâchez-la dès que la coche apparaît."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra una pieza y suéltala cuando veas la marca de verificación."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动拼块，出现对勾时松手即可放置。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "조각을 끌어 체크 표시가 보일 때 놓으세요."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टुकड़ा खींचें और सही का निशान दिखने पर छोड़ें।"
+          }
+        }
+      }
+    },
     "Each new blue piece must touch another blue piece diagonally.": {
       "extractionState": "manual",
       "localizations": {
@@ -2267,6 +2408,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "तेज़"
+          }
+        }
+      }
+    },
+    "Find a legal position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a legal position"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置ける位置を探す"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cherchez une position valide"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca una posición válida"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查找可放置的位置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "놓을 수 있는 위치 찾기"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सही जगह तलाशें"
           }
         }
       }
@@ -2408,6 +2596,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "बाएँ-दाएँ पलटें"
+          }
+        }
+      }
+    },
+    "Flip it from left to right.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flip it from left to right."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駒を左右に反転します。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retournez-la de gauche à droite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltea la pieza horizontalmente."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左右翻转拼块。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "조각을 좌우로 뒤집어요."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टुकड़े को बाएँ से दाएँ पलटें।"
           }
         }
       }
@@ -3681,6 +3916,53 @@
         }
       }
     },
+    "Or tap a piece, then the board. Adjust the preview and tap ✓ to confirm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or tap a piece, then the board. Adjust the preview and tap ✓ to confirm."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駒を選んで盤をタップすると仮置きできます。位置を調整し、✓で確定します。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou touchez la pièce, puis le plateau. Ajustez sa position et touchez ✓ pour valider."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También puedes tocar una pieza y luego el tablero. Ajusta la posición y toca ✓ para confirmar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "也可以依次轻点拼块和棋盘，调整位置后轻点 ✓ 确认。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "조각과 판을 차례로 탭해 미리 놓을 수도 있어요. 위치를 조절하고 ✓로 확정하세요."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या पहले टुकड़े पर और फिर बोर्ड पर टैप करें। जगह बदलकर ✓ से पुष्टि करें।"
+          }
+        }
+      }
+    },
     "Orientation changed": {
       "extractionState": "manual",
       "localizations": {
@@ -3869,6 +4151,53 @@
         }
       }
     },
+    "Pinch to zoom. Drag the enlarged board to move around.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch to zoom. Drag the enlarged board to move around."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピンチで拡大し、盤をドラッグして移動します。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écartez deux doigts pour zoomer. Glissez pour déplacer le plateau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separa dos dedos para ampliar. Arrastra para mover el tablero."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双指缩放，放大后可拖动棋盘。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "두 손가락으로 확대하고 판을 끌어 이동하세요."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दो उँगलियों से ज़ूम करें। बड़े किए हुए बोर्ड को खींचकर खिसकाएँ।"
+          }
+        }
+      }
+    },
     "Place piece": {
       "extractionState": "manual",
       "localizations": {
@@ -3959,6 +4288,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "चाल के संकेत"
+          }
+        }
+      }
+    },
+    "Placing pieces": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placing pieces"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駒の置き方"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poser une pièce"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo colocar las piezas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放置拼块"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "조각 놓기"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टुकड़ा रखना"
           }
         }
       }
@@ -4429,6 +4805,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "लाल त्रिकोण"
+          }
+        }
+      }
+    },
+    "Release to place the piece": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release to place the piece"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指を離すと配置が確定します"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relâchez pour poser la pièce"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta la pieza para colocarla"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松手即可放置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손을 떼면 조각이 놓여요"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रखने के लिए छोड़ें"
           }
         }
       }
@@ -5745,6 +6168,147 @@
           "stringUnit": {
             "state": "translated",
             "value": "सही जगह चुनने के लिए ऊपर या नीचे स्वाइप करें और टुकड़ा रखें दबाएँ।"
+          }
+        }
+      }
+    },
+    "Tap the board to preview a move": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the board to preview a move"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "盤をタップして仮置き"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez le plateau pour essayer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el tablero para probar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点棋盘预览位置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "판을 탭해 미리 놓아 보세요"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चाल आज़माने के लिए बोर्ड पर टैप करें"
+          }
+        }
+      }
+    },
+    "Tap the selected piece to rotate it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the selected piece to rotate it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだ駒をタップして回転します。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez la pièce sélectionnée pour la faire pivoter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca la pieza elegida para girarla."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点选中的拼块可旋转。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택한 조각을 탭하면 회전해요."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चुने हुए टुकड़े पर टैप करके घुमाएँ।"
+          }
+        }
+      }
+    },
+    "Tap ✓ to place the piece": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap ✓ to place the piece"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓で配置を確定"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez ✓ pour valider"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca ✓ para confirmar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点 ✓ 确认放置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓를 탭해 놓으세요"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रखने के लिए ✓ पर टैप करें"
           }
         }
       }

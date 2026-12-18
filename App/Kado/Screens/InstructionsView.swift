@@ -14,6 +14,7 @@ struct InstructionsView: View {
           card(.edge, Words.lessonEdge, Words.edgeBody, compact: compact)
           card(.others, Words.lessonOthers, Words.othersBody, compact: compact)
           card(.score, Words.lessonScore, Words.scoreBody, compact: compact)
+          controls
         }
         .padding(compact ? 12 : Spacing.regular)
       }
@@ -21,6 +22,29 @@ struct InstructionsView: View {
     }
     .background(Palette.paper)
     .navigationTitle(Words.instructions)
+  }
+
+  private var controls: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      Text(Words.placingHelp).font(.headline.bold()).accessibilityAddTraits(.isHeader)
+      help("hand.draw", Words.dragHelp)
+      help("hand.tap", Words.tapHelp)
+      help("rotate.right", Words.rotateHelp)
+      help("arrow.left.and.right.righttriangle.left.righttriangle.right", Words.flipHelp)
+      help("scope", Words.scopeHelp)
+      help("plus.magnifyingglass", Words.zoomHelp)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(Spacing.regular)
+    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22))
+  }
+
+  private func help(_ symbol: String, _ instruction: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 14) {
+      Image(systemName: symbol).frame(minWidth: 24)
+        .foregroundStyle(Palette.primaryText).accessibilityHidden(true)
+      Text(instruction).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+    }
   }
 
   private func card(_ example: Example, _ title: String, _ description: String, compact: Bool)

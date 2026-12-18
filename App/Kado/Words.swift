@@ -2,6 +2,21 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let zoomHelp = String(localized: "Pinch to zoom. Drag the enlarged board to move around.")
+  static let scopeHelp = String(
+    localized: "Browse places the piece fits. Your current orientation comes first.")
+  static let flipHelp = String(localized: "Flip it from left to right.")
+  static let rotateHelp = String(localized: "Tap the selected piece to rotate it.")
+  static let tapHelp = String(
+    localized: "Or tap a piece, then the board. Adjust the preview and tap ✓ to confirm.")
+  static let dragHelp = String(
+    localized: "Drag a piece. Release when you see a checkmark to place it.")
+  static let placingHelp = String(localized: "Placing pieces")
+  static let scopePrompt = String(localized: "Find a legal position")
+  static let releasePrompt = String(localized: "Release to place the piece")
+  static let confirmPrompt = String(localized: "Tap ✓ to place the piece")
+  static let tapPrompt = String(localized: "Tap the board to preview a move")
+  static let dragStart = String(localized: "Drag a piece to the blue corner")
   static let flipToFit = String(localized: "Flip this piece, then rotate if needed")
   static let turnToFit = String(localized: "Rotate this piece to make it fit")
   static let firstUnavailable = String(localized: "This piece can’t start the game")
