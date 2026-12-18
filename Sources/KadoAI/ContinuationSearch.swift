@@ -14,7 +14,7 @@ extension NeuralSearch {
       state.playGenerated(candidate.placement)
       return state
     }
-    let samples = tier == .maxN ? 2 : 3
+    let samples = tier == .principal ? 1 : 3
     var sums = [Double](repeating: 0, count: roots.count)
     var stream = RandomStream(seed: seed ^ 0xE67F_4B38)
     var leaders = candidates
@@ -25,10 +25,10 @@ extension NeuralSearch {
         var random = RandomStream(seed: baseSeed)
         while let mover = nodes[index].turn, mover != player, !nodes[index][player].isOut {
           try limit.check()
-          if tier == .maxN {
+          if tier == .principal {
             let response = try await bestReply(
               in: nodes[index], player: mover, seed: random.next(),
-              temperature: sample == 0 ? 0 : 1.8)
+              temperature: 0)
             nodes[index].playGenerated(response)
           } else {
             try reply(
@@ -37,7 +37,8 @@ extension NeuralSearch {
         }
       }
       let estimates = try await continuation(
-        from: nodes, seed: stream.next(), width: tier == .maxN ? 8 : 4, depth: tier == .maxN ? 1 : 2
+        from: nodes, seed: stream.next(), width: tier == .principal ? 8 : 4,
+        depth: tier == .principal ? 1 : 2
       )
       let fraction = 0.55 * Double(sample + 1) / Double(samples)
       leaders = candidates.indices.map { index in
