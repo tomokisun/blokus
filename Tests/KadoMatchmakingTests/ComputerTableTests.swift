@@ -39,7 +39,7 @@ struct ComputerTableTests {
     #expect(Level.allCases[24..<26].map(\.elo) == [2307, 2357])
     #expect(Level.allCases.dropFirst(26).map(\.elo) == [2421, 2508])
     #expect(
-      TableMode.normal.offsets == TableOffsets(rival: 50, firstOther: -25, secondOther: -210))
+      TableMode.normal.offsets == TableOffsets(rival: 85, firstOther: -30, secondOther: -240))
     #expect(
       TableMode.relief.offsets == TableOffsets(rival: -20, firstOther: -130, secondOther: -200))
     #expect(

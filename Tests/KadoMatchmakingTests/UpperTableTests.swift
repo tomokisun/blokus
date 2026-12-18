@@ -90,9 +90,9 @@ struct UpperTableTests {
     for human in Player.allCases {
       let table = player.nextTable.assigning(Seating(human: human))
       #expect(table[human] == nil)
-      #expect(table.rival.rawValue == 26)
+      #expect(table.rival.rawValue == 27)
       #expect(table.firstOther.rawValue == 25)
-      #expect(table.secondOther.rawValue == 22)
+      #expect(table.secondOther.rawValue == 21)
     }
   }
 }
