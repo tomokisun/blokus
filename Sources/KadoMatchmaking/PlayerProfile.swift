@@ -31,6 +31,7 @@ public struct RatingChange: Equatable, Codable, Sendable {
 }
 
 public struct PlayerProfile: Equatable, Codable, Sendable {
+  public static let supportedRatings = -10_000.0...10_000.0
   public static let startingLevel = Level(rawValue: 4)!
   public static let measuringGames = 5
   public static let minimumResignationDecisions = 8
@@ -53,9 +54,9 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
     consecutiveFourths = try values.decode(Int.self, forKey: .consecutiveFourths)
     lastChange = try values.decodeIfPresent(RatingChange.self, forKey: .lastChange)
     measurement = try values.decodeIfPresent(SkillMeasurement.self, forKey: .measurement)
-    guard rating.isFinite else {
+    guard Self.supportedRatings.contains(rating) else {
       throw DecodingError.dataCorruptedError(
-        forKey: .rating, in: values, debugDescription: "The rating must be finite")
+        forKey: .rating, in: values, debugDescription: "Rating outside the supported range")
     }
     var total = 0
     for count in [placements.first, placements.second, placements.third, placements.fourth] {
@@ -72,7 +73,10 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
         forKey: .consecutiveFourths, in: values,
         debugDescription: "Inconsistent fourth-place streak")
     }
-    if let lastChange, total == 0 || lastChange.current != rating || !lastChange.delta.isFinite {
+    if let lastChange,
+      total == 0 || lastChange.current != rating
+        || !Self.supportedRatings.contains(lastChange.previous)
+    {
       throw DecodingError.dataCorruptedError(
         forKey: .lastChange, in: values, debugDescription: "Inconsistent rating change")
     }

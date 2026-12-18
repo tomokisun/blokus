@@ -108,6 +108,39 @@ struct PlayerProfileTests {
     }
   }
 
+  @Test(arguments: [-1e30, -10000.01, 10000.01, 1e30])
+  func malformedRatingOrPreviousChangeCannotReachDisplayArithmetic(_ invalid: Double) throws {
+    var profile = PlayerProfile()
+    profile.resign(against: profile.nextTable)
+    let data = try JSONEncoder().encode(profile)
+    var json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+    var change = try #require(json["lastChange"] as? [String: Any])
+    change["previous"] = invalid
+    json["lastChange"] = change
+    let badChange = try JSONSerialization.data(withJSONObject: json)
+    #expect(throws: DecodingError.self) {
+      try JSONDecoder().decode(PlayerProfile.self, from: badChange)
+    }
+    json["lastChange"] = nil
+    json["rating"] = invalid
+    let badRating = try JSONSerialization.data(withJSONObject: json)
+    #expect(throws: DecodingError.self) {
+      try JSONDecoder().decode(PlayerProfile.self, from: badRating)
+    }
+  }
+
+  @Test func bothRatingBoundariesRoundTripWithASafeSignedDifference() throws {
+    let json = """
+      {"rating":10000,"consecutiveFourths":0,"placements":{"first":5,"second":0,"third":0,"fourth":0},
+       "lastChange":{"previous":-10000,"current":10000,"placement":1}}
+      """
+    let profile = try JSONDecoder().decode(PlayerProfile.self, from: Data(json.utf8))
+    let change = try #require(profile.lastChange)
+    #expect(Int(change.current.rounded()) - Int(change.previous.rounded()) == 20000)
+    #expect(
+      try JSONDecoder().decode(PlayerProfile.self, from: JSONEncoder().encode(profile)) == profile)
+  }
+
   private func checkTable(_ profile: PlayerProfile, mode: TableMode) {
     #expect(profile.tableMode == mode)
     let table = profile.nextTable

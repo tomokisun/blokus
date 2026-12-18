@@ -73,6 +73,11 @@ extension Match: Codable {
     let record = try fields.decode(GameRecord.self, forKey: .record)
     for move in record.moves { try play(move) }
     finish = try fields.decodeIfPresent(Finish.self, forKey: .finish)
+    if let finish, !PlayerProfile.supportedRatings.contains(finish.previousRating) {
+      throw DecodingError.dataCorruptedError(
+        forKey: .finish, in: fields, debugDescription: "Previous rating outside the supported range"
+      )
+    }
     guard position.isFinished == (finish?.resigned == false) else {
       throw DecodingError.dataCorruptedError(
         forKey: .finish, in: fields, debugDescription: "Result and record disagree")
