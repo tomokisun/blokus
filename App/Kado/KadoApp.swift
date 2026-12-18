@@ -27,7 +27,7 @@ private struct RootView: View {
 
   var body: some View {
     ZStack {
-      Palette.paper.ignoresSafeArea()
+      Palette.paper.ignoresSafeArea().zIndex(-1)
       if let failure = model.failure {
         RecoveryView(model: model, failure: failure)
       } else if model.page == .home {
@@ -38,7 +38,7 @@ private struct RootView: View {
       } else if let match = model.match {
         GameView(model: model, match: match)
           .id(match.id)
-          .transition(.identity)
+          .transition(.asymmetric(insertion: .identity, removal: .opacity))
           .accessibilityHidden(model.page == .result)
           .allowsHitTesting(model.page == .game)
         if model.page == .result, !model.clearing, let finish = match.finish {
