@@ -21,6 +21,7 @@
         try match.play(match.perspective.canonical(move))
         if name == "last-turn" {
           let scores = try #require(match.position.finalScores)
+          #expect(match.skippableExit == nil)
           #expect(scores.place(of: player) == (player == .red ? .second : .first))
         } else {
           #expect(!match.position.isFinished)
@@ -226,10 +227,12 @@
         #expect(model.match?.position.isFinished == true)
         #expect(model.page == .game)
         #expect(model.match?.humanExit == Words.noMoves)
+        #expect(model.match?.skippableExit == Words.noMoves)
         model.skipToResult()
         await model.waitForTurns()
         #expect(model.page == .result)
         #expect(model.match?.humanExit == Words.noMoves)
+        #expect(model.match?.skippableExit == nil)
         #expect(model.profile.gamesPlayed == 1)
         return
       }

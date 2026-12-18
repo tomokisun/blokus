@@ -46,6 +46,7 @@ struct Match: Sendable, Identifiable {
   var moveSeed: UInt64 { seed &+ UInt64(history.count) }
   var isOver: Bool { finish != nil }
   var awaitingSettlement: Bool { !isOver && (position.isFinished || resignationRequested) }
+  var skippableExit: String? { humanStoppedEarly && !isOver ? humanExit : nil }
   var humanExit: String? {
     if position[human].inventory.piecesLeft == 0 { return Words.usedAll }
     return humanStoppedEarly ? Words.noMoves : nil
