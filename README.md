@@ -98,7 +98,19 @@ The original search-only fit used 1,280 games. The last column counts a tie as h
 
 Level and inventory determine the search budget. With more than 400 legal placements the search considers at most eight candidates. Above 640 it takes the top two. The seed breaks close decisions and varies the simulated replies. The upper levels check cancellation and a monotonic deadline during search. The 185 ms cutoff leaves headroom for scheduling and cleanup inside the Mac’s 350 ms limit. A timeout returns the winner of the last complete batch, falling back to a legal move if the first batch did not finish. An interrupted search can therefore differ from one that runs to completion.
 
-Normal tables keep the original targets through level 24 (+135 red, −20 yellow, −105 green). Above that point, `TableMode.offsets(at:)` interpolates the measured yellow and green seat targets from the [upper-table study](Training/Results/LONG_THINK.md#normal-tables-near-the-ceiling). Red stays at +135 and remains above the player until the ladder runs out. The original `offsets`, welcome and relief tuning, nearest-level lookup and tie handling stay unchanged.
+## Adaptive tables
+
+Opponent offsets are in Elo and independent of colour. The app uses the closest measured level for each opponent, choosing the easier level on an exact tie. The three computer seats shuffle around the human after the welcome game.
+
+| Table | Rival | First other | Second other |
+| --- | ---: | ---: | ---: |
+| Normal | +50 | −25 | −210 |
+| Relief | −20 | −130 | −200 |
+| Welcome | −100 | −190 | −210 |
+
+Between levels 27 and 28, normal and relief targets move linearly toward their measured ceiling lineups. They settle at 28/28/27 and 28/28/26 respectively in the same order as the table. These lineups hold above the highest rating. The rival star identifies the featured opponent even when another player shares that level. See [validation by seat](SKILL_VALIDATION.md#table-selection).
+
+### Earlier search comparisons
 
 In 256 separate games with three level-20 opponents, level 24 took first place 137 times outright and 27 times jointly. It won 566 of the 768 pairwise comparisons, tied 44 and lost 158, earning 76.56% of the available points.
 
@@ -169,35 +181,33 @@ The original neural ratings came from the seven-candidate experiment in the [tra
 | `neural seats 192 271124 27 27 27 27` | Measure the blue seat against three equally strong rivals |
 | `benchmark 12 42` | Time all levels on the same positions, alternating mixed games with levels 17–20 |
 | `validate 4096 42` | Check the current tables with 4,096 games per proxy and mode |
-| `tune 4096 20261218` | Explicitly retune the offsets, validate per proxy and write the results |
+| `tune 8192 20261229` | Fit base offsets, verify on separate games and regenerate the Swift table |
+| `ceiling 192 20261230` | Compare nine capped lineups with a level-28 proxy and rival |
+| `validate-ladder 256 20261231` | Check all 28 anchors and all modes with the final ceiling choices |
 
 ### Refit and validate skill after a ladder change
 
 See the [validation results](SKILL_VALIDATION.md) for timing, held-out bias, convergence by game and normal-table rates by level.
 
-Once the updated calibrated ratings are in place, run these commands from the package root in order. The second invocation rebuilds with the newly generated Swift source.
+Run the following from the package root. Each generation step updates Swift source, so rebuild before using its output.
 
 ```sh
-swift run -c release KadoCalibration fit-skill 128 20261218
-swift run -c release KadoCalibration validate-skill 10 20261219
-swift run -c release KadoCalibration validate-measuring 20 20261220
-swift run -c release KadoCalibration validate-measuring 10 20261221
-swift run -c release KadoCalibration benchmark-skill 10 602
+swift run -c release KadoCalibration fit-skill 128 20261228
+swift run -c release KadoCalibration validate-live 10 20270101
+swift run -c release KadoCalibration measure-live 20 20270102
 ```
 
-- `fit-skill` rotates mixed quartets so every calibrated level plays blue in every round. It fits only the regular computer policies and atomically replaces `Sources/KadoMatchmaking/CalibratedPerformance.swift`. Use at least two rounds for cross-validation.
-- `validate-skill` uses the requested number of new profiles per level and style. In half of its games, the lapse variant plays two adjacent turns at the closest level to 320 Elo below its base. The other variants compare two seeded choices and favor a larger piece for the first ten moves or a shorter reach for the first four. Each variant's reference Elo is independently fitted against fixed ladder opponents across all four seats using 16 rounds per repetition, with a minimum of 32 rounds. Its reported standard error clusters results by game. No variant contributes to the performance fit.
-- Each run plays 25 games. Both systems play their own selected tables using paired game seeds. The results-only profile receives no analyses. The report includes signed performance bias and standard deviation, median and 80th percentile absolute rating errors, and the share within 75 Elo. It checks the 80% target after game three and counts repeated swings outside both sides of that band. Normal-table rates use games 6–25, excluding relief and counting shared places.
-- `validate-measuring` repeats the comparison with an independent seed and twice as many new profiles per level and style. It stops after the fifth game. Both validation commands compare the next rival after games three and five with the rival selected at the reference Elo under the same table mode.
-- The default acceptance summary pools the first two checks for 120 profiles per level. The last `validate-measuring` command uses a separate seed reserved for confirmation after choosing the features. Report its 40 profiles per level separately.
-- `validate-live 10 60148623` and `measure-live 20 75933` run the corresponding 25-game and 5-game comparisons with the real 250 ms analysis deadline. Timeouts get one retry at settlement under a single 375 ms Mac budget, applying the same fourfold phone allowance as the inference benchmark. The summary records timeouts, successful retries, errors and verification mismatches. See [deadline results](SKILL_VALIDATION.md#convergence-with-deadlines).
-- `benchmark-skill` times blue decisions serially across the ladder using the public deadline. It reports misses and includes their elapsed time. Run timing separately from self-play.
+- `fit-skill` seats every level in every colour in each round. It scores the decisions of all four players separately, holds out entire rounds and writes `Sources/KadoMatchmaking/CalibratedPerformance.swift`. Set `KADO_FIT_EXPORT` to a file path to retain training observations.
+- The two checks compare paired profiles on the same dealt seats and game seeds. The adaptive player uses both decisions and results. The control uses results alone. Both select opponents independently. The main check measures 25 games per profile, the repeat stops after five. Normal-table counts use games 6–25 and exclude relief. A shared first or second counts toward the respective placement.
+- Both simulations enforce the real 250 ms decision deadline. A timeout may be retried once with a shared 375 ms Mac allowance, corresponding to 1.5 seconds at the fourfold phone estimate. The app runs the same recovery logic. Set `KADO_SKILL_RESULTS` to a file path to export per-game errors, seats, normal scores and retry counts.
+- Each repetition includes a regular player and three variants. The lapse variant sometimes drops about 320 Elo for two turns. Others favor bigger pieces or a shorter opening reach. Each variant has a separate rotated reference fit of at least 32 rounds, increasing to 16 rounds per repetition. No variant enters training.
+- `validate-skill` and `validate-measuring` run the corresponding offline comparisons. `benchmark-skill` times individual decisions serially with the public deadline. See [deadline results](SKILL_VALIDATION.md#convergence-with-deadlines).
 
 Skill commands use at most four game workers and four corresponding prewarmed Core AI function pairs. Set `KADO_SKILL_WORKERS` to a value from 1 to 4 to reduce both counts. Each game searches its candidates serially. Offline proxies finish their fixed search plans without the 185 ms cutoff. Fitting and the two original validation modes disable the analysis deadline. An unavailable network or incomplete inference fails the run so a fallback move cannot be attributed to a neural policy.
 
 ### Swap the evaluator
 
-All skill commands accept an optional analyser ID after the seed. The default is `territory-playout-v1`. To exercise the alternative static evaluator, run `swift run -c release KadoCalibration fit-skill 128 20261218 territory-v1`, then pass `territory-v1` to validation and timing. Each fit replaces the compiled mapping. Run the default fit again to restore it.
+Fitting, benchmark and offline validation commands accept an optional analyser ID after the seed. The default is `territory-playout-v1`. To exercise the alternative static evaluator, run `swift run -c release KadoCalibration fit-skill 128 20261228 territory-v1`, then pass `territory-v1` to validation and timing. Each fit replaces the compiled mapping. Run the default fit again to restore it.
 
 To use a future neural evaluator, construct a `MoveAnalyser` with a unique versioned identifier and an async, sendable closure. Return `MoveEvaluation(values:)` with one finite, higher-is-better score in the order of `decision.legalMoves`. An optional `forecastOrder` lists distinct candidate indices from best to worst. Scores should have a spread below 0.1 only when the choices are effectively equivalent. Use `decision.checkCancellation()` between batches.
 
