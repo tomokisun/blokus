@@ -2,8 +2,10 @@ import KadoAI
 
 extension KadoNetwork {
   @concurrent
-  public func serveUntilCancelled() async throws {
+  public func serveUntilCancelled(whenReady: @Sendable () async -> Void = {}) async throws {
     try await withOpponents(parallelism: 1, priority: .userInitiated) {
+      try Task.checkCancellation()
+      await whenReady()
       let (lifetime, end) = AsyncStream<Void>.makeStream()
       defer { end.finish() }
       for await _ in lifetime {}
