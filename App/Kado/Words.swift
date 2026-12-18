@@ -2,6 +2,14 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let planningHelp = String(
+    localized:
+      "While an opponent thinks, you can line up your next move. Confirm it on your turn if the space is still open."
+  )
+  static let thinkingHelp = String(
+    localized:
+      "Faint pieces show moves the computer is considering. Tap the board with no piece selected to speed things up."
+  )
   static let fullHaptics = String(localized: "Full")
   static let subtleHaptics = String(localized: "Subtle")
   static let off = String(localized: "Off")
@@ -54,16 +62,16 @@ enum Words {
   static let allShort = String(localized: "All in")
   static let outShort = String(localized: "Out")
   static let usedAll = String(localized: "All pieces placed!")
-  static let zoomHelp = String(localized: "Pinch to zoom. Drag the enlarged board to move around.")
+  static let zoomHelp = String(localized: "Pinch to zoom. Drag to move around the enlarged board.")
   static let scopeHelp = String(
-    localized: "Browse places the piece fits. Your current orientation comes first.")
-  static let flipHelp = String(localized: "Flip it from left to right.")
-  static let rotateHelp = String(localized: "Tap the selected piece to rotate it.")
+    localized: "Browse possible moves, starting with the current orientation.")
+  static let flipHelp = String(localized: "Flip the piece horizontally.")
+  static let rotateHelp = String(localized: "Tap the selected piece to turn it clockwise.")
   static let tapHelp = String(
-    localized: "Or tap a piece, then the board. Adjust the preview and tap ✓ to confirm.")
+    localized: "Or tap a piece, then tap the board. Adjust its position and tap ✓ to place it.")
   static let dragHelp = String(
-    localized: "Drag a piece. Release when you see a checkmark to place it.")
-  static let placingHelp = String(localized: "Placing pieces")
+    localized: "Drag a piece onto the board. Lift your finger when you see a checkmark.")
+  static let placingHelp = String(localized: "Moves and controls")
   static let scopePrompt = String(localized: "Find a legal position")
   static let releasePrompt = String(localized: "Release to place the piece")
   static let confirmPrompt = String(localized: "Tap ✓ to place the piece")
@@ -182,7 +190,7 @@ enum Words {
   static let fast = String(localized: "Fast")
   static let haptics = String(localized: "Haptics")
   static let hints = String(localized: "Placement hints")
-  static let hintsBody = String(localized: "Show open corners and dim pieces that no longer fit.")
+  static let hintsBody = String(localized: "Show open corners and dim pieces that can’t be placed.")
   static let reset = String(localized: "Reset progress")
   static let resetTitle = String(localized: "Reset progress?")
   static let resetBody = String(
@@ -204,23 +212,23 @@ enum Words {
   static let lessonStart = String(localized: "Start in your corner")
   static let startBody = String(
     localized:
-      "Cover the bottom-left square with your first piece. Your color changes each game. Blue goes first, then yellow, red and green."
+      "Your first piece must cover the bottom-left square. Colors change each game. Blue starts, followed by yellow, red and green."
   )
-  static let lessonCorner = String(localized: "Meet at a corner")
+  static let lessonCorner = String(localized: "Connect at a corner")
   static let cornerBody = String(
-    localized: "Each new piece must touch one of your pieces diagonally.")
+    localized: "From your second turn on, touch a corner of one of your own pieces.")
   static let lessonEdge = String(localized: "No shared edges")
   static let edgeBody = String(
-    localized: "Your pieces can’t share an edge, even if they also touch at a corner.")
+    localized: "Pieces of your color can’t share an edge, even if their corners touch too.")
   static let lessonOthers = String(localized: "Other colors can touch")
   static let othersBody = String(
     localized:
-      "Different colors can share edges or corners. Pieces must stay on the board and never overlap."
+      "You can touch any side or corner of another color. Stay on the board and never overlap a piece."
   )
   static let lessonScore = String(localized: "Scoring")
   static let scoreBody = String(
     localized:
-      "When nobody can play, each unused square costs 1 point. Use all pieces for +15, plus 5 more if the single square goes last. Highest score wins. Ties share a place."
+      "When no one can play, lose 1 point per unused square. Place all 21 pieces for 15 points, or 20 if the single square goes last. Highest score wins. Ties share a place."
   )
   static let retry = String(localized: "Try again")
   static let loadError = String(localized: "Couldn’t open the saved game.")

@@ -431,19 +431,19 @@
         }
       }
     },
-    "Browse places the piece fits. Your current orientation comes first.": {
+    "Browse possible moves, starting with the current orientation.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Browse places the piece fits. Your current orientation comes first."
+            "value": "Browse possible moves, starting with the current orientation."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "置ける位置を順に表示します。今の向きで置ける位置が優先です。"
+            "value": "今の向きを優先して、置ける場所を順に表示します。"
           }
         }
       }
@@ -562,7 +562,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "コンピュータの速さ"
+            "value": "相手のテンポ"
           }
         }
       }
@@ -686,19 +686,19 @@
         }
       }
     },
-    "Different colors can share edges or corners. Pieces must stay on the board and never overlap.": {
+    "You can touch any side or corner of another color. Stay on the board and never overlap a piece.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Different colors can share edges or corners. Pieces must stay on the board and never overlap."
+            "value": "You can touch any side or corner of another color. Stay on the board and never overlap a piece."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "違う色とは辺も角も接して大丈夫。駒を重ねたり、ボードからはみ出したりはできません。"
+            "value": "相手の駒とは辺で接してもかまいません。駒を重ねたり、盤からはみ出したりはできません。"
           }
         }
       }
@@ -754,19 +754,19 @@
         }
       }
     },
-    "Drag a piece. Release when you see a checkmark to place it.": {
+    "Drag a piece onto the board. Lift your finger when you see a checkmark.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drag a piece. Release when you see a checkmark to place it."
+            "value": "Drag a piece onto the board. Lift your finger when you see a checkmark."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "駒をドラッグして、✓が出たら指を離すと置けます。"
+            "value": "駒をドラッグし、チェックが出たら指を離します。"
           }
         }
       }
@@ -924,13 +924,13 @@
         }
       }
     },
-    "Flip it from left to right.": {
+    "Flip the piece horizontally.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flip it from left to right."
+            "value": "Flip the piece horizontally."
           }
         },
         "ja": {
@@ -1055,7 +1055,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "触覚フィードバック"
+            "value": "振動"
           }
         }
       }
@@ -1247,19 +1247,19 @@
         }
       }
     },
-    "Meet at a corner": {
+    "Connect at a corner": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meet at a corner"
+            "value": "Connect at a corner"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "角と角をつなぐ"
+            "value": "角と角でつなぐ"
           }
         }
       }
@@ -1463,7 +1463,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "同じ色の辺は離す"
+            "value": "辺はつけない"
           }
         }
       }
@@ -1519,19 +1519,19 @@
         }
       }
     },
-    "Or tap a piece, then the board. Adjust the preview and tap ✓ to confirm.": {
+    "Or tap a piece, then tap the board. Adjust its position and tap ✓ to place it.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Or tap a piece, then the board. Adjust the preview and tap ✓ to confirm."
+            "value": "Or tap a piece, then tap the board. Adjust its position and tap ✓ to place it."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "駒を選んで盤をタップすると仮置きできます。位置を調整し、✓で確定します。"
+            "value": "駒を選んで盤をタップすると仮置きできます。位置を調整して、✓で確定します。"
           }
         }
       }
@@ -1565,7 +1565,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "違う色なら自由"
+            "value": "相手の駒とは自由に"
           }
         }
       }
@@ -1638,19 +1638,19 @@
         }
       }
     },
-    "Pinch to zoom. Drag the enlarged board to move around.": {
+    "Pinch to zoom. Drag to move around the enlarged board.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pinch to zoom. Drag the enlarged board to move around."
+            "value": "Pinch to zoom. Drag to move around the enlarged board."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ピンチで拡大し、盤をドラッグして移動します。"
+            "value": "指を広げて盤を拡大し、ドラッグで見たい場所に移動します。"
           }
         }
       }
@@ -1689,19 +1689,19 @@
         }
       }
     },
-    "Placing pieces": {
+    "Moves and controls": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Placing pieces"
+            "value": "Moves and controls"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "駒の置き方"
+            "value": "操作のコツ"
           }
         }
       }
@@ -2301,19 +2301,19 @@
         }
       }
     },
-    "Show open corners and dim pieces that no longer fit.": {
+    "Show open corners and dim pieces that can’t be placed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show open corners and dim pieces that no longer fit."
+            "value": "Show open corners and dim pieces that can’t be placed."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "つなげられる角を示し、置けない駒を薄く表示します。"
+            "value": "置ける角に印をつけ、置けない駒は薄く表示します。"
           }
         }
       }
@@ -2415,7 +2415,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "左下の角から"
+            "value": "最初は左下から"
           }
         }
       }
@@ -2488,19 +2488,19 @@
         }
       }
     },
-    "Tap the selected piece to rotate it.": {
+    "Tap the selected piece to turn it clockwise.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap the selected piece to rotate it."
+            "value": "Tap the selected piece to turn it clockwise."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "選んだ駒をタップして回転します。"
+            "value": "選んだ駒をタップすると、右に90度回転します。"
           }
         }
       }
@@ -2794,19 +2794,19 @@
         }
       }
     },
-    "When nobody can play, each unused square costs 1 point. Use all pieces for +15, plus 5 more if the single square goes last. Highest score wins. Ties share a place.": {
+    "When no one can play, lose 1 point per unused square. Place all 21 pieces for 15 points, or 20 if the single square goes last. Highest score wins. Ties share a place.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When nobody can play, each unused square costs 1 point. Use all pieces for +15, plus 5 more if the single square goes last. Highest score wins. Ties share a place."
+            "value": "When no one can play, lose 1 point per unused square. Place all 21 pieces for 15 points, or 20 if the single square goes last. Highest score wins. Ties share a place."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "全員が置けなくなったら終了。残り1マスにつき−1点です。全て置けば＋15点、最後が1マスの駒ならさらに＋5点。高得点の人が勝ち、同点は同じ順位です。"
+            "value": "全員が置けなくなったら、残り1マスにつき−1点。21個すべて置くと＋15点、最後が1マスの駒ならさらに＋5点です。最高得点の人が勝ち、同点なら同じ順位です。"
           }
         }
       }
@@ -3083,53 +3083,53 @@
         }
       }
     },
-    "Cover the bottom-left square with your first piece. Your color changes each game. Blue goes first, then yellow, red and green.": {
+    "Your first piece must cover the bottom-left square. Colors change each game. Blue starts, followed by yellow, red and green.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cover the bottom-left square with your first piece. Your color changes each game. Blue goes first, then yellow, red and green."
+            "value": "Your first piece must cover the bottom-left square. Colors change each game. Blue starts, followed by yellow, red and green."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最初の駒は左下のマスを覆うように置きます。自分の色は対局ごとに変わり、青・黄・赤・緑の順で打ちます。"
+            "value": "最初の駒は左下の隅に置きます。自分の色は対局ごとに変わり、青、黄、赤、緑の順に打ちます。"
           }
         }
       }
     },
-    "Each new piece must touch one of your pieces diagonally.": {
+    "From your second turn on, touch a corner of one of your own pieces.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each new piece must touch one of your pieces diagonally."
+            "value": "From your second turn on, touch a corner of one of your own pieces."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "2手目からは、自分の駒と角同士が接するように置きます。"
+            "value": "2手目からは、自分の駒と角が触れ合うように置きます。"
           }
         }
       }
     },
-    "Your pieces can’t share an edge, even if they also touch at a corner.": {
+    "Pieces of your color can’t share an edge, even if their corners touch too.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your pieces can’t share an edge, even if they also touch at a corner."
+            "value": "Pieces of your color can’t share an edge, even if their corners touch too."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "角が接していても、自分の駒同士の辺がくっつく置き方はできません。"
+            "value": "角でつながっていても、同じ色の駒どうしが辺で接すると置けません。"
           }
         }
       }
@@ -3367,7 +3367,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ひかえめ"
+            "value": "控えめ"
           }
         }
       }
@@ -3385,6 +3385,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "オフ"
+          }
+        }
+      }
+    },
+    "While an opponent thinks, you can line up your next move. Confirm it on your turn if the space is still open.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While an opponent thinks, you can line up your next move. Confirm it on your turn if the space is still open."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相手の番に、次の手を仮置きできます。自分の番に場所が空いていれば、✓で確定できます。"
+          }
+        }
+      }
+    },
+    "Faint pieces show moves the computer is considering. Tap the board with no piece selected to speed things up.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faint pieces show moves the computer is considering. Tap the board with no piece selected to speed things up."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半透明の駒は、相手が考えている手です。駒を選んでいないときに盤をタップすると、早送りできます。"
           }
         }
       }

@@ -34,6 +34,8 @@ struct InstructionsView: View {
       help("arrow.left.and.right.righttriangle.left.righttriangle.right", Words.flipHelp)
       help("scope", Words.scopeHelp)
       help("plus.magnifyingglass", Words.zoomHelp)
+      help("clock", Words.planningHelp)
+      help("forward.fill", Words.thinkingHelp)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(Spacing.regular)
