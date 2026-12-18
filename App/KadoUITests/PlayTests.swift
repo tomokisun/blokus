@@ -205,6 +205,31 @@ final class PlayTests: XCTestCase {
       playNeuralGame(fast: true)
     }
 
+    func testGreenStartsAfterThreeLongThinkOpponentsAndPlaysToTheResult() {
+      continueAfterFailure = false
+      let app = XCUIApplication()
+      app.launchArguments = [
+        "-reset-state", "-mixed-long-table", "-human-color", "green", "-AppleLanguages", "(en)",
+        "-AppleLocale", "en_US", "-seed", "151264",
+      ]
+      app.launch()
+      tap("home.play", in: app)
+      let prompt = element("game.prompt", in: app)
+      XCTAssertTrue(prompt.waitForExistence(timeout: 15))
+      XCTAssertTrue(prompt.label.contains("bottom left"))
+      for (index, level) in [27, 28, 27].enumerated() {
+        let seat = app.buttons["seat.\(index)"]
+        XCTAssertTrue(seat.label.contains("Lv \(level)"))
+        XCTAssertTrue((seat.value as? String)?.contains("20 pieces left") == true)
+      }
+      XCTAssertTrue(app.buttons["seat.3"].label.contains("You"))
+      XCTAssertTrue(app.buttons["seat.1"].label.contains("Rival"))
+      captureScreen("green-long-opening")
+      finishGame(app, from: 0, capture: "green-long")
+      captureScreen("green-long-result")
+      XCTAssertEqual(element("result.rating", in: app).value as? String, "1/5")
+    }
+
     private func playNeuralGame(fast: Bool) {
       let app = launch(reset: true, fast: fast, neural: true)
       XCTAssertTrue(app.buttons["home.play"].waitForExistence(timeout: 15))
@@ -230,8 +255,21 @@ final class PlayTests: XCTestCase {
     app.terminate()
     app = launch(reset: false, coaching: true)
     tap("home.resume", in: app)
+    var cycle = Set<Int>()
     for game in 1...5 {
-      finishGame(app, from: game == 1 ? 1 : 0)
+      XCTAssertTrue(element("game.prompt", in: app).waitForExistence(timeout: 15))
+      let people = (0..<4).filter { app.buttons["seat.\($0)"].label.contains("You") }
+      XCTAssertEqual(people.count, 1)
+      guard let human = people.first else { return }
+      let name = ["blue", "yellow", "red", "green"][human]
+      if game == 1 {
+        XCTAssertEqual(human, 0)
+      } else {
+        XCTAssertTrue(cycle.insert(human).inserted, "Repeated \(name) in the cycle")
+      }
+      print("Deal", game, name)
+      finishGame(
+        app, from: game == 1 ? 1 : 0, capture: game == 1 ? "welcome" : name, relaunch: human == 1)
       let rating = element("result.rating", in: app)
       XCTAssertTrue(rating.waitForExistence(timeout: 10))
       if game < 5 {
@@ -246,6 +284,7 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(element("piece.0", in: app).waitForExistence(timeout: 15))
       }
     }
+    XCTAssertEqual(cycle, Set(0..<4))
     let rating = element("result.rating", in: app).value as? String
     tap("result.board", in: app)
     XCTAssertTrue(element("board.last", in: app).waitForExistence(timeout: 10))
@@ -262,22 +301,49 @@ final class PlayTests: XCTestCase {
     XCTAssertEqual(element("home.rating", in: restored).value as? String, rating)
   }
 
-  private func finishGame(_ app: XCUIApplication, from firstPiece: Int) {
+  private func killAndRestoreYellow(_ app: XCUIApplication) {
+    func seats() -> [String] {
+      (0..<4).map { index in
+        let seat = app.buttons["seat.\(index)"]
+        return seat.label + (seat.value as? String ?? "")
+      }
+    }
+    let before = seats()
+    let board = element("board", in: app).value as? String
+    XCTAssertTrue(before[1].contains("You"))
+    app.terminate()
+    app.launchArguments.removeAll { $0 == "-reset-state" }
+    app.launch()
+    tap("home.resume", in: app)
+    XCTAssertTrue(element("game.prompt", in: app).waitForExistence(timeout: 12))
+    XCTAssertEqual(seats(), before)
+    XCTAssertEqual(element("board", in: app).value as? String, board)
+    captureScreen("yellow-restored")
+  }
+
+  private func finishGame(
+    _ app: XCUIApplication, from firstPiece: Int, capture: String? = nil, relaunch: Bool = false
+  ) {
     let prompt = element("game.prompt", in: app)
     let again = element("result.again", in: app)
     let skip = element("game.skip", in: app)
+    let nextAction = app.descendants(matching: .any).matching(
+      NSPredicate(format: "identifier IN %@", ["game.prompt", "game.skip", "result.again"])
+    ).firstMatch
+    let fullRound: TimeInterval = 3 * 10 + 5
     var remaining = Array((firstPiece..<21).reversed())
     while !remaining.isEmpty {
-      if !prompt.exists && !prompt.waitForExistence(timeout: 3) {
-        if again.exists { break }
-        if skip.exists {
-          skip.tap()
-          break
-        }
-        if !prompt.waitForExistence(timeout: 20) {
-          if skip.exists { skip.tap() }
-          break
-        }
+      XCTAssertTrue(
+        nextAction.waitForExistence(timeout: fullRound),
+        "Three computer turns did not return control")
+      if again.exists { break }
+      if !prompt.exists {
+        if skip.exists { skip.tap() }
+        break
+      }
+      if remaining.count == 13, let capture {
+        captureScreen("\(capture)-after-eight")
+        if relaunch { killAndRestoreYellow(app) }
       }
       var placed: Int?
       for index in remaining {
@@ -296,7 +362,7 @@ final class PlayTests: XCTestCase {
         break
       }
       guard let placed else {
-        XCTFail("No selectable piece during blue’s turn")
+        XCTFail("No selectable piece on the human turn")
         return
       }
       remaining.removeAll { $0 == placed }
