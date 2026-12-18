@@ -49,9 +49,9 @@ public struct SeatCycle: Equatable, Codable, Sendable {
   }
 
   #if DEBUG
-    public init(previewSeed: UInt64) {
+    public init(previewSeed: UInt64, after last: Player? = nil) {
       var random = RandomStream(seed: previewSeed)
-      self.init(using: &random)
+      if let last { self.init(after: last, using: &random) } else { self.init(using: &random) }
     }
   #endif
 

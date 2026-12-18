@@ -36,7 +36,11 @@
   }
 
   enum Scenario: String {
-    case opening, midgame, resume, precise, thinking
+    case home, opening, midgame, resume, precise, thinking
+    case lastTurn = "last-turn"
+    case beforePass = "before-pass"
+    case runnerUp = "runner-up"
+    case plan = "planned"
     case second = "second-turn"
     case initialResult = "first-result"
     case finalBoard = "final-board"
@@ -50,14 +54,14 @@
     var checkpoint: Int {
       switch self {
       case .preview: 28
-      case .thinking: 33
+      case .thinking, .plan: 33
       default: 32
       }
     }
 
     func state(human: Player = .blue, tableOverride: ComputerTable? = nil) throws -> Archive {
       var data = Archive(seatCycle: SeatCycle(previewSeed: 561))
-      if self == .opening { return data }
+      if self == .home || self == .opening { return data }
       let games = try RecordedGame.library()
       func table() -> ComputerTable {
         (tableOverride ?? data.profile.nextTable).assigning(Seating(human: human))
@@ -95,21 +99,42 @@
         data.profile.finish(
           scores, against: playedTable, analyses: analyses)
       }
-      if [.midgame, .preview, .precise, .resume, .thinking, .win, .finalBoard].contains(self) {
-        guard let showcase = games.last(where: { $0.seed == Self.showcaseSeed(for: human) }) else {
+      if [
+        .midgame, .preview, .precise, .resume, .thinking, .plan, .win, .finalBoard, .lastTurn,
+        .beforePass, .runnerUp,
+      ].contains(self) {
+        let source = fixture(for: human)
+        data.seatCycle = SeatCycle(previewSeed: source.seed, after: human)
+        guard let showcase = games.last(where: { $0.seed == source.seed }) else {
           throw CocoaError(.fileReadCorruptFile)
         }
         var match = Match(table: table(), seed: showcase.seed)
         let moves = showcase.record.moves
-        for move in moves.prefix(
-          self == .win || self == .finalBoard ? moves.count : checkpoint + human.rawValue)
-        {
-          try match.play(move)
-        }
+        let count =
+          switch self {
+          case .win, .finalBoard, .runnerUp: moves.count
+          case .lastTurn: moves.count - 1
+          case .beforePass: source.ply
+          default: checkpoint + human.rawValue
+          }
+        for move in moves.prefix(count) { try match.play(move) }
         match.settle(profile: &data.profile)
         data.match = match
       }
       return data
+    }
+
+    private func fixture(for player: Player) -> (seed: UInt64, ply: Int) {
+      if self == .beforePass {
+        return switch player {
+        case .blue: (9_656_419, 59)
+        case .yellow: (9_656_419, 55)
+        case .red: (9_756_578, 62)
+        case .green: (9_656_419, 47)
+        }
+      }
+      if (self == .lastTurn || self == .runnerUp) && player == .red { return (9_656_419, 0) }
+      return (Self.showcaseSeed(for: player), 0)
     }
 
     private static func showcaseSeed(for player: Player) -> UInt64 {
@@ -149,7 +174,9 @@
       }
       let scenario = value(after: "-scenario").flatMap(Scenario.init(rawValue:))
       let name = value(after: "-human-color") ?? value(after: "-human-colour")
-      let override = Player.allCases.first { String(describing: $0) == name?.lowercased() }
+      let override =
+        Player.allCases.first { String(describing: $0) == name?.lowercased() }
+        ?? (scenario == .runnerUp ? .red : nil)
       if scenario == .damaged, let damaged = try? Scenario.damagedSample() {
         return GameModel(store: damaged)
       }
@@ -181,9 +208,9 @@
       }
       if arguments.contains("-fast") { model.preferences.speed = .fast }
       switch scenario {
-      case .opening, .second, .midgame, .preview, .precise: model.play()
+      case .opening, .second, .midgame, .preview, .precise, .lastTurn, .beforePass: model.play()
       case .finalBoard: model.inspectFinalBoard()
-      case .out, .thinking:
+      case .out, .thinking, .plan:
         model.capturePly = data?.match?.moveSeed
         model.play()
       case .settings: model.panel = .settings
@@ -191,7 +218,11 @@
       case .privacy: model.panel = .privacy
       default: break
       }
-      if scenario == .preview || scenario == .precise, let match = model.match,
+      if scenario == .plan, let match = model.match {
+        model.previewMove = match.options[.monomino].first
+      }
+      if let scenario, [.preview, .precise, .lastTurn, .beforePass].contains(scenario),
+        let match = model.match,
         let sample = try? RecordedGame.library().first(where: { $0.seed == match.seed })
       {
         model.previewLifted = scenario == .preview

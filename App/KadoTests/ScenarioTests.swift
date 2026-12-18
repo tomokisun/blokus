@@ -7,6 +7,32 @@
 
   @MainActor
   struct ScenarioTests {
+    @Test(arguments: Player.allCases)
+    func closingPreviewsAreLegalAndLeadToTheRecordedFinish(_ player: Player) throws {
+      for name in ["last-turn", "before-pass"] {
+        let model = GameModel.launch(arguments: [
+          "-scenario", name, "-human-color", String(describing: player),
+        ])
+        defer { model.home() }
+        var match = try #require(model.match)
+        #expect(match.isHumanTurn)
+        let move = try #require(model.previewMove)
+        #expect(match.board.isLegal(move))
+        try match.play(match.perspective.canonical(move))
+        if name == "last-turn" {
+          let scores = try #require(match.position.finalScores)
+          #expect(scores.place(of: player) == (player == .red ? .second : .first))
+        } else {
+          #expect(!match.position.isFinished)
+        }
+      }
+    }
+
+    @Test func finishingTheSampleTurnsOverToADifferentHumanWithoutAForcedSeat() throws {
+      let data = try Scenario.lastTurn.state()
+      #expect(data.seatCycle.next.human != data.match?.human)
+    }
+
     @Test func repeatedIsolatedCapturesStartWithTheSameWelcomeDeal() throws {
       let first = try Scenario.opening.state()
       let repeated = try Scenario.opening.state()
