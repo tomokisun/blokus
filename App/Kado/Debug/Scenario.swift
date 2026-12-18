@@ -18,6 +18,23 @@
     }
   }
 
+  extension DragGeometry {
+    func touchForPreview(of move: Move) -> CGPoint {
+      let frame = viewport.frame(of: move, side: side)
+      var lower: CGFloat = 0
+      var upper = side
+      for _ in 0..<20 {
+        let point = CGPoint(x: frame.midX, y: (lower + upper) / 2)
+        if liftedCenter(at: point, facing: move.orientation).y <= frame.midY {
+          lower = point.y
+        } else {
+          upper = point.y
+        }
+      }
+      return CGPoint(x: frame.midX, y: lower)
+    }
+  }
+
   enum Scenario: String {
     case opening, midgame, resume, precise, thinking
     case second = "second-turn"

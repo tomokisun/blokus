@@ -125,12 +125,9 @@ struct GameView: View {
         draft.show(move, in: match.board)
         return
       }
-      let frame = draft.viewport.frame(of: move, side: layout.side)
-      let offset = DragGeometry(viewport: draft.viewport, side: layout.side).clearance
-      let finger = CGPoint(
-        x: layout.board.minX + frame.midX,
-        y: layout.board.minY + frame.maxY + offset
-      )
+      let geometry = DragGeometry(viewport: draft.viewport, side: layout.side)
+      let contact = geometry.touchForPreview(of: move)
+      let finger = CGPoint(x: layout.board.minX + contact.x, y: layout.board.minY + contact.y)
       draft.drag(
         facing: move.orientation, source: .zero, finger: finger, board: layout.board,
         position: match.board)

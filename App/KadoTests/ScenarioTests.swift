@@ -100,6 +100,11 @@
           let ghost = try #require(session.previewMove)
           #expect(match.board.isLegal(ghost))
           #expect(match.position.isLegal(match.perspective.canonical(ghost)))
+          for side in [355.0, 414.0] {
+            let geometry = DragGeometry(viewport: BoardViewport(), side: side)
+            let contact = geometry.touchForPreview(of: ghost)
+            #expect(geometry.proposal(at: contact, facing: ghost.orientation) == ghost)
+          }
         }
       }
       let win = try Scenario.win.state(human: player)
