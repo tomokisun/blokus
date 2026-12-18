@@ -841,5 +841,39 @@
         "n": 12
       }
     }
-  }
+  },
+  "xcodebuildTest": [
+    {
+      "appTests": 108,
+      "device": {
+        "architecture": "arm64",
+        "modelName": "iPhone SE (3rd generation)",
+        "osBuildNumber": "24A434",
+        "osVersion": "27.0",
+        "platform": "iOS Simulator"
+      },
+      "failed": 0,
+      "passed": 149,
+      "runtimeWarnings": 0,
+      "seconds": 1883.29,
+      "skipped": 0,
+      "uiTests": 41
+    },
+    {
+      "appTests": 108,
+      "device": {
+        "architecture": "arm64",
+        "modelName": "iPhone 17 Pro Max",
+        "osBuildNumber": "24B114",
+        "osVersion": "27.2",
+        "platform": "iOS Simulator"
+      },
+      "failed": 0,
+      "passed": 149,
+      "runtimeWarnings": 0,
+      "seconds": 1846.31,
+      "skipped": 0,
+      "uiTests": 41
+    }
+  ]
 }
