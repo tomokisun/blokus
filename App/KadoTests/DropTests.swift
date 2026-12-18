@@ -97,6 +97,28 @@ struct DropTests {
     }
   }
 
+  @Test(arguments: [280, 355, 414])
+  func aCoveredTopOrBottomPieceHasARemoteLoupeEvenAtMaximumZoom(_ width: Int) throws {
+    let side = CGFloat(width)
+    for scale in [1.0, 2.5] {
+      for y in [0.0, side] {
+        for x in [0.0, side / 2, side] {
+          let point = CGPoint(x: x, y: y)
+          let view = BoardViewport().zoomed(to: scale, around: point, now: point, side: side)
+          let geometry = DragGeometry(viewport: view, side: side)
+          for facing in Piece.allCases.flatMap(\.orientations) {
+            let move = try #require(geometry.proposal(at: point, facing: facing))
+            let tile = view.frame(of: move, side: side)
+            let loupe = try #require(geometry.loupe(for: move, avoiding: point))
+            #expect(CGRect(x: 0, y: 0, width: side, height: side).contains(loupe.frame))
+            #expect(loupe.frame.intersects(tile) == false)
+            #expect(loupe.frame.insetBy(dx: -35, dy: -35).contains(point) == false)
+          }
+        }
+      }
+    }
+  }
+
   @Test func exitingTheBoardOrChangingTheTargetOnReleaseRejectsTheDrop() {
     let board = CGRect(x: 10, y: 52, width: 355, height: 355)
     let corner = CGPoint(x: 18, y: 399)

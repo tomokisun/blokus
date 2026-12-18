@@ -38,6 +38,35 @@ struct DragGeometry {
       y: max(halfHeight, point.y - offset))
   }
 
+  struct Loupe {
+    let unit: CGFloat
+    let frame: CGRect
+    var center: CGPoint { CGPoint(x: frame.midX, y: frame.midY) }
+  }
+
+  func loupe(for move: Move, avoiding finger: CGPoint) -> Loupe? {
+    let piece = viewport.frame(of: move, side: side)
+    guard piece.insetBy(dx: -22, dy: -22).contains(finger) else { return nil }
+    let width = CGFloat(move.orientation.width)
+    let height = CGFloat(move.orientation.height)
+    let scale = min(30, 62 / max(width, height))
+    let size = CGSize(width: width * scale + 50, height: max(48, height * scale + 20))
+    let bounds = CGRect(x: 0, y: 0, width: side, height: side).insetBy(dx: 6, dy: 6)
+    let x = min(bounds.maxX - size.width, max(bounds.minX, finger.x - size.width / 2))
+    let y = min(bounds.maxY - size.height, max(bounds.minY, finger.y - size.height / 2))
+    let targets = [
+      CGPoint(x: max(piece.maxX + 10, finger.x + 40), y: y),
+      CGPoint(x: min(piece.minX - 10, finger.x - 40) - size.width, y: y),
+      CGPoint(x: x, y: min(piece.minY - 10, finger.y - 40) - size.height),
+      CGPoint(x: x, y: max(piece.maxY + 10, finger.y + 40)),
+    ]
+    for origin in targets {
+      let frame = CGRect(origin: origin, size: size)
+      if bounds.contains(frame) { return Loupe(unit: scale, frame: frame) }
+    }
+    return nil
+  }
+
   func badge(for move: Move, avoiding finger: CGPoint) -> CGPoint {
     let frame = viewport.frame(of: move, side: side)
     let radius: CGFloat = 16

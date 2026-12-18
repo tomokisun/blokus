@@ -129,9 +129,24 @@ private struct DragBadge: View {
   let trace: TouchTrace
 
   var body: some View {
-    PlacementBadge(valid: legal, size: 26)
-      .position(geometry.badge(for: move, avoiding: trace.point))
-      .allowsHitTesting(false)
+    Group {
+      if let loupe = geometry.loupe(for: move, avoiding: trace.point) {
+        HStack(spacing: 7) {
+          PieceTile(orientation: move.orientation, player: .blue, unit: loupe.unit, mark: false)
+          PlacementBadge(valid: legal, size: 24)
+        }
+        .frame(width: loupe.frame.width, height: loupe.frame.height)
+        .background(Palette.paper.opacity(0.94), in: RoundedRectangle(cornerRadius: 16))
+        .glassEffect(in: .rect(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.16), radius: 6, y: 3)
+        .position(loupe.center)
+      } else {
+        PlacementBadge(valid: legal, size: 26)
+          .position(geometry.badge(for: move, avoiding: trace.point))
+      }
+    }
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
   }
 }
 
