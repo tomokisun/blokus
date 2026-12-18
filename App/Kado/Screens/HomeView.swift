@@ -9,9 +9,11 @@ struct HomeView: View {
   var body: some View {
     GeometryReader { proxy in
       VStack(spacing: 0) {
-        if typeSize >= .xxLarge {
-          ScrollView { page(size: proxy.size) }
-            .scrollBounceBehavior(.basedOnSize)
+        if typeSize.isAccessibilitySize {
+          GeometryReader { available in
+            ScrollView { page(size: proxy.size).frame(minHeight: available.size.height) }
+              .scrollBounceBehavior(.basedOnSize)
+          }
         } else {
           ViewThatFits(in: .vertical) {
             page(size: proxy.size)
@@ -21,7 +23,7 @@ struct HomeView: View {
         playButton
           .fixedSize(horizontal: false, vertical: true)
           .padding(.horizontal, Spacing.large)
-          .padding(.top, typeSize >= .xxLarge ? 12 : 0)
+          .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
           .padding(.bottom, proxy.size.height < 700 ? 18 : 12)
       }
     }
@@ -33,9 +35,9 @@ struct HomeView: View {
   }
 
   private func page(size: CGSize) -> some View {
-    let large = typeSize >= .xxLarge
+    let large = typeSize.isAccessibilitySize
     let compact = size.height < 700 || large
-    let iconSize = min(size.width * 0.44, size.height * 0.225)
+    let iconSize = min(size.width * 0.44, size.height * (typeSize >= .xxLarge ? 0.18 : 0.225))
     return VStack(spacing: 0) {
       HStack {
         GlassControl(title: Words.instructions, symbol: "questionmark") {

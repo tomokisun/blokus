@@ -23,7 +23,7 @@ struct ResultView: View {
           review
         }
         VStack(spacing: 0) {
-          if typeSize >= .xxLarge {
+          if typeSize.isAccessibilitySize {
             ScrollView { summary(compact: compact) }
               .scrollBounceBehavior(.basedOnSize)
             Divider()
@@ -42,7 +42,7 @@ struct ResultView: View {
           }
           .fixedSize(horizontal: false, vertical: true)
           .padding(.horizontal, 18)
-          .padding(.top, typeSize >= .xxLarge ? 12 : 0)
+          .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
           .padding(.bottom, compact ? 16 : 22)
         }
         .background(Palette.paper, in: RoundedRectangle(cornerRadius: 32))
