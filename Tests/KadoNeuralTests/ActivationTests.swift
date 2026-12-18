@@ -21,6 +21,16 @@ private actor OpeningProbe: PositionEvaluator {
   }
 }
 
+private struct FailingNetwork: PositionEvaluator {
+  let batchSize = 4
+  let cancellation: Bool
+
+  func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
+    if cancellation { throw CancellationError() }
+    throw NetworkError.invalidTensor
+  }
+}
+
 @Suite(.serialized)
 struct ActivationTests {
   @Test func theLaunchTaskServesBothLevelsAndUnregistersOnCancellation() async throws {
@@ -40,6 +50,27 @@ struct ActivationTests {
       }
     }
     #expect(await LiveOpponents.shared.current == nil)
+  }
+
+  @Test func inferenceErrorsFallBackToSearchButCancellationStillThrows() async throws {
+    let opening = Position()
+    let reference = try await Opponent(level: .strongestSearch).chooseMove(in: opening, seed: 501)
+    let opponent = Opponent(level: .strongest)
+    for cancelled in [false, true] {
+      let network = FailingNetwork(cancellation: cancelled)
+      try await InferenceSession.withSession(using: network, parallelism: 1) { session in
+        try await LiveOpponents.shared.withSession(session) {
+          if cancelled {
+            await #expect(throws: CancellationError.self) {
+              try await opponent.chooseMove(in: opening, seed: 501)
+            }
+          } else {
+            let move = try await opponent.chooseMove(in: opening, seed: 501)
+            #expect(move == reference)
+          }
+        }
+      }
+    }
   }
 
   @Test func onlyThePromotedLevelsUseTheLiveModelAndRevertWhenItStops() async throws {
