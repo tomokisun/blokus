@@ -53,7 +53,8 @@ struct SkillSimulation: Sendable {
       let change = adaptive.finish(game.scores, against: table, analyses: game.analyses)
       baseline.finish(scores, against: comparison)
       let performance = GamePerformance(analyses: game.analyses)
-      let ideal = Self.scale.table(at: proxy.elo, offsets: adaptive.tableMode.offsets)
+      let ideal = Self.scale.table(
+        at: proxy.elo, offsets: adaptive.tableMode.offsets(at: proxy.elo))
       steps.append(
         Step(
           error: adaptive.ratingEstimate - proxy.elo,

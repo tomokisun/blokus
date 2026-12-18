@@ -111,7 +111,7 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
   }
 
   public var nextTable: ComputerTable {
-    LevelScale.calibrated.table(at: ratingEstimate, offsets: tableMode.offsets)
+    LevelScale.calibrated.table(at: ratingEstimate, offsets: tableMode.offsets(at: ratingEstimate))
   }
 
   @discardableResult
