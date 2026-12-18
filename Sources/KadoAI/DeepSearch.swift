@@ -6,12 +6,6 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   case deepTree
   case guidedTree
 
-  package static let moveBudget = Duration.seconds(10)
-
-  static var limit: SearchLimit {
-    SearchLimit(deadline: .now + moveBudget - .milliseconds(50))
-  }
-
   @concurrent
   package func chooseUsingRegisteredModel(in position: Position, seed: UInt64) async throws -> Move?
   {
@@ -23,7 +17,7 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   package func chooseMove(
     in position: Position, seed: UInt64, evaluator: any PositionEvaluator
   ) async throws -> Move? {
-    try await select(in: position, seed: seed, evaluator: evaluator, limit: Self.limit)
+    try await select(in: position, seed: seed, evaluator: evaluator, limit: .long)
   }
 
   func select(

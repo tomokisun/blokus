@@ -61,7 +61,7 @@ package struct NeuralOpponent: Sendable {
         throw Opponent.ModelUnavailable()
       }
       return try await tier.select(
-        in: position, seed: seed, evaluator: selected, limit: DeepLevel.limit, reports: reports)
+        in: position, seed: seed, evaluator: selected, limit: .long, reports: reports)
     case .preset(let level):
       let search = NeuralSearch(
         level: level, evaluator: evaluator, position: position, player: player, limit: limit,

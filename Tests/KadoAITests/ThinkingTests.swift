@@ -16,6 +16,11 @@ struct ThinkingTests {
       let opponent = Opponent(level: level)
       let seed = UInt64(190 + level.rawValue)
       let expected = try #require(try await opponent.chooseMove(in: position, seed: seed))
+      if level.usesTerritory {
+        let fallback = Opponent(level: min(level, .strongestSearch))
+        let completed = try await fallback.teachingMove(in: position, seed: seed)
+        #expect(expected == completed, "Interrupted before completing level \(level.rawValue)")
+      }
       var progress = 0.0
       var snapshots = 0
       var decisions = 0
