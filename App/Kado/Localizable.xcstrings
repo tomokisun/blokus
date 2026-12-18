@@ -1378,7 +1378,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだ一手も打たれていません"
+            "value": "まだ駒は置かれていません"
           }
         }
       }
@@ -2692,19 +2692,19 @@
         }
       }
     },
-    "When no one can play, lose 1 point per unused square. Place all 21 pieces for 15 points, or 20 if the single square goes last. Highest score wins. Ties share a place.": {
+    "When no one can play, each unused square costs 1 point. Place all 21 pieces for 15 points, plus 5 if the single square goes last. Highest score wins. Ties share a place.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When no one can play, lose 1 point per unused square. Place all 21 pieces for 15 points, or 20 if the single square goes last. Highest score wins. Ties share a place."
+            "value": "When no one can play, each unused square costs 1 point. Place all 21 pieces for 15 points, plus 5 if the single square goes last. Highest score wins. Ties share a place."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "全員が置けなくなったら、残り1マスにつき−1点。21個すべて置くと＋15点、最後が1マスの駒ならさらに＋5点です。最高得点の人が勝ち、同点なら同じ順位です。"
+            "value": "全員が置けなくなったら、残り1マスにつき−1点。21個すべて置くと＋15点、最後が1マスの駒ならさらに＋5点です。得点がいちばん高い人が勝ち、同点なら同じ順位です。"
           }
         }
       }
@@ -2981,19 +2981,19 @@
         }
       }
     },
-    "Your first piece must cover the bottom-left square. Colors change each game. Blue starts, followed by yellow, red and green.": {
+    "Your corner is always at the bottom left. Cover it with your first piece. Blue goes first, then yellow, red and green.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your first piece must cover the bottom-left square. Colors change each game. Blue starts, followed by yellow, red and green."
+            "value": "Your corner is always at the bottom left. Cover it with your first piece. Blue goes first, then yellow, red and green."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最初の駒は左下の隅に置きます。自分の色は対局ごとに変わり、青、黄、赤、緑の順に打ちます。"
+            "value": "自分の色は対局ごとに決まります。最初の駒は左下の隅に置きましょう。手番は青、黄、赤、緑の順です。"
           }
         }
       }
@@ -3032,19 +3032,19 @@
         }
       }
     },
-    "Kado saves your games, move analysis, rating, results, fourth-place streak, upcoming colors, tips and settings on this iPhone. No account is needed.": {
+    "Kado keeps your game, move analyses, rating, results, fourth-place streak, upcoming colors, tutorial progress and settings on this iPhone. No account needed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kado saves your games, move analysis, rating, results, fourth-place streak, upcoming colors, tips and settings on this iPhone. No account is needed."
+            "value": "Kado keeps your game, move analyses, rating, results, fourth-place streak, upcoming colors, tutorial progress and settings on this iPhone. No account needed."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "棋譜、着手の解析結果、レーティング、戦績、連続4位の回数、次回以降の担当色、ヒントの表示状況、設定をこのiPhoneに保存します。アカウントは不要です。"
+            "value": "棋譜と各手の分析結果、レーティング、戦績、4位が続いた回数、次回以降の自分の色、遊び方ガイドの進み具合、設定をこのiPhoneに保存します。アカウントは不要です。"
           }
         }
       }

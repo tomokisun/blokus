@@ -199,7 +199,7 @@ enum Words {
   static let local = String(localized: "Stored on this iPhone")
   static let localBody = String(
     localized:
-      "Kado saves your games, move analysis, rating, results, fourth-place streak, upcoming colors, tips and settings on this iPhone. No account is needed."
+      "Kado keeps your game, move analyses, rating, results, fourth-place streak, upcoming colors, tutorial progress and settings on this iPhone. No account needed."
   )
   static let offline = String(localized: "Offline play")
   static let offlineBody = String(
@@ -209,7 +209,7 @@ enum Words {
   static let lessonStart = String(localized: "Start in your corner")
   static let startBody = String(
     localized:
-      "Your first piece must cover the bottom-left square. Colors change each game. Blue starts, followed by yellow, red and green."
+      "Your corner is always at the bottom left. Cover it with your first piece. Blue goes first, then yellow, red and green."
   )
   static let lessonCorner = String(localized: "Connect at a corner")
   static let cornerBody = String(
@@ -225,7 +225,7 @@ enum Words {
   static let lessonScore = String(localized: "Scoring")
   static let scoreBody = String(
     localized:
-      "When no one can play, lose 1 point per unused square. Place all 21 pieces for 15 points, or 20 if the single square goes last. Highest score wins. Ties share a place."
+      "When no one can play, each unused square costs 1 point. Place all 21 pieces for 15 points, plus 5 if the single square goes last. Highest score wins. Ties share a place."
   )
   static let retry = String(localized: "Try again")
   static let loadError = String(localized: "Couldn’t open the saved game.")
