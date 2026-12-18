@@ -17,6 +17,7 @@ struct Match: Sendable {
   let table: ComputerTable
   let seed: UInt64
   private(set) var game = Game()
+  private(set) var options = PlayOptions(Position())
   private(set) var history: [Ply] = []
   private(set) var finish: Finish?
   private(set) var decisions = DecisionHistory()
@@ -34,6 +35,7 @@ struct Match: Sendable {
     guard !isOver, let player = position.turn else { throw .gameOver }
     let before = position
     try game.play(move)
+    options = PlayOptions(position)
     if player == .blue { decisions.remember(move, before: before) }
     history.append(Ply(id: history.count, player: player, move: move))
   }

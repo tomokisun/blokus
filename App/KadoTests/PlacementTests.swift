@@ -43,7 +43,7 @@ struct PlacementTests {
         board: board, position: Position())
       if point == finger {
         #expect(draft.preview?.origin == Player.blue.start)
-        #expect((draft.lift?.center(unit: 18).y ?? 999) < finger.y - 9)
+        #expect((draft.lift?.center(finger: finger, unit: 18).y ?? 999) < finger.y - 9)
       }
     }
     #expect(draft.preview == nil)

@@ -76,7 +76,7 @@ struct ActionStrip: View {
       PieceSource(
         facing: facing, model: model, draft: draft,
         position: match.position, layout: layout, selectedArea: true,
-        available: match.position.playablePieces(for: .blue).contains(facing.piece)
+        available: match.options.contains(facing.piece)
       )
       .frame(maxWidth: 110, maxHeight: 92)
       .accessibilityIdentifier("piece.selected")
@@ -106,7 +106,7 @@ struct ActionStrip: View {
           draft.cycle(in: match.position, forward: true)
         }
         .accessibilityIdentifier("piece.locate")
-        .disabled(!match.position.playablePieces(for: .blue).contains(facing.piece))
+        .disabled(!match.options.contains(facing.piece))
       }
     }
     .disabled(!model.humanTurn)

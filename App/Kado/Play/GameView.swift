@@ -40,15 +40,7 @@ struct GameView: View {
       .padding(.top, layout.top)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
       .overlay(alignment: .topLeading) {
-        if let lift = draft.lift {
-          let unit = draft.viewport.unit(layout.side)
-          PieceTile(orientation: lift.facing, player: .blue, unit: unit)
-            .shadow(color: .black.opacity(0.25), radius: 7, y: 6)
-            .scaleEffect(lift.returning ? 0.53 : 1)
-            .position(lift.center(unit: unit))
-            .animation(reduceMotion ? nil : .settle, value: lift.returning)
-            .allowsHitTesting(false)
-        }
+        DragLayer(draft: draft, layout: layout, reduced: reduceMotion)
       }
       .coordinateSpace(name: "playfield")
       .task(id: draft.followingTouch) { await followEdges(layout: layout) }
@@ -118,5 +110,23 @@ struct GameView: View {
         facing: move.orientation, source: .zero, finger: finger, board: layout.board,
         position: match.position)
     #endif
+  }
+}
+
+private struct DragLayer: View {
+  let draft: PlacementModel
+  let layout: PlayLayout
+  let reduced: Bool
+
+  var body: some View {
+    if let lift = draft.lift {
+      let unit = draft.viewport.unit(layout.side)
+      PieceTile(orientation: lift.facing, player: .blue, unit: unit)
+        .shadow(color: .black.opacity(0.25), radius: 7, y: 6)
+        .scaleEffect(lift.returning ? 0.53 : 1)
+        .position(lift.center(finger: draft.trace.point, unit: unit))
+        .animation(reduced ? nil : .settle, value: lift.returning)
+        .allowsHitTesting(false)
+    }
   }
 }

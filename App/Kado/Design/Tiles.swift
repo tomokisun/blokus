@@ -43,6 +43,26 @@ struct TileFinish: View {
   }
 }
 
+private struct TileGeometry {
+  let contour: TileContour
+  let center: Cell
+
+  init(_ orientation: Orientation) {
+    contour = TileContour(orientation.cells.map { TilePoint($0.column, $0.row) })
+    let x = Double(orientation.width - 1) / 2
+    let y = Double(orientation.height - 1) / 2
+    func distance(_ cell: Cell) -> Double {
+      abs(Double(cell.row) - y) + abs(Double(cell.column) - x)
+    }
+    center = orientation.cells.min { distance($0) < distance($1) }!
+  }
+
+  static let all = Dictionary(
+    uniqueKeysWithValues: Piece.allCases.flatMap(\.orientations).map {
+      ($0, TileGeometry($0))
+    })
+}
+
 struct PieceTile: View {
   let orientation: Orientation
   let player: Player
@@ -53,18 +73,11 @@ struct PieceTile: View {
 
   private var shape: TileShape {
     TileShape(
-      contour: TileContour(orientation.cells.map { TilePoint($0.column, $0.row) }),
+      contour: TileGeometry.all[orientation]!.contour,
       unit: unit, gap: max(0.35, unit * 0.037), radius: unit * 0.19)
   }
 
-  private var center: Cell {
-    let x = Double(orientation.width - 1) / 2
-    let y = Double(orientation.height - 1) / 2
-    func distance(_ cell: Cell) -> Double {
-      abs(Double(cell.row) - y) + abs(Double(cell.column) - x)
-    }
-    return orientation.cells.min { distance($0) < distance($1) }!
-  }
+  private var center: Cell { TileGeometry.all[orientation]!.center }
 
   var body: some View {
     let tile = shape

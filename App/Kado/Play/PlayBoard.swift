@@ -60,7 +60,7 @@ struct PlayBoard: View {
         .joined(separator: ", ")
     }
     if let piece = draft.selected?.piece {
-      return match.position.playablePieces(for: .blue).contains(piece)
+      return match.options.contains(piece)
         ? Words.label(piece) : Words.unavailable
     }
     return match.position.turn.map { match.table.name(for: $0) } ?? Words.results

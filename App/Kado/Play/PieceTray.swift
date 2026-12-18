@@ -9,7 +9,7 @@ struct PieceTray: View {
 
   var body: some View {
     let state = match.position[.blue]
-    let playable = match.position.playablePieces(for: .blue)
+    let playable = match.options
     let columns = Array(repeating: GridItem(.flexible(), spacing: layout.slotGap), count: 7)
     LazyVGrid(columns: columns, spacing: layout.slotGap) {
       ForEach(Piece.allCases, id: \.self) { piece in

@@ -5,10 +5,9 @@ import Observation
 struct Lift: Equatable {
   let facing: Orientation
   let source: CGPoint
-  var finger: CGPoint
   var returning = false
 
-  func center(unit: CGFloat) -> CGPoint {
+  func center(finger: CGPoint, unit: CGFloat) -> CGPoint {
     if returning { return source }
     return CGPoint(x: finger.x, y: finger.y - 22 - CGFloat(facing.height) * unit / 2)
   }
@@ -27,10 +26,17 @@ enum Step: CaseIterable {
 }
 
 @MainActor @Observable
+final class TouchTrace {
+  var point = CGPoint.zero
+}
+
+@MainActor @Observable
 final class PlacementModel {
+  let trace = TouchTrace()
+  @ObservationIgnored private var lastDragProposal: Move?
+  @ObservationIgnored private var ghostPoint = CGPoint.zero
   private struct GhostDrag {
     let grabOffset: CGPoint
-    var point: CGPoint
   }
 
   private var ghostDrag: GhostDrag?
@@ -51,6 +57,7 @@ final class PlacementModel {
     selected = nil
     preview = nil
     lift = nil
+    lastDragProposal = nil
   }
 
   func select(_ piece: Piece, in position: Position) {
@@ -91,7 +98,10 @@ final class PlacementModel {
   }
 
   func show(_ proposal: Move, in position: Position) {
+    if followingTouch && lastDragProposal == proposal { return }
+    lastDragProposal = followingTouch ? proposal : nil
     let result = position.assistedMove(near: proposal) ?? proposal
+    guard preview != result else { return }
     selected = result.orientation
     if preview?.origin != result.origin { snaps += 1 }
     preview = result
@@ -127,12 +137,13 @@ final class PlacementModel {
     let grabOffset = CGPoint(
       x: point.x - viewport.offset.x - CGFloat(preview.origin.column) * unit,
       y: point.y - viewport.offset.y - CGFloat(preview.origin.row) * unit)
-    ghostDrag = GhostDrag(grabOffset: grabOffset, point: point)
+    ghostPoint = point
+    ghostDrag = GhostDrag(grabOffset: grabOffset)
   }
 
   func dragPreview(to point: CGPoint, side: CGFloat, position: Position) {
     guard let ghostDrag, let selected else { return }
-    self.ghostDrag?.point = point
+    ghostPoint = point
     let unit = viewport.unit(side)
     let row = Int(((point.y - viewport.offset.y - ghostDrag.grabOffset.y) / unit).rounded())
     let column = Int(((point.x - viewport.offset.x - ghostDrag.grabOffset.x) / unit).rounded())
@@ -142,11 +153,14 @@ final class PlacementModel {
     show(Move(orientation: selected, origin: origin), in: position)
   }
 
-  func endPreviewDrag() { ghostDrag = nil }
+  func endPreviewDrag() {
+    ghostDrag = nil
+    lastDragProposal = nil
+  }
 
   func followEdge(board: CGRect, position: Position) {
-    if let ghostDrag {
-      let point = ghostDrag.point
+    if movingPreview {
+      let point = ghostPoint
       let edge = CGPoint(
         x: min(board.width, max(0, point.x)), y: min(board.height, max(0, point.y)))
       let next = viewport.following(edge, side: board.width)
@@ -164,20 +178,21 @@ final class PlacementModel {
   ) {
     guard position.turn == .blue, !movingPreview else { return }
     if !isDragging {
-      lift = Lift(facing: facing, source: source, finger: finger)
+      lift = Lift(facing: facing, source: source)
       selected = facing
     }
-    lift?.finger = finger
+    trace.point = finger
     followFinger(board: board, position: position)
   }
 
   func followFinger(board: CGRect, position: Position, pan: Bool = false) {
     guard let lift, !lift.returning else { return }
-    guard board.contains(lift.finger) else {
+    guard board.contains(trace.point) else {
+      lastDragProposal = nil
       preview = nil
       return
     }
-    let point = CGPoint(x: lift.finger.x - board.minX, y: lift.finger.y - board.minY)
+    let point = CGPoint(x: trace.point.x - board.minX, y: trace.point.y - board.minY)
     if pan { viewport = viewport.following(point, side: board.width) }
     target(viewport.cell(at: point, side: board.width), in: position)
   }
