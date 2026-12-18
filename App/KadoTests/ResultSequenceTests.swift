@@ -26,6 +26,19 @@ struct ResultSequenceTests {
     #expect(beats.count { $0.cue == .score } == 4)
   }
 
+  @Test func theFinalScoreSettlesBeforeTheRatingRollAndTheRollFinishesBeforeTheCrescendo() throws {
+    let beats = ResultSequence(standings: Player.allCases, won: true, change: 18).beats
+    let count = try #require(beats.last { $0.cue == .score })
+    let first = try #require(beats.first { $0.cue == .rating })
+    let last = try #require(beats.last { $0.cue == .rating })
+    let finish = try #require(beats.last)
+    #expect(first.time >= count.time + Int(Motion.touch.seconds * 1000))
+    #expect(
+      last.time - first.time + Int(Motion.touch.seconds * 1000) == Int(Motion.roll.seconds * 1000))
+    #expect(finish.time > last.time + Int(Motion.touch.seconds * 1000))
+    #expect(finish.time < 2_000)
+  }
+
   @Test func measuringAndResignationNeverRevealAnUnpublishedRatingOrImaginaryScores() {
     let steps = ResultSequence(standings: [], won: false, change: nil).beats
     #expect(steps.map(\.cue) == [.finish])

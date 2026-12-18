@@ -24,16 +24,16 @@ struct ResultSequence: Equatable {
       beats.append(Beat(time: time + Rhythm.countTick, moment: .count(player), cue: .score))
       time += Rhythm.rankStep
     }
-    time += Rhythm.ratingLead - Rhythm.rankStep
+    if !standings.isEmpty { time += Rhythm.ratingLead - Rhythm.rankStep }
     if let change, change != 0 {
       let ticks = min(6, abs(change))
       for tick in 1...ticks {
         let delta = Int((Double(change) * Double(tick) / Double(ticks)).rounded())
         beats.append(Beat(time: time, moment: .rating(delta), cue: .rating))
-        time += Rhythm.countTick
+        time += Rhythm.ratingTick
       }
     }
-    beats.append(Beat(time: time + Rhythm.ratingLead, moment: .finish, cue: won ? .win : .finish))
+    beats.append(Beat(time: time + Rhythm.finishLead, moment: .finish, cue: won ? .win : .finish))
     self.beats = beats
   }
 }

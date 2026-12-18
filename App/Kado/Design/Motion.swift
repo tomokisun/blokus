@@ -59,9 +59,11 @@ enum Rhythm {
   static let openingDelay = Duration.milliseconds(550)
   static let firstTurn = 562
   static let rankStep = 215
-  static let rankLead = 170
+  static let rankLead = 310
   static let countTick = 82
-  static let ratingLead = 160
+  static let ratingLead = countTick + Int(Motion.touch.seconds * 1_000) + 24
+  static let ratingTick = Int(((Motion.roll.seconds - Motion.touch.seconds) * 1_000 / 5).rounded())
+  static let finishLead = 160
   static let planNotice = 1600
   static let ringDelay = 410
   static let review = Duration.milliseconds(800)
