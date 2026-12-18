@@ -119,6 +119,32 @@ struct DropTests {
     }
   }
 
+  @Test(arguments: [355, 414])
+  func crossingInteriorRowsDoesNotToggleTheLoupeAtEveryGridLine(_ width: Int) throws {
+    let side = CGFloat(width)
+    for scale in [1.0, 1.75, 2.5] {
+      let center = CGPoint(x: side / 2, y: side / 2)
+      let viewport = BoardViewport().zoomed(to: scale, around: center, now: center, side: side)
+      let geometry = DragGeometry(viewport: viewport, side: side)
+      for height in 1...5 {
+        let facing = try #require(
+          Piece.allCases.flatMap(\.orientations).first { $0.height == height })
+        var transitions = 0
+        var magnified = true
+        for row in 0...width {
+          let finger = CGPoint(x: center.x, y: CGFloat(row))
+          let move = try #require(geometry.proposal(at: finger, facing: facing))
+          let visible = geometry.loupe(for: move, avoiding: finger) != nil
+          if visible != magnified { transitions += 1 }
+          magnified = visible
+        }
+        #expect(transitions <= 2)
+        #expect(magnified)
+        if scale == 1 { #expect(transitions == 2) }
+      }
+    }
+  }
+
   @Test func exitingTheBoardOrChangingTheTargetOnReleaseRejectsTheDrop() {
     let board = CGRect(x: 10, y: 52, width: 355, height: 355)
     let corner = CGPoint(x: 18, y: 399)

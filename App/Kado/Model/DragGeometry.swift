@@ -46,7 +46,14 @@ struct DragGeometry {
 
   func loupe(for move: Move, avoiding finger: CGPoint) -> Loupe? {
     let piece = viewport.frame(of: move, side: side)
-    guard piece.insetBy(dx: -22, dy: -22).contains(finger) else { return nil }
+    let floating = liftedCenter(at: finger, facing: move.orientation)
+    let lowerEdge = floating.y + piece.height / 2
+    let topRow = ceil(-viewport.offset.y / unit - 0.001) * unit + viewport.offset.y
+    let obstructed = finger.y <= max(lowerEdge, topRow + piece.height) + 22
+    let snappedBelow = piece.maxY > lowerEdge + unit / 2 + 0.01
+    guard obstructed || (snappedBelow && piece.insetBy(dx: -22, dy: -22).contains(finger)) else {
+      return nil
+    }
     let width = CGFloat(move.orientation.width)
     let height = CGFloat(move.orientation.height)
     let scale = min(30, 62 / max(width, height))

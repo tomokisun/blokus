@@ -173,8 +173,9 @@ private struct DragBadge: View {
   let trace: TouchTrace
 
   var body: some View {
-    Group {
-      if let loupe = geometry.loupe(for: move, avoiding: trace.point) {
+    let loupe = geometry.loupe(for: move, avoiding: trace.point)
+    ZStack(alignment: .topLeading) {
+      if let loupe {
         HStack(spacing: 7) {
           PieceTile(orientation: move.orientation, player: human, unit: loupe.unit, mark: false)
           PlacementBadge(player: human, valid: legal, size: 24, planned: planning)
@@ -189,6 +190,8 @@ private struct DragBadge: View {
           .position(geometry.badge(for: move, avoiding: trace.point))
       }
     }
+    .animation(Motion.dissolve.animation, value: loupe != nil)
+    .animation(Motion.dissolve.animation, value: legal)
     .allowsHitTesting(false)
     .accessibilityHidden(true)
   }
