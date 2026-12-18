@@ -118,21 +118,25 @@ struct PlayBoard: View {
         }
       }
       if enabled && hints && !match.humanState.cells.isEmpty {
-        ForEach(Array(match.humanState.openCorners), id: \.self) { corner in
-          Circle().fill(match.human.accent.opacity(contrast == .increased ? 1 : 0.70))
-            .scaleEffect(contrast == .increased ? 1.4 : 1)
-            .frame(width: step * 0.26, height: step * 0.26)
-            .offset(
-              x: (CGFloat(corner.column) + 0.37) * step, y: (CGFloat(corner.row) + 0.37) * step)
+        ZStack(alignment: .topLeading) {
+          ForEach(Array(match.humanState.openCorners), id: \.self) { corner in
+            Circle().fill(match.human.accent.opacity(contrast == .increased ? 1 : 0.70))
+              .scaleEffect(contrast == .increased ? 1.4 : 1)
+              .frame(width: step * 0.26, height: step * 0.26)
+              .offset(
+                x: (CGFloat(corner.column) + 0.37) * step, y: (CGFloat(corner.row) + 0.37) * step
+              )
+              .transition(.opacity)
+          }
         }
+        .frame(width: step * 20, height: step * 20, alignment: .topLeading)
+        .animation(Motion.dissolve.animation, value: match.humanState.openCorners)
       }
-      ForEach(match.history) { ply in
-        PlayedTile(
-          ply: ply, unit: step, animate: ply.id >= animatedFrom,
-          latest: ply.id == match.history.last?.id, speed: speed
-        )
-        .offset(x: CGFloat(ply.move.origin.column) * step, y: CGFloat(ply.move.origin.row) * step)
-      }
+      HistoryLayer(
+        moves: match.history, human: match.human, unit: step, animatedFrom: animatedFrom,
+        speed: speed
+      )
+      .equatable()
       if let model, let player = model.thinking, !model.skipping {
         ThinkingLayer(
           model: model, player: player, rival: match.table.rivalSeat == player, unit: step
@@ -211,30 +215,5 @@ private struct StartSquare: View {
       ColorMark(player: player, size: size * 0.47)
     }
     .frame(width: size, height: size)
-  }
-}
-
-private struct PlayedTile: View {
-  let ply: Ply
-  let unit: CGFloat
-  let animate: Bool
-  let latest: Bool
-  let speed: ComputerSpeed
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var settled = false
-
-  var body: some View {
-    let entering = animate && !settled && !reduceMotion
-    PieceTile(
-      orientation: ply.move.orientation, player: ply.player, unit: unit,
-      outlined: latest
-    )
-    .scaleEffect(entering ? 0.78 : 1)
-    .opacity(entering ? 0.2 : 1)
-    .task {
-      guard animate else { return }
-      let landing: Motion = speed == .fast ? .touch : .settle
-      withAnimation(landing.animation(reduced: reduceMotion)) { settled = true }
-    }
   }
 }

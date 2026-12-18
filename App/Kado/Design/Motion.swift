@@ -1,3 +1,4 @@
+import KadoRules
 import SwiftUI
 
 enum Motion: String, CaseIterable, Sendable {
@@ -49,6 +50,9 @@ enum Motion: String, CaseIterable, Sendable {
 enum Rhythm {
   static func openingCorner(_ index: Int) -> Int { 210 + index * 82 }
   static func ripple(_ index: Int) -> Int { 58 + index * 38 }
+  static func clearDelay(for cell: Cell) -> Double {
+    Double(cell.row + Cell.boardSize - 1 - cell.column) * 0.0045
+  }
   static let handover = 108
   static let lesson = 238
   static let seatFlip = 260

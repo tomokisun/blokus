@@ -137,9 +137,12 @@ struct ProgressTrack: View {
         .overlay(alignment: .leading) {
           Rectangle().fill(status.player.pigment)
             .frame(width: width)
+            .id(reduced ? status.placed : 0)
+            .transition(.opacity)
             .animation(reduced ? nil : Motion.settle.animation, value: status.placed)
         }
         .clipShape(.rect(cornerRadius: 1.5))
+        .animation(reduced ? Motion.dissolve.animation : nil, value: status.placed)
     }
     .accessibilityHidden(true)
   }
