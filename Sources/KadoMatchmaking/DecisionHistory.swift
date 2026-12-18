@@ -14,7 +14,7 @@ public struct HumanDecision: Sendable {
   public let move: Move
 
   func accepts(_ result: MoveAnalysis) -> Bool {
-    result.player == .blue && result.piecesPlaced == index && result.move == move
+    result.player == before.turn && result.piecesPlaced == index && result.move == move
       && result.analyserID == GamePerformance.analyserID
       && result.legalMoveCount == before.legalMoves().count
       && (0...1).contains(result.rankPercentile)
@@ -53,13 +53,18 @@ public struct DecisionHistory: Sendable {
   public private(set) var recoveredTimeouts = Set<Int>()
   private var timedOut: [HumanDecision] = []
 
-  public init() {}
+  public let human: Player
+
+  public init(human: Player = .blue) {
+    self.human = human
+  }
 
   public var hasTimeouts: Bool { !timedOut.isEmpty }
 
   @discardableResult
   public mutating func remember(_ move: Move, before: Position) -> HumanDecision {
-    let index = Piece.allCases.count - before[.blue].inventory.piecesLeft
+    precondition(before.turn == human)
+    let index = Piece.allCases.count - before[human].inventory.piecesLeft
     let item = HumanDecision(index: index, before: before, move: move)
     pending.append(item)
     return item

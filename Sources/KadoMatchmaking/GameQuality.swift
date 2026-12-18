@@ -13,7 +13,7 @@ package struct GameQuality: Sendable {
   package let hasReplyEvidence: Bool
   package let decisionCount: Int
 
-  package init?(_ analyses: [MoveAnalysis]) {
+  package init?(_ analyses: [MoveAnalysis], for human: Player = .blue) {
     var seen = Set<Int>()
     var profile = ChoiceProfile()
     var opening = PhaseQuality()
@@ -24,7 +24,7 @@ package struct GameQuality: Sendable {
     var matches = 0.0
     var observedReplies = 0
     for decision in analyses.sorted(by: { $0.piecesPlaced < $1.piecesPlaced }) {
-      guard decision.player == .blue, !decision.isForced, decision.legalMoveCount > 3,
+      guard decision.player == human, !decision.isForced, decision.legalMoveCount > 3,
         Piece.allCases.indices.contains(decision.piecesPlaced),
         (0...1).contains(decision.rankPercentile), decision.normalizedLoss.isFinite,
         decision.normalizedLoss >= 0, seen.insert(decision.piecesPlaced).inserted

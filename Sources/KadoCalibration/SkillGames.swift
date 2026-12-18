@@ -51,12 +51,12 @@ extension Match {
     var position = Position()
     var analyses = [MoveAnalysis]()
     var times = [Double]()
-    var history = DecisionHistory()
+    var history = DecisionHistory(human: seat)
     while let player = position.turn {
       let policy: ProxyStyle = player == seat ? style : .ladder
       let move = try await policy.move(
         in: position, seat: player, level: levels[player], gameSeed: seed, seed: random.next())
-      if analysis != .disabled, player == .blue {
+      if analysis != .disabled, player == seat {
         let start = ContinuousClock.now
         if analysis == .live {
           let request = history.remember(move, before: position)

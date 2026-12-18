@@ -22,6 +22,21 @@ struct SkillGamesTests {
     #expect(scoresOnly.milliseconds.isEmpty)
   }
 
+  @Test(arguments: Player.allCases)
+  func aLiveProxyAnalysesOnlyTheSeatItWasDealt(_ player: Player) async throws {
+    let match = Match(
+      levels: Seats(blue: .weakest, yellow: .weakest, red: .weakest, green: .weakest), seed: 872)
+    let game = try await match.skillGame(seat: player, analysis: .live)
+    let decisions = game.analyses
+    let reports = try #require(game.report)
+    #expect(decisions.count + reports.timeouts - reports.recovered == reports.decisions)
+    #expect(decisions.allSatisfy { $0.player == player })
+    let performance = try #require(GamePerformance(analyses: decisions, for: player))
+    #expect(performance.decisionCount >= 8)
+    #expect(GamePerformance(analyses: decisions, for: player.next) == nil)
+    #expect(decisions.first { $0.piecesPlaced == 0 }?.move.cells.contains(player.start) == true)
+  }
+
   @Test func aLiveGameReportsTimeoutRecoverySeparatelyFromAnalysisFailures() async throws {
     let calls = Mutex([Int: Int]())
     let analyser = MoveAnalyser(identifier: GamePerformance.analyserID) { decision in
