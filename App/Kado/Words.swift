@@ -59,10 +59,10 @@ enum Words {
   static let thinking = String(localized: "Thinking")
   static let out = String(localized: "Out of moves")
   static let noMoves = String(localized: "You have no moves left")
-  static let skip = String(localized: "Skip")
+  static let skip = String(localized: "Skip to results")
   static let rival = String(localized: "Rival")
-  static let nextTable = String(localized: "Next table")
-  static let thisTable = String(localized: "Current table")
+  static let nextTable = String(localized: "Next opponents")
+  static let thisTable = String(localized: "Current opponents")
   static let measuring = String(localized: "Measuring")
   static let rating = String(localized: "Rating")
   static let first = String(localized: "1st")
@@ -133,7 +133,8 @@ enum Words {
   )
   static let lessonStart = String(localized: "Start in your corner")
   static let startBody = String(
-    localized: "You go first. Cover the blue square at the bottom left with any piece.")
+    localized:
+      "You’re blue and go first. Cover the blue square at the bottom left with your first piece.")
   static let lessonCorner = String(localized: "Meet at a corner")
   static let cornerBody = String(
     localized: "Each new blue piece must touch another blue piece diagonally.")

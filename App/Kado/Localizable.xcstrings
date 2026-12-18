@@ -1014,7 +1014,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "全駒配置 +15"
+            "value": "すべて置いた +15"
           }
         },
         "fr": {
@@ -1848,31 +1848,31 @@
         }
       }
     },
-    "Current table": {
+    "Current opponents": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Current table"
+            "value": "Current opponents"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "対戦中"
+            "value": "対戦中の相手"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partie en cours"
+            "value": "Adversaires actuels"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partida actual"
+            "value": "Rivales actuales"
           }
         },
         "zh-Hans": {
@@ -1890,7 +1890,7 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "मौजूदा बाज़ी"
+            "value": "मौजूदा प्रतिद्वंद्वी"
           }
         }
       }
@@ -3305,6 +3305,53 @@
         }
       }
     },
+    "Next opponents": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next opponents"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の対戦相手"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochains adversaires"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos rivales"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下局对手"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 상대"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगले प्रतिद्वंद्वी"
+          }
+        }
+      }
+    },
     "Next position": {
       "extractionState": "manual",
       "localizations": {
@@ -3348,53 +3395,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "अगली जगह"
-          }
-        }
-      }
-    },
-    "Next table": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next table"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次の対戦相手"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prochaine partie"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Próxima partida"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下局对手"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다음 상대"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अगली बाज़ी"
           }
         }
       }
@@ -4169,13 +4169,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classement"
+            "value": "Cote Elo"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puntuación"
+            "value": "Valoración Elo"
           }
         },
         "zh-Hans": {
@@ -4263,13 +4263,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Évolution du classement"
+            "value": "Variation de la cote Elo"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cambio de puntuación"
+            "value": "Cambio de valoración Elo"
           }
         },
         "zh-Hans": {
@@ -5432,7 +5432,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最後が1マス +5"
+            "value": "最後が1マスの駒 +5"
           }
         },
         "fr": {
@@ -5444,36 +5444,36 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una casilla al final +5"
+            "value": "Pieza de una casilla al final +5"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "最后放单格 +5"
+            "value": "最后放单格拼块 +5"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "마지막 한 칸 +5"
+            "value": "마지막 한 칸 조각 +5"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अंत में एक खाना +5"
+            "value": "एक खाने वाला टुकड़ा अंत में +5"
           }
         }
       }
     },
-    "Skip": {
+    "Skip to results": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skip"
+            "value": "Skip to results"
           }
         },
         "ja": {
@@ -5485,31 +5485,31 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passer"
+            "value": "Voir le résultat"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saltar"
+            "value": "Ver resultado"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "跳过"
+            "value": "查看结果"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "건너뛰기"
+            "value": "결과 보기"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "छोड़ें"
+            "value": "नतीजा देखें"
           }
         }
       }
@@ -6172,53 +6172,6 @@
         }
       }
     },
-    "You go first. Cover the blue square at the bottom left with any piece.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You go first. Cover the blue square at the bottom left with any piece."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "青のあなたが先手です。最初の駒で左下の青いマスを覆います。"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vous commencez. Couvrez la case bleue en bas à gauche avec la pièce de votre choix."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empiezas tú. Cubre la casilla azul de abajo a la izquierda con cualquier pieza."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你先手。用任意拼块盖住左下角的蓝色格子。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파란색인 내가 먼저 시작해요. 첫 조각으로 왼쪽 아래 파란 칸을 덮으세요."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "पहली चाल आपकी है। कोई भी टुकड़ा रखकर नीचे बाईं ओर का नीला खाना ढकें।"
-          }
-        }
-      }
-    },
     "You have no moves left": {
       "extractionState": "manual",
       "localizations": {
@@ -6249,7 +6202,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你已无棋可下"
+            "value": "没有可放的拼块了"
           }
         },
         "ko": {
@@ -6403,6 +6356,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "आप चौथे स्थान पर रहेंगे।"
+          }
+        }
+      }
+    },
+    "You’re blue and go first. Cover the blue square at the bottom left with your first piece.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’re blue and go first. Cover the blue square at the bottom left with your first piece."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたは青で先手です。駒で左下の青いマスを覆いましょう。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous jouez en bleu et commencez. Couvrez la case bleue en bas à gauche avec votre première pièce."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juegas con el azul y empiezas tú. Cubre la casilla azul de abajo a la izquierda con tu primera pieza."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你执蓝色，先手。用第一块拼块盖住左下角的蓝色格子。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파란색이 선공이에요. 첫 조각으로 왼쪽 아래 파란 칸을 덮으세요."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप नीले रंग से पहली चाल चलते हैं। पहले टुकड़े से नीचे बाईं ओर का नीला खाना ढकें।"
           }
         }
       }
