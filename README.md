@@ -52,7 +52,9 @@ The development curve covers levels 1–20. Agreement with the reference's reply
 
 The strongest policies often choose a different contender than the reference. Two classifiers fitted to levels 21–28 look for precise openings and for later alternatives within the policy's 32 candidates. The two signals must agree to move the upper estimate substantially. They use the rank, loss and forecast values already in each analysis. This adjustment needs at least two early forecasts and four later ones. There is no extra inference. Only the human’s decisions enter the model. The opponent levels and the table rating are unavailable to it.
 
-The curves use nonnegative ridge coefficients and pool adjacent calibration points that would reverse their order. The two general curves meet halfway between levels 20 and 21. With enough evidence across the opening, middle game and late moves, a separate curve distinguishes levels 25–28 by how often competitive alternatives fall outside the shorter forecasts. Sparse records keep the pooled estimate. The upper limit is half a final gap above level 28. Table selection stays on the calibrated ladder. Whole rounds are held out in turn to fit the variance. `uncertainty` is one standard deviation in Elo and scales with the inverse square root of `decisionCount`.
+The curves use nonnegative ridge coefficients and pool adjacent calibration points that would reverse their order. The two general curves meet halfway between levels 20 and 21. With enough evidence across the opening, middle game and late moves, a separate curve distinguishes levels 25–28 by how often competitive alternatives fall outside the shorter forecasts. Sparse records keep the pooled estimate. The upper limit is half a final gap above level 28. The fit centers the reference curve on its own players and adjusts the two classifier intercepts together so the bounded blend retains the mean of levels 25–28. Table selection stays on the calibrated ladder.
+
+Each blend retains both the average rating and the variance between its component estimates. Disagreement raises the uncertainty of that individual game. The size of the effect comes from prediction errors on whole rounds held out in turn. For a given amount of disagreement, `uncertainty` is one standard deviation in Elo and scales with the inverse square root of `decisionCount`.
 
 Measuring starts at level four with a broad prior. Performance variance includes a 40 Elo model mismatch term in quadrature. The update uses the average pairwise likelihood to account for the three results sharing one game. The existing `finish(_:against:)` remains available. Without any move evidence the initial update uses K = 64. From game six, K = 32 applies to the mean pairwise residual. The quality adjustment is capped at four Elo and half the size of that change. Shared first places have a floor of zero change.
 
@@ -195,12 +197,12 @@ See the [validation results](SKILL_VALIDATION.md) for timing, held-out bias, con
 Run the following from the package root. Each generation step updates Swift source, so rebuild before using its output.
 
 ```sh
-swift run -c release KadoCalibration fit-skill 128 20261228
-swift run -c release KadoCalibration validate-live 10 20270110
-swift run -c release KadoCalibration measure-live 20 20270112
+swift run -c release KadoCalibration fit-skill 256 20261228
+swift run -c release KadoCalibration validate-live 10 20270115
+swift run -c release KadoCalibration measure-live 20 20270117
 ```
 
-- `fit-skill` seats every level in every colour in each round. It scores the decisions of all four players separately, holds out entire rounds and writes `Sources/KadoMatchmaking/CalibratedPerformance.swift`. Set `KADO_FIT_EXPORT` to a file path to retain training observations.
+- `fit-skill` seats every level in every colour in each round. One round in three shuffles the full ladder. The other two mix the players on either side of each four-level boundary to keep opponents nearby. It scores the decisions of all four players separately, holds out entire rounds and writes `Sources/KadoMatchmaking/CalibratedPerformance.swift`. Set `KADO_FIT_EXPORT` to a file path to retain training observations.
 - The two checks compare paired profiles on the same dealt seats and game seeds. The adaptive player uses both decisions and results. The control uses results alone. Both select opponents independently. The main check measures 25 games per profile, the repeat stops after five. Normal-table counts use games 6–25 and exclude relief. A shared first or second counts toward the respective placement.
 - Both simulations enforce the real 250 ms decision deadline. A timeout may be retried once with a shared 375 ms Mac allowance, corresponding to 1.5 seconds at the fourfold phone estimate. The app runs the same recovery logic. Set `KADO_SKILL_RESULTS` to a file path to export per-game errors, seats, normal scores and retry counts.
 - Each repetition includes a regular player and three variants. The lapse variant sometimes drops about 320 Elo for two turns. Others favor bigger pieces or a shorter opening reach. Each variant has a separate rotated reference fit of at least 32 rounds, increasing to 16 rounds per repetition. No variant enters training.
@@ -210,7 +212,7 @@ Skill commands use at most four game workers and four corresponding prewarmed Co
 
 ### Swap the evaluator
 
-Fitting, benchmark and offline validation commands accept an optional analyser ID after the seed. The default is `territory-playout-v1`. To exercise the alternative static evaluator, run `swift run -c release KadoCalibration fit-skill 128 20261228 territory-v1`, then pass `territory-v1` to validation and timing. Each fit replaces the compiled mapping. Run the default fit again to restore it.
+Fitting, benchmark and offline validation commands accept an optional analyser ID after the seed. The default is `territory-playout-v1`. To exercise the alternative static evaluator, run `swift run -c release KadoCalibration fit-skill 256 20261228 territory-v1`, then pass `territory-v1` to validation and timing. Each fit replaces the compiled mapping. Run the default fit again to restore it.
 
 To use a future neural evaluator, construct a `MoveAnalyser` with a unique versioned identifier and an async, sendable closure. Return `MoveEvaluation(values:)` with one finite, higher-is-better score in the order of `decision.legalMoves`. An optional `forecastOrder` lists distinct candidate indices from best to worst. Scores should have a spread below 0.1 only when the choices are effectively equivalent. Use `decision.checkCancellation()` between batches.
 
