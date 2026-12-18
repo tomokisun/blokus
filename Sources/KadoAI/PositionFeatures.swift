@@ -32,10 +32,7 @@ package struct PositionFeatures: Sendable {
       }
 
       let offset = index * Self.seatWidth
-      var counts = [Int](repeating: 0, count: Piece.allCases.count)
-      for move in position.legalMoves(for: seat) {
-        counts[Int(move.piece.rawValue)] += 1
-      }
+      let counts = position.placementCounts(for: seat)
       var playable = 0
       for piece in Piece.allCases where inventory.contains(piece) {
         let kind = Int(piece.rawValue)

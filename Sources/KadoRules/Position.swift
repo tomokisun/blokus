@@ -80,6 +80,15 @@ public struct Position: Equatable, Sendable {
     return result
   }
 
+  package func placementCounts(for player: Player) -> InlineArray<21, Int> {
+    var counts = InlineArray<21, Int>(repeating: 0)
+    players[player].visitPlacements(occupied: occupied) { placement in
+      counts[Int(placement.orientation.piece.rawValue)] += 1
+      return false
+    }
+    return counts
+  }
+
   public func playablePieces(for player: Player) -> Set<Piece> {
     var playable: UInt32 = 0
     let state = players[player]

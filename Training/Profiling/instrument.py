@@ -22,6 +22,8 @@ def instrument(base):
     ai = "KadoAI"
     shutil.copy(Path(__file__).with_name("PhaseMeter.swift"), base / "Sources/KadoRules")
     inject(base, rules, "Position", "  public func legalMoves(for player:", "moves", "LegalMoves", True)
+    if "func placementCounts" in (base / "Sources/KadoRules/Position.swift").read_text():
+        inject(base, rules, "Position", "  package func placementCounts(", "moves", "PlacementCounts", True)
     inject(base, rules, "Position", "  package func placements()", "moves", "Placements", True)
     inject(base, rules, "PlayerState", "  func canMove(", "moves", "Pass", True)
     inject(base, ai, "PositionFeatures", "  package init(_ position: Position, perspective:", "encoding", "Encoding", True)

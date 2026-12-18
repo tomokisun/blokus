@@ -39,6 +39,30 @@ struct MoveGenerationTests {
     }
   }
 
+  @Test func inventoryCountsMatchMoveListsEvenAfterSeatsHavePassed() throws {
+    var position = Position()
+    var ply = 0
+    repeat {
+      for player in Player.allCases {
+        let counts = position.placementCounts(for: player)
+        var observed = [Int](repeating: 0, count: 21)
+        for move in position.legalMoves(for: player) {
+          observed[Int(move.piece.rawValue)] += 1
+        }
+        for piece in Piece.allCases {
+          let slot = Int(piece.rawValue)
+          let actual = counts[slot]
+          #expect(actual == observed[slot])
+        }
+      }
+      let moves = position.legalMoves()
+      if moves.isEmpty { break }
+      try position.play(moves[(ply * 71 + 5) % moves.count])
+      ply += 1
+    } while true
+    #expect(position.isFinished)
+  }
+
   private func exhaustiveMoves(in position: Position, for player: Player) -> Set<Move> {
     var blocked = Set(position.occupied)
     var contact = Set<Cell>()
