@@ -86,8 +86,8 @@ enum Command {
         switch options.action {
         case .rate, .calibrate, .duel, .benchmark,
           .fitSkill, .validateSkill, .validateMeasuring, .benchmarkSkill:
-          let model = try await KadoNetwork.prewarm()
-          try await model.withOpponents(parallelism: 4) { try await run(options) }
+          let model = try await KadoNetwork.prewarm(cpuOnly: false, parallelism: SkillWorkers.limit)
+          try await model.withOpponents(parallelism: SkillWorkers.limit) { try await run(options) }
         case .tune, .validate:
           try await run(options)
         }
@@ -99,7 +99,7 @@ enum Command {
   }
 
   private static func run(_ options: RunOptions) async throws {
-    let workers = min(4, SelfPlay.workerLimit)
+    let workers = SkillWorkers.limit
     let start = ContinuousClock.now
     let seed = options.seed
     let count = options.count

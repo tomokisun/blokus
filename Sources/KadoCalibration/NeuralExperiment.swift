@@ -179,13 +179,16 @@ struct NeuralExperiment {
     if mode == .benchmark {
       try await benchmark()
     } else {
-      let network = try await KadoNetwork.prewarm(cpuOnly: cpuOnly)
-      let candidate =
-        if let asset { try await KadoNetwork.prewarm(cpuOnly: cpuOnly, asset: asset) } else {
-          network
-        }
       let tables = schedule()
       let workers = min(4, SelfPlay.workerLimit, tables.count)
+      let network = try await KadoNetwork.prewarm(cpuOnly: cpuOnly, parallelism: workers)
+      let candidate: any PositionEvaluator
+      if let asset {
+        candidate = try await KadoNetwork.prewarm(
+          cpuOnly: cpuOnly, asset: asset, parallelism: workers)
+      } else {
+        candidate = network
+      }
       print(
         "warmup", start.duration(to: .now), "games", tables.count, "workers", workers, "cpuOnly",
         cpuOnly)
