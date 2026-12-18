@@ -40,6 +40,11 @@ struct ActionStrip: View {
           {
             Text(Words.reason(violation)).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.reason")
+          } else if let candidate = draft.candidate {
+            HStack {
+              if candidate.turned { Text(Words.turnedForFit) }
+              Text(Words.candidateNumber(candidate.number, candidate.count)).monospacedDigit()
+            }.font(.caption.bold()).accessibilityElement(children: .combine)
           } else if let lesson = model.lesson, layout.controls >= 61 {
             Text(lesson.title).font(.caption.bold()).foregroundStyle(Palette.primaryText)
               .compactLine()
@@ -72,7 +77,7 @@ struct ActionStrip: View {
 
   private func controls(for facing: Orientation) -> some View {
     let previewing = draft.preview != nil && !draft.isDragging
-    return HStack(spacing: 6) {
+    return HStack(spacing: layout.side < 370 ? 2 : 4) {
       GlassControl(title: Words.cancel, symbol: "xmark") { draft.cancel() }
         .accessibilityIdentifier("piece.cancel")
       Spacer(minLength: 0)
@@ -94,6 +99,11 @@ struct ActionStrip: View {
       }
       .accessibilityIdentifier("piece.flip")
       Spacer(minLength: 0)
+      GlassControl(title: previewing ? Words.nextPosition : Words.cycle, symbol: "scope") {
+        draft.cycle(match.options, side: layout.side)
+      }
+      .accessibilityIdentifier("piece.locate")
+      .disabled(!match.options.contains(facing.piece))
       if previewing {
         GlassControl(title: Words.adjust, symbol: "arrow.up.and.down.and.arrow.left.and.right") {
           adjusting = true
@@ -115,12 +125,6 @@ struct ActionStrip: View {
           .accessibilityIdentifier("piece.confirm")
           .disabled(!legal)
         }
-      } else {
-        GlassControl(title: Words.cycle, symbol: "scope") {
-          draft.cycle(in: match.position, forward: true)
-        }
-        .accessibilityIdentifier("piece.locate")
-        .disabled(!match.options.contains(facing.piece))
       }
     }
     .disabled(!model.humanTurn)

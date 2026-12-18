@@ -43,6 +43,14 @@ final class PlacementModel {
   private(set) var selected: Orientation?
   private(set) var preview: Move?
   private(set) var lift: Lift?
+  @ObservationIgnored private var itinerary: [Move] = []
+  private(set) var candidate: Candidate?
+
+  struct Candidate {
+    let number: Int
+    let count: Int
+    let turned: Bool
+  }
   private(set) var snaps = 0
   private(set) var rejections = 0
   var viewport = BoardViewport()
@@ -52,7 +60,13 @@ final class PlacementModel {
   var movingPreview: Bool { ghostDrag != nil }
   var followingTouch: Bool { movingPreview || isDragging }
 
+  private func endTour() {
+    itinerary = []
+    candidate = nil
+  }
+
   func cancel() {
+    endTour()
     ghostDrag = nil
     selected = nil
     preview = nil
@@ -81,6 +95,7 @@ final class PlacementModel {
   }
 
   private func orient(_ orientation: Orientation, in position: Position) {
+    endTour()
     selected = orientation
     guard let preview else { return }
     let center = Cell(
@@ -99,6 +114,7 @@ final class PlacementModel {
 
   func show(_ proposal: Move, in position: Position) {
     if followingTouch && lastDragProposal == proposal { return }
+    endTour()
     lastDragProposal = followingTouch ? proposal : nil
     let result = position.assistedMove(near: proposal) ?? proposal
     guard preview != result else { return }
@@ -114,18 +130,33 @@ final class PlacementModel {
       column: preview.origin.column + direction.delta.column)
     let move = Move(orientation: preview.orientation, origin: next)
     if move.isOnBoard {
+      endTour()
       self.preview = move
       snaps += 1
     }
   }
 
-  func cycle(in position: Position, forward: Bool) {
+  func cycle(_ options: PlayOptions, side: CGFloat, forward: Bool = true) {
     guard let selected else { return }
-    let legal = position.legalMoves().filter { $0.piece == selected.piece }
-    guard !legal.isEmpty else { return }
-    let index = preview.flatMap { legal.firstIndex(of: $0) } ?? (forward ? -1 : 0)
-    let next = (index + (forward ? 1 : -1) + legal.count) % legal.count
-    show(legal[next], in: position)
+    if itinerary.isEmpty {
+      var buckets = Array(repeating: [Move](), count: 4)
+      for move in options[selected.piece] {
+        let facing = move.orientation == selected ? 0 : 2
+        let visible = viewport.shows(move, side: side) ? 0 : 1
+        buckets[facing + visible].append(move)
+      }
+      itinerary = buckets.flatMap { $0 }
+    }
+    let count = itinerary.count
+    guard count > 0 else { return }
+    let index = preview.flatMap { itinerary.firstIndex(of: $0) } ?? (forward ? -1 : 0)
+    let next = (index + (forward ? 1 : -1) + count) % count
+    let move = itinerary[next]
+    candidate = Candidate(number: next + 1, count: count, turned: selected != move.orientation)
+    self.selected = move.orientation
+    if preview != move { snaps += 1 }
+    preview = move
+    reveal(side: side)
   }
 
   func beginPreviewDrag(at point: CGPoint, side: CGFloat) {

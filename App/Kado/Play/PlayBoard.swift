@@ -40,10 +40,16 @@ struct PlayBoard: View {
     .accessibilityHint(draft.selected == nil ? Words.selectHint : Words.cycleHint)
     .accessibilityAdjustableAction { direction in
       guard enabled else { return }
-      draft.cycle(in: match.position, forward: direction == .increment)
+      draft.cycle(match.options, side: side, forward: direction == .increment)
     }
     .accessibilityAction(named: Text(Words.cycle)) {
-      if enabled { draft.cycle(in: match.position, forward: true) }
+      if enabled { draft.cycle(match.options, side: side) }
+    }
+    .accessibilityAction(named: Text(Words.zoom)) {
+      let focus = draft.preview.map { draft.viewport.frame(of: $0, side: side) }
+      let anchor = CGPoint(x: focus?.midX ?? side / 2, y: focus?.midY ?? side / 2)
+      draft.viewport = draft.viewport.zoomed(to: 2.5, around: anchor, now: anchor, side: side)
+      draft.reveal(side: side)
     }
     .accessibilityAction(named: Text(Words.zoomReset)) { draft.viewport = BoardViewport() }
     .onChange(of: draft.preview) { _, preview in

@@ -2,6 +2,12 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static func candidateNumber(_ index: Int, _ count: Int) -> String {
+    String(localized: "Position \(index) of \(count)")
+  }
+  static let zoom = String(localized: "Zoom in")
+  static let turnedForFit = String(localized: "Orientation changed")
+  static let nextPosition = String(localized: "Next position")
   static let offscreen = String(localized: "Bring the piece back before placing")
   static let returnToPreview = String(localized: "Show the whole piece")
   static let needsCorner = String(localized: "Connect to a blue corner")

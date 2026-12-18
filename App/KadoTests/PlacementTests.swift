@@ -73,14 +73,36 @@ struct PlacementTests {
     let draft = PlacementModel()
     draft.select(.l5, in: position)
     let choices = position.legalMoves().filter { $0.piece == .l5 }
-    for move in choices {
-      draft.cycle(in: position, forward: true)
-      #expect(draft.preview == move)
+    let options = PlayOptions(position)
+    var visited: [Move] = []
+    for index in choices.indices {
+      draft.cycle(options, side: 360)
+      let move = try #require(draft.preview)
+      visited.append(move)
+      #expect(draft.candidate?.number == index + 1)
     }
-    draft.cycle(in: position, forward: true)
-    #expect(draft.preview == choices.first)
-    draft.cycle(in: position, forward: false)
-    #expect(draft.preview == choices.last)
+    #expect(Set(visited) == Set(choices))
+    draft.cycle(options, side: 360)
+    #expect(draft.preview == visited.first)
+    draft.cycle(options, side: 360, forward: false)
+    #expect(draft.preview == visited.last)
+    draft.step(.right)
+    #expect(draft.candidate == nil)
+  }
+
+  @Test func theLocatorStartsWithTheChosenFacingAndAnnouncesEachNecessaryTurn() throws {
+    let position = Position()
+    let options = PlayOptions(position)
+    let draft = PlacementModel()
+    draft.select(.domino, in: position)
+    draft.rotate(in: position)
+    let facing = try #require(draft.selected)
+    draft.cycle(options, side: 360)
+    #expect(draft.preview?.orientation == facing)
+    #expect(draft.candidate?.turned == false)
+    draft.cycle(options, side: 360)
+    #expect(draft.preview?.orientation != facing)
+    #expect(draft.candidate?.turned == true)
   }
 
   @Test func holdingAGhostAtTheViewportEdgePansWithoutCommittingOrLosingTheGrabOffset() throws {
