@@ -268,6 +268,7 @@ struct NeuralExperiment {
       var wall = [Double]()
       var cpu = [Double]()
       var samples = [InferenceTiming.Sample]()
+      var thermal = [String: Int]()
       for (index, position) in positions.enumerated() {
         let cpuStart = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
         let begin = ContinuousClock.now
@@ -275,6 +276,7 @@ struct NeuralExperiment {
         wall.append(begin.duration(to: .now).milliseconds)
         cpu.append(Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - cpuStart) / 1e6)
         samples.append(timing.take())
+        thermal[Self.thermalState, default: 0] += 1
         guard let move, position.isLegal(move) else { throw CalibrationError.missingMove }
       }
       reportTimes(entrant.name, times: wall)
@@ -282,11 +284,22 @@ struct NeuralExperiment {
       reportTimes("inference wall", times: samples.map(\.milliseconds))
       reportTimes("inference calls", times: samples.map { Double($0.calls) }, unit: "calls")
       reportTimes("network inputs", times: samples.map { Double($0.positions) }, unit: "positions")
+      print("thermal state after decisions", thermal.sorted { $0.key < $1.key })
       let worst = wall.firstIndex(of: wall.max()!)!
       print(
         "slowest position", worst, "cpu ms", cpu[worst], "inference ms",
         samples[worst].milliseconds, "calls", samples[worst].calls,
         "inputs", samples[worst].positions)
+    }
+  }
+
+  private static var thermalState: String {
+    switch ProcessInfo.processInfo.thermalState {
+    case .nominal: "nominal"
+    case .fair: "fair"
+    case .serious: "serious"
+    case .critical: "critical"
+    @unknown default: "unknown"
     }
   }
 
