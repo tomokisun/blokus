@@ -110,6 +110,22 @@ struct NeuralSearchTests {
     #expect(expected == actual)
   }
 
+  @Test func skillCalibrationRejectsAnIncompleteBatchInsteadOfLabellingAPartialSearch() async throws
+  {
+    var position = Position()
+    for _ in 0..<8 {
+      try position.play(try #require(position.legalMoves().last))
+    }
+    let probe = ScoringProbe(leaf: 7, expiresOnCall: 3)
+    let agent = NeuralOpponent(level: .immediate16, evaluator: probe)
+    await Opponent.$offlineSkillCalibration.withValue(true) {
+      await #expect(throws: SearchLimit.Expired.self) {
+        try await agent.chooseMove(in: position, seed: 44, limit: SearchLimit(deadline: nil))
+      }
+    }
+    #expect(await probe.calls == [1, 8, 8])
+  }
+
   @Test(arguments: [0, 35])
   func aShortDeadlineKeepsALegalFallbackWithoutStartingInference(_ milliseconds: Int) async throws {
     let probe = ScoringProbe()
