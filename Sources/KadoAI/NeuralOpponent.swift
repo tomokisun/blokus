@@ -61,7 +61,7 @@ private struct NeuralSearch {
   var remaining: Int { position[player].inventory.piecesLeft }
 
   private var inferenceStartLimit: SearchLimit {
-    SearchLimit(deadline: limit.deadline?.advanced(by: .milliseconds(-145)))
+    SearchLimit(deadline: limit.deadline?.advanced(by: .milliseconds(-110)))
   }
 
   private var rolloutLimit: SearchLimit {

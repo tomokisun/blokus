@@ -46,3 +46,17 @@ An earlier implementation waited for an in-flight framework call even after the 
 The first version with session-scoped inference stopped launching batches after 40 ms. On 1,344 rotated mixed tables the highest fitted candidate was `reply16` at 2,338 Elo. Its separate 1,024-game challenge produced 1,707 wins, 211 ties and 1,154 losses against level 24. The 59.00% point rate gave **+63.2 Elo** with a game-clustered standard error of 8.0. That missed the +100 threshold. See the [first calibration](first-calibration.json).
 
 The follow-up changed just the latest time to start a batch from 40 to 75 ms. The response timer and rollout cutoff remained at 90 ms. After the timing run, the mixed-table rating and independent challenge both used fresh seeds. This separates selecting the candidate from testing its advantage.
+
+## Later batch starts
+
+[Second timing run](timing.json) on the same 411 positions, in milliseconds. The estimated phone maximum uses the same fourfold factor. All candidates stayed below the 350 ms Mac limit and the 800 ms phone estimate limit. These are sampled maxima, which include elapsed time waiting for an inference.
+
+| Candidate | Default mean | p95 | Max | CPU mean | p95 | Max | Phone estimate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| forecast | 13.40 | 28.62 | 96.27 | 6.14 | 10.07 | 14.17 | 385.1 |
+| immediate8 | 9.07 | 16.89 | 68.07 | 7.07 | 13.71 | 102.32 | 409.3 |
+| immediate16 | 10.16 | 20.74 | 44.55 | 9.25 | 20.37 | 73.54 | 294.2 |
+| reply8 | 13.50 | 25.16 | 53.67 | 12.28 | 34.88 | 105.08 | 420.3 |
+| reply16 | 18.71 | 36.18 | 79.44 | 12.03 | 26.26 | 38.95 | 317.8 |
+| capture | 15.08 | 33.50 | 52.12 | 12.91 | 27.35 | 52.10 | 208.5 |
+| defend | 16.68 | 33.03 | 64.44 | 12.77 | 25.92 | 34.23 | 257.8 |
