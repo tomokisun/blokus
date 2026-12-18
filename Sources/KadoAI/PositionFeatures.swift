@@ -12,7 +12,8 @@ package struct PositionFeatures: Sendable {
   package init(_ position: Position, perspective: BoardPerspective) {
     var cells = [UInt32](repeating: 0, count: Self.area)
     var context = [Float](repeating: 0, count: Self.contextSize)
-    var ranges = [CellSet]()
+    let screen = perspective.screenIndices
+    var ranges = InlineArray<4, CellSet>(repeating: CellSet())
     var piecesLeft = 0
     for index in 0..<4 {
       let seat = perspective.seat(index)
@@ -24,12 +25,17 @@ package struct PositionFeatures: Sendable {
       let two = (one | one.edges) - forbidden
       let three = (two | two.edges) - forbidden
       let four = (three | three.edges) - forbidden
-      ranges.append(four)
-      let masks = [state.cells, corners, forbidden, one, two, four]
-      for (plane, mask) in masks.enumerated() {
-        let bit = UInt32(1) << (4 * plane + index)
-        for cell in mask { cells[perspective.index(of: cell)] |= bit }
+      ranges[index] = four
+      func mark(_ mask: CellSet, plane: Int) {
+        let value = UInt32(1) << (4 * plane + index)
+        mask.forEachBit { cells[screen[$0]] |= value }
       }
+      mark(state.cells, plane: 0)
+      mark(corners, plane: 1)
+      mark(forbidden, plane: 2)
+      mark(one, plane: 3)
+      mark(two, plane: 4)
+      mark(four, plane: 5)
 
       let offset = index * Self.seatWidth
       let counts = position.placementCounts(for: seat)
@@ -72,12 +78,12 @@ package struct PolicyEncoding: Sendable {
   package static let maxIndices = 28
   package static let candidates = 32
 
-  let perspective: BoardPerspective
+  let screen: [Int]
   let forbidden: CellSet
   let corners: CellSet
 
   package init(_ position: Position, for mover: Player) {
-    perspective = BoardPerspective(mover)
+    screen = BoardPerspective(mover).screenIndices
     forbidden = position.occupied | position[mover].edges
     corners = position[mover].openCorners
   }
@@ -89,9 +95,9 @@ package struct PolicyEncoding: Sendable {
     let newCorners = footprint.diagonals - (forbidden | corners | cells | edges)
     var result = [UInt16]()
     result.reserveCapacity(Self.maxIndices)
-    for cell in cells { result.append(UInt16(perspective.index(of: cell))) }
-    for cell in edges { result.append(UInt16(400 + perspective.index(of: cell))) }
-    for cell in newCorners { result.append(UInt16(800 + perspective.index(of: cell))) }
+    cells.forEachBit { result.append(UInt16(screen[$0])) }
+    edges.forEachBit { result.append(UInt16(400 + screen[$0])) }
+    newCorners.forEachBit { result.append(UInt16(800 + screen[$0])) }
     result.append(UInt16(Self.pieceOffset + Int(placement.orientation.piece.rawValue)))
     return result
   }

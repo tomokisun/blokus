@@ -80,6 +80,17 @@ public struct CellSet: Equatable, Sendable, Sequence {
     return rows | (self | rows).horizontal
   }
 
+  @inlinable
+  package func forEachBit(_ visit: (Int) -> Void) {
+    for lane in 0..<7 {
+      var word = bits[lane]
+      while word != 0 {
+        visit(lane &* 64 &+ word.trailingZeroBitCount)
+        word &= word &- 1
+      }
+    }
+  }
+
   func firstBit() -> Int? {
     if bits[0] != 0 { return bits[0].trailingZeroBitCount }
     if bits[1] != 0 { return 64 + bits[1].trailingZeroBitCount }
