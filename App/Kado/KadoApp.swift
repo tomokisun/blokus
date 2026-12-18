@@ -38,11 +38,14 @@ private struct RootView: View {
         FinalBoardView(match: match, haptics: model.haptics, finish: model.returnToResult)
           .transition(.opacity)
       } else if let match = model.match {
-        GameView(model: model, match: match)
-          .id(match.id)
-          .transition(.asymmetric(insertion: .identity, removal: .opacity))
-          .accessibilityHidden(model.page == .result)
-          .allowsHitTesting(model.page == .game)
+        ZStack {
+          GameView(model: model, match: match)
+            .id(match.id)
+            .transition(.identity)
+        }
+        .transition(.asymmetric(insertion: .identity, removal: .opacity))
+        .accessibilityHidden(model.page == .result)
+        .allowsHitTesting(model.page == .game)
         if model.page == .result, !model.clearing, let finish = match.finish {
           ResultView(model: model, match: match, finish: finish)
             .appear(reduced: reduceMotion)
