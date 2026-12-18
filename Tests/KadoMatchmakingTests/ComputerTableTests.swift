@@ -14,6 +14,8 @@ struct ComputerTableTests {
       ])
     #expect(Level.allCases[20..<24].map(\.elo) == [2049, 2113, 2174, 2245])
     #expect(Level.strongestSearch.rawValue == 24)
+    #expect(Level.allCases[24..<26].map(\.elo) == [2307, 2357])
+    #expect(Level.allCases.dropFirst(26).map(\.elo) == [2421])
     #expect(TableMode.normal.offsets == TableOffsets(rival: 135, yellow: -20, green: -105))
     #expect(TableMode.relief.offsets == TableOffsets(rival: 50, yellow: -80, green: -240))
     #expect(TableMode.welcome.offsets == TableOffsets(rival: -100, yellow: -190, green: -200))
@@ -61,7 +63,7 @@ struct ComputerTableTests {
     let scale = LevelScale.calibrated
     let rating = Double(Level.strongestSearch.elo)
     let normal = scale.table(at: rating, offsets: TableMode.normal.offsets)
-    #expect(normal.rival == .strongest)
+    #expect(normal.rival.rawValue == 26)
     #expect(normal.rival.elo > Level.strongestSearch.elo)
     let relief = scale.table(at: rating, offsets: TableMode.relief.offsets)
     #expect(relief.rival.rawValue == 25)

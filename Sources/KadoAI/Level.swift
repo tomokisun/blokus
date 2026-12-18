@@ -1,6 +1,6 @@
 public struct Level: RawRepresentable, Hashable, Comparable, CaseIterable, Codable, Sendable {
   private static let neural: [NeuralProfile] = [
-    .preset(.immediate16), .preset(.reply16),
+    .preset(.immediate16), .preset(.reply16), .tree(.compactTree),
   ]
   private static let range = 1...(24 + neural.count)
 
