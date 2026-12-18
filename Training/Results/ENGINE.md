@@ -284,6 +284,21 @@ BASE="$X/profiling/original/.build/release/KadoTraining"
 "$E" replay "$X/legacy.jsonl" "$H/neural.jsonl"
 ```
 
+The final archive originally contained 2,048 games with the intermediate network. Only the four games at indices 1920–1923 were available in the checked-in refined reference. They account for 297 distinct moves and passed the differential test including official terminal scores. In total the two complete campaigns and these four more games cover **20,484 games / 1,509,301 moves**. The other 2,044 tree games could not be verified. The first four search fixtures are duplicates and are counted only once.
+
+Neither the old tree JSONL nor the intermediate `Refined.aimodel` was in this worktree. Only the original, published tree and an earlier unrelated program were present in the reachable model history. [Two attempts to reproduce the archived supervised training](Engine/historical-recovery.json) used exactly the archived inputs, revision `a0458a3` and seed 271226 on MPS. Initial losses agreed between attempts, then diverged by step 20. First-epoch policy NLLs were 1.1183095 and 1.1183085 versus 1.1197480 in the archive. Neither matched, so both were stopped at this check. No approximate model was counted as the old teacher.
+
+For the historical recovery check, use a fresh directory per attempt. An archived-validation mismatch returns a nonzero status. The second phase requires an exact original checkpoint.
+
+```sh
+"$E" encode "$X/legacy.jsonl" "$H/first"
+"$E" encode "$H/neural.jsonl" "$H/deep"
+"$P" Training/Profiling/restore_weights.py "$X" first
+"$P" Training/Profiling/restore_weights.py "$X" deep
+```
+
+With an authentic archive, verify the JSONL directly. If only the original intermediate model is available, first use `"$BASE" trees 2048 271123 "$H/trees.jsonl" "$H/deep/Refined.aimodel"`. Its expected program digest is in [refinement.json](refinement.json). The full check is `"$P" Training/replay.py tree "$H/trees.jsonl" --engine "$E" --encode`.
+
 ### Validation commands
 
 ```sh

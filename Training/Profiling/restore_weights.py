@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 
 training = Path(__file__).resolve().parents[1]
@@ -69,9 +70,21 @@ def restore(root, phase):
     for path in (data, owners):
         if digest(path) != expected[path.name]:
             raise ValueError(f"Different input in {path}")
-    output = directory / "kado.pt"
-    if output.exists():
-        raise FileExistsError(output)
+    final = directory / "kado.pt"
+    if final.exists():
+        raise FileExistsError(final)
+    with tempfile.TemporaryDirectory(dir=directory) as scratch:
+        output = Path(scratch) / "kado.pt"
+        receipt = reconstruct(history, source, phase, output, report)
+        output.rename(final)
+    (directory / "restoration.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    print(json.dumps(receipt))
+
+
+def reconstruct(history, source, phase, output, report):
+    first = phase == "first"
+    directory = history / phase
+    data, owners = directory / "positions.bin", directory / "owners.bin"
     args = [sys.executable, "-u"]
     if first:
         args.extend([source / "train.py", data, output, "--owners", owners, "--width", "48", "--blocks", "4",
@@ -92,15 +105,15 @@ def restore(root, phase):
                 raise ValueError("Different fused weights at " + name)
         identity = report["weights_sha256"]
     else:
-        asset = directory / "Refined.aimodel"
+        asset = output.parent / "Refined.aimodel"
         subprocess.run([sys.executable, source / "convert.py", output, data, history / "neural.jsonl",
-                        asset, directory / "Reference.json"], check=True)
+                        asset, output.parent / "Reference.json"], check=True)
         identity = digest(asset / "main.mlirb")
-        if identity != expected["Refined.aimodel/main.mlirb"]:
+        if identity != report["sha256"]["Refined.aimodel/main.mlirb"]:
             raise ValueError("Different model program")
-    receipt = dict(revision=revision, phase=phase, validated_epochs=epochs, graph_sha256=identity)
-    (directory / "restoration.json").write_text(json.dumps(receipt, indent=2) + "\n")
-    print(json.dumps(receipt))
+        asset.rename(directory / asset.name)
+        (output.parent / "Reference.json").rename(directory / "Reference.json")
+    return dict(revision=revision, phase=phase, validated_epochs=epochs, graph_sha256=identity)
 
 
 if __name__ == "__main__":
