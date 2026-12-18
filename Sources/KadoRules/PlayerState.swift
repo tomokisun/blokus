@@ -9,6 +9,14 @@ public struct PlayerState: Equatable, Sendable {
     openCorners = CellSet(player.start)
   }
 
+  func viewed(from perspective: BoardPerspective) -> Self {
+    var state = self
+    state.cells = perspective.screen(cells)
+    state.openCorners = perspective.screen(openCorners)
+    state.edges = state.cells.edges
+    return state
+  }
+
   public var isOut: Bool { hasPassed || inventory.piecesLeft == 0 }
   public var score: Int { inventory.score }
 

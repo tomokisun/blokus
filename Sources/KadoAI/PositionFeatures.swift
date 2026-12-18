@@ -1,28 +1,5 @@
 import KadoRules
 
-package struct BoardPerspective: Sendable {
-  package let mover: Player
-
-  package init(_ mover: Player) {
-    self.mover = mover
-  }
-
-  package func seat(_ offset: Int) -> Player {
-    Player(rawValue: (mover.rawValue + offset) % 4)!
-  }
-
-  package func index(of cell: Cell) -> Int {
-    let row = cell.row
-    let column = cell.column
-    switch mover {
-    case .blue: return row * 20 + column
-    case .yellow: return (19 - column) * 20 + row
-    case .red: return (19 - row) * 20 + 19 - column
-    case .green: return column * 20 + 19 - row
-    }
-  }
-}
-
 package struct PositionFeatures: Sendable {
   package static let planes = 24
   package static let seatWidth = 52

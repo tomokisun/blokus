@@ -18,6 +18,18 @@ public struct Position: Equatable, Sendable {
 
   public init() {}
 
+  public func viewed(from perspective: BoardPerspective) -> Self {
+    guard perspective.viewer != .blue else { return self }
+    var board = self
+    board.occupied = CellSet()
+    for player in Player.allCases {
+      let state = players[player].viewed(from: perspective)
+      board.players[player] = state
+      board.occupied = board.occupied | state.cells
+    }
+    return board
+  }
+
   public subscript(player: Player) -> PlayerState { players[player] }
   public var isFinished: Bool { turn == nil }
 
