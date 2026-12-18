@@ -11,6 +11,15 @@ struct SessionTests {
   private let start = Move(
     orientation: Piece.monomino.initialOrientation, origin: .init(row: 19, column: 0))
 
+  @Test func threeNormalRepliesLeaveRoomForRenderingWithinFiveSeconds() {
+    let normal = ComputerSpeed.normal.interval
+    let fast = ComputerSpeed.fast.interval
+    #expect(normal >= .milliseconds(800))
+    #expect(normal * 3 < .seconds(5))
+    #expect(fast >= .milliseconds(150))
+    #expect(fast < normal)
+  }
+
   @Test func headingDisclosesSharedPlacesInsteadOfClaimingAnOutrightWin() {
     let scores = Scores(blue: -30, yellow: -30, red: -30, green: -30)
     #expect(

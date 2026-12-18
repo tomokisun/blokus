@@ -5,7 +5,7 @@ enum ComputerSpeed: String, Codable, CaseIterable, Sendable {
   case normal, fast
 
   var interval: Duration {
-    self == .normal ? .milliseconds(450) : .milliseconds(150)
+    self == .normal ? .milliseconds(900) : .milliseconds(150)
   }
 }
 
