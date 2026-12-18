@@ -16,7 +16,7 @@ struct SeatStatus {
     } else if state.hasPassed {
       activity = .blocked
     } else if !match.isOver, match.position.turn == player {
-      activity = player == .blue ? .moving : .thinking
+      activity = player == match.human ? .moving : .thinking
     } else {
       activity = .waiting
     }

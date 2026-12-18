@@ -110,7 +110,7 @@ struct ResultView: View {
         ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
       layout {
         HStack(spacing: 8) {
-          if match.rank(of: .blue) == .first && !typeSize.isAccessibilitySize {
+          if match.rank(of: match.human) == .first && !typeSize.isAccessibilitySize {
             Image(systemName: "trophy.fill").foregroundStyle(Palette.medal).accessibilityHidden(
               true)
           }
@@ -124,7 +124,7 @@ struct ResultView: View {
         if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
         ratingView
       }
-      if let reason = match.blueExit, !finish.resigned {
+      if let reason = match.humanExit, !finish.resigned {
         Text(reason).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityIdentifier("result.exit")
@@ -203,7 +203,7 @@ private struct ScoreRow: View {
     .padding(.vertical, typeSize.isAccessibilitySize ? 12 : (stacked ? 4 : 0))
     .frame(minHeight: compact ? 36 : 42)
     .background(
-      Player.blue.pigment.opacity(player == .blue ? 0.10 : 0),
+      match.human.pigment.opacity(player == match.human ? 0.10 : 0),
       in: RoundedRectangle(cornerRadius: 12)
     )
     .accessibilityElement(children: .combine)

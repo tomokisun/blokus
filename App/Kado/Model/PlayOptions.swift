@@ -5,9 +5,9 @@ struct PlayOptions: Sendable {
   enum Fit { case ready, turn, reflect, cannotStart, unavailable }
   private let opening: Bool
 
-  init(_ position: Position) {
-    opening = position[.blue].cells.isEmpty
-    moves = Dictionary(grouping: position.legalMoves(for: .blue), by: \.piece)
+  init(_ position: Position, for human: Player = .blue) {
+    opening = position[human].cells.isEmpty
+    moves = Dictionary(grouping: position.legalMoves(for: human), by: \.piece)
   }
 
   subscript(piece: Piece) -> [Move] { moves[piece] ?? [] }

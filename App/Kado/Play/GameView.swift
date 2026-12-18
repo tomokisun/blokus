@@ -38,7 +38,7 @@ struct GameView: View {
           hints: model.preferences.hints, animatedFrom: animatedFrom,
           speed: model.preferences.speed, explore: { details = .squares })
         if !boardOnly {
-          if let reason = match.blueExit, typeSize >= .xxLarge {
+          if let reason = match.humanExit, typeSize >= .xxLarge {
             PlayoutNotice(model: model, reason: reason, stacked: true)
               .frame(height: layout.controls + layout.gap + layout.tray)
           } else {

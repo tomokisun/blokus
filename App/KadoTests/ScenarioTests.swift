@@ -26,7 +26,7 @@
     @Test func theLaunchedAppUsesAcceptedNetworkPredictionsForBothNewLevels() async throws {
       var position = Position()
       try position.play(#require(position.legalMoves().first))
-      for level in [ComputerTable.neuralTable.yellow, ComputerTable.neuralTable.red] {
+      for level in [ComputerTable.neuralTable.firstOther, ComputerTable.neuralTable.rival] {
         let counter = NeuralTrace.Counter()
         let deadline = ContinuousClock.now + .seconds(10)
         var move: Move?
@@ -118,11 +118,11 @@
         }
         #expect(model.match?.position.isFinished == true)
         #expect(model.page == .game)
-        #expect(model.match?.blueExit == Words.noMoves)
+        #expect(model.match?.humanExit == Words.noMoves)
         model.skipToResult()
         await model.waitForTurns()
         #expect(model.page == .result)
-        #expect(model.match?.blueExit == Words.noMoves)
+        #expect(model.match?.humanExit == Words.noMoves)
         #expect(model.profile.gamesPlayed == 1)
         return
       }

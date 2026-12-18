@@ -20,7 +20,7 @@ struct Coaching: Codable, Sendable {
     } else if archive.profile.measuringProgress > 0 {
       lessons = Set(Lesson.allCases)
     } else if let match = archive.match {
-      lessons = Set(Lesson.allCases.prefix(match.history.count { $0.player == .blue }))
+      lessons = Set(Lesson.allCases.prefix(match.history.count { $0.player == match.human }))
     }
   }
 

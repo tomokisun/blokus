@@ -17,36 +17,47 @@ struct Finish: Equatable, Codable, Sendable {
 struct Match: Sendable {
   let table: ComputerTable
   let seed: UInt64
-  private(set) var game = Game()
-  private(set) var options = PlayOptions(Position())
+  let perspective: BoardPerspective
+  private(set) var game: Game
+  private(set) var board: Position
+  private(set) var options: PlayOptions
   private(set) var history: [Ply] = []
   private(set) var finish: Finish?
   private(set) var resignationRequested = false
-  private(set) var blueStoppedEarly = false
-  private(set) var decisions = DecisionHistory()
+  private(set) var humanStoppedEarly = false
+  private(set) var decisions: DecisionHistory
 
   init(table: ComputerTable, seed: UInt64) {
     self.table = table
     self.seed = seed
+    perspective = BoardPerspective(table.human)
+    game = Game(human: table.human)
+    board = game.position.viewed(from: perspective)
+    options = PlayOptions(board, for: table.human)
+    decisions = DecisionHistory(human: table.human)
   }
 
+  var human: Player { table.human }
+  var humanState: PlayerState { board[human] }
+  var isHumanTurn: Bool { position.turn == human }
   var position: Position { game.position }
   var moveSeed: UInt64 { seed &+ UInt64(history.count) }
   var isOver: Bool { finish != nil }
   var awaitingSettlement: Bool { !isOver && (position.isFinished || resignationRequested) }
-  var blueExit: String? {
-    if position[.blue].inventory.piecesLeft == 0 { return Words.usedAll }
-    return blueStoppedEarly ? Words.noMoves : nil
+  var humanExit: String? {
+    if position[human].inventory.piecesLeft == 0 { return Words.usedAll }
+    return humanStoppedEarly ? Words.noMoves : nil
   }
 
   mutating func play(_ move: Move) throws(RuleViolation) {
     guard !isOver, !resignationRequested, let player = position.turn else { throw .gameOver }
     let before = position
     try game.play(move)
-    if !position.isFinished && position[.blue].isOut { blueStoppedEarly = true }
-    options = PlayOptions(position)
-    if player == .blue { decisions.remember(move, before: before) }
-    history.append(Ply(id: history.count, player: player, move: move))
+    if !position.isFinished && position[human].isOut { humanStoppedEarly = true }
+    board = position.viewed(from: perspective)
+    options = PlayOptions(board, for: human)
+    if player == human { decisions.remember(move, before: before) }
+    history.append(Ply(id: history.count, player: player, move: perspective.screen(move)))
   }
 
   mutating func resolveDecision(_ index: Int, result: Result<MoveAnalysis, DecisionFailure>) {
@@ -82,19 +93,19 @@ struct Match: Sendable {
   }
 
   func rank(of player: Player) -> Place? {
-    if finish?.resigned == true && player == .blue { return .fourth }
+    if finish?.resigned == true && player == human { return .fourth }
     return position.finalScores?.place(of: player)
   }
 
   var standings: [Player] {
-    if finish?.resigned == true { return [.blue] }
+    if finish?.resigned == true { return [human] }
     return position.finalScores?.standings ?? []
   }
 
   var resultHeading: String {
     if finish?.resigned == true { return Words.resignResult }
     guard let scores = position.finalScores else { return Words.results }
-    return Words.heading(scores.place(of: .blue), shared: scores.sharesPlace(.blue))
+    return Words.heading(scores.place(of: human), shared: scores.sharesPlace(human))
   }
 }
 
@@ -111,6 +122,10 @@ extension Match: Codable {
       seed: try fields.decode(UInt64.self, forKey: .seed)
     )
     let record = try fields.decode(GameRecord.self, forKey: .record)
+    guard record.human == human else {
+      throw DecodingError.dataCorruptedError(
+        forKey: .record, in: fields, debugDescription: "Record and seats disagree")
+    }
     for move in record.moves { try play(move) }
     finish = try fields.decodeIfPresent(Finish.self, forKey: .finish)
     if let finish, !PlayerProfile.supportedRatings.contains(finish.previousRating) {

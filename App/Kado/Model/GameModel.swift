@@ -89,15 +89,17 @@ final class GameModel {
     page == .game && active && !menuPresented && failure == nil && match?.isOver == false
       && match?.awaitingSettlement == false
   }
-  var humanTurn: Bool { canPlay && match?.position.turn == .blue }
-  var humanOut: Bool { match?.position[.blue].isOut == true }
+  var humanTurn: Bool { canPlay && match?.isHumanTurn == true }
+  var humanOut: Bool { match?.humanState.isOut == true }
   var thinking: Player? {
-    guard canPlay, let turn = match?.position.turn, turn != .blue else { return nil }
+    guard canPlay, let match, let turn = match.position.turn, turn != match.human else {
+      return nil
+    }
     return turn
   }
 
   var lesson: Lesson? {
-    guard !skipLessons, humanTurn, let pieces = match?.position[.blue].inventory.piecesLeft
+    guard !skipLessons, humanTurn, let pieces = match?.humanState.inventory.piecesLeft
     else { return nil }
     return coaching.lesson(for: pieces)
   }
@@ -226,9 +228,11 @@ final class GameModel {
 
   @discardableResult
   func place(_ move: Move, using method: PlacementMethod = .tap) -> Bool {
-    guard humanTurn, apply(move, using: method) else { return false }
+    guard humanTurn, let match, apply(match.perspective.canonical(move), using: method) else {
+      return false
+    }
     #if DEBUG
-      NeuralTrace.record("blue placed")
+      NeuralTrace.record("human placed seat=\(match.human)")
     #endif
     restartDriver()
     return true
@@ -277,7 +281,7 @@ final class GameModel {
     guard var current = match else { return false }
     do { try current.play(move) } catch { return false }
     if let method {
-      coaching.placed(remaining: current.position[.blue].inventory.piecesLeft, using: method)
+      coaching.placed(remaining: current.humanState.inventory.piecesLeft, using: method)
     }
     match = current
     persist()
@@ -340,7 +344,7 @@ final class GameModel {
     var exitNotice: ContinuousClock.Instant?
     while let current = match, page == .game, active, !menuPresented, failure == nil {
       try Task.checkCancellation()
-      if current.blueExit != nil, exitNotice == nil { exitNotice = .now }
+      if current.humanExit != nil, exitNotice == nil { exitNotice = .now }
       if current.awaitingSettlement {
         stopAnalysis()
         async let recovered = current.decisions.settling(

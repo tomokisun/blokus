@@ -12,9 +12,9 @@ struct ActionStrip: View {
 
   var body: some View {
     Group {
-      if match.isOver || (match.position.isFinished && match.blueExit == nil) {
+      if match.isOver || (match.position.isFinished && match.humanExit == nil) {
         Text(Words.results).font(.headline)
-      } else if let reason = match.blueExit {
+      } else if let reason = match.humanExit {
         PlayoutNotice(model: model, reason: reason, stacked: false)
       } else if let thinker = model.thinking {
         thinking(thinker)
