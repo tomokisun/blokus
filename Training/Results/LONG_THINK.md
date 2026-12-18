@@ -62,6 +62,8 @@ On a 51-ply unoptimized replay, the pre-existing 185 ms guard sometimes interrup
 
 ## Evaluation protocol
 
+Measurements use an optimized Swift 6 build on an 18-core M5 Max, macOS 27.0.1 and Xcode 27.3 RC. Each self-play process uses at most four game workers. The overlapping training and calibration runs used at most 12 game workers combined. An earlier eight-game test could schedule an additional eight tasks over seven background workers. We reduced it to four tasks and capped each of two simultaneous reply searches at six tasks. Native framework thread counts were not measured.
+
 A four-seat rotation uses four different game seeds. Ties count as half a point against each opponent. The challenger plays equally often from every seat. The standard error treats the entire game as a cluster, since finishing first against three rivals does not give three independent observations. The 95% interval uses the estimate plus or minus 1.96 game standard errors. A separate Python implementation resamples complete four-seat groups 5,000 times.
 
 Exploration games choose which settings earn a separate test. Each adoption test uses a fresh seed and holds every rating through the previous champion fixed. Half the games put the challenger against three copies of the champion. One quarter use two champions and the preceding level. The other quarter use one of each of the three strongest existing levels. Rival positions are shuffled before rotation. The direct estimate pools only comparisons with the previous champion. The Bradley–Terry estimate uses all three opponents at their fixed ratings. Both estimates must reach +50 Elo with a 95% lower limit of at least +25.
@@ -166,24 +168,24 @@ To repeat the probe, run `python3 Training/Simulator/prepare.py` from the reposi
 
 ## Normal tables near the ceiling
 
-The placement experiment keeps the proxy in blue, which always opens the game. It counts tied places using the game's placement rules. Red comparisons give half a point for ties. These samples measure the player's experience, so unlike the rating experiment they deliberately keep the same seat order. [Inputs, seeds, counts and timings](LongThink/tables.json) are reproducible with `KADO_SKILL_WORKERS=3 .build/release/KadoCalibration neural --cpu seats <games> <seed> <blue> <yellow> <red> <green>`. The 192-game ceiling check used four workers.
+Blue always opens. These placement tests keep the human proxy in blue and count shared first or second places according to the game rules. They do not rotate the seats used for measuring the player's experience. The [input table, counts, timing and seeds](LongThink/tables.json) cover 4,880 games across screening and confirmation, including the earlier 27-level ceiling. The two `candidate` rows predate the accepted level 28 and never enter the final selection.
 
-| Blue | Yellow / red / green | Games | First | Top two | Points vs red |
-| ---: | --- | ---: | ---: | ---: | ---: |
-| 25 | 25 / 27 / 23 | 160 | 37.50% | 70.00% | 55.00% |
-| 25 | 26 / 27 / 25 | 160 | 36.25% | 59.38% | 50.00% |
-| 26 | 26 / 27 / 24 | 160 | 49.38% | 74.38% | 63.44% |
-| 26 | 27 / 27 / 26 | 160 | 32.50% | 60.00% | 54.06% |
-| 27 | 27 / 27 / 24 | 160 | 43.12% | 74.38% | 70.00% |
-| 27 | 27 / 27 / 27 | 192 | 41.67% | 71.35% | 68.49% |
+Red retains +135 Elo and is stronger than the player up to the final rating. Through level 24 all three original offsets apply. For each higher blue rating, we screened yellow/green pairs with the same normal-table objective as the table tuner. The loss is 1.5 times the squared first-place error from 0.30, plus the squared top-two error from 0.60, plus 0.75 times the squared red-comparison error from 0.40. We selected the lowest total loss among schedules where no seat gets weaker as the player improves. Between anchors, yellow and green interpolate in Elo. Each seat uses the original nearest-level rule, including ties. The ceiling lineup holds above 2,508. Neither welcome nor relief changes.
 
-The 25 / 26 / 27 / 25 table then ran for 256 additional games with a new seed. Blue reached 28.52% first and 63.28% top two. Its 49.61% against red is above the ideal 40%. The placement targets are approximate, and a few percentage points of sampling uncertainty remain.
+| Blue | Elo | Yellow / red / green | Fresh games | First | Top two | Points vs red |
+| ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 25 | 2,307 | 26 / 27 / 25 | 256 | 28.52% | 63.28% | 49.61% |
+| 26 | 2,357 | 26 / 28 / 26 | 192 | 29.17% | 50.52% | 42.19% |
+| 27 | 2,421 | 27 / 28 / 28 | 160 | 28.75% | 61.88% | 51.25% |
+| 28 | 2,508 | 27 / 28 / 28 | 192 | 41.67% | 68.23% | 62.24% |
 
-With the ceiling at 27, moving yellow and green up improved top-two rates at both upper anchors. Red remains the rival at +135. Below and through 2,245 the three base offsets stay +135, −20, −105 for red, yellow and green. At 2,307 the upper band reaches +135, +50, 0. Green then rises to +50 from the third-highest to the second-highest level. Linear interpolation rounds each offset to the nearest Elo before the unchanged nearest-level lookup. Welcome and relief are untouched. The blue opening advantage persists even at an all-champion table. Lowering green alone did not close the gap to the 30% / 60% targets.
+Across the 608 fresh games below the ceiling, the blue proxy reached **28.78% first and 58.88% top two**. At 26, top two remains low. The 26 / 27 / 28 / 25 alternative hit 33.33% and 64.06% in screening, but blue scored 53.91% against the rival. Its total loss was higher.
 
-The same reserve check with 256 new games for 26 / 27 / 27 / 26 yielded 38.28% first, 63.67% top two and 59.18% against red. Across the screen and validation combined, that table gave 36.06% first and 62.26% top two. A separate 256-game test of 26 / 27 / 27 / 27 gave **32.81% first and 58.98% top two**, with 55.47% against red. This is why green moves up one more step near the ceiling. Two further rows in the data file use `tree` as a stand-in for an experimental red or yellow player. Those games use the first refined checkpoint. They are not ladder results.
+At the top, there is no stronger rival. An all-28 table gave blue 62.50% first and 83.85% top two over 192 games. Lowering green alone left the first rate above 58%. Changing only yellow to 27 gave 40.62% first and 69.79% top two in 96 screening games. The independent result above confirms the improvement, with both targets still exceeded. These are computer proxies, not human win probabilities.
 
-The 26 / 27 / 27 / 26 run recorded a level-27 maximum of 2,129.40 ms. Including that comparison increases the conservative phone bound to **8.52 seconds**. No safety timer fired.
+Recompute the selected targets with `python3 Training/upper_tables.py Training/Results/LongThink/tables.json`. For any published lineup use `KADO_SKILL_WORKERS=<workers> .build/release/KadoCalibration neural --cpu seats <games> <seed> <blue> <yellow> <red> <green>`. Selection excludes all validation rows. The current validation seeds, in ascending level order, are 271132, 91852115, 91852116 and 91852111.
+
+The earlier 26 / 27 / 27 / 26 run recorded a level-27 maximum of 2,129.40 ms. Including that comparison increases the conservative phone bound to **8.52 seconds**. The largest level-28 observation remained the 1,376.62 ms in its adoption match.
 
 ## Tree-teacher protocol
 
