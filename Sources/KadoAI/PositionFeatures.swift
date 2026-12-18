@@ -89,16 +89,21 @@ package struct PolicyEncoding: Sendable {
   }
 
   package func indices(for placement: Placement) -> [UInt16] {
+    var result = [UInt16]()
+    result.reserveCapacity(Self.maxIndices)
+    forEachIndex(of: placement) { result.append(UInt16($0)) }
+    return result
+  }
+
+  @inline(__always)
+  func forEachIndex(of placement: Placement, _ visit: (Int) -> Void) {
     let footprint = placement.footprint
     let cells = footprint.cells
     let edges = footprint.edges - (forbidden | cells)
     let newCorners = footprint.diagonals - (forbidden | corners | cells | edges)
-    var result = [UInt16]()
-    result.reserveCapacity(Self.maxIndices)
-    cells.forEachBit { result.append(UInt16(screen[$0])) }
-    edges.forEachBit { result.append(UInt16(400 + screen[$0])) }
-    newCorners.forEachBit { result.append(UInt16(800 + screen[$0])) }
-    result.append(UInt16(Self.pieceOffset + Int(placement.orientation.piece.rawValue)))
-    return result
+    cells.forEachBit { visit(screen[$0]) }
+    edges.forEachBit { visit(400 + screen[$0]) }
+    newCorners.forEachBit { visit(800 + screen[$0]) }
+    visit(Self.pieceOffset + Int(placement.orientation.piece.rawValue))
   }
 }
