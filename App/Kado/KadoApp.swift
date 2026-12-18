@@ -5,7 +5,6 @@ struct KadoApp: App {
   @State private var model: GameModel
 
   init() {
-    Task(priority: .utility) { await ComputerEngine.prepare() }
     #if DEBUG
       _model = State(initialValue: GameModel.launch(arguments: ProcessInfo.processInfo.arguments))
     #else
@@ -44,6 +43,7 @@ private struct RootView: View {
         }
       }
     }
+    .task(priority: .utility) { await ComputerEngine.prepare() }
     .fontDesign(.rounded)
     .foregroundStyle(Palette.ink)
     .tint(Palette.primaryText)

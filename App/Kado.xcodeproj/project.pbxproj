@@ -110,6 +110,15 @@
 			isa = PBXBuildFile;
 			productRef = B52682A33CD7910A33D2327E;
 		};
+		80A32495A93CC62EA8ADD48A = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7431E3DF243C5BE33CFFA0B2;
+			productName = KadoNeural;
+		};
+		A823541CA6EDC670299EC069 = {
+			isa = PBXBuildFile;
+			productRef = 80A32495A93CC62EA8ADD48A;
+		};
 		82EA41C36628D52DB6AED28D = {
 			isa = XCSwiftPackageProductDependency;
 			package = 7431E3DF243C5BE33CFFA0B2;
@@ -128,7 +137,7 @@
 		CA5155F9B2E78E757C98BEEF = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
-			files = (BA28CA9BA91F91357AC612A6, 3FDE408425DEABFF202296CB, ECA7704574872A41002F18AC);
+			files = (BA28CA9BA91F91357AC612A6, 3FDE408425DEABFF202296CB, ECA7704574872A41002F18AC, A823541CA6EDC670299EC069);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		990808B870A946848B779737 = {
@@ -186,7 +195,7 @@
 			dependencies = ();
 			fileSystemSynchronizedGroups = (14D24AC9696D756492F435B3);
 			name = Kado;
-			packageProductDependencies = (91A7E7E74AFB7203498B65AA, B52682A33CD7910A33D2327E, 82EA41C36628D52DB6AED28D);
+			packageProductDependencies = (91A7E7E74AFB7203498B65AA, B52682A33CD7910A33D2327E, 82EA41C36628D52DB6AED28D, 80A32495A93CC62EA8ADD48A);
 			productName = Kado;
 			productReference = 7E4F36B44FD14113BB8210EA;
 			productType = "com.apple.product-type.application";
