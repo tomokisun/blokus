@@ -72,6 +72,40 @@ struct HapticsTests {
     #expect(output.requested.count == calls)
   }
 
+  #if DEBUG
+    @Test func theTraceMatchesMotionFramesAndRetainsBothSuppressedAndRenderedPatterns() async throws
+    {
+      let stream = AsyncStream<MotionEvent>.makeStream()
+      let trace = MotionTrace(recording: stream.continuation)
+      let output = Recorder()
+      let engine = Haptics(output: output)
+      engine.trace = trace
+      engine.configure(.subtle, active: true, inGame: true)
+      trace.mark("settle", .settle)
+      engine.play(.place, cells: 5)
+      engine.play(.cell)
+      engine.play(.place, cells: 5)
+      engine.configure(.off, active: true, inGame: true)
+      engine.play(.flip)
+      stream.continuation.finish()
+
+      var rows = [MotionEvent]()
+      for await row in stream.stream { rows.append(row) }
+      try #require(rows.count == 5)
+      #expect(rows.map(\.event) == ["settle", "place", "cell", "place", "flip"])
+      #expect(rows.compactMap(\.policy) == ["start", "merged", "throttled", "muted"])
+      #expect(rows[1].frame == rows[0].frame)
+      #expect(rows[1].motion == rows[0].motion)
+      #expect(rows[1].gain == HapticMode.subtle.gain)
+      #expect(rows[1].pattern?.dropFirst(2).map(\.offset) == (0..<4).map(Rhythm.ripple))
+      #expect(rows[4].gain == 0)
+      #expect(rows[4].pattern?.count == 2)
+      #expect(rows.map(\.time) == rows.map(\.time).sorted())
+      #expect(rows.compactMap(\.dispatchMS).allSatisfy { $0.isFinite && $0 >= 0 })
+      #expect(output.requested == [.init(.place, cells: 5)])
+    }
+  #endif
+
   @Test func everyActivePatternCompilesWithCoreHaptics() throws {
     for score in HapticScore.all {
       for mode in [HapticMode.full, .subtle] {

@@ -155,6 +155,9 @@ final class DeviceHaptics: HapticOutput {
 @MainActor
 final class Haptics {
   private let output: any HapticOutput
+  #if DEBUG
+    var trace = MotionTrace.current
+  #endif
   private let origin = ContinuousClock.now
   private var mixer = HapticMixer()
   private var mode = HapticMode.off
@@ -207,7 +210,7 @@ final class Haptics {
       output.play(score, replacing: choice == .replace)
     }
     #if DEBUG
-      MotionTrace.current?.haptic(score, mode: mode, decision: choice, start: start)
+      trace?.haptic(score, mode: mode, decision: choice, start: start)
     #endif
     return choice
   }

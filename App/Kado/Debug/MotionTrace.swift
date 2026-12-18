@@ -27,6 +27,11 @@
     private var last: CFTimeInterval?
     private let epoch = Date().timeIntervalSince1970 - CACurrentMediaTime()
 
+    init(recording events: AsyncStream<MotionEvent>.Continuation) {
+      writer = events
+      super.init()
+    }
+
     private override init() {
       let log = AsyncStream<MotionEvent>.makeStream()
       writer = log.continuation
