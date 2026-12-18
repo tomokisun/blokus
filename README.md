@@ -8,6 +8,7 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 - **KadoCalibration** fits the upper levels and move-quality mapping by four-player self-play on macOS. Tuning the three tables is a separate command.
 - **KadoNeural** bundles two local Core AI models and runs their single-position and four-position functions off the main actor. The search only depends on a Swift evaluator protocol in **KadoAI**.
 - **KadoTraining** exports seeded teacher games, validates replays and generates board features and ownership labels. See the [training and conversion instructions](Training/README.md).
+- The [offline Rust engine](Training/Engine/README.md) batches many games for PyTorch training. The [engine measurements](Training/Results/ENGINE.md) include the differential checks and the Swift decision replay. The app has no Rust or Python dependency.
 
 ## Game lifecycle
 
