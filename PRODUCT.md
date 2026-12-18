@@ -29,7 +29,7 @@ PO hypothesis: a computer opponent slightly stronger than the player gives the b
 
 Mechanics:
 
-- Computer strength levels `1…20`. Each level has an Elo rating measured by self-play calibration (four-player games with mixed levels and rotated seats on macOS, pairwise results fitted with Bradley–Terry, checked in as a table). Ratings strictly increase, adjacent levels roughly 50–100 Elo apart. Level 1 is beatable by someone playing their first game while still making legal, plausible-looking moves. Level 20 is the strongest the device can compute within the time budget.
+- Computer strength levels: `1…20` search-only, `21…24` deeper search, `25…26` neural (see Core AI), and long-think neural levels above 26 if they pass their gate. Each level has an Elo rating measured by self-play calibration (four-player games with mixed levels and rotated seats on macOS, pairwise results fitted with Bradley–Terry, checked in as a table). Ratings strictly increase, adjacent levels roughly 50–100 Elo apart. Level 1 is beatable by someone playing their first game while still making legal, plausible-looking moves. Level 20 is the strongest the device can compute within the time budget.
 - Player rating: Elo, updated after each game from the three pairwise results against the computers (beat = higher final score, equal = half) and, as described below, from move quality. Starts at the Elo of level 4.
 - Table selection: from the player's rating, pick the rival and the two other levels using offsets tuned by simulation to hit the placement targets above (normal, relief, welcome). The tuned offsets are part of the calibration output.
 - Shown to the user: each computer seat's `Lv N`, the player's rating with its change after each game, placement history (1st/2nd/3rd/4th counts). No manual difficulty picker.
@@ -42,6 +42,8 @@ Mechanics:
 - It is used as move priors and leaf evaluation for a time-bounded search, creating levels above the search-only ladder, calibrated on the same Elo scale. Levels 1…20 and the tuned table offsets stay as they are.
 - Adoption gate for 2.0: ship the neural levels only if, at the same per-move budget, the best neural level beats the best search-only level by at least 100 Elo, the iPhone 12-class worst-case latency estimate stays within 0.8 s per move, and the app grows by at most 15 MB. Otherwise ship search-only and keep the work for a later version.
 - Model specialization is pre-warmed at launch and never blocks Home or the human's turn.
+- **Long-think levels** (above 26): use the extra thinking time the PO allowed, up to **10 s per computer move on an iPhone 12-class device**. Strength is defined by deterministic work budgets (nodes, playouts or network evaluations), not by wall-clock, so a level plays equally strong on every device; a 10 s wall-clock cap returns the best move found so far. Each new level is adopted only if it beats the previous level by at least +50 Elo (95% CI lower bound at least +25) and the median think time stays well under the cap. Total app growth from all models stays within 15 MB.
+- Every level reports its thinking as it goes: the current leading candidate moves (up to three) and how far through its budget it is, throttled, never changing which move it finally picks. The game uses this for the thinking presentation.
 - Not in 2.0: Foundation Models coaching text (Apple Intelligence devices only, uneven language coverage, risk of wrong advice).
 
 ## Skill estimation from move quality
@@ -60,7 +62,7 @@ Screens:
 2. **Game** — board on top, full width with small margins, the human's corner at the bottom-left. Compact header with all four players: colour, remaining squares, pieces left, whose turn, computer "thinking" state, passed/out state, rival marked. Below the board: the human's 21 piece slots, all visible without scrolling on every supported iPhone, unplaceable pieces dimmed, plus a selected-piece area with rotate and flip. Menu with Resign (confirmation) and Home.
 3. **Result** — final placement of all four with official scores (including bonuses), the human's placement and rating change, the next table, `Play again` primary, `Home` secondary. The final board stays visible behind it.
 4. **How to play** — short illustrated cards: start in your corner; touch your own colour only at corners; never side-to-side with your own colour; anything goes with other colours; scoring.
-5. **Settings** — computer speed (Normal / Fast), haptics, placement hints, reset progress (confirmation), privacy policy link, version.
+5. **Settings** — computer speed (Normal / Fast, the base that tempo adaptation starts from), haptics, placement hints, reset progress (confirmation, also clears learned habits), privacy information, version.
 
 Interaction:
 
@@ -69,10 +71,50 @@ Interaction:
   - The board supports pinch-to-zoom and pan (up to about 2.5×) for players who want bigger cells.
   - Precise path: tap a tray piece to select, tap the selected piece to rotate 90°, flip control mirrors it; tap a board cell to position a ghost there (same magnetic assist), adjust, then confirm. Fully usable with VoiceOver.
 - Placement hints (default on): the human's open corner cells are subtly marked; pieces with no legal placement are dimmed.
-- Computer turns: input disabled; each computer move is shown one at a time with a visible thinking state (minimum ~0.45 s Normal, ~0.15 s Fast), the new piece animates in and stays outlined briefly so the player can follow what happened.
+- Computer turns: see "Computer turns" below.
 - When the human has no moves left, say so and play the computers' remaining moves quickly, with a way to skip to the result.
 - First game: lightweight coach marks that teach the rules in context and disappear once satisfied.
 - Games autosave after every move and resume after the app is killed.
+
+## Computer turns: thinking time and presentation
+
+The player must never feel they are waiting.
+
+- Thinking time: lower levels decide almost instantly; their moves are *performed* at a followable pace (about 0.8–1.6 s per move on Normal, shorter on Fast). A typical round of three computer moves stays under about 5 s below the long-think tier. Long-think levels may think longer, never more than 10 s per move.
+- Honest thinking show: the thinking seat breathes in its colour and, for longer thinks, shows a thin progress ring. On the board, translucent ghosts of that computer's real leading candidates (from its live search) appear in its colour, the leader most solid, moving when the search changes its mind. At the decision the chosen ghost solidifies, the piece lands with a settle and a soft haptic, and stays outlined until the next move. The rival has its own subtle motif.
+- Plan while you wait: during computer turns the player can pick up, rotate, flip and lay a piece on the board as a plan (clearly not placed). When the turn comes back, a plan that is still legal is ready to confirm with one tap; a plan a computer blocked is released gently.
+- Tapping the board during computer turns hurries the presentation, never the calculation.
+- Reduce Motion: crossfades and opacity instead of movement, same information.
+
+## Motion, transitions and haptics
+
+Every interaction is designed, from launch to result.
+
+- One motion system: a few named springs and durations used everywhere, interruptible, smooth at 120 Hz, nothing linear except progress. Reduce Motion alternatives for each.
+- Moments:
+  - Launch → Home: the mark's four corner pieces settle into place.
+  - Home → Game: the board grows out of Play; the four start corners light up in turn order.
+  - Pick up: the piece lifts (scale and shadow); its slot keeps a soft outline.
+  - Drag: magnetic snapping with a short spring; legal and illegal states change smoothly; the corner contacts that make a placement legal are highlighted.
+  - Rotate and flip: real rotation and mirror animations.
+  - Place: settle with a slight squash, cells ripple outward, the fill bar grows, newly opened corners fade in.
+  - Invalid release: the piece springs back to its slot.
+  - Pass or out of moves: the seat quietly dims and locks.
+  - Game end: the board settles; placements are revealed from 4th to 1st, scores count up, the rating rolls to its new value. 1st place gets a short celebration in the four colours; other placements get a calm, encouraging finish.
+  - Play again: the board clears and the new table's seats turn over into place.
+  - Sheets and menus: consistent Liquid Glass transitions.
+- Haptics (Core Haptics, honouring the setting): pick up (light), snap to a new legal cell (selection tick, rate-limited), rotate and flip (tick), place (firm with settle), invalid release (soft), computer placement (very soft), pass (soft), 1st place (a short custom pattern), rating roll (ticks).
+- No audio in 2.0: sound quality cannot be verified in this production setup, and a silent, haptic game is better than poor sound.
+
+## Adapting to the player's habits
+
+All learning stays on the device and is cleared by Reset progress.
+
+- Orientation memory: a picked-up piece starts in the orientation this player most often places it in.
+- Hand and finger: the dragging hand and the lift offset are learned from touches and from adjustments after drops; rotate and flip sit on the side of the dominant thumb.
+- Tempo: the computer presentation speed follows the player's own tempo and their hurry taps; the Settings speed is the base.
+- Guidance: rule reminders appear only when this player repeatedly tries the same kind of illegal placement, and fade once they stop.
+- The tray order never changes, to keep spatial memory.
 
 ## Visual design
 
@@ -80,12 +122,12 @@ Interaction:
 - Four refined player colours in the blue / yellow / red / green families, tuned to be distinguishable for common colour-vision deficiencies; each colour also carries its own subtle shape mark so colour is never the only cue.
 - Light: warm off-white background, board slightly inset with fine grid lines. Dark: deep ink background, same hierarchy.
 - Pieces render as one merged shape with soft rounded cells and a gentle highlight, not as loose squares. Corner start squares are marked in each colour until covered.
-- SF Pro Rounded for titles and numbers. iOS 26 Liquid Glass for floating controls. Springs, honouring Reduce Motion.
+- SF Pro Rounded for titles and numbers. iOS 27 Liquid Glass for floating controls. Springs, honouring Reduce Motion.
 - New original app icon built from corner-touching polyomino shapes in the four colours; light, dark and tinted variants.
 
 ## Localization
 
-All UI strings in a String Catalog: English (source), Japanese, French, Spanish, Simplified Chinese, Korean, Hindi. App Store metadata in the same 7 store locales (en-US, ja, fr-FR, es-ES, zh-Hans, ko, hi).
+English (source) and Japanese only, both written natively, in a String Catalog. App Store metadata in en-US and ja only; the other localizations of the old app are removed.
 
 ## Accessibility
 
@@ -96,7 +138,7 @@ Dynamic Type for all text outside the board, VoiceOver labels and values for con
 - Swift 6, SwiftUI, Observation, Core AI. No third-party dependencies in the app. Training tooling (Python, PyTorch, coreai-torch) lives under `Training/` and never ships.
 - All previous code, tests, training tooling and docs are removed. Bundle id, team and Xcode signing settings are kept.
 - Local Swift package: a pure rules target, an AI target, a matchmaking target, test targets runnable with `swift test` on macOS, and a macOS calibration executable. The iOS app target depends on it.
-- AI time budget per computer move: ≤ 0.8 s on an iPhone 12-class device (≤ 0.35 s on the development Mac). Runs off the main actor, cancellable, deterministic for a given seed in tests.
+- AI time budget per computer move: ≤ 0.8 s on an iPhone 12-class device for levels 1…26, ≤ 10 s for long-think levels. Runs off the main actor, cancellable, deterministic for a given seed in tests.
 - Persistence: Codable JSON in Application Support with atomic writes (profile, settings, in-progress game).
 - `ITSAppUsesNonExemptEncryption = false`.
 - No code comments. Express intent through names, extracted functions, types, test names and commit messages. Commit in small steps.
@@ -104,7 +146,8 @@ Dynamic Type for all text outside the board, VoiceOver labels and values for con
 
 ## Store
 
-- App Store name, subtitle, description, keywords, promotional text and What's New rewritten for all 7 locales. Keywords contain no trademarks.
-- iPhone 6.9" screenshots (1320×2868), 5 per locale, captured from the real app and framed with localized captions in the app's visual language. Old screenshot sets removed from the new version.
+- App Store name, subtitle, description, keywords, promotional text and What's New rewritten for en-US and ja. Keywords contain no trademarks.
+- iPhone 6.9" screenshots (1320×2868), 5 per locale, captured from the real app and framed with localized captions in the app's visual language. Old screenshot and preview sets removed from the new version.
+- One App Preview video per locale (6.9", 15–30 s, captured from the real app) showing the motion: pick up, snap, place, the computers' thinking show, a 1st-place finish.
 - Privacy policy and support pages live in `/docs` (GitHub Pages source) and describe the app accurately: no data collected.
 - Archive locally with Xcode, upload, attach the build to version 2.0.0, submit for review with `asc`. Automatic release after approval with phased release.
