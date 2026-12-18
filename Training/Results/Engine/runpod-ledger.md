@@ -1,6 +1,6 @@
 # RunPod ledger
 
-The X1 preparation run used no rented compute or storage. The read-only `runpodctl pod list --all -o json` check returned `[]` at 2026-12-18 16:02:19 UTC.
+The X1 preparation run used no rented compute or storage. The read-only `runpodctl pod list --all -o json` check returned `[]` at 2026-12-18 16:02:19, 18:58:53 and 19:46:17 UTC. All three hourly rates were unchanged at the last check.
 
 | Pod ID | GPU | USD/hour | Start UTC | End UTC | GPU USD | Storage and transfer USD | Total USD | Termination verified UTC |
 | --- | --- | ---: | --- | --- | ---: | ---: | ---: | --- |

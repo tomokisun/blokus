@@ -2,11 +2,13 @@
 
 **The new engine reproduced all moves in the matched games.** Median throughput improved 2.14× for the 23/24 teachers and 1.63× for the 27/28 teachers. The optimized Swift paths matched 50,400 seeded decisions and both analysers. The ladder stays at 28. No GPU was rented.
 
+The expanded check covered 1,267,756 distinct active inputs. Of the historical games, 20,484 were verified and 2,044 were unavailable. See [archive coverage](#reproduce-historical-records) for the missing checkpoint and the two failed restoration attempts. The offline pipeline itself is ready for a separate launch decision. The [ledger](Engine/runpod-ledger.md) is empty and the [cost model](#cost-per-approved-generation) is a projection.
+
 ## Matched measurements
 
 The Mac was an 18-core M5 Max running macOS 27.0.1, Xcode 27.3 (27C47), Swift 6.4.4 and Rust 1.95.0. The reference is `38ebda0601edb4fff5ee35b1d75334348a62dde7`. The profiling driver extracts the Swift package sources directly from that commit. Each throughput run uses a warmed Release executable. A second build emits signposts and counts nested time once. The timed interval covers playing the games, including task scheduling. Specialization, placement table construction and writing game records are outside the interval. CPU time is process-wide, so four occupied cores can consume four CPU seconds per wall second. GPU readings come from IORegistry for the entire machine. They include unrelated clients, even for CPU-only runs.
 
-The new rule supersedes the original load cutoff. The absolute sweep started when load was below 12. Samples retain the one-minute load throughout the timed work, including subsequent busy intervals. No run is discarded for load. Each matched pair uses the same seed, games, worker count and visit schedules. The order reverses every other pair. There are two sets of six pairs per teacher pipeline. Ratios divide candidate positions per wall second by reference positions per wall second. The tables give the median of the paired ratios and the full minimum to maximum range. CPU ratios use CPU seconds per position. All times, digests, worker counts and load readings are recorded with their respective measurements.
+The absolute sweep started when the one-minute load was below 12. When a lighter window appeared we repeated the capacity and paired checks on the same Mac. Samples retain the one-minute load throughout the timed work, including subsequent busy intervals. No run is discarded for load. Each matched pair uses the same seed, games, worker count and visit schedules. The order reverses every other pair. There are two sets of six pairs per teacher pipeline. Ratios divide candidate positions per wall second by reference positions per wall second. The tables give the median of the paired ratios and the full minimum to maximum range. CPU ratios use CPU seconds per position. All times, digests, worker counts and load readings are recorded with their respective measurements.
 
 ## Published Swift teachers
 
@@ -264,7 +266,7 @@ python3 Training/Profiling/summary.py "$X" final
 
 Two earlier comparisons are retained to show which changes earned a retest. Use a separate fresh `X` and the same pinned Swift executables for each. To reproduce an earlier implementation inside the current worktree, extract only its training sources with `git archive "$revision" Training | tar -xf - -C "$destination"` into an empty scratch directory. Build the selected workspace and profiling library with the Cargo commands above and run its profiling scripts. The second comparison used revision `c41ea19` with the `batching.py` tuning and comparison commands above. For [the initial single-group run](Engine/initial-pairs.json), use the training sources from `ff1e9e7` and `pairs.py "$X" rust --stages`. Its 27/28 wall-time ratio was 0.98 (0.59–2.49), despite a 2.95 CPU-time ratio. The first run used 12 games per block. After reducing padding, avoiding copies of unused maps, and choosing a batching policy independently, the [32-game pairs before ARM specialization](Engine/batched-pairs.json) reached 1.85 (1.05–2.53). These are each comparisons against the pinned Swift teachers. The games per block and host load changed, so the difference between these ratios cannot be attributed solely to the batching changes.
 
-The lower-load absolute checks can be repeated after preparing the two executables. They run without polling for a particular load. Each output directory must be fresh.
+The additional absolute checks can be repeated after preparing the two executables. They run without polling for a particular load. Each output directory must be fresh.
 
 ```sh
 PYTHONPATH=Training/Profiling "$P" - "$X" <<'PY'
@@ -320,6 +322,8 @@ swift test --no-parallel -j 2 -c release
 python3 Training/Profiling/test_summary.py
 python3 Training/size.py --baseline 02dd243
 ```
+
+The working tree used about 13 GB for the training directory and Swift build products at final verification. The largest transient full export added about 5.9 GB and was removed before the next export. The total stayed under the 25 GB limit.
 
 Swift passed 204 Debug and 211 Release tests. All 18 Python training and job tests and all five profiling and restoration tests passed. The Rust workspace passed 12 tests in both profiles, formatting and Clippy with warnings denied. The Linux x86-64 build also linked the executable and dynamic library, including the exported `kado_run` symbol. It was cross-linked from macOS. No Linux or CUDA execution is claimed.
 
