@@ -69,9 +69,20 @@ struct HomeView: View {
         .padding(.horizontal, Spacing.small)
       Spacer(minLength: large ? 12 : (compact ? 26 : 40))
       VStack(spacing: Spacing.regular) {
-        Text(model.match == nil ? Words.nextTable : Words.thisTable)
-          .font(.subheadline.weight(.medium))
-          .foregroundStyle(Palette.muted)
+        HStack(spacing: 12) {
+          Text(model.match == nil ? Words.nextTable : Words.thisTable)
+            .font(.subheadline.weight(.medium))
+          if model.profile.gamesPlayed == 0 && typeSize < .xxLarge {
+            Label {
+              Text(Words.rival)
+            } icon: {
+              Image(systemName: "star.fill").foregroundStyle(Palette.medal)
+            }
+            .font(.footnote.bold())
+          }
+        }
+        .foregroundStyle(Palette.muted)
+        .multilineTextAlignment(.center)
         TableLine(table: model.homeTable)
       }
       .padding(.bottom, compact ? Spacing.large : Spacing.roomy)

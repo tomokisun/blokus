@@ -90,7 +90,7 @@ struct ActionStrip: View {
 
   private func thinking(_ player: Player) -> some View {
     HStack(spacing: 12) {
-      if textSize.isAccessibilitySize {
+      if textSize >= .xxLarge {
         ColorMark(player: player, size: 24)
       } else {
         SeatName(player: player, table: match.table)

@@ -69,7 +69,7 @@ struct SeatName: View {
   @ScaledMetric(relativeTo: .caption) private var compactSize: CGFloat = 12
 
   var body: some View {
-    let stacked = !compact && size.isAccessibilitySize
+    let stacked = !compact && size >= .xxLarge
     let layout =
       stacked
       ? AnyLayout(VStackLayout(spacing: 3))
