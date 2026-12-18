@@ -1,8 +1,13 @@
 package struct Placement: Sendable {
   package let cells: CellSet
   package let orientation: Orientation
-  let pieceBit: UInt32
   private let originBit: UInt16
+
+  package var catalogueIndex: UInt32 {
+    UInt32(orientation.catalogueSlot) << 9 | UInt32(originBit)
+  }
+
+  var pieceBit: UInt32 { orientation.piece.bit }
 
   package var move: Move {
     Move(orientation: orientation, origin: Cell(bitIndex: Int(originBit)))
@@ -11,25 +16,42 @@ package struct Placement: Sendable {
   init(_ move: Move) {
     originBit = UInt16(move.origin.bitIndex)
     orientation = move.orientation
-    pieceBit = move.piece.bit
     cells = move.orientation.cells.reduce(CellSet()) { mask, offset in
       mask | CellSet(move.origin.translated(by: offset))
     }
   }
 
-  static func candidates(at bit: Int, blocked: CellSet) -> [Placement] {
-    let cell = Cell(bitIndex: bit)
-    let above = Cell(row: cell.row - 1, column: cell.column)
-    let left = Cell(row: cell.row, column: cell.column - 1)
-    let contact = Contact(
-      above: cell.row == 0 || blocked.contains(above),
-      left: cell.column == 0 || blocked.contains(left)
-    )
-    return covering[contact.bucket(for: bit)]
+  private struct Bucket: Sendable {
+    var starts = InlineArray<22, UInt16>(repeating: 0)
+    var candidates = [Placement]()
   }
 
-  private static let covering: [[Placement]] = {
-    var table = [[Placement]](repeating: [], count: Cell.bitCapacity * 4)
+  @inline(__always)
+  static func visit(
+    at bit: Int, blocked: CellSet, inventory: UInt32, until stop: (Placement) -> Bool
+  ) -> Bool {
+    let cell = Cell(bitIndex: bit)
+    let contact = Contact(
+      above: cell.row == 0 || blocked.contains(Cell(row: cell.row - 1, column: cell.column)),
+      left: cell.column == 0 || blocked.contains(Cell(row: cell.row, column: cell.column - 1))
+    )
+    let bucket = covering[contact.bucket(for: bit)]
+    var pieces = inventory
+    while pieces != 0 {
+      let piece = pieces.trailingZeroBitCount
+      pieces &= pieces &- 1
+      let start = Int(bucket.starts[piece])
+      let end = Int(bucket.starts[piece + 1])
+      for index in start..<end {
+        let candidate = bucket.candidates[index]
+        if !blocked.intersects(candidate.cells), stop(candidate) { return true }
+      }
+    }
+    return false
+  }
+
+  private static let covering: [Bucket] = {
+    var table = [Bucket](repeating: Bucket(), count: Cell.bitCapacity * 4)
     for piece in Piece.allCases {
       for orientation in piece.orientations {
         let anchors = orientation.cells.flatMap { offset in
@@ -40,13 +62,18 @@ package struct Placement: Sendable {
         for row in 0...(Cell.boardSize - orientation.height) {
           for column in 0...(Cell.boardSize - orientation.width) {
             let origin = Cell(row: row, column: column)
-            let placement = Placement(Move(orientation: orientation, origin: origin))
+            let move = Move(orientation: orientation, origin: origin)
+            let placement = Placement(move)
             for (offset, contact) in anchors {
               let bit = origin.translated(by: offset).bitIndex
-              table[contact.bucket(for: bit)].append(placement)
+              table[contact.bucket(for: bit)].candidates.append(placement)
             }
           }
         }
+      }
+      for index in table.indices {
+        let end = UInt16(table[index].candidates.count)
+        table[index].starts[Int(piece.rawValue) + 1] = end
       }
     }
     return table

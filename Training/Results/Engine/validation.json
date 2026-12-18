@@ -1,0 +1,121 @@
+{
+  "reference": [
+    {
+      "level": 27,
+      "device": "cpu",
+      "positions": 16,
+      "scalars": 32400,
+      "max_abs": 2.753734588623047e-05,
+      "mean_abs": 1.1051522506022593e-06
+    },
+    {
+      "level": 27,
+      "device": "mps",
+      "positions": 16,
+      "scalars": 32400,
+      "max_abs": 4.559755325317383e-06,
+      "mean_abs": 2.1678688710835559e-07
+    },
+    {
+      "level": 28,
+      "device": "cpu",
+      "positions": 16,
+      "scalars": 32400,
+      "max_abs": 3.3736228942871094e-05,
+      "mean_abs": 1.2438073326848098e-06
+    },
+    {
+      "level": 28,
+      "device": "mps",
+      "positions": 16,
+      "scalars": 32400,
+      "max_abs": 6.616115570068359e-06,
+      "mean_abs": 3.1567799396725604e-07
+    }
+  ],
+  "precision": {
+    "float16": {
+      "27": {
+        "matched": 583,
+        "positions": 593,
+        "agreement": 0.9831365935919055,
+        "passed": false
+      },
+      "28": {
+        "matched": 588,
+        "positions": 593,
+        "agreement": 0.9915682967959528,
+        "passed": true
+      }
+    },
+    "bfloat16": {
+      "27": {
+        "matched": 561,
+        "positions": 593,
+        "agreement": 0.9460370994940978,
+        "passed": false
+      },
+      "28": {
+        "matched": 571,
+        "positions": 593,
+        "agreement": 0.9629005059021922,
+        "passed": false
+      }
+    }
+  },
+  "fixture_digests": {
+    "swift_tree_tape": "239e6c5eb7c190a325addc9f6065aa1536b74d295d97eb5404d5a9cd51c01766",
+    "probe_games": "c6d8deecc68f2be2103463e70200a720936454b719008b3d63f4d2ca18d92e09",
+    "probe_float32_moves": "faf1f0ae4c253fa96d9e99b5ff4799bb6e43bdd23378a0a963234b9405ed77f2"
+  },
+  "differential": {
+    "games": 2752,
+    "positions": 205535,
+    "moves": 202783,
+    "endgames": 27062,
+    "after_pass": 13175,
+    "legal_moves": 194663048,
+    "oracle_sha256": "9399ebcae3be5f3d7bcd79764bde1f6a7ae88d7ddf0275c1e41ec6263cce575c",
+    "encoding_sha256": {
+      "positions.bin": "31a977bd1d5bbcc713cc19fe5be2dd6a618c5a610b1f5138dba37c319d396f7d",
+      "owners.bin": "4b5af48aab1e91e89cce6a191e1dd6f07e98259b3d66bceadb827996911c29b4"
+    }
+  },
+  "determinism": {
+    "decisions": 295,
+    "games": 4,
+    "evaluated": 69214,
+    "batches": 4102,
+    "requests": 9777,
+    "workers": [
+      1,
+      4
+    ],
+    "sha256": {
+      "owners.bin": "b69364a3e4b14e89770d90262443babecb907f47073972312cfdb07e26f81911",
+      "positions.bin": "c40c3489a3ec724624301733615f260bb32da4bd9032f3e45f0fe862193fa823",
+      "teachers.jsonl": "706643cae316064591a526ebfad05ed7634e4c0472e00be2a976f176769ca734",
+      "visits.bin": "39e55d44836cc949f15f0c99763bfccca04c73d3dfdb5aea1074f695979c4ce3"
+    }
+  },
+  "overlap": {
+    "decisions": 593,
+    "games": 8,
+    "evaluated": 138418,
+    "batches": 8207,
+    "requests": 19561,
+    "sha256": {
+      "owners.bin": "ec77a3506866473c7f3793d82828c4f44b25fe2d5cc30d85f1637844eb44a772",
+      "positions.bin": "a37095129e8e01c76b245e16f2025c294d8e5d1b409668812bbe5cb371cc497f",
+      "teachers.jsonl": "7313754b7ec25c6e0ca027d0ca8fa96f530d87272607a9d3dbfa43b6130498a9",
+      "visits.bin": "03ac6b7b2e3099c5c3821f1d89b34da0d2cf542731b504682cc5bf64d3bdc9b3"
+    }
+  },
+  "embedded": {
+    "games": 8,
+    "decisions": 587,
+    "official_boards": 595,
+    "moves_across_all_seats": 595056,
+    "source_sha256": "8fc9c56d1a97b4dc75df8a03a04fe19619e921342ea012cad51ea24dfd37cce3"
+  }
+}

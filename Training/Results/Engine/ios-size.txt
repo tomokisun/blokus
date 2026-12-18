@@ -1,0 +1,5 @@
+KadoAI binary 345968 bundle 0
+Kado.aimodel 976070
+KadoTree.aimodel 976072
+KadoNeural binary 841528 bundle 1952793
+estimated increase 2448353

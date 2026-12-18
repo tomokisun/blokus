@@ -37,7 +37,7 @@ class KadoNet(nn.Module):
         if ownership:
             self.owners = nn.Sequential(convolution(width, 24, 1), nn.ReLU(), nn.Conv2d(24, 5, 1))
 
-    def predictions(self, board, context):
+    def predictions(self, board, context, *, project=True):
         inventory = self.inventory(context)
         bias = self.broadcast(inventory)[:, :, None, None]
         features = self.tower(torch.relu(self.stem(board) + bias))
@@ -51,7 +51,8 @@ class KadoNet(nn.Module):
             occupied = board[:, :4]
             available = 1 - occupied.sum(dim=1, keepdim=True)
             probabilities = ownership.softmax(dim=1)
-            projected = torch.cat((probabilities[:, 0], probabilities[:, 4]), dim=1).flatten(1)
+            if project:
+                projected = torch.cat((probabilities[:, 0], probabilities[:, 4]), dim=1).flatten(1)
             expected = (occupied + probabilities[:, :4] * available).sum(dim=(2, 3))
             margins = margins + (expected - expected.mean(dim=1, keepdim=True)) / margin_scale
         scores = torch.cat((maps, self.pieces(summary), margins), dim=1)

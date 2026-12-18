@@ -1,0 +1,84 @@
+{
+  "number": 0,
+  "smoke": true,
+  "started": "2026-12-18T19:35:47.861908+00:00",
+  "finished": "2026-12-18T19:35:59.167817+00:00",
+  "plan": {
+    "generations": 1,
+    "games": 12,
+    "teacher_multiplier": 1,
+    "arena_games": 4,
+    "workers": 2,
+    "overlap": false,
+    "inflight": 12,
+    "batch": 128,
+    "train_batch": 64,
+    "epochs": 1,
+    "lr": 0.0001,
+    "seed": 38109,
+    "timeout_seconds": 1800
+  },
+  "gate": {
+    "games": 4,
+    "wins": 5,
+    "draws": 0,
+    "losses": 7,
+    "challenger_points": 0.4166666666666667,
+    "smoke": true
+  },
+  "source_sha256": "2d08b1f9ccc3958f076e65ceafd2bd6b88cc0e7d3998896715e882c52b33f8b7",
+  "files": {
+    "arena/metrics.json": "398877481dbe3d1e96e27ec1b9058fba315ca18ed3dcac9cc29c3830cc812693",
+    "arena/seats.jsonl": "79a47c5d6a0e7fca7cd1455e446c9aded755b5b1a9c490c2331b5b83a7956142",
+    "arena/teachers.jsonl": "ea9dd27fd711e4be0521d79d48818f9d1eb25242ac2917af9fb0291e1e39f536",
+    "arena-replay.log": "a53605fff37ebe9f2a2ea1e50ce48fc361a5f8d4ab78b1f161677b4a7bf21e88",
+    "arena.log": "c97bfe305abad3a2561fcd49d0f6c6cfc5f04e5b8e5e6bf63b2cd3f9c0bbdc62",
+    "candidate.pt": "318e4944a8c0faf046709502921754cdddcd1ad7d4735ce11f201f27abb12484",
+    "checkpoint.pt": "2d08b1f9ccc3958f076e65ceafd2bd6b88cc0e7d3998896715e882c52b33f8b7",
+    "data/metrics.json": "dceaa4c7165ece55e9b2fb01ba400f4d3c8198cda1742a50ed7b409ba56eabde",
+    "data/owners.bin": "29a8bd8cdede0821e68c247341152958c3cb05fab8918425e2c4f0a35cd59807",
+    "data/positions.bin": "74581d783e20c9c1863b479a84cd1a28f8ee4211623c90a816eac67319e4e6a3",
+    "data/teachers.jsonl": "9d33a146b362a2e9f935c698603c7d279e4e5a9ba24c0387f5362253804a3bf8",
+    "data/visits.bin": "a01bc4ac1c53a358327dbcbe8fde56167946f827049575342c728bf36509aa8b",
+    "replay.log": "5202f5919619351ff928b0a9bae8c4da834182fb375825679dbdf7775dd8ae14",
+    "score.log": "045684f33126793610fdb89f2dbf748998af8128889f5e3c2d3ffef2f006c928",
+    "selfplay.log": "bd712d74f81130872ea98f25a000062cd8761a4f119bea31475fcdb7dbe82bda",
+    "teacher.pt": "2d08b1f9ccc3958f076e65ceafd2bd6b88cc0e7d3998896715e882c52b33f8b7",
+    "train.log": "200c60a69ce095edd1f5e36acf717be14bc61a43065aeff50f791a3659779cb2",
+    "verify.log": "61fb800de8c54c5664e927091e892a4aed96cee957bf004d07929da9fe4e1845"
+  },
+  "durations": {
+    "selfplay": 5.264172792201862,
+    "replay": 0.21273970790207386,
+    "verify": 0.48785008396953344,
+    "train": 1.5169190831948072,
+    "arena": 3.757476666942239,
+    "arena-replay": 0.007004792103543878,
+    "score": 0.05406345799565315
+  },
+  "test_unique": 292,
+  "parity": {
+    "main": {
+      "positions": 32,
+      "scalars": 64800,
+      "max_abs": 8.225440979003906e-06,
+      "mean_abs": 2.8990092459935113e-07,
+      "policy_max": 8.225440979003906e-06,
+      "value_max": 1.2516975402832031e-06,
+      "ownership_max": 9.834766387939453e-07
+    },
+    "batch": {
+      "positions": 512,
+      "scalars": 1036800,
+      "max_abs": 8.58306884765625e-06,
+      "mean_abs": 2.544709047924698e-07,
+      "policy_max": 8.58306884765625e-06,
+      "value_max": 2.0265579223632812e-06,
+      "ownership_max": 2.1457672119140625e-06
+    }
+  },
+  "asset_bytes": 976063,
+  "selected_candidate": false,
+  "context_files": 38,
+  "context_bytes": 1133863
+}

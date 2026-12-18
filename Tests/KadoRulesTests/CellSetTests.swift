@@ -30,6 +30,14 @@ struct CellSetTests {
         entireBoard = entireBoard | singleton
       }
     }
+    var bits: [Int] = []
+    entireBoard.forEachBit { bits.append($0) }
+    #expect(bits == entireBoard.map(\.bitIndex))
+    for player in Player.allCases {
+      let view = BoardPerspective(player)
+      let indices = view.screenIndices
+      #expect(bits.map { indices[$0] } == entireBoard.map { view.index(of: $0) })
+    }
     #expect(entireBoard.count == 400)
     #expect(Set(entireBoard).count == 400)
     #expect(entireBoard.neighbors == entireBoard)

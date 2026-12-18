@@ -34,6 +34,20 @@ package struct PositionEstimate: Sendable {
   }
 
   func priorityAdjustment(
+    for placement: Placement, encoding: PolicyEncoding, level: NeuralLevel, scale: Double,
+    fullPolicy: Bool = false
+  ) -> Double {
+    if level == .defend || level == .capture {
+      return priorityAdjustment(
+        for: encoding.indices(for: placement), level: level, scale: scale, fullPolicy: fullPolicy)
+    }
+    var residual = 0.0
+    encoding.forEachIndex(of: placement) { residual += Double(components[$0]) }
+    let strength = level == .forecast || fullPolicy ? 1.0 : 0.55
+    return strength * residual / scale
+  }
+
+  func priorityAdjustment(
     for indices: [UInt16], level: NeuralLevel, scale: Double, fullPolicy: Bool = false
   ) -> Double {
     let residual = indices.reduce(0.0) { $0 + Double(components[Int($1)]) }

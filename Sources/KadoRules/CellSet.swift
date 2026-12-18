@@ -16,34 +16,34 @@ public struct CellSet: Equatable, Sendable, Sequence {
     bits = lanes
   }
 
-  @inlinable
+  @inlinable @inline(__always)
   public var count: Int {
     bits[0].nonzeroBitCount &+ bits[1].nonzeroBitCount
       &+ bits[2].nonzeroBitCount &+ bits[3].nonzeroBitCount
       &+ bits[4].nonzeroBitCount &+ bits[5].nonzeroBitCount &+ bits[6].nonzeroBitCount
   }
 
-  @inlinable
+  @inlinable @inline(__always)
   public var isEmpty: Bool {
     (bits[0] | bits[1] | bits[2] | bits[3] | bits[4] | bits[5] | bits[6]) == 0
   }
 
   public func contains(_ cell: Cell) -> Bool {
-    cell.isOnBoard && intersects(CellSet(cell))
+    cell.isOnBoard && bits[cell.row / 3] & (1 &<< cell.bitIndex) != 0
   }
 
-  @inlinable
+  @inlinable @inline(__always)
   package func intersects(_ other: Self) -> Bool {
     !(self & other).isEmpty
   }
 
-  @inlinable
+  @inlinable @inline(__always)
   package static func & (lhs: Self, rhs: Self) -> Self { Self(lhs.bits & rhs.bits) }
 
-  @inlinable
+  @inlinable @inline(__always)
   package static func | (lhs: Self, rhs: Self) -> Self { Self(lhs.bits | rhs.bits) }
 
-  @inlinable
+  @inlinable @inline(__always)
   package static func - (lhs: Self, rhs: Self) -> Self { Self(lhs.bits & ~rhs.bits) }
 
   @usableFromInline
@@ -54,12 +54,12 @@ public struct CellSet: Equatable, Sendable, Sequence {
     return SIMD8(threeRows, threeRows, threeRows, threeRows, threeRows, threeRows, twoRows, 0)
   }()
 
-  @inlinable
+  @inlinable @inline(__always)
   var horizontal: Self {
     Self(((bits &<< 1) | (bits &>> 1)) & Self.board)
   }
 
-  @inlinable
+  @inlinable @inline(__always)
   var vertical: Self {
     let above = SIMD8(0, bits[0], bits[1], bits[2], bits[3], bits[4], bits[5], 0)
     let below = SIMD8(bits[1], bits[2], bits[3], bits[4], bits[5], bits[6], 0, 0)
@@ -68,16 +68,27 @@ public struct CellSet: Equatable, Sendable, Sequence {
     return Self((up | down) & Self.board)
   }
 
-  @inlinable
+  @inlinable @inline(__always)
   package var edges: Self { horizontal | vertical }
 
-  @inlinable
+  @inlinable @inline(__always)
   package var diagonals: Self { vertical.horizontal }
 
-  @inlinable
+  @inlinable @inline(__always)
   package var neighbors: Self {
     let rows = vertical
     return rows | (self | rows).horizontal
+  }
+
+  @inlinable @inline(__always)
+  package func forEachBit(_ visit: (Int) -> Void) {
+    for lane in 0..<7 {
+      var word = bits[lane]
+      while word != 0 {
+        visit(lane &* 64 &+ word.trailingZeroBitCount)
+        word &= word &- 1
+      }
+    }
   }
 
   func firstBit() -> Int? {

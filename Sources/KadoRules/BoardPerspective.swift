@@ -9,6 +9,16 @@ public struct BoardPerspective: Sendable, Equatable {
     Player(rawValue: (viewer.rawValue + offset) % 4)!
   }
 
+  package var screenIndices: [Int] { Self.screenIndicesBySeat[viewer.rawValue] }
+
+  private static let screenIndicesBySeat = Player.allCases.map { player in
+    let view = BoardPerspective(player)
+    return (0..<Cell.bitCapacity).map { bit in
+      let cell = Cell(bitIndex: bit)
+      return cell.isOnBoard ? view.index(of: cell) : 0
+    }
+  }
+
   private var inverse: Self {
     Self(Player(rawValue: (4 - viewer.rawValue) % 4)!)
   }

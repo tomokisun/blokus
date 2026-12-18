@@ -23,9 +23,9 @@ private enum SearchEvaluation {
     let pieces = decision.position[decision.player].inventory.piecesLeft
     let plan = SearchPlan(level: Level.strongestSearch.rawValue, pieces: pieces)
     let width = plan.candidates(for: values.count)
-    let shortlist = values.indices.sorted { values[$0] > values[$1] }.prefix(width)
+    let shortlist = ReplySearch.leadingIndices(in: values, width: width)
     guard width > 1, shortlist.contains(decision.chosenIndex) else {
-      return MoveEvaluation(values: values, forecastOrder: Array(shortlist))
+      return MoveEvaluation(values: values, forecastOrder: shortlist)
     }
     let limit = SearchLimit(deadline: decision.deadline)
     let playout = Playout(player: decision.player, limit: limit)

@@ -1,0 +1,13 @@
+{
+    "campaign": "neural",
+    "games": 4096,
+    "decisions": 301747,
+    "file_sha256": "f371aeac35119aade3f2808a057cd9aae15f2dbf27abfbbbdfb263fa0393b8f2",
+    "original_schema_sha256": "fd182dc05080322d4643d32f5b69cd79bbbac7ce8920c29148bf036b0277ace3",
+    "scores_verified": true,
+    "binaries": {
+        "positions.bin": "0f730963e0d6833047f7756831d44946d956cc76970f254fde80febfb387513a",
+        "owners.bin": "61c57468c1f74c23a33957cf9913a34e7343de0debd8cc09c56c2000f77b4af7"
+    },
+    "matches": true
+}

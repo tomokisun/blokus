@@ -32,9 +32,10 @@ package struct SearchLimit {
   }
 }
 
-private struct PlayedMove: Hashable {
-  let player: Player
-  let move: Move
+private func placementKey(_ placement: Placement, for player: Player) -> UInt64 {
+  let code = UInt64(placement.catalogueIndex) | (UInt64(player.rawValue) << 17)
+  var key = RandomStream(seed: code)
+  return key.next()
 }
 
 private struct Replies {
@@ -45,7 +46,7 @@ private struct Replies {
 struct Playout {
   let player: Player
   let limit: SearchLimit
-  private var cache: [Int: Replies] = [:]
+  private var cache: [UInt64: Replies] = [:]
   private var cachedChoices = 0
 
   init(player: Player, limit: SearchLimit) {
@@ -82,7 +83,7 @@ struct Playout {
   ) throws -> Double {
     var random = RandomStream(seed: seed)
     var position = root
-    var key = PlayedMove(player: player, move: placement.move).hashValue
+    var key = placementKey(placement, for: player)
     position.playGenerated(placement)
     var depth = 1
     while let mover = position.turn {
@@ -91,7 +92,7 @@ struct Playout {
       let move = try reply(
         in: position, mover: mover, depth: depth, key: key, temperature: temperature,
         random: &random)
-      key &+= PlayedMove(player: mover, move: move.move).hashValue
+      key &+= placementKey(move, for: mover)
       position.playGenerated(move)
       depth += 1
     }
@@ -99,7 +100,7 @@ struct Playout {
   }
 
   private mutating func reply(
-    in position: Position, mover: Player, depth: Int, key: Int, temperature: Double,
+    in position: Position, mover: Player, depth: Int, key: UInt64, temperature: Double,
     random: inout RandomStream
   ) throws -> Placement {
     var best: Placement?

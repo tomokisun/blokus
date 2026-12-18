@@ -149,9 +149,9 @@ struct NeuralSearch {
     let ply = Player.allCases.reduce(84) { $0 - position[$1].inventory.piecesLeft }
     let scale = tier?.priorScale(ply: ply) ?? Self.priorScale(ply: ply)
     return candidates.prefix(PolicyEncoding.candidates).map { candidate in
-      let indices = encoding.indices(for: candidate.placement)
       let adjustment = root.priorityAdjustment(
-        for: indices, level: level, scale: scale, fullPolicy: tier?.usesTeacherPrior == true)
+        for: candidate.placement, encoding: encoding, level: level, scale: scale,
+        fullPolicy: tier?.usesTeacherPrior == true)
       let value = Double(candidate.prior) + adjustment + 0.11 * random.gumbel()
       return Choice(placement: candidate.placement, priority: value)
     }.sorted { $0.priority > $1.priority }

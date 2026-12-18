@@ -46,6 +46,7 @@ struct Territory {
   init(_ position: Position, for player: Player) {
     corners = position[player].openCorners
     blocked = position.occupied | position[player].edges
+    rivals.reserveCapacity(3)
     for other in Player.allCases where other != player && !position[other].isOut {
       let rival = Rival(position[other], occupied: position.occupied)
       rivals.append(rival)

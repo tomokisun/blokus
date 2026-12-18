@@ -43,8 +43,7 @@ public struct MoveAnalyser: Sendable {
   ) async throws -> MoveAnalysis {
     try MoveAnalysis.checkBudget(deadline)
     guard let player = position.turn else { throw RuleViolation.gameOver }
-    var validation = position
-    try validation.play(move)
+    if let violation = position.violation(for: move) { throw violation }
     let placements = position.placements()
     let chosen = placements.firstIndex { $0.move == move }!
     let decision = MoveDecision(

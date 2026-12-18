@@ -4,6 +4,14 @@ The Swift package supplies the teachers, a board encoder shared by export and in
 
 The steps below reproduce the first checkpoint used by levels 25–27. The [long-think study](Results/LONG_THINK.md) covers the second checkpoint and its level-28 policy. The [shuffled-seat study](Results/SEATING.md) documents the tables for the 28-level app.
 
+## Offline engine
+
+The [Rust workspace](Engine/README.md) replays the Swift teachers and produces the same policy/value and ownership files. Use `engine.py` to drive batched Float32 inference from PyTorch on MPS, CPU or CUDA. Add `--encode` during generation to write aligned root visits as `KADOVS01`. The standalone export of an old JSONL file can recover selected moves but has no tree statistics.
+
+`train.py` accepts the original flags. Add `--initial <checkpoint>` for a warm start and `--visits <visits.bin>` for soft policy targets. It chooses CUDA with BF16 autocast if available and otherwise uses MPS. Both paths keep the board, context, policy, four margins and ownership contract. Core AI conversion stays on the Mac.
+
+See the [measured comparisons and reproduction commands](Results/ENGINE.md) and [allowlisted RunPod build and local smoke test](RunPod/README.md). A Pod launch and any new strength experiments require separate approval.
+
 ## Reproduce a run
 
 Use Xcode 27 with the iOS and macOS 27 SDKs, a Mac with MPS, and uv. Start at the package root. Use fresh output paths for a new run. The exporter refuses to overwrite an existing file. The binary validator checks occupancy, progress, inventory, labels, score conservation and the legal shortlist for every row. Allow about 8 GB for the training records, labels and Python environment in addition to Swift build products.

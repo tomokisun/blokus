@@ -1,0 +1,392 @@
+{
+  "1": {
+    "samples": 60,
+    "total_ns": 698004,
+    "shares_pct": {
+      "moves": 34.772,
+      "evaluation": 32.353,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 32.875,
+      "queue_subset": 0.0
+    }
+  },
+  "reference": {
+    "samples": 1680,
+    "total_ns": 1962318548,
+    "shares_pct": {
+      "moves": 17.246,
+      "evaluation": 58.145,
+      "playouts": 24.192,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 0.417,
+      "queue_subset": 0.0
+    }
+  },
+  "territory": {
+    "samples": 1680,
+    "total_ns": 311241651,
+    "shares_pct": {
+      "moves": 14.023,
+      "evaluation": 78.167,
+      "playouts": 5.441,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 2.369,
+      "queue_subset": 0.0
+    }
+  },
+  "2": {
+    "samples": 60,
+    "total_ns": 901916,
+    "shares_pct": {
+      "moves": 26.093,
+      "evaluation": 20.506,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 53.401,
+      "queue_subset": 0.0
+    }
+  },
+  "3": {
+    "samples": 60,
+    "total_ns": 553740,
+    "shares_pct": {
+      "moves": 42.506,
+      "evaluation": 43.99,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 13.505,
+      "queue_subset": 0.0
+    }
+  },
+  "4": {
+    "samples": 60,
+    "total_ns": 629624,
+    "shares_pct": {
+      "moves": 38.945,
+      "evaluation": 49.685,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 11.369,
+      "queue_subset": 0.0
+    }
+  },
+  "5": {
+    "samples": 60,
+    "total_ns": 714668,
+    "shares_pct": {
+      "moves": 34.613,
+      "evaluation": 54.402,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 10.985,
+      "queue_subset": 0.0
+    }
+  },
+  "6": {
+    "samples": 60,
+    "total_ns": 702286,
+    "shares_pct": {
+      "moves": 34.252,
+      "evaluation": 54.986,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 10.762,
+      "queue_subset": 0.0
+    }
+  },
+  "7": {
+    "samples": 60,
+    "total_ns": 749416,
+    "shares_pct": {
+      "moves": 31.819,
+      "evaluation": 57.584,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 10.597,
+      "queue_subset": 0.0
+    }
+  },
+  "8": {
+    "samples": 60,
+    "total_ns": 864667,
+    "shares_pct": {
+      "moves": 28.104,
+      "evaluation": 63.95,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 7.946,
+      "queue_subset": 0.0
+    }
+  },
+  "9": {
+    "samples": 60,
+    "total_ns": 894127,
+    "shares_pct": {
+      "moves": 28.92,
+      "evaluation": 62.058,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 9.022,
+      "queue_subset": 0.0
+    }
+  },
+  "10": {
+    "samples": 60,
+    "total_ns": 826751,
+    "shares_pct": {
+      "moves": 25.743,
+      "evaluation": 63.88,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 10.377,
+      "queue_subset": 0.0
+    }
+  },
+  "11": {
+    "samples": 60,
+    "total_ns": 938920,
+    "shares_pct": {
+      "moves": 23.845,
+      "evaluation": 65.775,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 10.38,
+      "queue_subset": 0.0
+    }
+  },
+  "12": {
+    "samples": 60,
+    "total_ns": 865292,
+    "shares_pct": {
+      "moves": 23.874,
+      "evaluation": 66.755,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 9.371,
+      "queue_subset": 0.0
+    }
+  },
+  "13": {
+    "samples": 60,
+    "total_ns": 1009622,
+    "shares_pct": {
+      "moves": 20.144,
+      "evaluation": 70.909,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 8.947,
+      "queue_subset": 0.0
+    }
+  },
+  "14": {
+    "samples": 60,
+    "total_ns": 1019751,
+    "shares_pct": {
+      "moves": 17.537,
+      "evaluation": 72.632,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 9.831,
+      "queue_subset": 0.0
+    }
+  },
+  "15": {
+    "samples": 60,
+    "total_ns": 1073543,
+    "shares_pct": {
+      "moves": 16.922,
+      "evaluation": 73.829,
+      "playouts": 0.0,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 9.249,
+      "queue_subset": 0.0
+    }
+  },
+  "16": {
+    "samples": 60,
+    "total_ns": 4022746,
+    "shares_pct": {
+      "moves": 23.549,
+      "evaluation": 69.134,
+      "playouts": 4.222,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 3.095,
+      "queue_subset": 0.0
+    }
+  },
+  "17": {
+    "samples": 60,
+    "total_ns": 6739710,
+    "shares_pct": {
+      "moves": 21.923,
+      "evaluation": 67.009,
+      "playouts": 7.299,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 3.769,
+      "queue_subset": 0.0
+    }
+  },
+  "18": {
+    "samples": 60,
+    "total_ns": 13265041,
+    "shares_pct": {
+      "moves": 18.297,
+      "evaluation": 61.149,
+      "playouts": 19.071,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 1.484,
+      "queue_subset": 0.0
+    }
+  },
+  "19": {
+    "samples": 60,
+    "total_ns": 32985586,
+    "shares_pct": {
+      "moves": 18.804,
+      "evaluation": 59.283,
+      "playouts": 21.088,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 0.824,
+      "queue_subset": 0.0
+    }
+  },
+  "20": {
+    "samples": 60,
+    "total_ns": 293882540,
+    "shares_pct": {
+      "moves": 22.416,
+      "evaluation": 56.804,
+      "playouts": 20.616,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 0.164,
+      "queue_subset": 0.0
+    }
+  },
+  "21": {
+    "samples": 60,
+    "total_ns": 13468750,
+    "shares_pct": {
+      "moves": 24.13,
+      "evaluation": 40.241,
+      "playouts": 30.235,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 5.394,
+      "queue_subset": 0.0
+    }
+  },
+  "22": {
+    "samples": 60,
+    "total_ns": 32594918,
+    "shares_pct": {
+      "moves": 16.226,
+      "evaluation": 41.924,
+      "playouts": 41.16,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 0.69,
+      "queue_subset": 0.0
+    }
+  },
+  "23": {
+    "samples": 60,
+    "total_ns": 112640714,
+    "shares_pct": {
+      "moves": 20.337,
+      "evaluation": 53.702,
+      "playouts": 25.734,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 0.227,
+      "queue_subset": 0.0
+    }
+  },
+  "24": {
+    "samples": 60,
+    "total_ns": 625343289,
+    "shares_pct": {
+      "moves": 18.512,
+      "evaluation": 51.393,
+      "playouts": 30.04,
+      "encoding": 0.0,
+      "inference": 0.0,
+      "other": 0.056,
+      "queue_subset": 0.0
+    }
+  },
+  "25": {
+    "samples": 60,
+    "total_ns": 444388000,
+    "shares_pct": {
+      "moves": 8.751,
+      "evaluation": 21.234,
+      "playouts": 15.55,
+      "encoding": 0.748,
+      "inference": 52.996,
+      "other": 0.723,
+      "queue_subset": 1.639
+    }
+  },
+  "26": {
+    "samples": 60,
+    "total_ns": 675150500,
+    "shares_pct": {
+      "moves": 6.482,
+      "evaluation": 19.906,
+      "playouts": 11.293,
+      "encoding": 0.937,
+      "inference": 60.758,
+      "other": 0.623,
+      "queue_subset": 0.573
+    }
+  },
+  "27": {
+    "samples": 60,
+    "total_ns": 3955374580,
+    "shares_pct": {
+      "moves": 6.111,
+      "evaluation": 11.623,
+      "playouts": 4.476,
+      "encoding": 1.898,
+      "inference": 74.171,
+      "other": 1.721,
+      "queue_subset": 0.832
+    }
+  },
+  "28": {
+    "samples": 60,
+    "total_ns": 7229044798,
+    "shares_pct": {
+      "moves": 5.713,
+      "evaluation": 8.576,
+      "playouts": 2.99,
+      "encoding": 1.472,
+      "inference": 79.394,
+      "other": 1.855,
+      "queue_subset": 0.959
+    }
+  }
+}

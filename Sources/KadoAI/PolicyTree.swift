@@ -32,14 +32,14 @@ private struct Node {
 
   mutating func expand(for mover: Player, tier: DeepLevel) {
     guard let policy else { return }
-    let priors = PolicyCandidate.ranked(in: position, for: mover).prefix(32)
+    let priors = PolicyCandidate.ranked(in: position, for: mover, limit: PolicyEncoding.candidates)
     let encoding = PolicyEncoding(position, for: mover)
     let ply = Player.allCases.reduce(84) { $0 - position[$1].inventory.piecesLeft }
     let scale = tier.priorScale(ply: ply)
     let options = priors.map { move in
-      let keys = encoding.indices(for: move.placement)
       let adjustment = policy.priorityAdjustment(
-        for: keys, level: .reply16, scale: scale, fullPolicy: tier.usesTeacherPrior)
+        for: move.placement, encoding: encoding, level: .reply16, scale: scale,
+        fullPolicy: tier.usesTeacherPrior)
       return Choice(placement: move.placement, priority: Double(move.prior) + adjustment)
     }.sorted { $0.priority > $1.priority }.prefix(10)
     let first = options[0].priority

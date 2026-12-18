@@ -1,0 +1,777 @@
+{
+  "sweep": {
+    "search": [
+      {
+        "mode": "search",
+        "workers": 1,
+        "games": 24,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          9.58154296875,
+          9.844189453125,
+          9.98046875
+        ],
+        "gpu_pct": 2.85,
+        "samples": 40,
+        "utc": "2026-12-18T17:48:31+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "48714c98342ab82f04044949f61dd83e3e8d0cb3c6b3bfecbf381d9c6d5d74c9",
+        "positions": 1759,
+        "wall_s": 8.44811575,
+        "cpu_s": 8.433342,
+        "cpu_pct": 99.82512372655405,
+        "pps": 208.21210930970022,
+        "games_hour": 10227.132600544684
+      },
+      {
+        "mode": "search",
+        "workers": 2,
+        "games": 24,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          9.58154296875,
+          9.600309952445652,
+          9.61474609375
+        ],
+        "gpu_pct": 7.434782608695652,
+        "samples": 23,
+        "utc": "2026-12-18T17:48:39+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "48714c98342ab82f04044949f61dd83e3e8d0cb3c6b3bfecbf381d9c6d5d74c9",
+        "positions": 1759,
+        "wall_s": 4.975159833,
+        "cpu_s": 9.773944,
+        "cpu_pct": 196.45487437750023,
+        "pps": 353.55648040343067,
+        "games_hour": 17366.276240395913
+      },
+      {
+        "mode": "search",
+        "workers": 3,
+        "games": 24,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          9.61474609375,
+          9.86651611328125,
+          10.2861328125
+        ],
+        "gpu_pct": 14.75,
+        "samples": 16,
+        "utc": "2026-12-18T17:48:44+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "48714c98342ab82f04044949f61dd83e3e8d0cb3c6b3bfecbf381d9c6d5d74c9",
+        "positions": 1759,
+        "wall_s": 3.49532075,
+        "cpu_s": 10.027372,
+        "cpu_pct": 286.87988076630734,
+        "pps": 503.2442301611376,
+        "games_hour": 24718.761504219605
+      },
+      {
+        "mode": "search",
+        "workers": 4,
+        "games": 24,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          10.2861328125,
+          10.2861328125,
+          10.2861328125
+        ],
+        "gpu_pct": 0,
+        "samples": 12,
+        "utc": "2026-12-18T17:48:48+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "48714c98342ab82f04044949f61dd83e3e8d0cb3c6b3bfecbf381d9c6d5d74c9",
+        "positions": 1759,
+        "wall_s": 2.704469792,
+        "cpu_s": 10.179939,
+        "cpu_pct": 376.41163639959785,
+        "pps": 650.4047503888703,
+        "games_hour": 31947.112241954743
+      },
+      {
+        "mode": "search",
+        "workers": 6,
+        "games": 24,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          10.2861328125,
+          10.394775390625,
+          10.50341796875
+        ],
+        "gpu_pct": 0,
+        "samples": 8,
+        "utc": "2026-12-18T17:48:50+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "48714c98342ab82f04044949f61dd83e3e8d0cb3c6b3bfecbf381d9c6d5d74c9",
+        "positions": 1759,
+        "wall_s": 1.884844458,
+        "cpu_s": 10.738311,
+        "cpu_pct": 569.718681794803,
+        "pps": 933.2335050428867,
+        "games_hour": 45839.326228371465
+      },
+      {
+        "mode": "search",
+        "workers": 8,
+        "games": 24,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          10.50341796875,
+          10.50341796875,
+          10.50341796875
+        ],
+        "gpu_pct": 0,
+        "samples": 7,
+        "utc": "2026-12-18T17:48:52+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "48714c98342ab82f04044949f61dd83e3e8d0cb3c6b3bfecbf381d9c6d5d74c9",
+        "positions": 1759,
+        "wall_s": 1.5233085,
+        "cpu_s": 11.334728,
+        "cpu_pct": 744.0861782101261,
+        "pps": 1154.723419451805,
+        "games_hour": 56718.64891451732
+      },
+      {
+        "mode": "search",
+        "workers": 12,
+        "games": 24,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          10.50341796875,
+          10.50341796875,
+          10.50341796875
+        ],
+        "gpu_pct": 0,
+        "samples": 5,
+        "utc": "2026-12-18T17:48:54+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "48714c98342ab82f04044949f61dd83e3e8d0cb3c6b3bfecbf381d9c6d5d74c9",
+        "positions": 1759,
+        "wall_s": 1.091632167,
+        "cpu_s": 11.542831,
+        "cpu_pct": 1057.3919813779178,
+        "pps": 1611.3486329685995,
+        "games_hour": 79147.53944769017
+      }
+    ],
+    "cpu": [
+      {
+        "mode": "cpu",
+        "workers": 1,
+        "games": 12,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          10.18408203125,
+          11.555305989583333,
+          15.65673828125
+        ],
+        "gpu_pct": 6.632,
+        "samples": 375,
+        "utc": "2026-12-18T17:48:59+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "a50700d9cc1cc8849d3f3cc166f7445f928a88e0b44e5102884ddcd3e983862f",
+        "positions": 886,
+        "wall_s": 79.717992042,
+        "cpu_s": 79.62504,
+        "cpu_pct": 99.88339891708382,
+        "pps": 11.114178585095376,
+        "games_hour": 541.9102876705646
+      },
+      {
+        "mode": "cpu",
+        "workers": 2,
+        "games": 12,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          15.65673828125,
+          26.27808560219957,
+          42.92626953125
+        ],
+        "gpu_pct": 27.13733905579399,
+        "samples": 233,
+        "utc": "2026-12-18T17:50:19+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "a50700d9cc1cc8849d3f3cc166f7445f928a88e0b44e5102884ddcd3e983862f",
+        "positions": 886,
+        "wall_s": 50.107429417,
+        "cpu_s": 90.187552,
+        "cpu_pct": 179.98838305882435,
+        "pps": 17.682008642403154,
+        "games_hour": 862.1475997198829
+      },
+      {
+        "mode": "cpu",
+        "workers": 3,
+        "games": 12,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          42.92626953125,
+          83.91745552007299,
+          109.76806640625
+        ],
+        "gpu_pct": 31.076642335766422,
+        "samples": 274,
+        "utc": "2026-12-18T17:51:09+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "a50700d9cc1cc8849d3f3cc166f7445f928a88e0b44e5102884ddcd3e983862f",
+        "positions": 886,
+        "wall_s": 59.791946583,
+        "cpu_s": 107.789077,
+        "cpu_pct": 180.2735705390908,
+        "pps": 14.81804909579423,
+        "games_hour": 722.5053283728112
+      },
+      {
+        "mode": "cpu",
+        "workers": 4,
+        "games": 12,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          94.10205078125,
+          105.68881300019055,
+          110.232421875
+        ],
+        "gpu_pct": 47.8719512195122,
+        "samples": 164,
+        "utc": "2026-12-18T17:52:09+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "a50700d9cc1cc8849d3f3cc166f7445f928a88e0b44e5102884ddcd3e983862f",
+        "positions": 886,
+        "wall_s": 35.478943,
+        "cpu_s": 108.313737,
+        "cpu_pct": 305.2902026985415,
+        "pps": 24.972559075392972,
+        "games_hour": 1217.623647919838
+      }
+    ],
+    "default": [
+      {
+        "mode": "default",
+        "workers": 1,
+        "games": 12,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          57.39111328125,
+          120.06589006696429,
+          194.20166015625
+        ],
+        "gpu_pct": 60.93846153846154,
+        "samples": 455,
+        "utc": "2026-12-18T17:54:08+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "a50700d9cc1cc8849d3f3cc166f7445f928a88e0b44e5102884ddcd3e983862f",
+        "positions": 886,
+        "wall_s": 97.536817958,
+        "cpu_s": 68.764054,
+        "cpu_pct": 70.50061242474638,
+        "pps": 9.08374928103065,
+        "games_hour": 442.90967149043354
+      },
+      {
+        "mode": "default",
+        "workers": 2,
+        "games": 12,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          37.298828125,
+          47.96630178052325,
+          57.39111328125
+        ],
+        "gpu_pct": 68.34883720930233,
+        "samples": 215,
+        "utc": "2026-12-18T17:55:46+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "a50700d9cc1cc8849d3f3cc166f7445f928a88e0b44e5102884ddcd3e983862f",
+        "positions": 886,
+        "wall_s": 45.78446175,
+        "cpu_s": 67.071451,
+        "cpu_pct": 146.49391613738914,
+        "pps": 19.351543430561353,
+        "games_hour": 943.5515532734203
+      },
+      {
+        "mode": "default",
+        "workers": 3,
+        "games": 12,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          27.50634765625,
+          31.739414998929796,
+          36.1533203125
+        ],
+        "gpu_pct": 72.01369863013699,
+        "samples": 146,
+        "utc": "2026-12-18T17:56:32+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "a50700d9cc1cc8849d3f3cc166f7445f928a88e0b44e5102884ddcd3e983862f",
+        "positions": 886,
+        "wall_s": 31.296649417,
+        "cpu_s": 70.095939,
+        "cpu_pct": 223.97266258772305,
+        "pps": 28.309739748649722,
+        "games_hour": 1380.3394550131693
+      },
+      {
+        "mode": "default",
+        "workers": 4,
+        "games": 12,
+        "seed": 38101,
+        "build": "original",
+        "profile": false,
+        "load": [
+          21.89990234375,
+          24.98567409690367,
+          27.50634765625
+        ],
+        "gpu_pct": 72.02752293577981,
+        "samples": 109,
+        "utc": "2026-12-18T17:57:03+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "a50700d9cc1cc8849d3f3cc166f7445f928a88e0b44e5102884ddcd3e983862f",
+        "positions": 886,
+        "wall_s": 23.426115083,
+        "cpu_s": 69.028832,
+        "cpu_pct": 294.6661525200704,
+        "pps": 37.82103848038199,
+        "games_hour": 1844.0957814362325
+      }
+    ]
+  },
+  "selected": {
+    "search": {
+      "fast": {
+        "mode": "search",
+        "workers": 12,
+        "games": 24,
+        "seed": 38102,
+        "build": "original",
+        "profile": false,
+        "load": [
+          10.50341796875,
+          10.50341796875,
+          10.50341796875
+        ],
+        "gpu_pct": 0,
+        "samples": 5,
+        "utc": "2026-12-18T17:48:55+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "95af91c592e21f8671ec058abb85a29ecd35cfac03a208fa4e6ac3f6f5305670",
+        "positions": 1764,
+        "wall_s": 1.196707834,
+        "cpu_s": 12.447331,
+        "cpu_pct": 1040.1311536830801,
+        "pps": 1474.0439979437788,
+        "games_hour": 72198.07336867489
+      },
+      "profile": {
+        "mode": "search",
+        "workers": 12,
+        "games": 24,
+        "seed": 38102,
+        "build": "original",
+        "profile": true,
+        "load": [
+          10.462890625,
+          10.462890625,
+          10.462890625
+        ],
+        "gpu_pct": 7.666666666666667,
+        "samples": 15,
+        "utc": "2026-12-18T17:48:56+00:00",
+        "phase_ns": [
+          4809983072,
+          7683779601,
+          20407358773,
+          0,
+          0,
+          81095446
+        ],
+        "queued_ns": 0,
+        "digest": "95af91c592e21f8671ec058abb85a29ecd35cfac03a208fa4e6ac3f6f5305670",
+        "positions": 1764,
+        "wall_s": 2.946728417,
+        "cpu_s": 18.503102,
+        "cpu_pct": 627.9201670996747,
+        "pps": 598.6299890493098,
+        "games_hour": 29320.652524864152
+      },
+      "phases": {
+        "share_pct": {
+          "moves": 14.583565100400165,
+          "evaluation": 23.296734801546158,
+          "playouts": 61.873823823982875,
+          "encoding": 0.0,
+          "inference": 0.0,
+          "other": 0.24587627407080118,
+          "queue_subset": 0.0
+        },
+        "us_per_decision": {
+          "moves": 2726.7477732426305,
+          "evaluation": 4355.88412755102,
+          "playouts": 11568.797490362811,
+          "encoding": 0.0,
+          "inference": 0.0,
+          "other": 45.97247505668934,
+          "queue_subset": 0.0
+        },
+        "amortized_us": {
+          "moves": 98.93575171937567,
+          "evaluation": 158.04640047409703,
+          "playouts": 419.7556104858057,
+          "encoding": 0.0,
+          "inference": 0.0,
+          "other": 1.668038908023009,
+          "queue_subset": 0.0
+        }
+      }
+    },
+    "cpu": {
+      "fast": {
+        "mode": "cpu",
+        "workers": 4,
+        "games": 12,
+        "seed": 38102,
+        "build": "original",
+        "profile": false,
+        "load": [
+          67.8857421875,
+          77.95912000868056,
+          94.10205078125
+        ],
+        "gpu_pct": 35.404761904761905,
+        "samples": 126,
+        "utc": "2026-12-18T17:52:45+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "eba5b1dfb913d5e6ad00e09f1e137618ddd41406af3f1cd89a3a9a90f1776771",
+        "positions": 889,
+        "wall_s": 27.21457525,
+        "cpu_s": 101.240702,
+        "cpu_pct": 372.009120370159,
+        "pps": 32.66631912618221,
+        "games_hour": 1587.3846864466495
+      },
+      "profile": {
+        "mode": "cpu",
+        "workers": 4,
+        "games": 12,
+        "seed": 38102,
+        "build": "original",
+        "profile": true,
+        "load": [
+          64.2109375,
+          143.10626170260846,
+          199.71923828125
+        ],
+        "gpu_pct": 37.78512396694215,
+        "samples": 242,
+        "utc": "2026-12-18T17:53:12+00:00",
+        "phase_ns": [
+          16838449277,
+          21247778600,
+          14357893388,
+          11311341486,
+          142925822447,
+          14681357384
+        ],
+        "queued_ns": 1505068858,
+        "digest": "eba5b1dfb913d5e6ad00e09f1e137618ddd41406af3f1cd89a3a9a90f1776771",
+        "positions": 889,
+        "wall_s": 55.567572875,
+        "cpu_s": 118.455284,
+        "cpu_pct": 213.17339928894637,
+        "pps": 15.998539327960525,
+        "games_hour": 777.4318323598366
+      },
+      "phases": {
+        "share_pct": {
+          "moves": 7.6067258145251335,
+          "evaluation": 9.59862890692097,
+          "playouts": 6.48614112143216,
+          "encoding": 5.109869196565047,
+          "inference": 64.56636981737132,
+          "other": 6.63226514318537,
+          "queue_subset": 0.6799109553647802
+        },
+        "us_per_decision": {
+          "moves": 18940.887825646794,
+          "evaluation": 23900.763329583802,
+          "playouts": 16150.611235095612,
+          "encoding": 12723.668713160856,
+          "inference": 160771.45382114736,
+          "other": 16514.462749156355,
+          "queue_subset": 1692.9908413948256
+        },
+        "amortized_us": {
+          "moves": 2328.614309173361,
+          "evaluation": 2938.387049316378,
+          "playouts": 1985.5745290363882,
+          "encoding": 1564.2623145959112,
+          "inference": 19765.425534467726,
+          "other": 2030.3068483371235,
+          "queue_subset": 208.13822112569406
+        }
+      }
+    },
+    "default": {
+      "fast": {
+        "mode": "default",
+        "workers": 4,
+        "games": 12,
+        "seed": 38102,
+        "build": "original",
+        "profile": false,
+        "load": [
+          19.6474609375,
+          20.890912224264707,
+          21.89990234375
+        ],
+        "gpu_pct": 72.74789915966386,
+        "samples": 119,
+        "utc": "2026-12-18T17:57:27+00:00",
+        "phase_ns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_ns": 0,
+        "digest": "eba5b1dfb913d5e6ad00e09f1e137618ddd41406af3f1cd89a3a9a90f1776771",
+        "positions": 889,
+        "wall_s": 25.66636675,
+        "cpu_s": 73.936606,
+        "cpu_pct": 288.06806479534157,
+        "pps": 34.63676836925117,
+        "games_hour": 1683.1365506767725
+      },
+      "profile": {
+        "mode": "default",
+        "workers": 4,
+        "games": 12,
+        "seed": 38102,
+        "build": "original",
+        "profile": true,
+        "load": [
+          17.38720703125,
+          18.580901582362287,
+          19.67529296875
+        ],
+        "gpu_pct": 72.53389830508475,
+        "samples": 118,
+        "utc": "2026-12-18T17:57:53+00:00",
+        "phase_ns": [
+          9247521519,
+          12328607855,
+          5046623324,
+          4598125907,
+          67576705719,
+          1866932287
+        ],
+        "queued_ns": 593899066,
+        "digest": "eba5b1dfb913d5e6ad00e09f1e137618ddd41406af3f1cd89a3a9a90f1776771",
+        "positions": 889,
+        "wall_s": 25.427367625,
+        "cpu_s": 74.042336,
+        "cpu_pct": 291.1915110205986,
+        "pps": 34.962329294596024,
+        "games_hour": 1698.9568341131026
+      },
+      "phases": {
+        "share_pct": {
+          "moves": 9.186475860938558,
+          "evaluation": 12.247223023621817,
+          "playouts": 5.013309052584807,
+          "encoding": 4.56777230130517,
+          "inference": 67.13061165349662,
+          "other": 1.8546081080530348,
+          "queue_subset": 0.5899785604643756
+        },
+        "us_per_decision": {
+          "moves": 10402.161438695162,
+          "evaluation": 13867.950343082115,
+          "playouts": 5676.74164679415,
+          "encoding": 5172.245114735659,
+          "inference": 76014.29214735658,
+          "other": 2100.0363183352083,
+          "queue_subset": 668.0529426321709
+        },
+        "amortized_us": {
+          "moves": 2652.232380054792,
+          "evaluation": 3535.9023373826935,
+          "playouts": 1447.3951493221225,
+          "encoding": 1318.7639945533183,
+          "inference": 19381.314947699302,
+          "other": 535.4449030237662,
+          "queue_subset": 170.33302708116662
+        }
+      }
+    }
+  }
+}
