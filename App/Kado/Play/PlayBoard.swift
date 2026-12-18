@@ -140,13 +140,8 @@ struct PlayBoard: View {
         .id(match.history.count)
         .transition(.opacity)
       }
-      if enabled, let move = draft.preview {
-        TurnableTile(
-          pose: draft.pose(for: move.orientation), player: match.human, unit: step,
-          ghost: match.board.canPlace(move, for: match.human), showBadge: !draft.followingTouch,
-          planned: planning
-        )
-        .offset(x: CGFloat(move.origin.column) * step, y: CGFloat(move.origin.row) * step)
+      if enabled {
+        PreviewLayer(draft: draft, match: match, unit: step, planning: planning)
       }
     }
     .allowsHitTesting(false)

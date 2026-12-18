@@ -61,15 +61,14 @@ struct GameView: View {
       .padding(.top, layout.top)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
       .overlay(alignment: .topLeading) {
-        DragLayer(draft: draft, layout: layout, reduced: reduceMotion)
+        DragLayer(draft: draft, layout: layout, position: match.board, reduced: reduceMotion)
       }
       .coordinateSpace(name: "playfield")
       .task(id: draft.followingTouch) { await followEdges(layout: layout) }
       .task(id: draft.lift?.returning) {
         guard draft.lift?.returning == true else { return }
-        if !reduceMotion {
-          do { try await Task.sleep(for: Motion.settle.duration) } catch { return }
-        }
+        let motion: Motion = reduceMotion ? .dissolve : .settle
+        do { try await Task.sleep(for: motion.duration) } catch { return }
         draft.returned()
       }
       .task(id: scenePhase) {
@@ -148,7 +147,9 @@ struct GameView: View {
 private struct DragLayer: View {
   let draft: PlacementModel
   let layout: PlayLayout
+  let position: Position
   let reduced: Bool
+  @State private var raised = false
 
   var body: some View {
     if let lift = draft.lift {
@@ -159,12 +160,22 @@ private struct DragLayer: View {
           return CGPoint(x: frame.midX, y: frame.midY)
         } ?? geometry.liftedCenter(at: draft.trace.point, facing: lift.facing)
       let location = CGPoint(x: layout.board.minX + center.x, y: layout.board.minY + center.y)
+      let legal = draft.preview.map { position.canPlace($0, for: draft.human) }
+      let returning = lift.returning
       PieceTile(orientation: lift.facing, player: draft.human, unit: geometry.unit)
-        .shadow(color: .black.opacity(0.25), radius: 7, y: 6)
-        .scaleEffect(lift.returning ? 0.53 : 1)
-        .position(lift.returning ? lift.source : location)
-        .opacity(draft.preview == nil ? 1 : 0)
-        .animation(reduced ? nil : Motion.settle.animation, value: lift.returning)
+        .shadow(
+          color: .black.opacity(returning ? 0.05 : 0.23), radius: returning ? 2 : 7,
+          y: returning ? 1 : 6
+        )
+        .scaleEffect(reduced ? 1 : returning ? 0.56 : raised ? 1 : 0.67)
+        .opacity(returning && reduced ? 0 : legal == nil ? 1 : legal == true ? 0.61 : 0.18)
+        .animation(Motion.dissolve.animation, value: legal)
+        .animation(Motion.lift.animation(reduced: reduced), value: raised)
+        .position(returning && !reduced ? lift.source : location)
+        .animation(reduced ? nil : Motion.magnet.animation, value: draft.preview?.origin)
+        .animation(Motion.settle.animation(reduced: reduced), value: returning)
+        .onAppear { raised = true }
+        .onDisappear { raised = false }
         .allowsHitTesting(false)
     }
   }

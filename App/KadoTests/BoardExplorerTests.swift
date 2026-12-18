@@ -67,6 +67,26 @@ struct BoardExplorerTests {
       #expect(listed.map(\.id).sorted() == match.history.map(\.id))
     }
 
+    @Test(arguments: Player.allCases)
+    func legalContactLightsAreExactSharedVertices(_ player: Player) throws {
+      let match = try #require(try Scenario.midgame.state(human: player).match)
+      for candidate in match.board.legalMoves(for: player) {
+        let vertices = match.contacts(at: candidate)
+        #expect(!vertices.isEmpty)
+        for vertex in vertices {
+          let cells = [
+            Cell(row: vertex.row - 1, column: vertex.column - 1),
+            Cell(row: vertex.row, column: vertex.column - 1),
+            Cell(row: vertex.row - 1, column: vertex.column),
+            vertex,
+          ]
+          #expect(cells.contains(where: match.humanState.cells.contains))
+          #expect(cells.contains(where: candidate.cells.contains))
+        }
+      }
+      #expect(match.contacts(at: try #require(match.history.first?.move)).isEmpty)
+    }
+
     @Test func everySpokenMidgameCandidateSurvivesInspectionAndPlacesTheAnnouncedCells() throws {
       let match = try #require(try Scenario.midgame.state().match)
       let original = Set(match.position[.blue].cells)

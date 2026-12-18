@@ -30,6 +30,7 @@ struct PieceTray: View {
                   chosen ? match.human.pigment : Palette.line.opacity(0.62),
                   lineWidth: chosen ? 1.5 : 0.55)
             }
+            .animation(Motion.dissolve.animation, value: chosen)
             .accessibilityAddTraits(chosen ? .isSelected : [])
             .accessibilityIdentifier("piece.\(piece.rawValue)")
           } else {
@@ -69,6 +70,7 @@ struct PieceSource: View {
         pose: draft.pose(for: facing), player: draft.human, unit: unit, mark: selectedArea
       )
       .opacity(draft.lift?.facing.piece == facing.piece ? 0.28 : 1)
+      .animation(Motion.dissolve.animation, value: draft.lift?.facing.piece)
       .scaleEffect(touching && !reduceMotion ? 0.94 : 1)
       .animation(Motion.touch.animation(reduced: reduceMotion), value: touching)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
