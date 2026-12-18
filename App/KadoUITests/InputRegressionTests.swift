@@ -82,6 +82,7 @@ final class InputRegressionTests: XCTestCase {
     app.buttons["Resign"].tap()
     tap("confirmation.accept")
     tap("result.again")
+    displayed("game.prompt")
     tap("piece.0")
     XCTAssertTrue(app.staticTexts["Tap the board to preview a move"].waitForExistence(timeout: 6))
     captureScreen("drag-only-again")
