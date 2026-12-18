@@ -23,18 +23,40 @@ public enum ThinkingEvent: Sendable, Equatable {
   }
 }
 
+struct ThinkingDelivery {
+  static let interval = Duration.milliseconds(100)
+  private var earliest: ContinuousClock.Instant?
+
+  mutating func accepts(_ event: ThinkingEvent, at now: ContinuousClock.Instant) -> Bool {
+    guard case .snapshot = event else { return true }
+    if let earliest, now < earliest { return false }
+    earliest = now + Self.interval
+    return true
+  }
+}
+
 public struct ThinkingSequence: AsyncSequence, Sendable {
   public typealias Element = ThinkingEvent
   public struct AsyncIterator: AsyncIteratorProtocol {
     fileprivate let source: ThinkingSequence
     fileprivate var events: AsyncThrowingStream<ThinkingEvent, any Error>.Iterator?
 
+    fileprivate var delivery = ThinkingDelivery()
+
     public mutating func next() async throws -> ThinkingEvent? {
+      try await next(isolation: nil)
+    }
+
+    public mutating func next(isolation actor: isolated (any Actor)?) async throws -> ThinkingEvent?
+    {
       try Task.checkCancellation()
       if events == nil { events = source.start() }
-      let event = try await events?.next()
+      while let event = try await events?.next(isolation: actor) {
+        try Task.checkCancellation()
+        if delivery.accepts(event, at: .now) { return event }
+      }
       try Task.checkCancellation()
-      return event
+      return nil
     }
   }
 
@@ -94,7 +116,7 @@ final class ThinkingReports: Sendable {
       guard !leaders.isEmpty, final || done < total,
         now >= earliest || (final && !sent)
       else { return nil }
-      earliest = now + .milliseconds(100)
+      earliest = now + ThinkingDelivery.interval
       sent = true
       progress = final ? 1 : max(progress, min(1, Double(done) / Double(total)))
       return ThinkingSnapshot(candidates: leaders, progress: progress)
@@ -105,7 +127,7 @@ final class ThinkingReports: Sendable {
   private let send: @Sendable (ThinkingEvent) -> Void
 
   init(start: ContinuousClock.Instant = .now, send: @escaping @Sendable (ThinkingEvent) -> Void) {
-    state = Mutex(State(earliest: start + .milliseconds(100)))
+    state = Mutex(State(earliest: start + ThinkingDelivery.interval))
     self.send = send
   }
 

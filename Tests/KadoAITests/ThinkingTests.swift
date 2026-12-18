@@ -95,6 +95,20 @@ struct ThinkingTests {
     #expect(try await stream.next() == nil)
   }
 
+  @Test func aSlowSubscriberSkipsBackloggedPreviewsAndReceivesTheDecisionImmediately() throws {
+    let move = try #require(Position().legalMoves().first)
+    let first = ThinkingCandidate(move: move, strength: 1)
+    let preview = ThinkingEvent.snapshot(ThinkingSnapshot(candidates: [first], progress: 0.5))
+    var delivery = ThinkingDelivery()
+    let start = ContinuousClock.now
+    let visible = [0, 370, 371, 469, 470].map {
+      delivery.accepts(preview, at: start + .milliseconds($0))
+    }
+    let final = delivery.accepts(.decision(move), at: start + .milliseconds(470))
+    #expect(visible == [true, true, false, false, true])
+    #expect(final)
+  }
+
   @Test func burstsAreCoalescedWithoutDroppingTheDecision() throws {
     let events = Mutex<[ThinkingEvent]>([])
     let placements = Position().placements()
