@@ -130,18 +130,25 @@ private struct RecordLine: View {
       if !size.isAccessibilitySize {
         Rectangle().fill(Palette.line).frame(width: 1, height: 38)
       }
-      let columns = Array(
-        repeating: GridItem(.flexible(), spacing: 0),
-        count: size.isAccessibilitySize ? 2 : 4)
-      LazyVGrid(columns: columns, spacing: 12) {
-        count(.first, profile.placements.first)
-        count(.second, profile.placements.second)
-        count(.third, profile.placements.third)
-        count(.fourth, profile.placements.fourth)
+      Group {
+        if size.isAccessibilitySize {
+          LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 12) {
+            counts
+          }
+        } else {
+          HStack(spacing: 4) { counts }
+        }
       }
       .accessibilityElement(children: .contain)
       .accessibilityLabel(Words.games(profile.gamesPlayed))
     }
+  }
+
+  @ViewBuilder private var counts: some View {
+    count(.first, profile.placements.first)
+    count(.second, profile.placements.second)
+    count(.third, profile.placements.third)
+    count(.fourth, profile.placements.fourth)
   }
 
   private func count(_ place: Place, _ value: Int) -> some View {
