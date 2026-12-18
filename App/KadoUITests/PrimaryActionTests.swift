@@ -33,6 +33,15 @@ final class PrimaryActionTests: XCTestCase {
       captureScreen(context)
       button.tap()
       XCTAssertTrue(app.buttons["piece.0"].waitForExistence(timeout: 10), context)
+      if home {
+        for index in 0..<4 {
+          let seat = app.buttons["seat.\(index)"]
+          XCTAssertTrue(seat.isHittable, context)
+          XCTAssertTrue((seat.value as? String)?.contains("21") == true, context)
+          if index > 0 { XCTAssertTrue(seat.label.contains(index == 2 ? "26" : "25"), context) }
+        }
+        captureScreen("\(language)-\(size)-header")
+      }
     }
   }
 }

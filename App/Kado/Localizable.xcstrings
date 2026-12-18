@@ -3887,6 +3887,23 @@
         }
       }
     },
+    "Lv": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lv"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lv"
+          }
+        }
+      }
+    },
     "Lv %lld": {
       "extractionState": "manual",
       "localizations": {

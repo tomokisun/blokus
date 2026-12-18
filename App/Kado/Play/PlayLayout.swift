@@ -23,7 +23,7 @@ struct PlayLayout {
     bottom = compact ? 8 : 12
     gap = compact ? 4 : 9
     slotGap = compact ? 4 : 6
-    header = compact ? 60 : (size.height > 820 ? 80 : 74)
+    header = compact ? (expanded ? 70 : 60) : (expanded ? 94 : (size.height > 820 ? 80 : 74))
     let bodyHeight = size.height - top - header - bottom - 3 * gap - 2 * slotGap
     let reserve: CGFloat = expanded ? 134 : 62
     let side = min(width, bodyHeight - 3 * 44 - reserve)

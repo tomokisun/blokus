@@ -215,6 +215,7 @@ enum Words {
     String(localized: "\(played)/\(total)")
   }
 
+  static let levelUnit = String(localized: "Lv")
   static func level(_ number: Int) -> String { String(localized: "Lv \(number)") }
   static func rowColumn(_ row: Int, _ column: Int) -> String {
     String(localized: "Row \(row), column \(column)")

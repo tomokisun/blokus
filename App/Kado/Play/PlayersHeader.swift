@@ -9,6 +9,7 @@ struct PlayersHeader: View {
   let details: (Player) -> Void
   let showMenu: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @ScaledMetric(relativeTo: .caption) private var unitSize: CGFloat = 11
 
   var body: some View {
     HStack(spacing: 3) {
@@ -24,15 +25,32 @@ struct PlayersHeader: View {
   private func seat(_ status: SeatStatus) -> some View {
     let player = status.player
     return Button(action: { details(player) }) {
-      VStack(spacing: compact ? 4 : 6) {
-        SeatName(player: player, table: match.table, style: compact ? .smallHeader : .header)
+      VStack(spacing: compact ? 3 : 4) {
+        HStack(spacing: 3) {
+          ColorMark(player: player, size: compact ? 12 : 15)
+          if let level = match.table[player] {
+            Text(Words.levelUnit)
+              .font(.system(size: min(unitSize, compact ? 14 : 16), weight: .semibold))
+              .fixedSize()
+            Text(level.rawValue, format: .number)
+          } else {
+            Text(Words.you)
+              .minimumScaleFactor(0.30)
+          }
+        }
+        .frame(maxHeight: .infinity)
+        .padding(.horizontal, 3)
         ProgressTrack(status: status)
           .frame(height: compact ? 5 : 6)
           .padding(.horizontal, 4)
         remaining(status)
-          .font(compact ? .caption.bold() : .footnote.bold()).monospacedDigit()
-          .lineLimit(1).minimumScaleFactor(0.75)
+          .frame(maxHeight: .infinity)
       }
+      .font(compact ? .footnote.bold() : .subheadline.bold())
+      .monospacedDigit()
+      .lineLimit(1)
+      .minimumScaleFactor(0.42)
+      .padding(.vertical, compact ? 4 : 6)
       .padding(.horizontal, 2)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .background(
@@ -46,7 +64,6 @@ struct PlayersHeader: View {
       }
       .contentShape(Rectangle())
       .foregroundStyle(status.activity == .blocked ? Palette.muted : Palette.ink)
-      .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
     .buttonStyle(.plain)
     .accessibilityLabel(match.table.name(for: player))
@@ -57,22 +74,26 @@ struct PlayersHeader: View {
   }
 
   private func remaining(_ status: SeatStatus) -> some View {
-    HStack(spacing: 3) {
+    let symbol =
       switch status.activity {
-      case .blocked:
-        Image(systemName: "minus.circle.fill")
-        Text(Words.outShort)
-      case .complete:
-        Image(systemName: "checkmark.seal.fill")
-        Text(Words.allShort)
-      default:
-        Image(systemName: status.activity == .thinking ? "ellipsis" : "square.stack.3d.up.fill")
-          .font(compact ? .caption2.weight(.bold) : .caption.bold()).foregroundStyle(Palette.muted)
-        Text(Words.remaining(status.inventory.piecesLeft))
-          .contentTransition(.numericText(countsDown: true))
-          .animation(
-            reduceMotion ? nil : .easeOut(duration: speed == .fast ? 0.10 : 0.2),
-            value: status.inventory.piecesLeft)
+      case .blocked: "lock.fill"
+      case .complete: "checkmark.seal.fill"
+      case .thinking: "hourglass"
+      default: "square.stack.3d.up.fill"
+      }
+    return HStack(spacing: 4) {
+      Image(systemName: symbol)
+        .font(.system(size: compact ? 11 : 13, weight: .bold))
+        .foregroundStyle(Palette.muted)
+      Text(status.inventory.piecesLeft, format: .number)
+        .contentTransition(.numericText(countsDown: true))
+        .animation(
+          reduceMotion ? nil : .easeOut(duration: speed == .fast ? 0.10 : 0.2),
+          value: status.inventory.piecesLeft)
+      if status.player == ComputerTable.rivalSeat {
+        Image(systemName: "star.fill")
+          .font(.system(size: compact ? 11 : 13, weight: .bold))
+          .foregroundStyle(Palette.medal)
       }
     }
   }
