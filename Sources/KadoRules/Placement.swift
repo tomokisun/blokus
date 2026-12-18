@@ -16,9 +16,9 @@ package struct Placement: Sendable {
 
   package let orientation: Orientation
   private let originBit: UInt16
-  private let index: UInt16
+  package let catalogueIndex: UInt16
 
-  package var footprint: Footprint { Self.catalogue.footprints[Int(index)] }
+  package var footprint: Footprint { Self.catalogue.footprints[Int(catalogueIndex)] }
   package var cells: CellSet { footprint.cells }
   var pieceBit: UInt32 { orientation.piece.bit }
 
@@ -29,7 +29,7 @@ package struct Placement: Sendable {
   private init(_ move: Move, index: UInt16) {
     originBit = UInt16(move.origin.bitIndex)
     orientation = move.orientation
-    self.index = index
+    catalogueIndex = index
   }
 
   init(_ move: Move) {
