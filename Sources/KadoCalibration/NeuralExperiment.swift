@@ -63,7 +63,8 @@ struct NeuralExperiment {
   }
 
   static let usage = """
-    KadoCalibration neural [--model <path.aimodel>] compare|seats|benchmark ...
+    KadoCalibration neural [--cpu] [--model <path.aimodel>] compare|seats ...
+    KadoCalibration neural --model <path.aimodel> benchmark ...
     KadoCalibration neural rate <rounds> <seed>
     KadoCalibration neural duel <rounds> <seed> <candidate>
     KadoCalibration neural table <rounds> <seed> <blue> <yellow> <red> <green>
@@ -73,6 +74,7 @@ struct NeuralExperiment {
     KadoCalibration neural benchmark <games> <seed> [candidates...]
     Candidates: \(NeuralLevel.allCases.map(\.rawValue).joined(separator: ", "))
     """
+  let cpuOnly: Bool
   let asset: URL?
   let mode: Mode
   let count: Int
@@ -81,8 +83,10 @@ struct NeuralExperiment {
 
   init(_ args: [String]) throws {
     var arguments = args
-    if args.count >= 2, args[0] == "--model" {
-      asset = URL(fileURLWithPath: args[1])
+    cpuOnly = arguments.first == "--cpu"
+    if cpuOnly { arguments.removeFirst() }
+    if arguments.count >= 2, arguments[0] == "--model" {
+      asset = URL(fileURLWithPath: arguments[1])
       arguments.removeFirst(2)
     } else {
       asset = nil
@@ -92,6 +96,9 @@ struct NeuralExperiment {
     else { throw CalibrationError.invalidArguments }
     let chosen = arguments.dropFirst(3).compactMap(Entrant.init)
     guard chosen.count == arguments.count - 3 else { throw CalibrationError.invalidArguments }
+    if cpuOnly, ![.compare, .seats].contains(mode) {
+      throw CalibrationError.invalidArguments
+    }
     if asset != nil {
       guard [.compare, .seats, .benchmark].contains(mode), chosen.contains(where: \.isExperiment),
         mode != .benchmark || chosen.allSatisfy(\.isExperiment)
@@ -147,14 +154,16 @@ struct NeuralExperiment {
     if mode == .benchmark {
       try await benchmark()
     } else {
-      let network = try await KadoNetwork.prewarm()
+      let network = try await KadoNetwork.prewarm(cpuOnly: cpuOnly)
       let candidate =
-        if let asset { try await KadoNetwork.prewarm(cpuOnly: false, asset: asset) } else {
+        if let asset { try await KadoNetwork.prewarm(cpuOnly: cpuOnly, asset: asset) } else {
           network
         }
       let tables = schedule()
       let workers = min(4, SelfPlay.workerLimit, tables.count)
-      print("warmup", start.duration(to: .now), "games", tables.count, "workers", workers)
+      print(
+        "warmup", start.duration(to: .now), "games", tables.count, "workers", workers, "cpuOnly",
+        cpuOnly)
       let results = try await network.withOpponents(parallelism: workers) {
         try await InferenceSession.withSession(using: candidate, parallelism: workers) { service in
           try await Opponent.$offlineSkillCalibration.withValue(mode == .compare || mode == .seats)

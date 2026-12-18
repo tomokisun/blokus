@@ -39,8 +39,9 @@ struct NeuralExperimentTests {
   }
 
   @Test func aCustomModelCanOnlyReplaceNamedChallengers() throws {
-    let args = ["--model", "Refined.aimodel"]
+    let args = ["--cpu", "--model", "Refined.aimodel"]
     let experiment = try NeuralExperiment(args + ["compare", "1", "5", "tree", "26", "26", "25"])
+    #expect(experiment.cpuOnly)
     #expect(experiment.asset?.lastPathComponent == "Refined.aimodel")
     #expect(experiment.entrants.filter(\.isExperiment).map(\.name) == ["tree"])
     #expect(throws: CalibrationError.invalidArguments) {
