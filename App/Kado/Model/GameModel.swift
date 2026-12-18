@@ -39,6 +39,8 @@ final class GameModel {
   @ObservationIgnored private let store: ArchiveStore
   @ObservationIgnored private let decide: Decision
   @ObservationIgnored private let paced: Bool
+  @ObservationIgnored private let analyser: MoveAnalyser
+  @ObservationIgnored private var analysisWorker: Task<Void, Never>?
   @ObservationIgnored private var driver: Task<Void, Never>?
   @ObservationIgnored private var nextSeed: UInt64?
   private var active = true
@@ -48,10 +50,11 @@ final class GameModel {
   init(
     store: ArchiveStore = .live, archive: Archive? = nil, seed: UInt64? = nil,
     paced: Bool = true, skipLessons: Bool = false,
-    decide: @escaping Decision = ComputerEngine.choose
+    analyser: MoveAnalyser = .reference, decide: @escaping Decision = ComputerEngine.choose
   ) {
     self.store = store
     self.decide = decide
+    self.analyser = analyser
     self.paced = paced
     self.skipLessons = skipLessons
     nextSeed = seed
@@ -109,6 +112,7 @@ final class GameModel {
 
   func home() {
     stopDriver()
+    stopAnalysis()
     #if DEBUG
       capturePly = nil
     #endif
@@ -122,6 +126,7 @@ final class GameModel {
   func setActive(_ value: Bool) {
     guard active != value else { return }
     active = value
+    if !active { stopAnalysis() }
     restartDriver()
   }
 
@@ -134,6 +139,7 @@ final class GameModel {
   func resetProgress() {
     guard failure != .load else { return }
     stopDriver()
+    stopAnalysis()
     do { try store.removeBackups() } catch {
       panel = nil
       failure = .reset
@@ -201,8 +207,11 @@ final class GameModel {
   }
 
   func resign() {
-    guard page == .game, var current = match, !current.isOver else { return }
+    guard page == .game, var current = match, !current.isOver, !current.position.isFinished else {
+      return
+    }
     stopDriver()
+    stopAnalysis()
     current.settle(profile: &profile, resigning: true)
     match = current
     menuPresented = false
@@ -231,10 +240,33 @@ final class GameModel {
   private func apply(_ move: Move) -> Bool {
     guard var current = match else { return false }
     do { try current.play(move) } catch { return false }
-    if current.position.isFinished { current.settle(profile: &profile) }
     match = current
     persist()
     return true
+  }
+
+  private func stopAnalysis() {
+    analysisWorker?.cancel()
+    analysisWorker = nil
+  }
+
+  private func analyzePendingMoves() {
+    guard analysisWorker == nil, let current = match, !current.isOver,
+      !current.decisions.pending.isEmpty
+    else { return }
+    let seed = current.seed
+    analysisWorker = Task(priority: .utility) { [weak self, analyser] in
+      while !Task.isCancelled, let decision = self?.match?.decisions.pending.first {
+        let result = try? await analyser.analyze(decision.move, in: decision.before)
+        guard !Task.isCancelled, let self, self.page == .game, self.active,
+          self.match?.seed == seed, self.match?.finish == nil
+        else { return }
+        self.match?.resolveDecision(decision.index, analysis: result)
+        self.persist()
+        if self.failure != nil { break }
+      }
+      if !Task.isCancelled { self?.analysisWorker = nil }
+    }
   }
 
   private func stopDriver() {
@@ -244,7 +276,9 @@ final class GameModel {
 
   private func restartDriver() {
     stopDriver()
-    guard page == .game, active, !menuPresented, failure == nil, !humanTurn else { return }
+    guard page == .game, active, !menuPresented, failure == nil else { return }
+    defer { analyzePendingMoves() }
+    guard !humanTurn else { return }
     #if DEBUG
       if let capturePly, capturePly == match?.moveSeed, !skipping { return }
     #endif
@@ -261,10 +295,15 @@ final class GameModel {
   private func advance() async throws {
     while let current = match, page == .game, active, !menuPresented, failure == nil {
       try Task.checkCancellation()
-      if current.isOver {
+      if current.position.isFinished {
         try await wait(.milliseconds(800))
         try Task.checkCancellation()
+        stopAnalysis()
+        guard var latest = match, latest.finish == nil else { return }
+        latest.settle(profile: &profile)
+        match = latest
         page = .result
+        persist()
         return
       }
       guard let turn = current.position.turn, let level = current.table[turn] else { return }

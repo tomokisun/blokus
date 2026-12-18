@@ -52,4 +52,91 @@ struct DecisionTests {
     let migrated = try JSONDecoder().decode(Match.self, from: stale)
     #expect(migrated.decisions.pending.map(\.index) == [0, 1, 2])
   }
+
+  @Test func analysisOverlapsComputerTurnsAndHomeCancelsWorkWithoutDiscardingTheInput() async throws
+  {
+    let (observations, report) = AsyncStream<Position>.makeStream()
+    let (cancellations, cancelled) = AsyncStream<Bool>.makeStream()
+    let slow = MoveAnalyser(identifier: GamePerformance.analyserID) { decision in
+      report.yield(decision.position)
+      do { try await Task.sleep(for: .seconds(4)) } catch {
+        cancelled.yield(Task.isCancelled)
+        throw error
+      }
+      return MoveEvaluation(values: decision.legalMoves.indices.map(Double.init))
+    }
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let store = ArchiveStore(file: folder.appending(path: "match.json"))
+    let model = GameModel(store: store, paced: false, analyser: slow) { position, _, _ in
+      position.legalMoves().first
+    }
+    model.play()
+    let initial = Position()
+    let move = try #require(initial.legalMoves().first)
+    try #require(model.place(move))
+    var inputs = observations.makeAsyncIterator()
+    #expect(await inputs.next() == initial)
+    await model.waitForTurns()
+    #expect(model.match?.history.count == 4)
+    #expect(model.match?.decisions.pending.count == 1)
+    model.home()
+    var stops = cancellations.makeAsyncIterator()
+    #expect(await stops.next() == true)
+    let restored = GameModel(store: store, paced: false)
+    restored.play()
+    try await waitUntilResolved(restored)
+    let decisions = try #require(restored.match?.decisions)
+    #expect(decisions.completed.first?.move == move)
+    #expect(try store.load().match?.decisions.completed == decisions.completed)
+  }
+
+  @Test func anExpiredEvaluationIsNotRetriedOrCountedAsEvidence() async throws {
+    let expired = MoveAnalyser(identifier: GamePerformance.analyserID) { _ in
+      throw MoveAnalysis.AnalysisError.deadlineExceeded
+    }
+    let model = GameModel(store: .temporary, paced: false, analyser: expired) { position, _, _ in
+      position.legalMoves().first
+    }
+    model.play()
+    try #require(model.place(try #require(Position().legalMoves().last)))
+    await model.waitForTurns()
+    try await waitUntilResolved(model)
+    #expect(model.match?.decisions.expired == [0])
+    #expect(model.match?.decisions.completed.isEmpty == true)
+    #expect(model.failure == nil)
+    #expect(model.humanTurn)
+  }
+
+  @Test func aKillDuringTheLastBeatSettlesExactlyOnceUsingSavedEvidence() async throws {
+    #if DEBUG
+      let sample = try #require(try RecordedGame.library().first)
+      var match = Match(table: PlayerProfile().nextTable, seed: sample.seed)
+      for move in sample.record.moves { try match.play(move) }
+      let first = try #require(match.decisions.pending.first)
+      let analysis = try await MoveAnalysis.analyze(first.move, in: first.before, until: nil)
+      match.resolveDecision(0, analysis: analysis)
+      let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+      defer { try? FileManager.default.removeItem(at: folder) }
+      let store = ArchiveStore(file: folder.appending(path: "session.json"))
+      try store.save(Archive(match: match))
+      let model = GameModel(store: store, paced: false)
+      model.play()
+      await model.waitForTurns()
+      var expected = PlayerProfile()
+      expected.finish(
+        try #require(match.position.finalScores), against: match.table, analyses: [analysis])
+      #expect(model.profile == expected)
+      #expect(GameModel(store: store).profile == expected)
+      #expect(model.profile.measuringProgress == 1)
+    #endif
+  }
+
+  private func waitUntilResolved(_ model: GameModel) async throws {
+    for _ in 0..<100 {
+      if model.match?.decisions.pending.isEmpty == true { return }
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    Issue.record("Analysis never resolved")
+  }
 }

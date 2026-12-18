@@ -57,7 +57,7 @@ struct SessionTests {
     #expect(Player.allCases.allSatisfy { match.position[$0].isOut })
     #expect(Player.allCases.contains { match.position[$0].hasPassed })
     var expected = PlayerProfile()
-    let change = expected.finish(scores, against: match.table)
+    let change = expected.finish(scores, against: match.table, analyses: match.decisions.completed)
     #expect(match.rank(of: .blue) == change.placement)
     #expect(match.finish?.previousRating == change.previous)
     #expect(restored.profile == expected)
