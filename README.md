@@ -1,6 +1,6 @@
 # Kado
 
-Offline four-player corner placement on a 20×20 board. This Swift 6.2 package targets iOS 26 and macOS 26 and has no external dependencies. Open `App/Kado.xcodeproj` and use the shared `Kado` scheme for the iPhone app.
+Offline four-player corner placement on a 20×20 board. This Swift 6.2 package targets iOS 27 and macOS 27 and has no external dependencies. Open `App/Kado.xcodeproj` and use the shared `Kado` scheme for the iPhone app.
 
 - **KadoRules** owns piece geometry, legal moves, forced passes, scoring and replay. Rows run down from zero. Blue opens at (19, 0), followed by yellow, red and green.
 - **KadoAI** provides 24 seeded levels and move analysis. `try await Opponent(level: level).chooseMove(in: position, seed: seed)` runs off the main actor, throws on cancellation and returns `nil` at game end.

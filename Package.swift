@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
   name: "Kado",
-  platforms: [.iOS(.v26), .macOS(.v26)],
+  platforms: [.iOS("27.0"), .macOS("27.0")],
   products: [
     .library(name: "KadoRules", targets: ["KadoRules"]),
     .library(name: "KadoAI", targets: ["KadoAI"]),
