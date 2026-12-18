@@ -74,7 +74,7 @@ def block(root, label, mode, workers, games, seed, *, build="original", profile=
             command.append("--encode")
         samples = measured(command, output)
         raw = json.loads((output / "metrics.json").read_text())
-        positions, wall, cpu = raw["decisions"], raw["wall_ns"], raw["cpu_ns"]
+        positions, wall, cpu = raw["decisions"], raw["wall_ns"], raw["search_cpu_ns"]
         data.update(series(samples, raw["start_epoch_ns"], raw["total_ns"]))
         data.update(lanes=lanes, batch=batch, overlap=overlap, export_ns=raw["export_ns"],
                     callback_ns=raw["inference_ns"], evaluated=raw["evaluated"], batches=raw["batches"],
@@ -95,7 +95,7 @@ def block(root, label, mode, workers, games, seed, *, build="original", profile=
         raise ValueError("Incomplete games")
     fingerprint = json.dumps(moves, sort_keys=True, separators=(",", ":")).encode()
     data.update(digest=hashlib.sha256(fingerprint).hexdigest(), positions=positions, wall_s=wall / 1e9,
-                cpu_s=cpu / 1e9, cpu_pct=100 * cpu / data.get("total_ns", wall),
+                cpu_s=cpu / 1e9, cpu_pct=100 * cpu / wall,
                 pps=positions * 1e9 / wall, games_hour=games * 3.6e12 / wall)
     (output / "block.json").write_text(json.dumps(data, indent=2) + "\n")
     output.rename(final)

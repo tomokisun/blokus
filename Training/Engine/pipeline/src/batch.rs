@@ -111,6 +111,7 @@ pub struct Stats {
     pub decisions: usize,
     pub games: usize,
     pub wall_ns: u64,
+    pub search_cpu_ns: u64,
     pub export_ns: u64,
     pub inference_ns: u64,
     pub queue_ns: u64,

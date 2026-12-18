@@ -156,6 +156,14 @@ async fn game(index: u32, seed: u64, seats: [Seat; 4], channel: Channel) -> Game
     }
 }
 
+fn process_microseconds() -> u64 {
+    unsafe extern "C" {
+        fn clock() -> std::ffi::c_long;
+    }
+    let ticks = unsafe { clock() };
+    u64::try_from(ticks).expect("process CPU clock unavailable")
+}
+
 pub fn run(config: &Config, engine: &mut impl Inference) -> Result<Stats> {
     config.validate()?;
     let table = Catalog::get();
@@ -185,6 +193,7 @@ pub fn run(config: &Config, engine: &mut impl Inference) -> Result<Stats> {
     };
     for first in (0..config.games).step_by(active as usize) {
         let indices = first..first.saturating_add(active).min(config.games);
+        let cpu = process_microseconds();
         let start = Instant::now();
         let results = if config.mode == Mode::Search {
             pool.install(|| {
@@ -217,6 +226,7 @@ pub fn run(config: &Config, engine: &mut impl Inference) -> Result<Stats> {
             )?
         };
         stats.wall_ns += start.elapsed().as_nanos() as u64;
+        stats.search_cpu_ns += (process_microseconds() - cpu) * 1000;
         let exporting = Instant::now();
         for sample in results {
             sample.write(table, &mut records)?;
