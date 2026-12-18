@@ -8,10 +8,12 @@ package struct GameQuality: Sendable {
   package let development: Features
   package let territory: Features
   package let style: Features
+  package let choices: Features?
   package let decisionCount: Int
 
   package init?(_ analyses: [MoveAnalysis]) {
     var seen = Set<Int>()
+    var profile = ChoiceProfile()
     var opening = PhaseQuality()
     var middle = PhaseQuality()
     var development = PhaseQuality()
@@ -24,6 +26,7 @@ package struct GameQuality: Sendable {
         (0...1).contains(decision.rankPercentile), decision.normalizedLoss.isFinite,
         decision.normalizedLoss >= 0, seen.insert(decision.piecesPlaced).inserted
       else { continue }
+      profile.record(decision)
       if decision.phase == .endgame {
         endgame.record(decision)
       } else {
@@ -46,6 +49,7 @@ package struct GameQuality: Sendable {
     let middleGame = middle.average ?? early
     let agreement = matches / max(1, searched)
     decisionCount = seen.count
+    choices = profile.features
     self.development = Features(
       early.rank, early.logRank, early.retained, late.rank, late.logRank, late.retained,
       agreement, agreement * agreement)
@@ -107,17 +111,36 @@ package struct PerformanceModel: Sendable {
   package let development: PerformanceCurve
   package let territory: PerformanceCurve
   package let style: StyleClassifier
+  package let wideSearch: WideSearch?
 
-  package init(development: PerformanceCurve, territory: PerformanceCurve, style: StyleClassifier) {
+  package init(
+    development: PerformanceCurve, territory: PerformanceCurve, style: StyleClassifier,
+    wideSearch: WideSearch? = nil
+  ) {
     self.development = development
     self.territory = territory
     self.style = style
+    self.wideSearch = wideSearch
   }
 
   package func rating(for game: GameQuality) -> Double {
     let weight = style.probability(game.style)
     let base = development.rating(for: game.development)
-    return base + weight * (territory.rating(for: game.territory) - base)
+    var upper = territory.rating(for: game.territory)
+    if let wideSearch, let features = game.choices {
+      let probability = wideSearch.classifier.probability(features)
+      upper += probability * (wideSearch.elo - upper)
+    }
+    return base + weight * (upper - base)
+  }
+
+  package struct WideSearch: Sendable {
+    package let classifier: StyleClassifier
+    package let elo: Double
+    package init(classifier: StyleClassifier, elo: Double) {
+      self.classifier = classifier
+      self.elo = elo
+    }
   }
 }
 
