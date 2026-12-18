@@ -56,6 +56,7 @@ struct PieceSource: View {
   let selectedArea: Bool
   let available: Bool
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @GestureState private var touching = false
 
   var body: some View {
     GeometryReader { proxy in
@@ -66,9 +67,13 @@ struct PieceSource: View {
       let unit = max(1, min(fit, selectedArea ? layout.side / 20 : trayUnit))
       PieceTile(orientation: facing, player: draft.human, unit: unit, mark: selectedArea)
         .opacity(draft.lift?.facing.piece == facing.piece ? 0.28 : 1)
+        .scaleEffect(touching && !reduceMotion ? 0.94 : 1)
+        .animation(Motion.touch.animation(reduced: reduceMotion), value: touching)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
-        .onTapGesture { choose() }
+        .onChange(of: touching) { _, pressed in
+          if pressed { model.haptics.play(.touchDown) }
+        }
         .gesture(drag(in: proxy.frame(in: .named("playfield"))))
     }
     .accessibilityElement(children: .ignore)
@@ -96,16 +101,24 @@ struct PieceSource: View {
   }
 
   private func drag(in source: CGRect) -> some Gesture {
-    DragGesture(minimumDistance: 5, coordinateSpace: .named("playfield"))
+    DragGesture(minimumDistance: 0, coordinateSpace: .named("playfield"))
+      .updating($touching) { _, pressed, _ in pressed = true }
       .onChanged { event in
         guard model.canPrepare, let live = model.match else { return }
+        if !draft.isDragging && hypot(event.translation.width, event.translation.height) < 5 {
+          return
+        }
         draft.drag(
           facing: facing, source: .init(x: source.midX, y: source.midY),
           finger: event.location, board: layout.board, position: live.board)
       }
       .onEnded { event in
-        guard model.canPrepare, draft.isDragging else { return }
-        draft.drop(at: event.location, board: layout.board, to: model)
+        guard model.canPrepare else { return }
+        if draft.isDragging {
+          draft.drop(at: event.location, board: layout.board, to: model)
+        } else if hypot(event.translation.width, event.translation.height) < 5 {
+          choose()
+        }
       }
   }
 }

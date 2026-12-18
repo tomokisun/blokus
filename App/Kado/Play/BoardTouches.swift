@@ -41,6 +41,7 @@ struct BoardTouches: UIViewRepresentable {
     weak var zoom: UITapGestureRecognizer?
     private var initial = BoardViewport()
     private var anchor = CGPoint.zero
+    private var atZoomLimit = false
 
     init(_ board: BoardTouches) { self.board = board }
 
@@ -59,6 +60,7 @@ struct BoardTouches: UIViewRepresentable {
       let viewport = board.draft.viewport
       let focus = sender.location(in: view)
       let scale: CGFloat = viewport.scale > 1 ? 1 : 2.5
+      board.draft.haptics?.play(.zoomLimit)
       withAnimation(board.reduceMotion ? nil : Motion.travel.animation) {
         board.draft.viewport = viewport.zoomed(
           to: scale, around: focus, now: focus, side: view.bounds.width)
@@ -70,10 +72,15 @@ struct BoardTouches: UIViewRepresentable {
       if sender.state == .began {
         initial = board.draft.viewport
         anchor = sender.location(in: view)
+        atZoomLimit = false
       }
       guard sender.state == .began || sender.state == .changed else { return }
+      let target = initial.scale * sender.scale
+      let clipped = target < 1 || target > 2.5
+      if clipped && !atZoomLimit { board.draft.haptics?.play(.zoomLimit) }
+      atZoomLimit = clipped
       board.draft.viewport = initial.zoomed(
-        to: initial.scale * sender.scale, around: anchor, now: sender.location(in: view),
+        to: target, around: anchor, now: sender.location(in: view),
         side: view.bounds.width)
     }
 
