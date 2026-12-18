@@ -195,9 +195,27 @@
           }
         },
         "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld por usar"
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Quedan %lld"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Queda %lld"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Quedan %lld"
+                }
+              }
+            }
           }
         },
         "zh-Hans": {
@@ -7042,7 +7060,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pieza de una casilla al final +5"
+            "value": "Última de 1 casilla +5"
           }
         },
         "zh-Hans": {
