@@ -6,7 +6,7 @@ The [thinking interface](../../THINKING.md) was released independently at `cc84c
 
 **Adopt at 2,508 Elo.** The tree-trained checkpoint passed the same test that the preceding network failed. Its [1,024 games](LongThink/28.txt) gave 466 first-place finishes, including ties. The challenger won 1,348 comparisons against level 27, drew 166 and lost 790 for 62.11% of the points and +85.85 Elo (95% CI +68.34 to +103.36). In the 512 games with three copies of level 27 the gap was +84.89 (CI +62.30 to +107.48). Holding all 27 ratings fixed gave [2,507.60 Elo](LongThink/28.json), a gap of +86.60 (CI +70.45 to +102.75). The whole-rotation bootstrap gives +70.73 to +102.80.
 
-The original 976,070-byte graph serves 25–27. Level 28 uses the 976,072-byte `KadoTree.aimodel`. The combined assets total 1,952,142 bytes. The intermediate network trained on 25–26 remains outside the app. SwiftPM copies both published assets into the existing resource bundle. The public launch task still calls `KadoNetwork.prewarm()` once and awaits `serveUntilCancelled()`. Both networks share the session's request limit and cancellation behavior. Each specialization has its own function pairs. The simulator reads the two parameter tables at identical byte offsets after checking the file digests.
+The original 976,070-byte graph serves 25–27. Level 28 uses the 976,072-byte `KadoTree.aimodel`. The combined assets total 1,952,142 bytes. The [arm64 iOS Release link](LongThink/ios-size.txt) measured 818,376 bytes of code plus a 1,952,793-byte resource bundle versus 345,968 bytes in the baseline search client. The increase was **2,425,201 bytes**, within 15 MB. The intermediate network trained on 25–26 remains outside the app. SwiftPM copies both published assets into the existing resource bundle. The public launch task still calls `KadoNetwork.prewarm()` once and awaits `serveUntilCancelled()`. Both networks share the session's request limit and cancellation behavior. Each specialization has its own function pairs. The simulator reads the two parameter tables at identical byte offsets after checking the file digests.
 
 [Matched level-28 measurements](LongThink/tree-teacher-timing.txt) in milliseconds are shown below. The timing screen used the exact candidate weights before activation. The maximum over 19,442 turns at three simultaneous tables was 1,376.62 ms, implying **5.51 seconds** with the fourfold allowance. No search reached its safety timer.
 
@@ -198,6 +198,15 @@ uv run --frozen python verify.py runs/trees/kado.pt runs/trees/positions.bin run
 cd ..
 .build/release/KadoCalibration neural --model Training/runs/trees/KadoTree.aimodel benchmark 6 260403 guidedTree
 KADO_SKILL_WORKERS=3 .build/release/KadoCalibration neural --model Training/runs/trees/KadoTree.aimodel gate 256 91852027 guidedTree 27
+```
+
+## Test above 28
+
+The next experiment keeps the published level-28 weights, priors and 16 roots. It doubles visits per surviving root to 20, 40 and 80, and doubles terminal trials. It can use up to 977 neural inputs per decision. The [timing screen](LongThink/doubled-timing.txt) recorded 307.22 / 420.88 / 511.84 ms at the median / p95 / maximum with default specialization and 288.03 / 379.23 / 493.94 ms on CPU. The strength check uses 512 independent games with all ratings through 28 fixed.
+
+```sh
+.build/release/KadoCalibration neural --model Sources/KadoNeural/KadoTree.aimodel benchmark 6 260403 doubledTree
+KADO_SKILL_WORKERS=3 .build/release/KadoCalibration neural --model Sources/KadoNeural/KadoTree.aimodel gate 128 91852029 doubledTree 28
 ```
 
 ## App handoff
