@@ -25,7 +25,7 @@ struct SkillGame: Sendable {
     }
   }
 
-  struct DeadlineReport: Sendable {
+  struct DeadlineReport: Sendable, Codable {
     let decisions: Int
     let timeouts: Int
     let recovered: Int

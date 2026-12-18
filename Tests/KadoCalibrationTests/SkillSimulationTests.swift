@@ -75,8 +75,12 @@ struct SkillSimulationTests {
     let short = try await simulation.play(games: PlayerProfile.measuringGames)
     let longer = try await simulation.play(games: PlayerProfile.measuringGames + 1)
     #expect(short.steps.count == PlayerProfile.measuringGames)
+    #expect(short.steps.first?.seating.human == .blue)
+    #expect(Set(short.steps.dropFirst().map { $0.seating.human }) == Set(Player.allCases))
+    #expect(short.steps.allSatisfy { $0.performanceError != nil })
     #expect(short.steps.allSatisfy { $0.normalScores == nil && $0.baselineNormalScores == nil })
     for (early, extended) in zip(short.steps, longer.steps) {
+      #expect(early.seating == extended.seating)
       #expect(early.error == extended.error)
       #expect(early.baselineError == extended.baselineError)
       #expect(early.rivalDifference == extended.rivalDifference)

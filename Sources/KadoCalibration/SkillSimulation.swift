@@ -19,7 +19,8 @@ struct SkillSimulation: Sendable {
     self.live = live
   }
 
-  struct Step: Sendable {
+  struct Step: Sendable, Codable {
+    let seating: Seating
     let error: Double
     let baselineError: Double
     let performanceError: Double?
@@ -30,7 +31,7 @@ struct SkillSimulation: Sendable {
     let report: SkillGame.DeadlineReport?
   }
 
-  struct Run: Sendable {
+  struct Run: Sendable, Codable {
     let proxy: ProxyRating
     let steps: [Step]
   }
@@ -39,11 +40,14 @@ struct SkillSimulation: Sendable {
     var adaptive = PlayerProfile()
     var baseline = PlayerProfile()
     var random = RandomStream(seed: seed)
+    var seats = SeatCycle()
+    var deal = RandomStream(seed: seed ^ 0x72c3_0b4e_7e16_471d)
     var steps = [Step]()
     for _ in 0..<games {
       let gameSeed = random.next()
-      let table = adaptive.nextTable
-      let comparison = baseline.nextTable
+      let seating = seats.deal(using: &deal)
+      let table = adaptive.nextTable.assigning(seating)
+      let comparison = baseline.nextTable.assigning(seating)
       let game = try await play(table, seed: gameSeed, analyze: true)
       let scores: Scores
       if table == comparison {
@@ -55,11 +59,12 @@ struct SkillSimulation: Sendable {
       let baselineNormal = baseline.tableMode == .normal && !baseline.isMeasuring
       let change = adaptive.finish(game.scores, against: table, analyses: game.analyses)
       baseline.finish(scores, against: comparison)
-      let performance = GamePerformance(analyses: game.analyses)
+      let performance = GamePerformance(analyses: game.analyses, for: seating.human)
       let ideal = Self.scale.table(
         at: proxy.elo, offsets: adaptive.tableMode.offsets(at: proxy.elo))
       steps.append(
         Step(
+          seating: seating,
           error: adaptive.ratingEstimate - proxy.elo,
           baselineError: baseline.ratingEstimate - proxy.elo,
           performanceError: performance.map { $0.rating - proxy.elo }, change: change.delta,
@@ -73,7 +78,8 @@ struct SkillSimulation: Sendable {
   private func play(_ table: ComputerTable, seed: UInt64, analyze: Bool) async throws -> SkillGame {
     let levels = Fixture(proxy: proxy.level, table: table).levels
     return try await Match(levels: levels, seed: seed).skillGame(
-      style: proxy.style, analysis: analyze ? (live ? .live : .offline) : .disabled,
+      style: proxy.style, seat: table.human,
+      analysis: analyze ? (live ? .live : .offline) : .disabled,
       analyser: analyser)
   }
 
@@ -114,5 +120,10 @@ struct SkillSimulation: Sendable {
       },
       operation: { try await $0.play(games: games) })
     SkillReport(runs: runs).printResults()
+    if let file = ProcessInfo.processInfo.environment["KADO_SKILL_RESULTS"] {
+      let encoder = JSONEncoder()
+      encoder.outputFormatting = [.sortedKeys]
+      try encoder.encode(runs).write(to: URL(filePath: file), options: .atomic)
+    }
   }
 }

@@ -2,7 +2,7 @@ import KadoAI
 import KadoMatchmaking
 import KadoRules
 
-enum ProxyStyle: String, CaseIterable, Sendable {
+enum ProxyStyle: String, CaseIterable, Sendable, Codable {
   case ladder, lapses, largePieces, cautiousOpening
 
   func move(in position: Position, seat: Player, level: Level, gameSeed: UInt64, seed: UInt64)

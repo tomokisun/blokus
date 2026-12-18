@@ -108,15 +108,18 @@ struct SkillReport {
       label, "runs", sample.count, "performance games", errors.count,
       String(format: "bias %+.1f SD %.1f", errors.mean, errors.standardDeviation),
       "game 3", third.row, "results-only", baseline.row)
-    var normal = Placements()
+    var normal = TableResults()
     var comparison = Placements()
     for step in steps {
-      if let scores = step.normalScores { normal.record(scores) }
-      if let scores = step.baselineNormalScores { comparison.record(scores) }
+      if let scores = step.normalScores { normal.record(scores, seating: step.seating) }
+      if let scores = step.baselineNormalScores { comparison.record(scores, seating: step.seating) }
     }
-    guard normal.games > 0, comparison.games > 0 else { return }
+    guard normal.aggregate.games > 0 else { return }
+    normal.report(label + " normal")
+    guard comparison.games > 0 else { return }
     print(
-      "  normal", normal.games, normal.percentages, "results-only", comparison.games,
+      "  normal", normal.aggregate.games, normal.aggregate.percentages, "results-only",
+      comparison.games,
       comparison.percentages)
   }
 }

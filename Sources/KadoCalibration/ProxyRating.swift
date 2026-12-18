@@ -3,7 +3,7 @@ import KadoAI
 import KadoMatchmaking
 import KadoRules
 
-struct ProxyRating: Sendable {
+struct ProxyRating: Sendable, Codable {
   let level: Level
   let style: ProxyStyle
   let elo: Double
