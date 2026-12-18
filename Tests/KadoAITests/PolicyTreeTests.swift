@@ -68,7 +68,7 @@ struct PolicyTreeTests {
   }
 
   #if !DEBUG
-    @Test(arguments: [DeepLevel.compactTree, .tree, .deepTree, .guidedTree])
+    @Test(arguments: DeepLevel.allCases)
     func observingTheTreePreservesEveryEvaluationAndTheBestMove(_ tier: DeepLevel) async throws {
       var position = Position()
       for ply in 0..<8 {
@@ -82,6 +82,7 @@ struct PolicyTreeTests {
         case .tree: 401
         case .deepTree: 793
         case .guidedTree: 497
+        case .doubledTree: 977
         }
       let network = EvaluationCounter()
       let limit = SearchLimit(deadline: nil)

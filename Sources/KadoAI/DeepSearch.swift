@@ -5,6 +5,10 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   case tree
   case deepTree
   case guidedTree
+  case doubledTree
+
+  var usesTeacherPrior: Bool { self == .guidedTree || self == .doubledTree }
+  var multiplier: Int { self == .doubledTree ? 2 : 1 }
 
   @concurrent
   package func chooseUsingRegisteredModel(in position: Position, seed: UInt64) async throws -> Move?
@@ -35,7 +39,7 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   }
 
   func priorScale(ply: Int) -> Double {
-    guard self == .guidedTree else { return NeuralSearch.priorScale(ply: ply) }
+    guard usesTeacherPrior else { return NeuralSearch.priorScale(ply: ply) }
     switch ply {
     case ..<8: return 8.64
     case ..<16: return 0.94
@@ -53,13 +57,16 @@ package enum DeepLevel: String, CaseIterable, Sendable {
 
   func plan(pieces: Int) -> SearchPlan {
     if pieces > 17 { return SearchPlan(width: 1, trials: 0, prior: 1) }
-    if !usesTree(pieces: pieces) { return SearchPlan(width: 16, trials: 6, prior: 0.10) }
+    if !usesTree(pieces: pieces) {
+      return SearchPlan(width: 16, trials: 6 * multiplier, prior: 0.10)
+    }
     if self == .deepTree {
       return SearchPlan(
         width: 4, trials: pieces > 12 ? 4 : pieces > 9 ? 8 : 16,
         prior: pieces > 13 ? 1 : pieces > 9 ? 0.45 : 0.2)
     }
-    return SearchPlan(width: 4, trials: pieces > 12 ? 3 : 7, prior: pieces > 13 ? 1 : 0.45)
+    return SearchPlan(
+      width: 4, trials: (pieces > 12 ? 3 : 7) * multiplier, prior: pieces > 13 ? 1 : 0.45)
   }
 }
 

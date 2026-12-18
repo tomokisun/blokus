@@ -151,7 +151,7 @@ struct NeuralSearch {
     return candidates.prefix(PolicyEncoding.candidates).map { candidate in
       let indices = encoding.indices(for: candidate.placement)
       let adjustment = root.priorityAdjustment(
-        for: indices, level: level, scale: scale, fullPolicy: tier == .guidedTree)
+        for: indices, level: level, scale: scale, fullPolicy: tier?.usesTeacherPrior == true)
       let value = Double(candidate.prior) + adjustment + 0.11 * random.gumbel()
       return Choice(placement: candidate.placement, priority: value)
     }.sorted { $0.priority > $1.priority }

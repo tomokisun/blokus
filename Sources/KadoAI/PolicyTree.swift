@@ -39,7 +39,7 @@ private struct Node {
     let options = priors.map { move in
       let keys = encoding.indices(for: move.placement)
       let adjustment = policy.priorityAdjustment(
-        for: keys, level: .reply16, scale: scale, fullPolicy: tier == .guidedTree)
+        for: keys, level: .reply16, scale: scale, fullPolicy: tier.usesTeacherPrior)
       return Choice(placement: move.placement, priority: Double(move.prior) + adjustment)
     }.sorted { $0.priority > $1.priority }.prefix(10)
     let first = options[0].priority
@@ -122,8 +122,9 @@ struct PolicyTree {
     self.search = search
     self.tier = tier
     switch tier {
-    case .guidedTree:
-      stages = [(width, 10), (min(width, 8), 20), (min(width, 4), 40)]
+    case .guidedTree, .doubledTree:
+      let visits = 10 * tier.multiplier
+      stages = [(width, visits), (min(width, 8), 2 * visits), (min(width, 4), 4 * visits)]
     case .compactTree:
       stages = [(width, 6), (min(width, 8), 10), (min(width, 4), 18)]
     case .deepTree:
