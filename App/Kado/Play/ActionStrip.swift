@@ -139,6 +139,10 @@ struct ActionStrip: View {
   }
 
   private func controls(for facing: Orientation) -> some View {
+    GlassEffectContainer(spacing: 0) { placementButtons(for: facing) }
+  }
+
+  private func placementButtons(for facing: Orientation) -> some View {
     let previewing = draft.preview != nil && !draft.isDragging
     return HStack(spacing: layout.side < 370 ? 2 : 4) {
       GlassControl(title: Words.cancel, symbol: "xmark") { draft.cancel() }
