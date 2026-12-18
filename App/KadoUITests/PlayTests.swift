@@ -376,9 +376,9 @@ final class PlayTests: XCTestCase {
       remaining.removeAll { $0 == placed }
     }
     XCTAssertTrue(again.waitForExistence(timeout: 50))
-    XCTAssertTrue(element("result.placement", in: app).exists)
+    XCTAssertTrue(element("result.placement", in: app).waitForExistence(timeout: 4))
     for seat in 0..<4 {
-      XCTAssertTrue(element("score.\(seat)", in: app).exists)
+      XCTAssertTrue(element("score.\(seat)", in: app).waitForExistence(timeout: 4))
     }
   }
 }
