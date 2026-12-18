@@ -13,7 +13,7 @@ final class LargeTypeTests: XCTestCase {
   private func inspect(_ scenario: String, language: String, action: String) {
     let app = XCUIApplication()
     app.launchArguments = [
-      "-scenario", scenario, "-AppleLanguages", "(\(language))",
+      "-scenario", scenario, "-neural-table", "-AppleLanguages", "(\(language))",
       "-AppleLocale", language == "en" ? "en_US" : "ja_JP",
       "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
     ]
@@ -28,7 +28,7 @@ final class LargeTypeTests: XCTestCase {
       scroll.swipeUp(velocity: .fast)
     }
     let level = app.descendants(matching: .any)
-      .matching(NSPredicate(format: "label CONTAINS %@", "Lv 11"))
+      .matching(NSPredicate(format: "label CONTAINS %@", "Lv 26"))
       .allElementsBoundByIndex.last
     XCTAssertTrue(level?.exists == true)
     XCTAssertTrue(button.isHittable)

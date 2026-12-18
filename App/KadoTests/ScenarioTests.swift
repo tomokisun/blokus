@@ -85,6 +85,59 @@
       #expect(try board.match?.position == Scenario.win.state().match?.position)
     }
 
+    @Test(arguments: Player.allCases)
+    func everyCaptureShowsTheRequestedPlayerOnTheirRealTurnOrWinningBoard(_ player: Player) throws {
+      let arguments = ["-human-color", String(describing: player), "-scenario"]
+      for scene in [Scenario.midgame, .second, .preview, .precise] {
+        let session = GameModel.launch(arguments: arguments + [scene.rawValue])
+        let match = try #require(session.match)
+        #expect(match.human == player)
+        #expect(match.game.record.human == player)
+        #expect(session.humanTurn)
+        #expect(match.position.turn == player)
+        #expect(match.board == match.position.viewed(from: BoardPerspective(player)))
+        if scene == .preview || scene == .precise {
+          let ghost = try #require(session.previewMove)
+          #expect(match.board.isLegal(ghost))
+          #expect(match.position.isLegal(match.perspective.canonical(ghost)))
+        }
+      }
+      let win = try Scenario.win.state(human: player)
+      let game = try #require(win.match)
+      #expect(game.rank(of: player) == .first)
+      #expect(win.profile.lastChange?.human == player)
+      #expect((win.profile.lastChange?.delta ?? 0) > 0)
+      let out = try #require(try Scenario.out.state(human: player).match)
+      #expect(out.humanState.hasPassed)
+      #expect(!out.position.isFinished)
+    }
+
+    @Test func theThirtyHistoricalGamesCoverFullCyclesWithOnlyTheSeatedPlayersEvidence() throws {
+      let games = Array(try RecordedGame.library().dropLast())
+      #expect(games.first?.record.human == .blue)
+      for i in stride(from: 1, to: games.count - 3, by: 4) {
+        #expect(Set(games[i..<(i + 4)].map { $0.record.human }) == Set(Player.allCases))
+      }
+      for game in games {
+        let player = game.record.human
+        #expect(game.seating?.human == player)
+        let decisions = try #require(game.analyses)
+        #expect(decisions.allSatisfy { $0.player == player })
+        var position = Position()
+        var index = 0
+        for move in game.record.moves {
+          if position.turn == player {
+            try #require(decisions.indices.contains(index))
+            try #require(decisions[index].move == move && decisions[index].piecesPlaced == index)
+            index += 1
+          }
+          try position.play(move)
+        }
+        #expect(position.isFinished)
+        #expect(decisions.count == index)
+      }
+    }
+
     @Test func aWinAndItsPreviewShareTheSameVerifiedOpening() throws {
       let history = try Scenario.progress.state()
       #expect(history.profile.gamesPlayed == 30)

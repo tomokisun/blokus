@@ -1,11 +1,14 @@
 #if DEBUG
   import Foundation
+  import KadoAI
   import KadoRules
   import KadoMatchmaking
 
   struct RecordedGame: Decodable {
     let seed: UInt64
     let record: GameRecord
+    let seating: Seating?
+    let analyses: [MoveAnalysis]?
 
     static func library() throws -> [Self] {
       guard let url = Bundle.main.url(forResource: "Scenarios", withExtension: "json") else {
@@ -35,25 +38,30 @@
       }
     }
 
-    func state() throws -> Archive {
+    func state(human: Player = .blue, tableOverride: ComputerTable? = nil) throws -> Archive {
       var data = Archive()
       if self == .opening { return data }
       let games = try RecordedGame.library()
+      func table() -> ComputerTable {
+        (tableOverride ?? data.profile.nextTable).assigning(Seating(human: human))
+      }
       if self == .initialResult || self == .second {
         guard let first = games.first else { throw CocoaError(.fileReadCorruptFile) }
-        var match = Match(table: data.profile.nextTable, seed: first.seed)
+        var match = Match(table: table(), seed: first.seed)
         let moves = first.record.moves
-        for move in moves.prefix(self == .second ? 4 : moves.count) { try match.play(move) }
+        for move in moves.prefix(self == .second ? 4 + human.rawValue : moves.count) {
+          try match.play(move)
+        }
         match.settle(profile: &data.profile)
         data.match = match
         return data
       }
       for sample in games.dropLast() {
         if self == .out {
-          var match = Match(table: data.profile.nextTable, seed: sample.seed)
+          var match = Match(table: table(), seed: sample.seed)
           for move in sample.record.moves {
             try match.play(move)
-            if match.position[.blue].hasPassed && !match.position.isFinished {
+            if match.humanState.hasPassed && !match.position.isFinished {
               data.match = match
               return data
             }
@@ -62,19 +70,38 @@
         guard let scores = try sample.record.replay().finalScores else {
           throw CocoaError(.fileReadCorruptFile)
         }
-        data.profile.finish(scores, against: data.profile.nextTable)
+        guard let seating = sample.seating, seating.human == sample.record.human,
+          let analyses = sample.analyses
+        else {
+          throw CocoaError(.fileReadCorruptFile)
+        }
+        data.profile.finish(
+          scores, against: data.profile.nextTable.assigning(seating), analyses: analyses)
       }
       if [.midgame, .preview, .precise, .resume, .thinking, .win, .finalBoard].contains(self) {
-        guard let showcase = games.last else { throw CocoaError(.fileReadCorruptFile) }
-        var match = Match(table: data.profile.nextTable, seed: showcase.seed)
+        guard let showcase = games.last(where: { $0.seed == Self.showcaseSeed(for: human) }) else {
+          throw CocoaError(.fileReadCorruptFile)
+        }
+        var match = Match(table: table(), seed: showcase.seed)
         let moves = showcase.record.moves
-        for move in moves.prefix(self == .win || self == .finalBoard ? moves.count : checkpoint) {
+        for move in moves.prefix(
+          self == .win || self == .finalBoard ? moves.count : checkpoint + human.rawValue)
+        {
           try match.play(move)
         }
         match.settle(profile: &data.profile)
         data.match = match
       }
       return data
+    }
+
+    private static func showcaseSeed(for player: Player) -> UInt64 {
+      switch player {
+      case .blue: 9_908_230
+      case .yellow: 9_772_820
+      case .red: 9_821_546
+      case .green: 9_802_597
+      }
     }
   }
 
@@ -114,19 +141,24 @@
         try? store.removeBackups()
         try? store.save(Archive())
       }
-      let data = try? scenario?.state()
+      let table: ComputerTable?
+      if arguments.contains("-long-think-table") {
+        table = .longThinkTable
+      } else if arguments.contains("-mixed-long-table") {
+        table = .mixedLongTable
+      } else if arguments.contains("-neural-table") {
+        table = .neuralTable
+      } else {
+        table = nil
+      }
+      let data = try? scenario?.state(
+        human: override ?? .blue, tableOverride: scenario == .resume ? nil : table)
       let model = GameModel(
         store: store, archive: data,
         seed: value(after: "-seed").flatMap(UInt64.init),
         skipLessons: arguments.contains("-skip-coach"))
       model.forcedHuman = override
-      if arguments.contains("-long-think-table") {
-        model.tableOverride = .longThinkTable
-      } else if arguments.contains("-mixed-long-table") {
-        model.tableOverride = .mixedLongTable
-      } else if arguments.contains("-neural-table") {
-        model.tableOverride = .neuralTable
-      }
+      model.tableOverride = table
       if arguments.contains("-fast") { model.preferences.speed = .fast }
       switch scenario {
       case .opening, .second, .midgame, .preview, .precise: model.play()
@@ -139,10 +171,12 @@
       case .privacy: model.panel = .privacy
       default: break
       }
-      if scenario == .preview || scenario == .precise, let sample = try? RecordedGame.library().last
+      if scenario == .preview || scenario == .precise, let match = model.match,
+        let sample = try? RecordedGame.library().first(where: { $0.seed == match.seed })
       {
         model.previewLifted = scenario == .preview
-        model.previewMove = sample.record.moves.dropFirst(model.match?.history.count ?? 0).first
+        model.previewMove = sample.record.moves.dropFirst(match.history.count).first.map(
+          match.perspective.screen)
       }
       return model
     }
