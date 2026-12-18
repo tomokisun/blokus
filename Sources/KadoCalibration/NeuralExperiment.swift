@@ -35,6 +35,7 @@ enum Entrant: Hashable, Sendable {
   }
 
   var budget: Duration {
+    if case .search(let level) = self, level.isLongThink { return DeepLevel.moveBudget }
     if case .deep = self { return DeepLevel.moveBudget }
     if case .baseline = self { return DeepLevel.moveBudget }
     return SearchLimit.moveBudget

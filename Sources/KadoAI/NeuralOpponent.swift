@@ -26,12 +26,21 @@ package enum NeuralLevel: String, CaseIterable, Codable, Sendable {
   }
 }
 
+enum NeuralProfile: Equatable, Sendable {
+  case preset(NeuralLevel)
+  case tree(DeepLevel)
+}
+
 package struct NeuralOpponent: Sendable {
-  package let level: NeuralLevel
+  private let profile: NeuralProfile
   private let evaluator: any PositionEvaluator
 
   package init(level: NeuralLevel, evaluator: any PositionEvaluator) {
-    self.level = level
+    self.init(level: .preset(level), evaluator: evaluator)
+  }
+
+  init(level: NeuralProfile, evaluator: any PositionEvaluator) {
+    profile = level
     self.evaluator = evaluator
   }
 
@@ -45,10 +54,17 @@ package struct NeuralOpponent: Sendable {
   ) async throws -> Move? {
     try Task.checkCancellation()
     guard let player = position.turn else { return nil }
-    let search = NeuralSearch(
-      level: level, evaluator: evaluator, position: position, player: player, limit: limit,
-      reports: reports)
-    let move = try await search.select(seed: seed)
+    let move: Move
+    switch profile {
+    case .tree(let tier):
+      return try await tier.select(
+        in: position, seed: seed, evaluator: evaluator, limit: DeepLevel.limit, reports: reports)
+    case .preset(let level):
+      let search = NeuralSearch(
+        level: level, evaluator: evaluator, position: position, player: player, limit: limit,
+        reports: reports)
+      move = try await search.select(seed: seed)
+    }
     try Task.checkCancellation()
     return move
   }

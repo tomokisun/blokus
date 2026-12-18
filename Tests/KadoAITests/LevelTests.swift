@@ -6,8 +6,9 @@ import Testing
 struct LevelTests {
   @Test func theTwoAdoptedLevelsUseTheirMeasuredSearchProfiles() {
     #expect(Level.allCases.prefix(24).allSatisfy { $0.neuralLevel == nil })
-    #expect(Level(rawValue: 25)?.neuralLevel == .immediate16)
-    #expect(Level(rawValue: 26)?.neuralLevel == .reply16)
+    #expect(Level(rawValue: 25)?.neuralLevel == .preset(.immediate16))
+    #expect(Level(rawValue: 26)?.neuralLevel == .preset(.reply16))
+    #expect(Level.allCases.prefix(26).allSatisfy { !$0.isLongThink })
     #expect(Level.strongest.rawValue == 26)
   }
 
