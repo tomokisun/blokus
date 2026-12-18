@@ -20,7 +20,7 @@ struct ActionStrip: View {
         Label(Words.planBlocked, systemImage: "clock.badge.xmark")
           .foregroundStyle(Palette.muted).font(.subheadline.weight(.medium))
           .lineLimit(2).minimumScaleFactor(0.8).accessibilityIdentifier("plan.blocked")
-      } else if let facing = draft.selected {
+      } else if let facing = draft.selected, draft.lift?.returning != true {
         VStack(spacing: 2) {
           if draft.needsReveal(side: layout.side) {
             Text(Words.offscreen).font(.caption.bold())

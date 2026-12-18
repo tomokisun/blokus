@@ -31,7 +31,7 @@ final class TouchSequenceTests: XCTestCase {
     launch("home")
     visible("home.play").tap()
     let opening = visible("seat.0").value as? String
-    drag(7, toColumn: 13, row: 7)
+    drag(7, toColumn: 13, row: 1.2)
     visible("game.prompt")
     XCTAssertTrue(visible("piece.7").isHittable)
     XCTAssertEqual(visible("seat.0").value as? String, opening)

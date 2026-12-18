@@ -10,7 +10,8 @@ struct PieceTray: View {
   var body: some View {
     let state = match.humanState
     let playable = match.options
-    let columns = Array(repeating: GridItem(.flexible(), spacing: layout.slotGap), count: 7)
+    let columns = Array(
+      repeating: GridItem(.flexible(), spacing: layout.slotGap), count: PlayLayout.columns)
     LazyVGrid(columns: columns, spacing: layout.slotGap) {
       ForEach(Piece.allCases, id: \.self) { piece in
         Group {
@@ -61,11 +62,7 @@ struct PieceSource: View {
 
   var body: some View {
     GeometryReader { proxy in
-      let fit = min(
-        (proxy.size.width - 6) / CGFloat(facing.width),
-        (proxy.size.height - 6) / CGFloat(facing.height))
-      let trayUnit = min(proxy.size.width * 0.285, proxy.size.height * 0.247)
-      let unit = max(1, min(fit, selectedArea ? layout.side / 20 : trayUnit))
+      let unit = layout.unit(for: facing, in: proxy.size, selectedArea: selectedArea)
       TurnableTile(
         pose: draft.pose(for: facing), player: draft.human, unit: unit, mark: selectedArea
       )
@@ -113,8 +110,9 @@ struct PieceSource: View {
         if !draft.isDragging && hypot(event.translation.width, event.translation.height) < 5 {
           return
         }
+        let slot = selectedArea ? layout.slot(for: facing.piece) : source
         draft.drag(
-          facing: facing, source: .init(x: source.midX, y: source.midY),
+          facing: facing, source: .init(x: slot.midX, y: slot.midY),
           finger: event.location, board: layout.board, position: live.board)
       }
       .onEnded { event in

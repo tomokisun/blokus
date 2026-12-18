@@ -1,4 +1,5 @@
 import CoreGraphics
+import KadoRules
 
 struct PlayLayout {
   let width: CGFloat
@@ -14,6 +15,25 @@ struct PlayLayout {
 
   var side: CGFloat { board.width }
   var tray: CGFloat { slotHeight * 3 + slotGap * 2 }
+
+  static let columns = 7
+
+  func slot(for piece: Piece) -> CGRect {
+    let stride = (width + slotGap) / CGFloat(Self.columns)
+    let index = Int(piece.rawValue)
+    return CGRect(
+      x: margin + CGFloat(index % Self.columns) * stride,
+      y: board.maxY + 2 * gap + controls + CGFloat(index / Self.columns) * (slotHeight + slotGap),
+      width: stride - slotGap, height: slotHeight)
+  }
+
+  func unit(for facing: Orientation, in size: CGSize, selectedArea: Bool = false) -> CGFloat {
+    let fit = min(
+      (size.width - 6) / CGFloat(facing.width),
+      (size.height - 6) / CGFloat(facing.height))
+    let trayUnit = min(size.width * 0.285, size.height * 0.247)
+    return max(1, min(fit, selectedArea ? side / CGFloat(Cell.boardSize) : trayUnit))
+  }
 
   init(size: CGSize, expanded: Bool = false) {
     let compact = size.height < 700

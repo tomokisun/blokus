@@ -249,17 +249,19 @@ private struct DragLayer: View {
       let location = CGPoint(x: layout.board.minX + center.x, y: layout.board.minY + center.y)
       let legal = draft.preview.map { position.canPlace($0, for: draft.human) }
       let returning = lift.returning
+      let target = layout.unit(for: lift.facing, in: layout.slot(for: lift.facing.piece).size)
+      let travel: Motion = returning ? .settle : .magnet
       PieceTile(orientation: lift.facing, player: draft.human, unit: geometry.unit)
         .shadow(
           color: .black.opacity(returning ? 0.05 : 0.23), radius: returning ? 2 : 7,
           y: returning ? 1 : 6
         )
-        .scaleEffect(reduced ? 1 : returning ? 0.56 : raised ? 1 : 0.67)
+        .scaleEffect(reduced ? 1 : returning ? target / geometry.unit : raised ? 1 : 0.67)
         .opacity(returning && reduced ? 0 : legal == nil ? 1 : legal == true ? 0.61 : 0.18)
         .animation(Motion.dissolve.animation, value: legal)
         .animation(Motion.lift.animation(reduced: reduced), value: raised)
         .position(returning && !reduced ? lift.source : location)
-        .animation(reduced ? nil : Motion.magnet.animation, value: draft.preview?.origin)
+        .animation(reduced ? nil : travel.animation, value: draft.preview?.origin)
         .animation(Motion.settle.animation(reduced: reduced), value: returning)
         .onAppear { raised = true }
         .onDisappear { raised = false }

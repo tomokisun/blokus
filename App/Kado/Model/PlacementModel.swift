@@ -117,7 +117,7 @@ final class PlacementModel {
 
   func select(_ piece: Piece, in position: Position) {
     guard !position[human].isOut, position[human].inventory.contains(piece) else { return }
-    if selected?.piece == piece {
+    if selected?.piece == piece && lift?.returning != true {
       rotate(in: position)
     } else {
       cancel()

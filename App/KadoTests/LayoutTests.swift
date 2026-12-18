@@ -1,4 +1,5 @@
 import CoreGraphics
+import KadoRules
 import Testing
 
 @testable import Kado
@@ -14,6 +15,24 @@ struct LayoutTests {
       previous = fill
     }
     #expect(previous == width)
+  }
+
+  @Test(arguments: [CGSize(width: 375, height: 647), CGSize(width: 440, height: 860)])
+  func everyReturnTargetFitsItsOriginalSlotIncludingAnEnlargedSelection(_ size: CGSize) {
+    for expanded in [false, true] {
+      let layout = PlayLayout(size: size, expanded: expanded)
+      for piece in Piece.allCases {
+        let slot = layout.slot(for: piece)
+        #expect(slot.minY > layout.board.maxY + layout.controls)
+        #expect(slot.maxY <= size.height - layout.bottom + 0.01)
+        #expect(slot.minX >= layout.margin && slot.maxX <= size.width - layout.margin + 0.01)
+        for facing in piece.orientations {
+          let unit = layout.unit(for: facing, in: slot.size)
+          #expect(unit * CGFloat(facing.width) <= slot.width - 5.99)
+          #expect(unit * CGFloat(facing.height) <= slot.height - 5.99)
+        }
+      }
+    }
   }
 
   @Test func accessibilityPromptsHaveRoomForTwoLinesAndRetainAllTrayHitAreas() {
