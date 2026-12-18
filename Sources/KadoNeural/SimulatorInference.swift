@@ -5,34 +5,29 @@
 
   package actor SimulatorInference: PositionEvaluator {
     package nonisolated let batchSize = 4
-    private let graph: BNNSGraph.Context
+    private let single: BNNSGraph.Context
+    private let batch: BNNSGraph.Context
     private static let boardSize = PositionFeatures.planes * PositionFeatures.area
 
     package init() throws {
-      guard let url = Bundle.module.url(forResource: "Kado", withExtension: "aimodel") else {
-        throw NetworkError.assetMissing
-      }
-      let program = url.appending(path: "main.mlirb")
-      graph = try BNNSGraph.Context(
-        compileFromPath: program.path, options: .init(useSingleThread: true))
-      for (name, count) in [("main", 1), ("batch", 4)] {
-        let lengths = [
-          "board": Self.boardSize, "context": PositionFeatures.contextSize,
-          "prediction": PositionEstimate.width,
-        ]
-        guard graph.functionNames.contains(name),
-          graph.argumentNames(forFunction: name).count == lengths.count
-        else {
-          throw NetworkError.missingFunction(name)
+      let model = try SimulatorGraph()
+      single = try model.compile(count: 1)
+      batch = try model.compile(count: batchSize)
+      for (graph, count) in [(single, 1), (batch, batchSize)] {
+        let names = graph.argumentNames()
+        guard names.count == 3, names.contains("board"), names.contains("context") else {
+          throw NetworkError.invalidTensor
         }
-        for (key, length) in lengths {
-          guard
-            let tensor = graph.tensor(
-              forFunction: name, argument: key, fillKnownDynamicShapes: true),
-            tensor.count == count * length, tensor.data_type == .float
-          else {
-            throw NetworkError.invalidTensor
-          }
+        for key in names {
+          let size =
+            switch key {
+            case "board": Self.boardSize
+            case "context": PositionFeatures.contextSize
+            default: PositionEstimate.width
+            }
+          guard let tensor = graph.tensor(argument: key, fillKnownDynamicShapes: true),
+            tensor.count == count * size, tensor.data_type == .float
+          else { throw NetworkError.invalidTensor }
         }
       }
     }
@@ -43,7 +38,7 @@
         try Task.checkCancellation()
         let slice = inputs[start..<min(start + batchSize, inputs.count)]
         let count = slice.count == 1 ? 1 : batchSize
-        let function = count == 1 ? "main" : "batch"
+        let graph = count == 1 ? single : batch
         var board = [Float](repeating: 0, count: Self.boardSize * count)
         var context = [Float]()
         for index in 0..<count {
@@ -61,10 +56,14 @@
         try board.withUnsafeMutableBufferPointer { board in
           try context.withUnsafeMutableBufferPointer { context in
             try prediction.withUnsafeMutableBufferPointer { output in
-              let buffers = ["board": board, "context": context, "prediction": output]
-              let arguments = graph.argumentNames(forFunction: function).compactMap { buffers[$0] }
-              guard arguments.count == 3 else { throw NetworkError.invalidTensor }
-              try graph.executeFunction(function, arguments: arguments)
+              let arguments = graph.argumentNames().map { key in
+                switch key {
+                case "board": board
+                case "context": context
+                default: output
+                }
+              }
+              try graph.executeFunction(arguments: arguments)
             }
           }
         }
