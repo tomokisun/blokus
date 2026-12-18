@@ -46,6 +46,8 @@ struct SeatedInputTests {
     let model = GameModel(store: .temporary, archive: Archive(match: match))
     model.play()
     let draft = PlacementModel(human: human)
+    let blank = BoardExplorer(match: match, preview: nil, section: .squares)
+    #expect(blank.focus == Cell(row: 19, column: 0))
     draft.select(.monomino, in: match.board)
     draft.target(Cell(row: 18, column: 1), in: match.board)
     let preview = try #require(draft.preview)

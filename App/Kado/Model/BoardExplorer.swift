@@ -138,9 +138,9 @@ final class BoardExplorer {
     otherMoves = match.history.reversed().filter {
       !recent.contains($0.id) && $0.id != selected?.id
     }
-    let first =
-      selected?.move.cells.first ?? preview?.cells.first
-      ?? match.history.last?.move.cells.first ?? match.perspective.screen(match.human.start)
+    let origin = match.perspective.screen(match.human.start)
+    let last = match.humanState.cells.isEmpty ? nil : match.history.last?.move.cells.first
+    let first = selected?.move.cells.first ?? preview?.cells.first ?? last ?? origin
     row = first.row + 1
     column = first.column + 1
     occupants = Dictionary(

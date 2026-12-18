@@ -27,6 +27,58 @@ final class AccessibilityTests: XCTestCase {
     XCTAssertTrue(cell.label.contains("Move 67"))
   }
 
+  func testAllThreeLaterSeatsPlaceAndReadTheirOpeningAtRowTwentyColumnOne() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    for (index, colour) in [(1, "yellow"), (2, "red"), (3, "green")] {
+      app.launchArguments = [
+        "-scenario", "opening", "-human-color", colour, "-fast", "-skip-coach", "-AppleLanguages",
+        "(en)", "-AppleLocale", "en_US",
+      ]
+      app.launch()
+      let prompt = app.descendants(matching: .any)["game.prompt"]
+      XCTAssertTrue(prompt.waitForExistence(timeout: 12))
+      let seat = app.buttons["seat.\(index)"]
+      XCTAssertTrue(seat.label.contains("You"))
+      let piece = app.buttons["piece.0"]
+      let board = app.descendants(matching: .any)["board"]
+      let bottomLeft = board.coordinate(withNormalizedOffset: .init(dx: 0.025, dy: 0.975))
+      if index == 1 {
+        piece.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(
+          forDuration: 0.12, thenDragTo: bottomLeft, withVelocity: 260, thenHoldForDuration: 0.3)
+      } else {
+        piece.tap()
+        if index == 2 {
+          seat.tap()
+          app.buttons["Squares"].tap()
+          XCTAssertEqual(app.steppers["cell.row"].label, "Row 20")
+          XCTAssertEqual(app.steppers["cell.column"].label, "Column 1")
+          app.buttons["cell.preview"].tap()
+        } else {
+          bottomLeft.tap()
+        }
+        let confirm = app.buttons["piece.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 6))
+        XCTAssertTrue(confirm.isEnabled)
+        XCTAssertTrue((board.value as? String)?.contains("Row 20, column 1") == true)
+        confirm.tap()
+      }
+      XCTAssertTrue(piece.waitForNonExistence(timeout: 8))
+      XCTAssertTrue(prompt.waitForExistence(timeout: 12))
+      seat.tap()
+      app.buttons["Moves"].tap()
+      let played = app.buttons["details.move.\(index+1)"]
+      XCTAssertTrue(played.waitForExistence(timeout: 8))
+      XCTAssertTrue(played.label.contains("Row 20, column 1"), played.label)
+      XCTAssertTrue(played.label.localizedCaseInsensitiveContains(colour))
+      played.tap()
+      let cell = app.staticTexts["cell.occupant"]
+      XCTAssertTrue(cell.waitForExistence(timeout: 6))
+      XCTAssertTrue(cell.label.localizedCaseInsensitiveContains(colour))
+      captureScreen("\(colour)-occupied")
+    }
+  }
+
   func testAnOpponentMoveOpensItsOccupiedSquareAndReturnsToTheSameTurn() {
     continueAfterFailure = false
     let app = XCUIApplication()
