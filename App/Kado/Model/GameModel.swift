@@ -21,6 +21,7 @@ final class GameModel {
   private(set) var profile: PlayerProfile
   private(set) var match: Match?
   private(set) var page: Page
+  private(set) var thinkingSnapshot: ThinkingSnapshot?
   private(set) var skipping = false
   private(set) var failure: SessionFailure?
   private(set) var recovery: Recovery?
@@ -37,7 +38,7 @@ final class GameModel {
   }
 
   @ObservationIgnored private let store: ArchiveStore
-  @ObservationIgnored private let decide: Decision
+  @ObservationIgnored private let decide: Decision?
   @ObservationIgnored private let paced: Bool
   @ObservationIgnored private let analyser: MoveAnalyser
   @ObservationIgnored private var analysisWorker: Task<Void, Never>?
@@ -52,7 +53,7 @@ final class GameModel {
   init(
     store: ArchiveStore = .live, archive: Archive? = nil, seed: UInt64? = nil,
     paced: Bool = true, skipLessons: Bool = false,
-    analyser: MoveAnalyser = .reference, decide: @escaping Decision = ComputerEngine.choose
+    analyser: MoveAnalyser = .reference, decide: Decision? = nil
   ) {
     self.store = store
     self.decide = decide
@@ -305,7 +306,7 @@ final class GameModel {
     guard analysisWorker == nil, let current = match, !current.isOver, !current.awaitingSettlement,
       !current.decisions.pending.isEmpty
     else { return }
-    let seed = current.seed
+    let id = current.id
     analysisWorker = Task(priority: .utility) { [weak self, analyser] in
       while !Task.isCancelled, let decision = self?.match?.decisions.pending.first {
         let result: Result<MoveAnalysis, DecisionFailure>
@@ -315,7 +316,7 @@ final class GameModel {
           return
         }
         guard !Task.isCancelled, let self, self.page == .game, self.active,
-          self.match?.seed == seed, self.match?.finish == nil
+          self.match?.id == id, self.match?.finish == nil
         else { return }
         self.match?.resolveDecision(decision.index, result: result)
         self.persist()
@@ -328,6 +329,7 @@ final class GameModel {
   private func stopDriver() {
     driver?.cancel()
     driver = nil
+    thinkingSnapshot = nil
   }
 
   private func restartDriver() {
@@ -343,8 +345,28 @@ final class GameModel {
         try await self?.advance()
       } catch is CancellationError {
       } catch {
-        if !Task.isCancelled { self?.failure = .computer }
+        if !Task.isCancelled {
+          self?.thinkingSnapshot = nil
+          self?.failure = .computer
+        }
       }
+    }
+  }
+
+  private func reply(to current: Match, level: Level) async throws -> Move? {
+    if let decide { return try await decide(current.position, level, current.moveSeed) }
+    return try await ComputerEngine.choose(
+      in: current.position, level: level, seed: current.moveSeed
+    ) { [weak self] snapshot in
+      guard !Task.isCancelled, let self, self.match?.id == current.id,
+        self.match?.moveSeed == current.moveSeed, self.thinking != nil
+      else { return }
+      self.thinkingSnapshot = snapshot.viewed(from: current.perspective)
+      #if DEBUG
+        NeuralTrace.record(
+          "snapshot seed=\(current.moveSeed) level=\(level.rawValue) progress=\(snapshot.progress) candidates=\(snapshot.candidates.count)"
+        )
+      #endif
     }
   }
 
@@ -363,7 +385,7 @@ final class GameModel {
         }
         let evidence = try await recovered
         try Task.checkCancellation()
-        guard var latest = match, latest.seed == current.seed, latest.awaitingSettlement else {
+        guard var latest = match, latest.id == current.id, latest.awaitingSettlement else {
           return
         }
         latest.completeSettlement(evidence, profile: &profile)
@@ -377,7 +399,7 @@ final class GameModel {
       #if DEBUG
         let start = ContinuousClock.now
       #endif
-      async let answer = decide(current.position, level, current.moveSeed)
+      async let answer = reply(to: current, level: level)
       try await wait(interval)
       #if DEBUG
         let wake = NeuralTrace.milliseconds(since: start)
@@ -387,6 +409,7 @@ final class GameModel {
       #if DEBUG
         let commit = ContinuousClock.now
       #endif
+      thinkingSnapshot = nil
       guard let move, apply(move) else { throw InvalidReply() }
       #if DEBUG
         NeuralTrace.record(

@@ -35,7 +35,7 @@ private struct RootView: View {
           .transition(.opacity)
       } else if let match = model.match {
         GameView(model: model, match: match)
-          .id(match.seed)
+          .id(match.id)
           .accessibilityHidden(model.page == .result)
           .allowsHitTesting(model.page == .game)
         if model.page == .result, let finish = match.finish {
@@ -45,6 +45,11 @@ private struct RootView: View {
       }
     }
     #if DEBUG
+      .onChange(of: model.humanTurn, initial: true) { _, ready in
+        if ready, let current = model.match {
+          NeuralTrace.record("input ready seat=\(current.human) moves=\(current.history.count)")
+        }
+      }
       .onChange(of: model.page, initial: true) { _, page in
         NeuralTrace.record("screen=\(page) humanTurn=\(model.humanTurn)")
       }

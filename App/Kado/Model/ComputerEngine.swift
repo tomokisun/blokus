@@ -29,8 +29,12 @@ enum ComputerEngine {
     }
   }
 
+  typealias Observer = @MainActor @Sendable (ThinkingSnapshot) -> Void
+
   @concurrent
-  static func choose(in position: Position, level: Level, seed: UInt64) async throws -> Move? {
+  static func thinking(in position: Position, level: Level, seed: UInt64) async throws
+    -> ThinkingSequence
+  {
     if level > .strongestSearch {
       #if DEBUG
         let start = ContinuousClock.now
@@ -42,12 +46,41 @@ enum ComputerEngine {
         )
       #endif
     }
-    let opponent = Opponent(level: level)
+    return Opponent(level: level).thinking(in: position, seed: seed)
+  }
+
+  @concurrent
+  static func choose(in position: Position, level: Level, seed: UInt64, observe: Observer? = nil)
+    async throws -> Move?
+  {
+    let events = try await thinking(in: position, level: level, seed: seed)
     #if DEBUG
       if NeuralTrace.enabled {
-        return try await NeuralTrace.choose(opponent, in: position, seed: seed)
+        let counter = NeuralTrace.Counter()
+        let start = ContinuousClock.now
+        let move = try await Opponent.$traceNeural.withValue(counter.record) {
+          try await decision(from: events, observe: observe)
+        }
+        let counts = counter.counts
+        NeuralTrace.record(
+          "decision seed=\(seed) level=\(level.rawValue) evaluated=\(counts.evaluated) fallback=\(counts.fallback) compute=\(NeuralTrace.milliseconds(since:start))"
+        )
+        return move
       }
     #endif
-    return try await opponent.chooseMove(in: position, seed: seed)
+    return try await decision(from: events, observe: observe)
+  }
+
+  private static func decision(from events: ThinkingSequence, observe: Observer?) async throws
+    -> Move?
+  {
+    for try await event in events {
+      try Task.checkCancellation()
+      switch event {
+      case .snapshot(let snapshot): await observe?(snapshot)
+      case .decision(let move): return move
+      }
+    }
+    throw CancellationError()
   }
 }

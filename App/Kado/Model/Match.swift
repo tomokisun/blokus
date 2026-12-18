@@ -1,3 +1,4 @@
+import Foundation
 import KadoAI
 import KadoMatchmaking
 import KadoRules
@@ -14,7 +15,8 @@ struct Finish: Equatable, Codable, Sendable {
   var excludedFromMeasurement: Bool?
 }
 
-struct Match: Sendable {
+struct Match: Sendable, Identifiable {
+  let id = UUID()
   let table: ComputerTable
   let seed: UInt64
   let perspective: BoardPerspective

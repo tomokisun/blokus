@@ -8,7 +8,9 @@
   enum NeuralTrace {
     private static let logger = Logger(subsystem: "Kado", category: "Neural")
     private static let origin = ContinuousClock.now
-    static let enabled = ProcessInfo.processInfo.arguments.contains("-neural-table")
+    static let enabled = !Set(ProcessInfo.processInfo.arguments).isDisjoint(with: [
+      "-neural-table", "-long-think-table", "-mixed-long-table", "-engine-trace",
+    ])
 
     static func milliseconds(since start: ContinuousClock.Instant) -> Double {
       let elapsed = start.duration(to: .now).components
@@ -34,22 +36,6 @@
           }
         }
       }
-    }
-
-    static func choose(_ opponent: Opponent, in position: Position, seed: UInt64) async throws
-      -> Move?
-    {
-      let counter = Counter()
-      let start = ContinuousClock.now
-      let result = try await Opponent.$traceNeural.withValue(counter.record) {
-        try await opponent.chooseMove(in: position, seed: seed)
-      }
-      let duration = milliseconds(since: start)
-      let counts = counter.counts
-      record(
-        "decision seed=\(seed) level=\(opponent.level.rawValue) evaluated=\(counts.evaluated) fallback=\(counts.fallback) compute=\(duration)"
-      )
-      return result
     }
   }
 #endif

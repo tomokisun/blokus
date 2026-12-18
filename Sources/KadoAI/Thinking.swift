@@ -9,6 +9,14 @@ public struct ThinkingCandidate: Sendable, Equatable {
 public struct ThinkingSnapshot: Sendable, Equatable {
   public let candidates: [ThinkingCandidate]
   public let progress: Double
+
+  public func viewed(from perspective: BoardPerspective) -> Self {
+    guard perspective.viewer != .blue else { return self }
+    return Self(
+      candidates: candidates.map {
+        ThinkingCandidate(move: perspective.screen($0.move), strength: $0.strength)
+      }, progress: progress)
+  }
 }
 
 public enum ThinkingEvent: Sendable, Equatable {
