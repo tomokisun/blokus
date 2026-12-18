@@ -88,10 +88,7 @@ public struct MoveAnalysis: Equatable, Codable, Sendable {
 }
 
 extension ReplySearch {
-  func matches(
-    _ chosen: Int, placements: [Placement], values: [Double], deadline: ContinuousClock.Instant?
-  ) throws -> Bool {
-    let width = min(MoveAnalysis.replyCandidateLimit, placements.count)
+  static func leadingIndices(in values: [Double], width: Int) -> [Int] {
     var candidates = [Int]()
     candidates.reserveCapacity(width + 1)
     for index in values.indices {
@@ -100,6 +97,14 @@ extension ReplySearch {
       candidates.insert(index, at: rank)
       if candidates.count > width { candidates.removeLast() }
     }
+    return candidates
+  }
+
+  func matches(
+    _ chosen: Int, placements: [Placement], values: [Double], deadline: ContinuousClock.Instant?
+  ) throws -> Bool {
+    let width = min(MoveAnalysis.replyCandidateLimit, placements.count)
+    let candidates = Self.leadingIndices(in: values, width: width)
     guard let index = candidates.firstIndex(of: chosen) else { return false }
     let choices = candidates.map { Choice(placement: placements[$0], priority: values[$0]) }
     return try prefers(index, among: choices, deadline: deadline)

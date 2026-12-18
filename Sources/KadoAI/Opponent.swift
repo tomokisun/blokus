@@ -144,10 +144,11 @@ public struct Opponent: Sendable {
   private func familiarPiece(in moves: [Placement], opening: Bool, random: inout RandomStream)
     -> Piece?
   {
-    let available = Set(moves.map { $0.orientation.piece })
+    var available: UInt32 = 0
+    for move in moves { available |= 1 << move.orientation.piece.rawValue }
     var selected: Piece?
     var bestPriority = -Double.infinity
-    for piece in Piece.allCases where available.contains(piece) {
+    for piece in Piece.allCases where available & (1 << piece.rawValue) != 0 {
       let priority =
         piece.familiarity + random.gumbel() - (opening && piece.size < 3 ? 18 : 0)
       if priority > bestPriority {
