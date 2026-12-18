@@ -171,7 +171,7 @@ struct PlayoutNotice: View {
       stacked ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 8))
     layout {
       Text(reason)
-        .font(.subheadline.bold())
+        .font(stacked ? .caption.bold() : .subheadline.bold())
         .fixedSize(horizontal: false, vertical: true)
         .multilineTextAlignment(stacked ? .center : .leading)
         .accessibilityIdentifier("game.exit")
@@ -179,13 +179,18 @@ struct PlayoutNotice: View {
       Button {
         model.skipToResult()
       } label: {
-        Text(Words.skip).font(.subheadline.bold()).foregroundStyle(.white)
+        Text(Words.skip).font(stacked ? .caption.bold() : .subheadline.bold())
+          .foregroundStyle(.white)
+          .multilineTextAlignment(.center)
+          .lineLimit(nil)
           .fixedSize(horizontal: false, vertical: true)
-          .frame(minHeight: 28)
+          .frame(maxWidth: stacked ? .infinity : nil, minHeight: 28)
       }
       .buttonStyle(.glassProminent).tint(Palette.tint)
+      .fixedSize(horizontal: false, vertical: true)
       .disabled(model.skipping).accessibilityIdentifier("game.skip")
     }
+    .frame(maxWidth: .infinity)
     .padding(.leading, 16)
     .padding(.trailing, stacked ? 16 : 5)
     .padding(.vertical, stacked ? 12 : 4)
