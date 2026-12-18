@@ -73,6 +73,23 @@ final class PlayTests: XCTestCase {
     XCTAssertTrue(element("game.prompt", in: app).waitForExistence(timeout: 20))
   }
 
+  func testASingleTapImmediatelyReplacesThePreviousDecisionInBothDirections() {
+    let app = launch(reset: true)
+    tap("home.play", in: app)
+    tap("piece.0", in: app)
+    let board = element("board", in: app)
+    let legal = board.coordinate(withNormalizedOffset: .init(dx: 0.025, dy: 0.975))
+    let illegal = board.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+    let confirm = element("piece.confirm", in: app)
+    illegal.tap()
+    XCTAssertTrue(confirm.exists)
+    XCTAssertFalse(confirm.isEnabled)
+    legal.tap()
+    XCTAssertTrue(confirm.isEnabled)
+    illegal.tap()
+    XCTAssertFalse(confirm.isEnabled)
+  }
+
   func testPinchThenPanPreservesTheVisibleCellUnderTheFinger() {
     let app = launch(reset: true)
     tap("home.play", in: app)

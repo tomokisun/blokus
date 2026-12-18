@@ -15,7 +15,8 @@ struct BoardTouches: UIViewRepresentable {
     let tap = UITapGestureRecognizer(target: driver, action: #selector(Coordinator.tap))
     let doubleTap = UITapGestureRecognizer(target: driver, action: #selector(Coordinator.doubleTap))
     doubleTap.numberOfTapsRequired = 2
-    tap.require(toFail: doubleTap)
+    driver.placement = tap
+    driver.zoom = doubleTap
     let pan = UIPanGestureRecognizer(target: driver, action: #selector(Coordinator.pan))
     pan.maximumNumberOfTouches = 1
     let pinch = UIPinchGestureRecognizer(target: driver, action: #selector(Coordinator.pinch))
@@ -24,7 +25,10 @@ struct BoardTouches: UIViewRepresentable {
   }
 
   func updateUIView(_ uiView: UIView, context: Context) {
-    context.coordinator.board = self
+    let driver = context.coordinator
+    driver.board = self
+    driver.placement?.isEnabled = draft.selected != nil
+    driver.zoom?.isEnabled = draft.selected == nil
     uiView.isUserInteractionEnabled = enabled && !draft.isDragging
   }
 
@@ -32,6 +36,8 @@ struct BoardTouches: UIViewRepresentable {
 
   @MainActor final class Coordinator: NSObject {
     var board: BoardTouches
+    weak var placement: UITapGestureRecognizer?
+    weak var zoom: UITapGestureRecognizer?
     private var initial = BoardViewport()
     private var anchor = CGPoint.zero
 
