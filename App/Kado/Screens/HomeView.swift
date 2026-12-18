@@ -112,8 +112,8 @@ private struct RecordLine: View {
         HStack(spacing: 4) {
           Text(rating.caption).foregroundStyle(Palette.muted)
           if let change = rating.change {
-            Text(change, format: .number.sign(strategy: .always(includingZero: false)))
-              .bold().foregroundStyle(change < 0 ? Palette.warning : Palette.gain)
+            Text(RatingDisplay.formattedChange(change))
+              .bold().foregroundStyle(Palette.delta(change))
           }
         }
         .font(.caption.weight(.medium))

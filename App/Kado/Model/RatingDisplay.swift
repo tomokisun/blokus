@@ -27,11 +27,15 @@ struct RatingDisplay: Equatable {
     return overflow ? nil : difference
   }
 
+  static func formattedChange(_ change: Int) -> String {
+    change == 0 ? Words.zeroDelta : change.formatted(.number.sign(strategy: .always()))
+  }
+
   var spokenValue: String {
     guard let change else { return [caption, value].joined(separator: ", ") }
     return [
       value, Words.ratingChange,
-      change.formatted(.number.sign(strategy: .always(includingZero: false))),
+      change == 0 ? Words.unchanged : Self.formattedChange(change),
     ].joined(separator: ", ")
   }
 }

@@ -77,9 +77,9 @@ struct ResultView: View {
           Text(counted ? score : previous, format: .number)
             .font(.title3.bold())
             .contentTransition(.numericText(countsDown: delta < 0))
-          Text(counted ? delta : 0, format: .number.sign(strategy: .always(includingZero: false)))
+          Text(RatingDisplay.formattedChange(counted ? delta : 0))
             .font(.subheadline.bold())
-            .foregroundStyle(delta < 0 ? Palette.warning : Palette.gain)
+            .foregroundStyle(Palette.delta(delta))
             .contentTransition(.numericText(countsDown: delta < 0))
         } else {
           Text(rating.value).font(.headline.bold())

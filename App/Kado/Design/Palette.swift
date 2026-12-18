@@ -29,6 +29,11 @@ enum Palette {
   static let warning = Color(day: 0xc1323a, night: 0xff776f)
   static let gain = Color(day: 0x087558, night: 0x56dbb4)
   static let medal = Color(day: 0xb5760b, night: 0xf5c451)
+
+  static func delta(_ change: Int) -> Color {
+    if change == 0 { return muted }
+    return change < 0 ? warning : gain
+  }
 }
 
 extension Player {

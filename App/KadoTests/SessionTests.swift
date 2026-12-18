@@ -20,6 +20,16 @@ struct SessionTests {
     #expect(Words.heading(.third, shared: true) == Words.jointThird)
   }
 
+  @Test func anUnchangedRatingCannotLookLikeASecondScoreOrAWinBonus() {
+    var profile = PlayerProfile()
+    let draw = Scores(blue: -30, yellow: -30, red: -30, green: -30)
+    for _ in 0..<6 { profile.finish(draw, against: profile.nextTable) }
+    let display = RatingDisplay(profile)
+    #expect(display.change == 0)
+    #expect(display.spokenValue.contains(Words.unchanged))
+    #expect(RatingDisplay.formattedChange(0) == Words.zeroDelta)
+  }
+
   @Test func theFirstFiveGamesShowProgressBeforeRevealingTheRating() {
     var profile = PlayerProfile()
     for _ in 0..<5 {
