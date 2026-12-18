@@ -1,7 +1,8 @@
 import argparse
+from collections import defaultdict
 import json
 from pathlib import Path
-from statistics import mean
+from statistics import median
 
 
 phases = ["moves", "evaluation", "playouts", "encoding", "inference", "other"]
@@ -9,7 +10,7 @@ phases = ["moves", "evaluation", "playouts", "encoding", "inference", "other"]
 
 def phase_table(ns, queued, positions):
     total = sum(ns)
-    if not total or min(ns) < 0 or queued > ns[4]:
+    if len(ns) != len(phases) or not total or min(ns) < 0 or not 0 <= queued <= ns[4]:
         raise ValueError("Inconsistent timing breakdown")
     timings = dict(zip(phases, ns))
     timings["queue_subset"] = queued
@@ -17,76 +18,117 @@ def phase_table(ns, queued, positions):
                 us_per_decision={key: value / positions / 1000 for key, value in timings.items()})
 
 
+def matching(first, second):
+    for field in ["games", "workers", "seed", "mode"]:
+        if first[field] != second[field]:
+            raise ValueError(f"Unmatched {field}")
+    if first["build"] == second["build"] and first["digest"] != second["digest"]:
+        raise ValueError("Signposts changed the games")
+
+
+def paired_breakdown(fast, instrumented):
+    matching(fast, instrumented)
+    phases = phase_table(instrumented["phase_ns"], instrumented["queued_ns"], instrumented["positions"])
+    elapsed_us = fast["wall_s"] * 1e6 / fast["positions"]
+    phases["amortized_us"] = {k: v * elapsed_us / 100 for k, v in phases["share_pct"].items()}
+    return phases
+
+
 def swift(folder):
-    stem = folder.name.removeprefix("bench-")
-    sweep = []
+    sweep = json.loads((folder / "sweep.json").read_text())
     selected = {}
-    for mode in ["search", "cpu", "default"]:
-        trials = []
-        for path in sorted(folder.glob(f"{stem}-{mode}-*-38101.json")):
-            row = json.loads(path.read_text())
-            trials.append(row)
+    for mode, trials in sweep.items():
         workers = [1, 2, 3, 4, 6, 8, 12] if mode == "search" else [1, 2, 3, 4]
-        if sorted(item["workers"] for item in trials) != workers:
+        if sorted(r["workers"] for r in trials) != workers:
             raise ValueError(f"Incomplete {mode} sweep")
-        best = max(trials, key=lambda sample: sample["pps"])
-        suffix = f'{mode}-{best["workers"]}-{best["games"]}-38102'
-        slow = folder / f"{stem}-meter-{suffix}"
-        fast = folder / f"{stem}-{suffix}"
-        records = [[item["recorded"] for item in json.loads(path.with_suffix(".resume").read_text())]
-                   for path in (slow, fast)]
-        if records[0] != records[1]:
-            raise ValueError("Signposts changed the games")
-        paired = [json.loads(path.with_suffix(".json").read_text()) for path in (fast, slow)]
-        for row in trials + paired:
-            loads = row.pop("load")
-            if max(loads) >= 4:
-                raise ValueError("Invalid load in accepted trial")
-            row.update(load_min=min(loads), load_mean=mean(loads), load_max=max(loads), load_samples=len(loads),
-                       gpu_samples=len(row.pop("gpu")))
-            values = row.pop("phase_ns")
-            if values[6]:
-                row["timing"] = phase_table(values[:5] + [values[6] - sum(values[:5])], values[5], row["positions"])
-            sweep.append(row)
-        selected[mode] = dict(**paired[0], timing=paired[1]["timing"])
-    return dict(measurements=sweep, selected=selected)
+        best = max(trials, key=lambda row: row["pps"])
+        fast, slow = [json.loads((folder / f"confirm-{mode}-original{ext}/block.json").read_text())
+                      for ext in ["", "-meter"]]
+        if fast["workers"] != best["workers"]:
+            raise ValueError("Worker selection and confirmation differ")
+        selected[mode] = dict(fast=fast, profile=slow, phases=paired_breakdown(fast, slow))
+    return dict(sweep=sweep, selected=selected)
 
 
-def rust(path):
-    rows = json.loads(path.read_text())
-    selected = {}
-    for name in ["search", "mixed"]:
-        measured = [m for m in rows if m["config"]["mode"] == name and m["config"]["seed"] == 38102]
-        speed = max((m for m in measured if not m["profile"]), key=lambda m: m["games"])
-        profile, = [m for m in measured if m["profile"]]
-        if speed["config"] != profile["config"] or speed["decisions"] != profile["decisions"]:
-            raise ValueError("Inconsistent matched benchmark")
-        timing = phase_table(profile["phase_ns"], profile["queue_ns"], profile["decisions"])
-        selected[name] = dict(**speed, timing=timing)
-    return dict(measurements=rows, selected=selected)
+def distribution(values):
+    return dict(median=median(values), low=min(values), high=max(values))
 
 
-def comparison(reference, engine):
-    costs = {}
-    for name, baseline in reference["selected"].items():
-        candidate = engine["selected"]["search" if name == "search" else "mixed"]
-        original = baseline["timing"]["us_per_decision"]
-        revised = candidate["timing"]["us_per_decision"]
-        paired = {key: original[key] / revised[key] for key in phases if revised[key] and original[key]}
-        costs[name] = dict(positions_ratio=candidate["positions_second"] / baseline["pps"],
-                           games_ratio=candidate["games_hour"] / baseline["games_hour"],
-                           stage_ratios=paired)
-    return costs
+def totals(records):
+    positions = sum(r["positions"] for r in records)
+    games = sum(r["games"] for r in records)
+    wall = sum(r["wall_s"] for r in records)
+    cpu = sum(r["cpu_s"] for r in records)
+    n = sum(r["samples"] for r in records)
+    return dict(positions=positions, games=games, wall_s=wall, cpu_s=cpu,
+                pps=positions / wall, games_hour=games * 3600 / wall,
+                load=[min(r["load"][0] for r in records),
+                      sum(r["load"][1] * r["samples"] for r in records) / n,
+                      max(r["load"][2] for r in records)],
+                cpu_pct=100 * cpu / wall, gpu_pct=sum(r["gpu_pct"] * r["samples"] for r in records) / n)
+
+
+def compare(records, candidate):
+    groups = defaultdict(list)
+    for record in records:
+        groups[record["seed"]].append(record)
+    if len(groups) < 5:
+        raise ValueError("Use at least five matched blocks")
+    pairs = []
+    originals, candidates = [], []
+    for index, (seed, group) in enumerate(groups.items()):
+        by_build = {(r["build"], r["profile"]): r for r in group}
+        if len(by_build) != len(group) or len(group) not in [2, 4]:
+            raise ValueError("Unexpected or duplicate runs")
+        order = [r["build"] for r in group if not r["profile"]]
+        if order != (["original", candidate] if index % 2 == 0 else [candidate, "original"]):
+            raise ValueError("Incorrect block order")
+        a, b = by_build["original", False], by_build[candidate, False]
+        matching(a, b)
+        originals.append(a)
+        candidates.append(b)
+        row = dict(seed=seed, same_games=a["digest"] == b["digest"], ratio=b["pps"] / a["pps"],
+                   cpu_ratio=a["cpu_s"] * b["positions"] / (b["cpu_s"] * a["positions"]))
+        if len(group) == 4:
+            for tag in ["original", candidate]:
+                row[tag] = paired_breakdown(by_build[tag, False], by_build[tag, True])
+        pairs.append(row)
+    stage_ratios = {}
+    for key in phases:
+        values = []
+        for pair in pairs:
+            if candidate not in pair:
+                break
+            a, b = [pair[tag]["amortized_us"][key] for tag in ["original", candidate]]
+            if a > 0 and b > 0:
+                values.append(a / b)
+        if len(values) == len(pairs):
+            stage_ratios[key] = distribution(values)
+    report = dict(speedup=distribution([p["ratio"] for p in pairs]),
+                  cpu_ratio=distribution([p["cpu_ratio"] for p in pairs]),
+                  identical=sum(p["same_games"] for p in pairs), stage_ratios=stage_ratios,
+                  baseline=totals(originals), candidate=totals(candidates), pairs=pairs, records=records)
+    if candidate == "optimized" and report["identical"] != len(pairs):
+        raise ValueError("Optimized Swift diverged")
+    return report
+
+
+def paired(records, candidate):
+    groups = defaultdict(list)
+    for record in records:
+        groups[record["mode"]].append(record)
+    return {mode: compare(group, candidate) for mode, group in groups.items()}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
-    parser.add_argument("--swift-only", action="store_true")
+    parser.add_argument("kind", choices=["swift", "rust", "optimized"])
     args = parser.parse_args()
-    reference = swift(args.root / "bench-original")
-    data = {"swift": reference}
-    if not args.swift_only:
-        engine = rust(args.root / "bench-engine/results.json")
-        data.update(rust=engine, speedups=comparison(reference, engine))
-    print(json.dumps(data, indent=2))
+    folder = args.root / "blocks"
+    if args.kind == "swift":
+        body = swift(folder)
+    else:
+        path = folder / f"{args.kind}-profile.json"
+        body = paired(json.loads(path.read_text()), args.kind)
+    print(json.dumps(body, indent=2))
