@@ -27,7 +27,7 @@
       let opening = GameModel.launch(arguments: ["-scenario", "opening", "-neural-table"])
       let match = try #require(opening.match)
       #expect(opening.humanTurn)
-      #expect(match.table == .neuralTable)
+      #expect(match.table == ComputerTable.neuralTable.assigning(match.table.seating))
       #expect(match.table.firstOther.rawValue == 25)
       #expect(match.table.rival.rawValue == 26)
       #expect(match.table.secondOther.rawValue == 25)
@@ -36,7 +36,7 @@
       let saved = GameModel.launch(arguments: ["-scenario", "resume", "-neural-table"])
       #expect(saved.homeTable != .neuralTable)
       #expect(saved.homeTable == saved.match?.table)
-      #expect(saved.nextTable == .neuralTable)
+      #expect(saved.nextTable == ComputerTable.neuralTable.assigning(saved.nextTable.seating))
     }
 
     @Test func theLaunchedAppUsesAcceptedNetworkPredictionsForBothNewLevels() async throws {

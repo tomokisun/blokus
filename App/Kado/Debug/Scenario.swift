@@ -56,7 +56,8 @@
     }
 
     func state(human: Player = .blue, tableOverride: ComputerTable? = nil) throws -> Archive {
-      var data = Archive()
+      var random = RandomStream(seed: 561)
+      var data = Archive(seatCycle: SeatCycle(using: &random))
       if self == .opening { return data }
       let games = try RecordedGame.library()
       func table() -> ComputerTable {

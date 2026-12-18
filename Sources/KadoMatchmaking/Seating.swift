@@ -35,13 +35,22 @@ public struct Seating: Hashable, Codable, Sendable {
 }
 
 public struct SeatCycle: Equatable, Codable, Sendable {
-  public private(set) var next = Seating(human: .blue)
+  public private(set) var next: Seating
   private var remaining: [Player] = []
 
-  public init() {}
+  public init() {
+    var random = SystemRandomNumberGenerator()
+    self.init(using: &random)
+  }
+
+  public init(using random: inout some RandomNumberGenerator) {
+    next = Seating(human: .blue, using: &random)
+  }
 
   public init(after last: Player, using random: inout some RandomNumberGenerator) {
-    startCycle(after: last, using: &random)
+    let first = Player.allCases.filter { $0 != last }.randomElement(using: &random)!
+    remaining = Player.allCases.filter { $0 != first }.shuffled(using: &random)
+    next = Seating(human: first, using: &random)
   }
 
   public init(from decoder: any Decoder) throws {
@@ -60,16 +69,8 @@ public struct SeatCycle: Equatable, Codable, Sendable {
     if let player = remaining.popLast() {
       next = Seating(human: player, using: &random)
     } else {
-      startCycle(after: result.human, using: &random)
+      self = SeatCycle(after: result.human, using: &random)
     }
     return result
-  }
-
-  private mutating func startCycle(
-    after last: Player, using random: inout some RandomNumberGenerator
-  ) {
-    let first = Player.allCases.filter { $0 != last }.randomElement(using: &random)!
-    remaining = Player.allCases.filter { $0 != first }.shuffled(using: &random)
-    next = Seating(human: first, using: &random)
   }
 }

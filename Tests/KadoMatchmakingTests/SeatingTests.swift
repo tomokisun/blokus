@@ -5,11 +5,27 @@ import KadoRules
 import Testing
 
 struct SeatingTests {
+  @Test func onlyTheHumanHasAFixedWelcomeColour() throws {
+    var random = RandomStream(seed: 2914)
+    var seen = Set<Seating>()
+    for _ in 0..<128 {
+      var cycle = SeatCycle(using: &random)
+      let saved = try JSONEncoder().encode(cycle)
+      let restored = try JSONDecoder().decode(SeatCycle.self, from: saved)
+      let welcome = cycle.deal(using: &random)
+      #expect(welcome == restored.next)
+      #expect(welcome.human == .blue)
+      seen.insert(welcome)
+    }
+    #expect(seen.count == 6)
+    #expect(Set(seen.map(\.rival)) == [.yellow, .red, .green])
+  }
+
   @Test func theWelcomeGameIsBlueThenEveryShuffledCycleIncludesEachColourOnce() throws {
     var random = RandomStream(seed: 8117)
-    var cycle = SeatCycle()
+    var cycle = SeatCycle(using: &random)
     var previous = cycle.deal(using: &random)
-    #expect(previous == Seating(human: .blue))
+    #expect(previous.human == .blue)
     var seen = Set<Seating>()
     for _ in 0..<128 {
       var dealt = Set<Player>()

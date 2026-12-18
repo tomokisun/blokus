@@ -11,7 +11,7 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 
 ## Game lifecycle
 
-1. Keep a `SeatCycle` alongside the profile. The welcome game is blue. Each subsequent group of four deals contains every human colour once. The next cycle starts with a different colour than the previous one ended with. The three opponent roles shuffle independently.
+1. Keep a `SeatCycle` alongside the profile. The welcome game is blue. Each subsequent group of four deals contains every human colour once. The next cycle starts with a different colour than the previous one ended with. The rival can take any of the three computer seats from the first game.
 2. Preview `profile.nextTable.assigning(cycle.next)`. Deal once when creating a match with `cycle.deal(using: &random)`. Keep that table for the whole game. `table.human`, `table.rivalSeat`, `table.computers` and `table[player]` describe the actual seats.
 3. Start `Game(human: table.human)`. The official board and turn order never rotate. A move’s origin is the top left of the oriented bounding box. Passes happen automatically.
 4. Project the position with `let view = BoardPerspective(table.human)` and `game.position.viewed(from: view)`. Use the visible position for legal candidates, placement assistance, inspector cells and hints. `view.screen(_:)` maps either a move or a cell to the display. `view.canonical(_:)` maps it back. Apply a confirmed screen move with `try game.play(view.canonical(move))`.
@@ -100,7 +100,7 @@ Level and inventory determine the search budget. With more than 400 legal placem
 
 ## Adaptive tables
 
-Opponent offsets are in Elo and independent of colour. The app uses the closest measured level for each opponent, choosing the easier level on an exact tie. The three computer seats shuffle around the human after the welcome game.
+Opponent offsets are in Elo and independent of colour. The app uses the closest measured level for each opponent, choosing the easier level on an exact tie. The opponent roles shuffle around the human in every game, including the blue welcome game. Use `SeatCycle(using: &random)` for a reproducible opening.
 
 | Table | Rival | First other | Second other |
 | --- | ---: | ---: | ---: |

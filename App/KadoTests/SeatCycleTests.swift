@@ -44,8 +44,10 @@ struct SeatCycleTests {
     let reset = GameModel(store: store)
     reset.resetProgress()
     let new = GameModel(store: store)
-    #expect(new.nextTable == PlayerProfile().nextTable)
-    #expect(try store.load().seatCycle == SeatCycle())
+    #expect(new.nextTable.human == .blue)
+    #expect(new.nextTable == reset.nextTable)
+    let saved = try store.load()
+    #expect(new.nextTable == PlayerProfile().nextTable.assigning(saved.seatCycle.next))
   }
 
   @Test func repairingOnlyTheDeckKeepsTheCurrentPlayerRecordAndSettings() throws {
@@ -73,7 +75,8 @@ struct SeatCycleTests {
     #expect(restored.preferences == prefs)
     #expect(restored.match?.human == .yellow)
     #expect(restored.match?.game == match.game)
-    #expect(restored.seatCycle == SeatCycle())
+    #expect(restored.seatCycle.next.human == .blue)
+    #expect(restored.seatCycle.next == model.nextTable.seating)
   }
 
   @Test func oldSessionsRestoreBlueAndAColourMismatchUsesMatchRecovery() throws {
@@ -83,7 +86,7 @@ struct SeatCycleTests {
     let legacy = try JSONDecoder().decode(Archive.self, from: old)
     #expect(legacy.match?.human == .blue)
     #expect(legacy.match?.table.rivalSeat == .red)
-    #expect(legacy.seatCycle == SeatCycle())
+    #expect(legacy.seatCycle.next.human == .blue)
     var object = try #require(try JSONSerialization.jsonObject(with: old) as? [String: Any])
     var match = try #require(object["match"] as? [String: Any])
     match["record"] = ["setup": "fourCorners", "human": 1, "moves": []]
