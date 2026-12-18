@@ -63,6 +63,7 @@ struct NeuralExperiment {
   }
 
   static let usage = """
+    KadoCalibration neural [--model <path.aimodel>] compare|seats|benchmark ...
     KadoCalibration neural rate <rounds> <seed>
     KadoCalibration neural duel <rounds> <seed> <candidate>
     KadoCalibration neural table <rounds> <seed> <blue> <yellow> <red> <green>
@@ -72,17 +73,30 @@ struct NeuralExperiment {
     KadoCalibration neural benchmark <games> <seed> [candidates...]
     Candidates: \(NeuralLevel.allCases.map(\.rawValue).joined(separator: ", "))
     """
+  let asset: URL?
   let mode: Mode
   let count: Int
   let seed: UInt64
   let entrants: [Entrant]
 
-  init(_ arguments: [String]) throws {
+  init(_ args: [String]) throws {
+    var arguments = args
+    if args.count >= 2, args[0] == "--model" {
+      asset = URL(fileURLWithPath: args[1])
+      arguments.removeFirst(2)
+    } else {
+      asset = nil
+    }
     guard arguments.count >= 3, let mode = Mode(rawValue: arguments[0]),
       let count = Int(arguments[1]), count > 0, let seed = UInt64(arguments[2])
     else { throw CalibrationError.invalidArguments }
     let chosen = arguments.dropFirst(3).compactMap(Entrant.init)
     guard chosen.count == arguments.count - 3 else { throw CalibrationError.invalidArguments }
+    if asset != nil {
+      guard [.compare, .seats, .benchmark].contains(mode), chosen.contains(where: \.isExperiment),
+        mode != .benchmark || chosen.allSatisfy(\.isExperiment)
+      else { throw CalibrationError.invalidArguments }
+    }
     switch mode {
     case .rate where !chosen.isEmpty, .duel where chosen.count != 1, .table where chosen.count != 4,
       .compare where chosen.count != 4, .seats where chosen.count != 4:
@@ -134,12 +148,15 @@ struct NeuralExperiment {
       try await benchmark()
     } else {
       let network = try await KadoNetwork.prewarm()
+      let candidate =
+        if let asset { try await KadoNetwork.prewarm(cpuOnly: false, asset: asset) } else {
+          network
+        }
       let tables = schedule()
       let workers = min(4, SelfPlay.workerLimit, tables.count)
       print("warmup", start.duration(to: .now), "games", tables.count, "workers", workers)
-      let results = try await InferenceSession.withSession(using: network, parallelism: workers) {
-        service in
-        try await LiveOpponents.shared.withSession(service) {
+      let results = try await network.withOpponents(parallelism: workers) {
+        try await InferenceSession.withSession(using: candidate, parallelism: workers) { service in
           try await Opponent.$offlineSkillCalibration.withValue(mode == .compare || mode == .seats)
           {
             try await NeuralTable.play(tables, network: service, workers: workers)
@@ -157,7 +174,7 @@ struct NeuralExperiment {
     let seeds = positions.map { _ in random.next() }
     for cpuOnly in [false, true] {
       let start = ContinuousClock.now
-      let network = try await KadoNetwork.prewarm(cpuOnly: cpuOnly)
+      let network = try await KadoNetwork.prewarm(cpuOnly: cpuOnly, asset: asset)
       print("cpuOnly", cpuOnly, "warmup", start.duration(to: .now))
       let opening = PositionFeatures(Position(), perspective: BoardPerspective(.blue))
       for size in [1, network.batchSize] {

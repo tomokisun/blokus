@@ -38,6 +38,19 @@ struct NeuralExperimentTests {
     #expect(try #require(fit.gapErrors.last) > 0)
   }
 
+  @Test func aCustomModelCanOnlyReplaceNamedChallengers() throws {
+    let args = ["--model", "Refined.aimodel"]
+    let experiment = try NeuralExperiment(args + ["compare", "1", "5", "tree", "26", "26", "25"])
+    #expect(experiment.asset?.lastPathComponent == "Refined.aimodel")
+    #expect(experiment.entrants.filter(\.isExperiment).map(\.name) == ["tree"])
+    #expect(throws: CalibrationError.invalidArguments) {
+      try NeuralExperiment(args + ["benchmark", "1", "5", "26"])
+    }
+    #expect(throws: CalibrationError.invalidArguments) {
+      try NeuralExperiment(args + ["compare", "1", "5", "26", "26", "25", "24"])
+    }
+  }
+
   @Test func placementValidationKeepsTheProxyInBlueAndUsesFreshGames() throws {
     let experiment = try NeuralExperiment(["seats", "17", "23", "25", "24", "26", "23"])
     let games = experiment.schedule()

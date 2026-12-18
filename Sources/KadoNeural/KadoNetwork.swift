@@ -20,9 +20,9 @@ public struct KadoNetwork: PositionEvaluator {
   }
 
   @concurrent
-  package static func prewarm(cpuOnly: Bool) async throws -> Self {
+  package static func prewarm(cpuOnly: Bool, asset: URL? = nil) async throws -> Self {
     try Task.checkCancellation()
-    guard let url = Bundle.module.url(forResource: "Kado", withExtension: "aimodel") else {
+    guard let url = asset ?? Bundle.module.url(forResource: "Kado", withExtension: "aimodel") else {
       throw NetworkError.assetMissing
     }
     let options: SpecializationOptions = cpuOnly ? .cpuOnly : .default
