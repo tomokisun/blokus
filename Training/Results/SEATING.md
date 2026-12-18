@@ -1,6 +1,6 @@
 # Shuffled-seat calibration
 
-These measurements use the 28 published levels. The old [blue-only study](LONG_THINK.md#normal-tables-near-the-ceiling) describes the adoption experiment. The current app deals a welcome game in blue, then shuffles all four human colours in blocks of four. No adjacent games share a human colour. The other three seats receive a random permutation of the rival and the two other opponents.
+These measurements use the 28 published levels. The old [blue-only study](LONG_THINK.md#normal-tables-near-the-ceiling) describes the adoption experiment. The current app deals a welcome game in blue, then shuffles all four human colours in blocks of four. No adjacent games share a human colour. The other three seats receive a random permutation of the rival and the two other opponents, including in the first game.
 
 ## Base offsets
 
@@ -10,7 +10,7 @@ Run `swift run -c release KadoCalibration tune 8192 20261229`, then `swift run -
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Normal | +85 | −30 | −240 | 163,040 plus 417,792 refinement games | 49,152 |
 | Relief | −20 | −130 | −200 | 129,696 | 49,152 |
-| Welcome | −100 | −190 | −210 | 73,760 plus 147,456 opening checks | 49,152 |
+| Welcome | −130 | −190 | −190 | 65,152 plus 114,688 opening checks | 49,152 |
 
 The initial grid uses 160 games per distinct lineup. The best 48 candidates proceed to 1,536 games per distinct lineup. Normal tables get a third pass with increments of five Elo and 3,072 games per lineup. The objective weights squared deviations for first place, top two and points against the rival by 1.5, 1 and 0.75 respectively. Relief and welcome optimize first place. All three include a penalty for variation across proxies. Welcome also prioritizes the starting level, with a separate check of 16,384 games per distinct opening lineup.
 
@@ -28,7 +28,7 @@ The separate base test uses `validate 8192 20270106`. The six proxies are levels
 | Green | 22.71% | 51.37% | 30.84% | 31.31% | 58.40% |
 | All | 30.16% | 61.13% | 38.82% | 39.67% | 68.51% |
 
-The welcome proxy always opens as blue. First place reached 60.42% and top two reached 84.79% across the six proxies. The actual starting level, 980 Elo, drew levels 1, 2 and 1 and won 59.17% of 8,192 games. These are proxy outcomes. Human play may differ.
+The welcome proxy always opens as blue. First place reached 60.75% and top two reached 84.85% across the six proxies. The actual starting level, 980 Elo, drew a level-2 rival and two level-1 opponents. With the rival shuffled among yellow, red and green, the proxy won 60.28% of 8,192 games. These are proxy outcomes. Human play may differ.
 
 ## At the ceiling
 
@@ -43,7 +43,7 @@ The [ceiling rule](../../Sources/KadoMatchmaking/UpperTables.swift) linearly int
 
 ## Independent checks
 
-Use `swift run -c release KadoCalibration validate-ceiling 512 20270103` for the independent ceiling check. The endpoint lineups depend only on the final targets. Changing the underlying normal offsets leaves these level-28 tests unchanged.
+Use `swift run -c release KadoCalibration validate-ceiling 512 20270103` for the [independent ceiling check](Seating/confirmation.csv). The endpoint lineups depend only on the final targets. Changing the underlying normal offsets leaves these level-28 tests unchanged.
 
 | Level-28 seat | Normal first | Normal top two | Against rival | Relief first | Relief top two |
 | --- | ---: | ---: | ---: | ---: | ---: |
