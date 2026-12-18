@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["rules", "search"]
+members = ["rules", "search", "pipeline"]
 
 [workspace.package]
 edition = "2024"
