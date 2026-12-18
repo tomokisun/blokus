@@ -23,6 +23,8 @@ The [1,024 scorecards](LongThink/27.txt) contain 256 games per seat and 19,322 c
 
 The four-worker run completed without a safety cutoff. The longest observed move across those tests gives a 3.38-second phone estimate. A later three-worker comparison against the refined tree profiles recorded a slower level-27 decision at 1,630.23 ms (6.52 seconds projected). The deterministic budget controls the work on every device. In live play the wall timer leaves a small reserve for returning a result. The last fully ranked root is available when a batch expires. Cancelling the caller stops its search and abandons any in-flight inference.
 
+A release stress position with over 800 legal moves took 181 ms directly and 178 ms with the preview sequence. Both paths chose the same legal move. In an arm64 iOS 27 client that consumes snapshots, the binary plus bundle grew by 1,428,977 bytes compared with `02dd243` at level 27. The unchanged model is 976,070 bytes. Run `cd Training && uv run --frozen python size.py --baseline 02dd243` for the current comparison. This is a linked client measurement and excludes store packaging.
+
 A separate five-second Instruments Core AI trace of the numeric level 27 benchmark recorded 2,166 four-input and 141 single-input MPSGraph executions, including warm-up probes. The ANE hardware interval table was empty. No per-move ANE duration, wattage, heat or battery life is inferred from that absence. The CPU clock is process CPU time, not joules. These measurements do not identify the backend a phone will select.
 
 ## Evaluation protocol
@@ -131,6 +133,8 @@ The placement experiment keeps the proxy in blue, which always opens the game. I
 | 26 | 27 / 27 / 26 | 160 | 32.50% | 60.00% | 54.06% |
 | 27 | 27 / 27 / 24 | 160 | 43.12% | 74.38% | 70.00% |
 | 27 | 27 / 27 / 27 | 192 | 41.67% | 71.35% | 68.49% |
+
+The 25 / 26 / 27 / 25 table then ran for 256 additional games with a new seed. Blue reached 28.52% first and 63.28% top two. Its 49.61% against red is above the ideal 40%. The placement targets are approximate, and a few percentage points of sampling uncertainty remain.
 
 With the ceiling at 27, moving yellow and green up improved top-two rates at both upper anchors. Red remains the rival at +135. Below and through 2,245 the three base offsets stay +135, −20, −105 for red, yellow and green. At 2,307 the upper band reaches +135, +50, 0. A linear interpolation rounds to the nearest Elo between those anchors, then uses the unchanged nearest-level lookup. Welcome and relief are untouched. The blue opening advantage persists even at an all-champion table. Lowering green alone did not close the gap to the 30% / 60% targets.
 
