@@ -31,11 +31,12 @@ struct BoardViewport: Equatable, Sendable {
     return Self(scale: scale, offset: result)
   }
 
-  func following(_ point: CGPoint, side: CGFloat) -> Self {
+  func following(_ point: CGPoint, side: CGFloat, elapsed: Double = 1.0 / 60) -> Self {
     guard scale > 1 else { return self }
+    let travel = 240 * min(1.0 / 30, max(0, elapsed))
     func speed(_ distance: CGFloat) -> CGFloat {
-      if distance < 36 { return 4 * (36 - distance) / 36 }
-      if side - distance < 36 { return -4 * (36 - side + distance) / 36 }
+      if distance < 36 { return travel * (36 - distance) / 36 }
+      if side - distance < 36 { return -travel * (36 - side + distance) / 36 }
       return 0
     }
     return panned(by: CGPoint(x: speed(point.x), y: speed(point.y)), side: side)

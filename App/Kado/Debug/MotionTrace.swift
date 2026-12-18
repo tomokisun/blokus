@@ -49,12 +49,9 @@
 
     func attach() {
       guard display == nil else { return }
-      let screen = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?
-        .screen
-      let maxRate = Float(screen?.maximumFramesPerSecond ?? 60)
+      let maxRate = DisplayPulses.maximumRate
       let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
-      link.preferredFrameRateRange = CAFrameRateRange(
-        minimum: min(60, maxRate), maximum: maxRate, preferred: maxRate)
+      link.preferredFrameRateRange = DisplayPulses.range
       display = link
       mark("display", detail: String(Int(maxRate)))
       link.add(to: .main, forMode: .common)

@@ -118,9 +118,11 @@ struct GameView: View {
 
   private func followEdges(layout: PlayLayout) async {
     guard draft.followingTouch, draft.viewport.scale > 1 else { return }
-    while !Task.isCancelled, draft.followingTouch, model.canPrepare, let live = model.match {
-      draft.followEdge(board: layout.board, position: live.board)
-      do { try await Task.sleep(for: .milliseconds(16)) } catch { break }
+    let display = DisplayPulses()
+    defer { display.stop() }
+    for await elapsed in display.start() {
+      guard draft.followingTouch, model.canPrepare, let live = model.match else { break }
+      draft.followEdge(board: layout.board, position: live.board, elapsed: elapsed)
     }
   }
 

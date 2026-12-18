@@ -300,18 +300,18 @@ final class PlacementModel {
     lastDragProposal = nil
   }
 
-  func followEdge(board: CGRect, position: Position) {
+  func followEdge(board: CGRect, position: Position, elapsed: Double = 1.0 / 60) {
     if movingPreview {
       let point = trace.point
       let edge = CGPoint(
         x: min(board.width, max(0, point.x)), y: min(board.height, max(0, point.y)))
-      let next = viewport.following(edge, side: board.width)
+      let next = viewport.following(edge, side: board.width, elapsed: elapsed)
       if next != viewport {
         viewport = next
         dragPreview(to: point, side: board.width, position: position)
       }
     } else {
-      followFinger(board: board, position: position, pan: true)
+      followFinger(board: board, position: position, elapsed: elapsed)
     }
   }
 
@@ -359,13 +359,13 @@ final class PlacementModel {
     commit(to: model, side: board.width)
   }
 
-  func followFinger(board: CGRect, position: Position, pan: Bool = false) {
+  func followFinger(board: CGRect, position: Position, elapsed: Double? = nil) {
     guard let lift, !lift.returning else { return }
     let point = trace.point
     let side = board.width
-    if pan && preview != nil {
+    if let elapsed, preview != nil {
       let edge = CGPoint(x: point.x, y: min(side, point.y))
-      viewport = viewport.following(edge, side: side)
+      viewport = viewport.following(edge, side: side, elapsed: elapsed)
     }
     let geometry = DragGeometry(viewport: viewport, side: side)
     guard let move = geometry.proposal(at: point, facing: lift.facing) else {

@@ -6,6 +6,16 @@ import Testing
 
 @MainActor
 struct PlacementTests {
+  @Test func edgeTravelMatchesAtSixtyAndOneHundredTwentyHertzAndNeverJumpsAfterAStall() {
+    let point = CGPoint(x: 0, y: 180)
+    let base = BoardViewport().zoomed(to: 2.5, around: point, now: point, side: 360)
+      .panned(by: CGPoint(x: -360, y: 0), side: 360)
+    let half = base.following(point, side: 360, elapsed: 1.0 / 120)
+    let whole = base.following(point, side: 360, elapsed: 1.0 / 60)
+    #expect(whole == half.following(point, side: 360, elapsed: 1.0 / 120))
+    #expect(base.following(point, side: 360, elapsed: 0.5).offset.x - base.offset.x == 8)
+  }
+
   @Test func openingAdviceSeparatesTheImpossibleCrossFromShapesThatJustNeedTurning() {
     let options = PlayOptions(Position())
     #expect(options.fit(of: Piece.x5.initialOrientation) == .cannotStart)
