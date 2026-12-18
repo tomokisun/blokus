@@ -24,6 +24,7 @@ final class GameModel {
   private(set) var draft: PlacementModel
   private(set) var page: Page {
     didSet {
+      landing = nil
       haptics.cancelPending()
       syncHaptics()
     }
@@ -36,6 +37,14 @@ final class GameModel {
   private(set) var clearing = false
   @ObservationIgnored private var nextGame: Task<Void, Never>?
   @ObservationIgnored private var revealedResult: UUID?
+  @ObservationIgnored private var landing: Landing?
+
+  private struct Landing {
+    let game: UUID
+    let ply: Ply
+    let retired: [Player]
+    let lessonCompleted: Bool
+  }
 
   func beginReveal(for id: UUID) -> Bool {
     guard match?.id == id, revealedResult != id else { return false }
@@ -414,20 +423,27 @@ final class GameModel {
       draft.reconcile(from: previous, to: current.board)
     }
     match = current
-    if !skipping {
-      respond(to: current, before: previous, lessonCompleted: lessonCompleted)
+    if !skipping, let ply = current.history.last {
+      landing = Landing(
+        game: current.id, ply: ply,
+        retired: Player.allCases.filter { !previous[$0].isOut && current.board[$0].isOut },
+        lessonCompleted: lessonCompleted)
     }
     persist()
     return true
   }
 
-  private func respond(to current: Match, before: Position, lessonCompleted: Bool) {
-    guard let ply = current.history.last else { return }
+  func displayLanding(_ ply: Ply) {
+    guard let landing, landing.ply == ply else { return }
+    self.landing = nil
+    guard let current = match, current.id == landing.game, current.history.last == ply,
+      page == .game, active, !menuPresented, !skipping, failure == nil
+    else { return }
     let human = ply.player == current.human
-    let retired = Player.allCases.contains { !before[$0].isOut && current.board[$0].isOut }
+    let retired = !landing.retired.isEmpty
     if human {
       haptics.play(.place, cells: ply.move.piece.size)
-      if lessonCompleted && !retired && !current.position.isFinished {
+      if landing.lessonCompleted && !retired && !current.position.isFinished {
         haptics.schedule(.lesson, after: Rhythm.lesson)
       }
     } else {
@@ -437,8 +453,7 @@ final class GameModel {
       #if DEBUG
         MotionTrace.current?.mark(
           "retired", .dissolve,
-          detail: String(
-            describing: Player.allCases.filter { !before[$0].isOut && current.board[$0].isOut }))
+          detail: String(describing: landing.retired))
       #endif
       haptics.schedule(.pass, after: human ? Rhythm.lesson : Rhythm.handover)
     }

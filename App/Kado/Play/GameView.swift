@@ -126,8 +126,10 @@ struct GameView: View {
       do { try await Task.sleep(for: .milliseconds(Rhythm.planNotice)) } catch { return }
       draft.clearBlockedMove()
     }
-    .onChange(of: match.history.count) { _, _ in
-      if match.history.last?.player == match.human {
+    .onChange(of: match.history.last) { _, ply in
+      guard let ply else { return }
+      model.displayLanding(ply)
+      if ply.player == match.human {
         withAnimation(reduceMotion ? nil : Motion.travel.animation) {
           draft.viewport = BoardViewport()
         }
