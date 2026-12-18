@@ -124,7 +124,10 @@ final class PlayTests: XCTestCase {
     tap("piece.flip", in: app)
     tap("piece.adjust", in: app)
     app.buttons["Move right"].tap()
-    app.coordinate(withNormalizedOffset: CGVector(dx: 0.10, dy: 0.22)).tap()
+    let pad = element("piece.tray", in: app)
+    XCTAssertGreaterThan(pad.frame.minY, element("board", in: app).frame.maxY)
+    XCTAssertTrue(element("piece.confirm", in: app).exists)
+    pad.tap()
     tap("piece.cancel", in: app)
     XCTAssertTrue(element("piece.7", in: app).exists)
     let confirmation = app.alerts.staticTexts["Resign this game?"]

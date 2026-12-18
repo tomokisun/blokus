@@ -56,6 +56,7 @@ final class PlacementModel {
   private(set) var snaps = 0
   private(set) var rejections = 0
   var viewport = BoardViewport()
+  var adjusting = false
 
   var isDragging: Bool { lift?.returning == false }
 
@@ -68,6 +69,7 @@ final class PlacementModel {
   }
 
   func cancel() {
+    adjusting = false
     endTour()
     ghostDrag = nil
     selected = nil

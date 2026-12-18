@@ -32,8 +32,14 @@ struct GameView: View {
           hints: model.preferences.hints, animatedFrom: animatedFrom)
         if !boardOnly {
           ActionStrip(model: model, match: match, draft: draft, layout: layout)
-          PieceTray(match: match, model: model, draft: draft, layout: layout)
-            .frame(height: layout.tray)
+          Group {
+            if draft.adjusting, draft.preview != nil, model.humanTurn {
+              NudgePad(draft: draft)
+            } else {
+              PieceTray(match: match, model: model, draft: draft, layout: layout)
+            }
+          }
+          .frame(height: layout.tray)
         }
       }
       .frame(width: layout.side)

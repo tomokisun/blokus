@@ -6,7 +6,6 @@ struct ActionStrip: View {
   let match: Match
   let draft: PlacementModel
   let layout: PlayLayout
-  @State private var adjusting = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
@@ -105,13 +104,15 @@ struct ActionStrip: View {
       .accessibilityIdentifier("piece.locate")
       .disabled(!match.options.contains(facing.piece))
       if previewing {
-        GlassControl(title: Words.adjust, symbol: "arrow.up.and.down.and.arrow.left.and.right") {
-          adjusting = true
+        GlassControl(
+          title: draft.adjusting ? Words.tray : Words.adjust,
+          symbol: draft.adjusting
+            ? "square.grid.3x3" : "arrow.up.and.down.and.arrow.left.and.right",
+          prominent: draft.adjusting
+        ) {
+          draft.adjusting.toggle()
         }
         .accessibilityIdentifier("piece.adjust")
-        .popover(isPresented: $adjusting) {
-          NudgePad(draft: draft).presentationCompactAdaptation(.popover)
-        }
         if draft.needsReveal(side: layout.side) {
           GlassControl(title: Words.returnToPreview, symbol: "viewfinder", prominent: true) {
             withAnimation(reduceMotion ? nil : .slide) { draft.reveal(side: layout.side) }
@@ -131,30 +132,28 @@ struct ActionStrip: View {
   }
 }
 
-private struct NudgePad: View {
+struct NudgePad: View {
   let draft: PlacementModel
 
   var body: some View {
     VStack(spacing: 0) {
       button(.up, "chevron.up")
-      HStack(spacing: 32) {
+      HStack(spacing: 16) {
         button(.left, "chevron.left")
+        GlassControl(title: Words.tray, symbol: "square.grid.3x3") { draft.adjusting = false }
+          .accessibilityIdentifier("piece.tray")
         button(.right, "chevron.right")
       }
       button(.down, "chevron.down")
     }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 4)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22))
   }
 
   private func button(_ direction: Step, _ symbol: String) -> some View {
-    Button {
+    GlassControl(title: Words.label(direction), symbol: symbol) {
       draft.step(direction)
-    } label: {
-      Image(systemName: symbol).font(.headline.bold())
-        .frame(width: 44, height: 44).contentShape(Rectangle())
     }
-    .accessibilityLabel(Words.label(direction))
   }
 }
 
