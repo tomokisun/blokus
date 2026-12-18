@@ -1,0 +1,41 @@
+[
+  {
+    "id": "01-corners",
+    "scenario": "midgame",
+    "color": "blue",
+    "theme": "blue",
+    "en-US": ["Connect the corners", "Four colors. One board. 21 pieces each."],
+    "ja": ["角と角でつなぐ", "4つの隅から、21個の駒で勝負。"]
+  },
+  {
+    "id": "02-place",
+    "scenario": "dragging-preview",
+    "color": "red",
+    "theme": "red",
+    "en-US": ["Drag into place", "See the checkmark? Let go."],
+    "ja": ["狙って、ぴたり", "チェックが出たら、指を離すだけ。"]
+  },
+  {
+    "id": "03-opponents",
+    "scenario": "thinking",
+    "color": "green",
+    "theme": "green",
+    "en-US": ["Rivals at your level", "Your rating sets the challenge."],
+    "ja": ["腕に合う相手", "レーティングに合わせて、3人の強さが決まる。"]
+  },
+  {
+    "id": "04-rating",
+    "scenario": "result-win",
+    "color": "blue",
+    "theme": "yellow",
+    "en-US": ["Make every move count", "Your results and moves shape your rating."],
+    "ja": ["一手ずつ、上へ", "対局の結果も、一手の良さもレーティングに。"]
+  },
+  {
+    "id": "05-home",
+    "scenario": "home-progress",
+    "theme": "ink",
+    "en-US": ["Learn as you play", "Tips guide your first few moves."],
+    "ja": ["遊びながら覚える", "最初の一手から、ヒントでお手伝い。"]
+  }
+]
