@@ -45,7 +45,17 @@ final class PlacementModel {
   }
 
   private var ghostDrag: GhostDrag?
-  private(set) var selected: Orientation?
+  private(set) var pose: PiecePose?
+  var selected: Orientation? { pose?.facing }
+
+  func pose(for facing: Orientation) -> PiecePose {
+    if let pose, pose.facing == facing { return pose }
+    return PiecePose(facing)
+  }
+
+  private func align(_ facing: Orientation) {
+    if selected != facing { pose = PiecePose(facing) }
+  }
   private(set) var preview: Move?
   private(set) var blocked: Move?
 
@@ -96,7 +106,7 @@ final class PlacementModel {
     method = .tap
     endTour()
     ghostDrag = nil
-    selected = nil
+    pose = nil
     blocked = nil
     preview = nil
     lift = nil
@@ -112,25 +122,26 @@ final class PlacementModel {
     } else {
       cancel()
       haptics?.play(.lift)
-      selected = piece.initialOrientation
+      align(piece.initialOrientation)
     }
   }
 
   func rotate(in position: Position) {
-    guard let selected else { return }
+    guard pose != nil else { return }
     haptics?.play(.rotate)
-    orient(selected.rotatedClockwise(), in: position)
+    pose?.rotate()
+    centerPreview(in: position)
   }
 
   func flip(in position: Position) {
-    guard let selected else { return }
+    guard pose != nil else { return }
     haptics?.play(.flip)
-    orient(selected.flippedHorizontally(), in: position)
+    pose?.mirror()
+    centerPreview(in: position)
   }
 
-  private func orient(_ orientation: Orientation, in position: Position) {
+  private func centerPreview(in position: Position) {
     endTour()
-    selected = orientation
     guard let preview else { return }
     let center = Cell(
       row: preview.origin.row + preview.orientation.height / 2,
@@ -194,7 +205,7 @@ final class PlacementModel {
     } else if wasLegal != false {
       haptics?.play(.illegal)
     }
-    selected = result.orientation
+    align(result.orientation)
     preview = result
   }
 
@@ -253,7 +264,7 @@ final class PlacementModel {
     let move = itinerary[next]
     method = .locator
     candidate = Candidate(number: next + 1, count: count, turned: selected != move.orientation)
-    self.selected = move.orientation
+    align(move.orientation)
     if preview != move { snap() }
     preview = move
     reveal(side: side)
@@ -317,7 +328,7 @@ final class PlacementModel {
       blocked = nil
       haptics?.play(.lift)
       lift = Lift(facing: facing, source: source, beganWhilePlanning: position.turn != human)
-      selected = facing
+      align(facing)
     }
     trace.point = CGPoint(x: finger.x - board.minX, y: finger.y - board.minY)
     followFinger(board: board, position: position)

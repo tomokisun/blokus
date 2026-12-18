@@ -134,8 +134,8 @@ struct PlayBoard: View {
         .offset(x: CGFloat(ply.move.origin.column) * step, y: CGFloat(ply.move.origin.row) * step)
       }
       if enabled, let move = draft.preview {
-        PieceTile(
-          orientation: move.orientation, player: match.human, unit: step,
+        TurnableTile(
+          pose: draft.pose(for: move.orientation), player: match.human, unit: step,
           ghost: match.board.canPlace(move, for: match.human), showBadge: !draft.followingTouch,
           planned: planning
         )

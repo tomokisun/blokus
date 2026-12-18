@@ -43,7 +43,7 @@ struct TileFinish: View {
   }
 }
 
-private struct TileGeometry {
+struct TileGeometry {
   let contour: TileContour
   let center: Cell
 

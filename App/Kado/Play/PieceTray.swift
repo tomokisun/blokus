@@ -65,16 +65,18 @@ struct PieceSource: View {
         (proxy.size.height - 6) / CGFloat(facing.height))
       let trayUnit = min(proxy.size.width * 0.285, proxy.size.height * 0.247)
       let unit = max(1, min(fit, selectedArea ? layout.side / 20 : trayUnit))
-      PieceTile(orientation: facing, player: draft.human, unit: unit, mark: selectedArea)
-        .opacity(draft.lift?.facing.piece == facing.piece ? 0.28 : 1)
-        .scaleEffect(touching && !reduceMotion ? 0.94 : 1)
-        .animation(Motion.touch.animation(reduced: reduceMotion), value: touching)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .contentShape(Rectangle())
-        .onChange(of: touching) { _, pressed in
-          if pressed { model.haptics.play(.touchDown) }
-        }
-        .gesture(drag(in: proxy.frame(in: .named("playfield"))))
+      TurnableTile(
+        pose: draft.pose(for: facing), player: draft.human, unit: unit, mark: selectedArea
+      )
+      .opacity(draft.lift?.facing.piece == facing.piece ? 0.28 : 1)
+      .scaleEffect(touching && !reduceMotion ? 0.94 : 1)
+      .animation(Motion.touch.animation(reduced: reduceMotion), value: touching)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .contentShape(Rectangle())
+      .onChange(of: touching) { _, pressed in
+        if pressed { model.haptics.play(.touchDown) }
+      }
+      .gesture(drag(in: proxy.frame(in: .named("playfield"))))
     }
     .accessibilityElement(children: .ignore)
     .accessibilityAddTraits(.isButton)
@@ -95,7 +97,8 @@ struct PieceSource: View {
 
   private func choose() {
     guard model.canPrepare, let live = model.match else { return }
-    withAnimation(reduceMotion ? nil : Motion.lift.animation) {
+    let motion: Motion = draft.selected?.piece == facing.piece ? .turn : .lift
+    withAnimation(motion.animation(reduced: reduceMotion)) {
       draft.select(facing.piece, in: live.board)
     }
   }
