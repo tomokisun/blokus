@@ -19,6 +19,7 @@ struct Match: Sendable {
   private(set) var game = Game()
   private(set) var history: [Ply] = []
   private(set) var finish: Finish?
+  private(set) var decisions = DecisionHistory()
 
   init(table: ComputerTable, seed: UInt64) {
     self.table = table
@@ -31,18 +32,25 @@ struct Match: Sendable {
 
   mutating func play(_ move: Move) throws(RuleViolation) {
     guard !isOver, let player = position.turn else { throw .gameOver }
+    let before = position
     try game.play(move)
+    if player == .blue { decisions.remember(move, before: before) }
     history.append(Ply(id: history.count, player: player, move: move))
+  }
+
+  mutating func resolveDecision(_ index: Int, analysis: MoveAnalysis?) {
+    guard !isOver else { return }
+    decisions.resolve(index, result: analysis)
   }
 
   mutating func settle(profile: inout PlayerProfile, resigning: Bool = false) {
     guard finish == nil else { return }
     let change: RatingChange
     if let scores = position.finalScores {
-      change = profile.finish(scores, against: table)
+      change = profile.finish(scores, against: table, analyses: decisions.completed)
       finish = Finish(previousRating: change.previous, resigned: false)
     } else if resigning {
-      change = profile.resign(against: table)
+      change = profile.resign(against: table, analyses: decisions.completed)
       finish = Finish(previousRating: change.previous, resigned: true)
     }
   }
@@ -62,7 +70,9 @@ struct Match: Sendable {
 }
 
 extension Match: Codable {
-  private enum CodingKeys: CodingKey { case table, seed, record, finish }
+  private enum CodingKeys: CodingKey {
+    case table, seed, record, finish, analyses, expired, analyserID, settling
+  }
 
   init(from decoder: any Decoder) throws {
     let fields = try decoder.container(keyedBy: CodingKeys.self)
@@ -78,9 +88,16 @@ extension Match: Codable {
         forKey: .finish, in: fields, debugDescription: "Previous rating outside the supported range"
       )
     }
-    guard position.isFinished == (finish?.resigned == false) else {
+    let settling = try fields.decodeIfPresent(Bool.self, forKey: .settling) ?? false
+    guard !settling || finish == nil, position.isFinished == (settling || finish?.resigned == false)
+    else {
       throw DecodingError.dataCorruptedError(
         forKey: .finish, in: fields, debugDescription: "Result and record disagree")
+    }
+    if (try? fields.decode(String.self, forKey: .analyserID)) == GamePerformance.analyserID {
+      let results = (try? fields.decode([MoveAnalysis].self, forKey: .analyses)) ?? []
+      let expired = (try? fields.decode(Set<Int>.self, forKey: .expired)) ?? []
+      decisions.restore(results, expired: expired)
     }
   }
 
@@ -90,5 +107,9 @@ extension Match: Codable {
     try fields.encode(seed, forKey: .seed)
     try fields.encode(game.record, forKey: .record)
     try fields.encodeIfPresent(finish, forKey: .finish)
+    if position.isFinished && finish == nil { try fields.encode(true, forKey: .settling) }
+    try fields.encode(GamePerformance.analyserID, forKey: .analyserID)
+    try fields.encode(decisions.completed, forKey: .analyses)
+    try fields.encode(decisions.expired.sorted(), forKey: .expired)
   }
 }
