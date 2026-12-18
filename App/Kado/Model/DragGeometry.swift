@@ -8,9 +8,7 @@ struct DragGeometry {
   var clearance: CGFloat { max(28, unit + 8) }
 
   func proposal(at point: CGPoint, facing: Orientation) -> Move? {
-    guard (0...side).contains(point.x),
-      (0...(side + clearance + 10)).contains(point.y)
-    else { return nil }
+    guard (0...side).contains(point.x), (0...side).contains(point.y) else { return nil }
     func origin(_ raw: CGFloat, offset: CGFloat, length: Int) -> Int {
       let first = max(0, Int(ceil(-offset / unit - 0.001)))
       let last = min(Cell.boardSize, Int(floor((side - offset) / unit + 0.001))) - length
@@ -29,9 +27,15 @@ struct DragGeometry {
   func liftedCenter(at point: CGPoint, facing: Orientation) -> CGPoint {
     let halfWidth = CGFloat(facing.width) * unit / 2
     let halfHeight = CGFloat(facing.height) * unit / 2
+    let lift = clearance + halfHeight
+    let distance = side - point.y
+    let ramp = distance >= 0 ? max(0, distance - unit) : -distance
+    let span = min(side - unit, max(unit * 5, lift * 2))
+    let t = min(1, ramp / max(1, span))
+    let offset = lift * t * t * (3 - 2 * t)
     return CGPoint(
       x: min(side - halfWidth, max(halfWidth, point.x)),
-      y: max(halfHeight, point.y - clearance - halfHeight))
+      y: max(halfHeight, point.y - offset))
   }
 
   func badge(for move: Move, avoiding finger: CGPoint) -> CGPoint {

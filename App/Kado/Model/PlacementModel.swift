@@ -226,11 +226,26 @@ final class PlacementModel {
   ) {
     guard position.turn == .blue, !movingPreview else { return }
     if !isDragging {
+      endTour()
+      preview = nil
+      lastDragProposal = nil
       lift = Lift(facing: facing, source: source)
       selected = facing
     }
     trace.point = CGPoint(x: finger.x - board.minX, y: finger.y - board.minY)
     followFinger(board: board, position: position)
+  }
+
+  func drop(at finger: CGPoint, board: CGRect, to model: GameModel) {
+    guard isDragging, let match = model.match else { return }
+    let visible = preview
+    trace.point = CGPoint(x: finger.x - board.minX, y: finger.y - board.minY)
+    followFinger(board: board, position: match.position)
+    guard let visible, visible == preview else {
+      reject()
+      return
+    }
+    commit(to: model, side: board.width)
   }
 
   func followFinger(board: CGRect, position: Position, pan: Bool = false) {

@@ -51,7 +51,7 @@ struct PlacementTests {
     let draft = PlacementModel()
     let board = CGRect(x: 10, y: 80, width: 360, height: 360)
     let source = CGPoint(x: 68, y: 550)
-    let finger = CGPoint(x: 18, y: 468)
+    let finger = CGPoint(x: 18, y: 431)
     for point in [finger, source] {
       draft.drag(
         facing: Piece.i3.initialOrientation, source: source, finger: point,
@@ -59,7 +59,7 @@ struct PlacementTests {
       if point == finger {
         #expect(draft.preview?.origin == Player.blue.start)
         let preview = draft.viewport.frame(of: draft.preview!, side: board.width)
-        #expect(preview.maxY + board.minY <= finger.y - 24)
+        #expect(preview.maxY + board.minY == board.maxY)
       }
     }
     #expect(draft.preview == nil)
@@ -78,7 +78,7 @@ struct PlacementTests {
       let geometry = DragGeometry(viewport: viewport, side: side)
       for facing in Piece.allCases.flatMap(\.orientations) {
         for x in [0, side / 2, side] {
-          for y in [0, side / 2, side, side + geometry.clearance] {
+          for y in [0, side / 2, side] {
             let finger = CGPoint(x: x, y: y)
             let move = try #require(geometry.proposal(at: finger, facing: facing))
             #expect(move.orientation == facing)

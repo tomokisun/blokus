@@ -145,7 +145,11 @@ private struct DragLayer: View {
   var body: some View {
     if let lift = draft.lift {
       let geometry = DragGeometry(viewport: draft.viewport, side: layout.side)
-      let center = geometry.liftedCenter(at: draft.trace.point, facing: lift.facing)
+      let center =
+        draft.preview.map { move in
+          let frame = geometry.viewport.frame(of: move, side: layout.side)
+          return CGPoint(x: frame.midX, y: frame.midY)
+        } ?? geometry.liftedCenter(at: draft.trace.point, facing: lift.facing)
       let location = CGPoint(x: layout.board.minX + center.x, y: layout.board.minY + center.y)
       PieceTile(orientation: lift.facing, player: .blue, unit: geometry.unit)
         .shadow(color: .black.opacity(0.25), radius: 7, y: 6)

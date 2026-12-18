@@ -104,10 +104,7 @@ struct PieceSource: View {
       }
       .onEnded { event in
         guard model.humanTurn, draft.isDragging else { return }
-        draft.drag(
-          facing: facing, source: .init(x: source.midX, y: source.midY),
-          finger: event.location, board: layout.board, position: position)
-        draft.commit(to: model, side: layout.side)
+        draft.drop(at: event.location, board: layout.board, to: model)
       }
   }
 }
