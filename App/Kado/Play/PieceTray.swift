@@ -75,9 +75,6 @@ struct PieceSource: View {
       .animation(Motion.touch.animation(reduced: reduceMotion), value: touching)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .contentShape(Rectangle())
-      .onChange(of: touching) { _, pressed in
-        if pressed { model.haptics.play(.touchDown) }
-      }
       .gesture(drag(in: proxy.frame(in: .named("playfield"))))
     }
     .accessibilityElement(children: .ignore)
@@ -107,7 +104,10 @@ struct PieceSource: View {
 
   private func drag(in source: CGRect) -> some Gesture {
     DragGesture(minimumDistance: 0, coordinateSpace: .named("playfield"))
-      .updating($touching) { _, pressed, _ in pressed = true }
+      .updating($touching) { _, pressed, _ in
+        if !pressed, model.canPrepare { model.haptics.play(.touchDown) }
+        pressed = true
+      }
       .onChanged { event in
         guard model.canPrepare, let live = model.match else { return }
         if !draft.isDragging && hypot(event.translation.width, event.translation.height) < 5 {
