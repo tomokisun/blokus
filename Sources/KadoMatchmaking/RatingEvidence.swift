@@ -18,11 +18,8 @@ struct RatingEvidence {
     information = curvature / 3
   }
 
-  func measuredChange(
-    at rating: Double, placement: Place, isLast: Bool, performance: GamePerformance?
-  ) -> Double {
+  func measuredChange(at rating: Double, performance: GamePerformance?) -> Double {
     let result = 32 * residual
-    if placement == .first && result < 0 || isLast && result > 0 { return 0 }
     guard let performance else { return result }
     let confidence = min(1, Double(performance.decisionCount) / 12)
     let adjustment = (performance.rating - rating) * 0.025 * confidence

@@ -169,6 +169,33 @@ struct SkillMeasurementTests {
     #expect(try JSONDecoder().decode(PlayerProfile.self, from: saved) == profile)
   }
 
+  @Test func theFifthEligibleGameProtectsTheFirstVisibleDeltaEvenWithContradictoryEvidence() throws
+  {
+    let strong = try evidence(strong: true)
+    let poor = try evidence(strong: false)
+    var warm = PlayerProfile()
+    for _ in 0..<4 {
+      warm.finish(first, against: warm.nextTable, analyses: strong)
+    }
+    for scores in [first, Scores(blue: -8, yellow: -8, red: -12, green: -15)] {
+      var winner = warm
+      let result = winner.finish(scores, against: warm.nextTable, analyses: poor)
+      #expect(winner.shownRating == result.current)
+      #expect(result.delta >= 0)
+    }
+    var learning = PlayerProfile()
+    for _ in 0..<4 { learning.finish(fourth, against: learning.nextTable, analyses: poor) }
+    for scores in [fourth, Scores(blue: -20, yellow: -17, red: -20, green: -9)] {
+      var loser = learning
+      let result = loser.finish(scores, against: learning.nextTable, analyses: strong)
+      #expect(loser.shownRating == result.current)
+      #expect(result.delta <= 0)
+    }
+    let draw = Scores(blue: -30, yellow: -30, red: -30, green: -30)
+    #expect(learning.finish(draw, against: learning.nextTable, analyses: strong).delta == 0)
+    #expect(warm.resign(against: warm.nextTable, analyses: strong).delta <= 0)
+  }
+
   @Test func sharedFirstCannotLoseAndSharedLastCannotGainAfterMeasuring() throws {
     var established = PlayerProfile()
     for _ in 0..<5 { established.finish(first, against: established.nextTable) }

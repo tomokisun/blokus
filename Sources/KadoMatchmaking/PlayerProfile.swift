@@ -159,12 +159,15 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
       rating +=
         isMeasuring
         ? 64 * evidence.residual
-        : evidence.measuredChange(
-          at: previous, placement: placement, isLast: isLast, performance: performance)
+        : evidence.measuredChange(at: previous, performance: performance)
     }
     if isMeasuring && countsForMeasuring { measuringProgress += 1 }
     placements.record(placement)
-    if !isMeasuring { measurement = nil }
+    if !isMeasuring {
+      measurement = nil
+      if placement == .first { rating = max(previous, rating) }
+      if isLast { rating = min(previous, rating) }
+    }
     consecutiveFourths = placement == .fourth ? consecutiveFourths + 1 : 0
     let change = RatingChange(placement: placement, previous: previous, current: rating)
     lastChange = change
