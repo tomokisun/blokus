@@ -221,6 +221,9 @@ final class GameModel {
   @discardableResult
   func place(_ move: Move, using method: PlacementMethod = .tap) -> Bool {
     guard humanTurn, apply(move, using: method) else { return false }
+    #if DEBUG
+      NeuralTrace.record("blue placed")
+    #endif
     restartDriver()
     return true
   }
@@ -333,11 +336,20 @@ final class GameModel {
         return
       }
       guard let turn = current.position.turn, let level = current.table[turn] else { return }
+      let interval = humanOut ? Duration.milliseconds(100) : preferences.speed.interval
+      #if DEBUG
+        let start = ContinuousClock.now
+      #endif
       async let answer = decide(current.position, level, current.moveSeed)
-      try await wait(humanOut ? .milliseconds(100) : preferences.speed.interval)
+      try await wait(interval)
       let move = try await answer
       try Task.checkCancellation()
       guard let move, apply(move) else { throw InvalidReply() }
+      #if DEBUG
+        NeuralTrace.record(
+          "played seed=\(current.moveSeed) seat=\(turn) level=\(level.rawValue) minimum=\(skipping ? .zero : interval) elapsed=\(NeuralTrace.milliseconds(since: start))"
+        )
+      #endif
     }
   }
 

@@ -6,6 +6,7 @@ struct KadoApp: App {
 
   init() {
     #if DEBUG
+      NeuralTrace.record("launch")
       _model = State(initialValue: GameModel.launch(arguments: ProcessInfo.processInfo.arguments))
     #else
       _model = State(initialValue: GameModel())
@@ -43,6 +44,11 @@ private struct RootView: View {
         }
       }
     }
+    #if DEBUG
+      .onChange(of: model.page, initial: true) { _, page in
+        NeuralTrace.record("screen=\(page) humanTurn=\(model.humanTurn)")
+      }
+    #endif
     .task(priority: .utility) { await ComputerEngine.prepare() }
     .fontDesign(.rounded)
     .foregroundStyle(Palette.ink)

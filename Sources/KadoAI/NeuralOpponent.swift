@@ -198,6 +198,9 @@ private struct NeuralSearch {
     }
     try limit.check()
     guard predictions.count == features.count else { throw NeuralEvaluationError.wrongBatchSize }
+    #if DEBUG
+      Opponent.traceNeural?(.positionsEvaluated(predictions.count))
+    #endif
     return predictions
   }
 

@@ -3,6 +3,15 @@ import KadoRules
 public struct Opponent: Sendable {
   @TaskLocal package static var offlineSkillCalibration = false
 
+  #if DEBUG
+    public enum NeuralEvent: Sendable {
+      case positionsEvaluated(Int)
+      case fallback
+    }
+
+    @TaskLocal public static var traceNeural: (@Sendable (NeuralEvent) -> Void)?
+  #endif
+
   package struct ModelUnavailable: Error {}
 
   public let level: Level
@@ -34,6 +43,9 @@ public struct Opponent: Sendable {
         } catch {
           try Task.checkCancellation()
           if Self.offlineSkillCalibration { throw error }
+          #if DEBUG
+            Self.traceNeural?(.fallback)
+          #endif
         }
       }
       let move = try tournamentMove(in: position, player: player, seed: seed, limit: limit)
