@@ -1,392 +1,392 @@
 {
   "1": {
     "samples": 60,
-    "total_ns": 835211,
+    "total_ns": 698004,
     "shares_pct": {
-      "moves": 40.294,
-      "evaluation": 33.989,
+      "moves": 34.772,
+      "evaluation": 32.353,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 25.717,
+      "other": 32.875,
       "queue_subset": 0.0
     }
   },
   "reference": {
     "samples": 1680,
-    "total_ns": 2859081867,
+    "total_ns": 1962318548,
     "shares_pct": {
-      "moves": 17.476,
-      "evaluation": 71.291,
-      "playouts": 10.941,
+      "moves": 17.246,
+      "evaluation": 58.145,
+      "playouts": 24.192,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 0.292,
+      "other": 0.417,
       "queue_subset": 0.0
     }
   },
   "territory": {
     "samples": 1680,
-    "total_ns": 413015238,
+    "total_ns": 311241651,
     "shares_pct": {
-      "moves": 14.055,
-      "evaluation": 81.194,
-      "playouts": 3.252,
+      "moves": 14.023,
+      "evaluation": 78.167,
+      "playouts": 5.441,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 1.499,
+      "other": 2.369,
       "queue_subset": 0.0
     }
   },
   "2": {
     "samples": 60,
-    "total_ns": 695832,
+    "total_ns": 901916,
     "shares_pct": {
-      "moves": 44.898,
-      "evaluation": 40.677,
+      "moves": 26.093,
+      "evaluation": 20.506,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 14.425,
+      "other": 53.401,
       "queue_subset": 0.0
     }
   },
   "3": {
     "samples": 60,
-    "total_ns": 850707,
+    "total_ns": 553740,
     "shares_pct": {
-      "moves": 38.38,
-      "evaluation": 52.637,
+      "moves": 42.506,
+      "evaluation": 43.99,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 8.983,
+      "other": 13.505,
       "queue_subset": 0.0
     }
   },
   "4": {
     "samples": 60,
-    "total_ns": 1041042,
+    "total_ns": 629624,
     "shares_pct": {
-      "moves": 32.287,
-      "evaluation": 58.723,
+      "moves": 38.945,
+      "evaluation": 49.685,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 8.989,
+      "other": 11.369,
       "queue_subset": 0.0
     }
   },
   "5": {
     "samples": 60,
-    "total_ns": 1133128,
+    "total_ns": 714668,
     "shares_pct": {
-      "moves": 31.815,
-      "evaluation": 60.783,
+      "moves": 34.613,
+      "evaluation": 54.402,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 7.402,
+      "other": 10.985,
       "queue_subset": 0.0
     }
   },
   "6": {
     "samples": 60,
-    "total_ns": 1108374,
+    "total_ns": 702286,
     "shares_pct": {
-      "moves": 29.183,
-      "evaluation": 63.724,
+      "moves": 34.252,
+      "evaluation": 54.986,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 7.093,
+      "other": 10.762,
       "queue_subset": 0.0
     }
   },
   "7": {
     "samples": 60,
-    "total_ns": 1212667,
+    "total_ns": 749416,
     "shares_pct": {
-      "moves": 25.622,
-      "evaluation": 68.015,
+      "moves": 31.819,
+      "evaluation": 57.584,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 6.363,
+      "other": 10.597,
       "queue_subset": 0.0
     }
   },
   "8": {
     "samples": 60,
-    "total_ns": 1288373,
+    "total_ns": 864667,
     "shares_pct": {
-      "moves": 25.555,
-      "evaluation": 67.582,
+      "moves": 28.104,
+      "evaluation": 63.95,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 6.862,
+      "other": 7.946,
       "queue_subset": 0.0
     }
   },
   "9": {
     "samples": 60,
-    "total_ns": 1339877,
+    "total_ns": 894127,
     "shares_pct": {
-      "moves": 22.946,
-      "evaluation": 71.148,
+      "moves": 28.92,
+      "evaluation": 62.058,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 5.906,
+      "other": 9.022,
       "queue_subset": 0.0
     }
   },
   "10": {
     "samples": 60,
-    "total_ns": 1143963,
+    "total_ns": 826751,
     "shares_pct": {
-      "moves": 22.619,
-      "evaluation": 70.311,
+      "moves": 25.743,
+      "evaluation": 63.88,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 7.07,
+      "other": 10.377,
       "queue_subset": 0.0
     }
   },
   "11": {
     "samples": 60,
-    "total_ns": 1317666,
+    "total_ns": 938920,
     "shares_pct": {
-      "moves": 21.395,
-      "evaluation": 71.351,
+      "moves": 23.845,
+      "evaluation": 65.775,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 7.254,
+      "other": 10.38,
       "queue_subset": 0.0
     }
   },
   "12": {
     "samples": 60,
-    "total_ns": 1613498,
+    "total_ns": 865292,
     "shares_pct": {
-      "moves": 19.815,
-      "evaluation": 73.778,
+      "moves": 23.874,
+      "evaluation": 66.755,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 6.407,
+      "other": 9.371,
       "queue_subset": 0.0
     }
   },
   "13": {
     "samples": 60,
-    "total_ns": 1468953,
+    "total_ns": 1009622,
     "shares_pct": {
-      "moves": 18.321,
-      "evaluation": 74.381,
+      "moves": 20.144,
+      "evaluation": 70.909,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 7.298,
+      "other": 8.947,
       "queue_subset": 0.0
     }
   },
   "14": {
     "samples": 60,
-    "total_ns": 1588333,
+    "total_ns": 1019751,
     "shares_pct": {
-      "moves": 15.871,
-      "evaluation": 77.243,
+      "moves": 17.537,
+      "evaluation": 72.632,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 6.886,
+      "other": 9.831,
       "queue_subset": 0.0
     }
   },
   "15": {
     "samples": 60,
-    "total_ns": 1679458,
+    "total_ns": 1073543,
     "shares_pct": {
-      "moves": 14.72,
-      "evaluation": 78.194,
+      "moves": 16.922,
+      "evaluation": 73.829,
       "playouts": 0.0,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 7.086,
+      "other": 9.249,
       "queue_subset": 0.0
     }
   },
   "16": {
     "samples": 60,
-    "total_ns": 9154162,
+    "total_ns": 4022746,
     "shares_pct": {
-      "moves": 14.097,
-      "evaluation": 75.787,
-      "playouts": 2.344,
+      "moves": 23.549,
+      "evaluation": 69.134,
+      "playouts": 4.222,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 7.773,
+      "other": 3.095,
       "queue_subset": 0.0
     }
   },
   "17": {
     "samples": 60,
-    "total_ns": 12619208,
+    "total_ns": 6739710,
     "shares_pct": {
-      "moves": 17.519,
-      "evaluation": 75.833,
-      "playouts": 2.144,
+      "moves": 21.923,
+      "evaluation": 67.009,
+      "playouts": 7.299,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 4.504,
+      "other": 3.769,
       "queue_subset": 0.0
     }
   },
   "18": {
     "samples": 60,
-    "total_ns": 19221042,
+    "total_ns": 13265041,
     "shares_pct": {
-      "moves": 18.762,
-      "evaluation": 73.634,
-      "playouts": 6.471,
+      "moves": 18.297,
+      "evaluation": 61.149,
+      "playouts": 19.071,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 1.133,
+      "other": 1.484,
       "queue_subset": 0.0
     }
   },
   "19": {
     "samples": 60,
-    "total_ns": 47628837,
+    "total_ns": 32985586,
     "shares_pct": {
-      "moves": 22.098,
-      "evaluation": 66.262,
-      "playouts": 10.238,
+      "moves": 18.804,
+      "evaluation": 59.283,
+      "playouts": 21.088,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 1.402,
+      "other": 0.824,
       "queue_subset": 0.0
     }
   },
   "20": {
     "samples": 60,
-    "total_ns": 363643834,
+    "total_ns": 293882540,
     "shares_pct": {
-      "moves": 28.915,
-      "evaluation": 54.211,
-      "playouts": 16.61,
+      "moves": 22.416,
+      "evaluation": 56.804,
+      "playouts": 20.616,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 0.264,
+      "other": 0.164,
       "queue_subset": 0.0
     }
   },
   "21": {
     "samples": 60,
-    "total_ns": 14666040,
+    "total_ns": 13468750,
     "shares_pct": {
-      "moves": 20.509,
-      "evaluation": 52.737,
-      "playouts": 24.847,
+      "moves": 24.13,
+      "evaluation": 40.241,
+      "playouts": 30.235,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 1.907,
+      "other": 5.394,
       "queue_subset": 0.0
     }
   },
   "22": {
     "samples": 60,
-    "total_ns": 37262249,
+    "total_ns": 32594918,
     "shares_pct": {
-      "moves": 19.979,
-      "evaluation": 55.728,
-      "playouts": 23.734,
+      "moves": 16.226,
+      "evaluation": 41.924,
+      "playouts": 41.16,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 0.559,
+      "other": 0.69,
       "queue_subset": 0.0
     }
   },
   "23": {
     "samples": 60,
-    "total_ns": 146228544,
+    "total_ns": 112640714,
     "shares_pct": {
-      "moves": 18.981,
-      "evaluation": 64.228,
-      "playouts": 16.624,
+      "moves": 20.337,
+      "evaluation": 53.702,
+      "playouts": 25.734,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 0.167,
+      "other": 0.227,
       "queue_subset": 0.0
     }
   },
   "24": {
     "samples": 60,
-    "total_ns": 782363915,
+    "total_ns": 625343289,
     "shares_pct": {
-      "moves": 18.313,
-      "evaluation": 66.088,
-      "playouts": 15.563,
+      "moves": 18.512,
+      "evaluation": 51.393,
+      "playouts": 30.04,
       "encoding": 0.0,
       "inference": 0.0,
-      "other": 0.036,
+      "other": 0.056,
       "queue_subset": 0.0
     }
   },
   "25": {
     "samples": 60,
-    "total_ns": 557410908,
+    "total_ns": 444388000,
     "shares_pct": {
-      "moves": 8.958,
-      "evaluation": 28.884,
-      "playouts": 6.044,
-      "encoding": 0.625,
-      "inference": 54.941,
-      "other": 0.549,
-      "queue_subset": 0.427
+      "moves": 8.751,
+      "evaluation": 21.234,
+      "playouts": 15.55,
+      "encoding": 0.748,
+      "inference": 52.996,
+      "other": 0.723,
+      "queue_subset": 1.639
     }
   },
   "26": {
     "samples": 60,
-    "total_ns": 874915662,
+    "total_ns": 675150500,
     "shares_pct": {
-      "moves": 7.244,
-      "evaluation": 25.767,
-      "playouts": 3.857,
-      "encoding": 0.669,
-      "inference": 61.932,
-      "other": 0.531,
-      "queue_subset": 0.397
+      "moves": 6.482,
+      "evaluation": 19.906,
+      "playouts": 11.293,
+      "encoding": 0.937,
+      "inference": 60.758,
+      "other": 0.623,
+      "queue_subset": 0.573
     }
   },
   "27": {
     "samples": 60,
-    "total_ns": 5405888040,
+    "total_ns": 3955374580,
     "shares_pct": {
-      "moves": 5.937,
-      "evaluation": 14.282,
-      "playouts": 2.748,
-      "encoding": 0.879,
-      "inference": 75.145,
-      "other": 1.009,
-      "queue_subset": 0.61
+      "moves": 6.111,
+      "evaluation": 11.623,
+      "playouts": 4.476,
+      "encoding": 1.898,
+      "inference": 74.171,
+      "other": 1.721,
+      "queue_subset": 0.832
     }
   },
   "28": {
     "samples": 60,
-    "total_ns": 10364929502,
+    "total_ns": 7229044798,
     "shares_pct": {
-      "moves": 5.679,
-      "evaluation": 10.993,
-      "playouts": 1.768,
-      "encoding": 0.894,
-      "inference": 79.544,
-      "other": 1.123,
-      "queue_subset": 0.63
+      "moves": 5.713,
+      "evaluation": 8.576,
+      "playouts": 2.99,
+      "encoding": 1.472,
+      "inference": 79.394,
+      "other": 1.855,
+      "queue_subset": 0.959
     }
   }
 }
