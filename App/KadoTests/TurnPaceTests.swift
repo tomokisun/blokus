@@ -1,0 +1,61 @@
+import KadoMatchmaking
+import KadoRules
+import Synchronization
+import Testing
+
+@testable import Kado
+
+@MainActor
+struct TurnPaceTests {
+  @Test func theWholeRoundIncludesTheWinningPreviewAndTheRivalStillFitsInFiveSeconds() {
+    func turn(_ speed: ComputerSpeed, rival: Bool = false, rushed: Bool = false) -> TurnPace {
+      TurnPace(speed: speed, rival: rival, hurrying: rushed, playingOut: false)
+    }
+    let normal = turn(.normal)
+    let rival = turn(.normal, rival: true)
+    #expect(normal.interval >= .milliseconds(800))
+    #expect(rival.interval <= .milliseconds(1600))
+    #expect(normal.interval * 2 + rival.interval < .seconds(5))
+    #expect(turn(.fast).interval < normal.interval)
+    #expect(turn(.normal, rushed: true).interval < turn(.fast).interval)
+    for pace in [normal, rival, turn(.fast), turn(.fast, rushed: true)] {
+      for spent in [Duration.zero, .milliseconds(122), .milliseconds(868), .seconds(2)] {
+        let elapsed = spent + pace.readingTime(after: spent)
+        #expect(elapsed + pace.decisionTime(after: elapsed) == max(spent, pace.interval))
+      }
+      #expect(pace.decisionTime(after: .seconds(10)) == .zero)
+    }
+  }
+
+  @Test func hurryingWhileASearchIsPendingNeverChangesItsSeedOrStartsASecondSearch() async throws {
+    let table = PlayerProfile().nextTable.assigning(Seating(human: .yellow))
+    let archive = Archive(match: Match(table: table, seed: 801))
+    let begin = AsyncStream<Void>.makeStream()
+    let end = AsyncStream<Void>.makeStream()
+    let calls = Mutex([UInt64]())
+    let model = GameModel(store: .temporary, archive: archive) { position, _, seed in
+      calls.withLock { $0.append(seed) }
+      begin.continuation.yield(())
+      for await _ in end.stream { break }
+      try Task.checkCancellation()
+      return position.legalMoves().last
+    }
+    model.play()
+    var iterator = begin.stream.makeAsyncIterator()
+    await iterator.next()
+    model.hurry()
+    model.hurry()
+    #expect(model.hurrying)
+    #expect(model.match?.history.isEmpty == true)
+    end.continuation.finish()
+    await model.waitForTurns()
+    #expect(!model.hurrying)
+    #expect(calls.withLock { $0 } == [801])
+    let expected = try #require(Position().legalMoves().last)
+    #expect(model.match?.game.record.moves == [expected])
+    #expect(model.chosenReply == nil)
+    #expect(model.humanTurn)
+    model.hurry()
+    #expect(!model.hurrying)
+  }
+}

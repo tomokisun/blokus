@@ -23,6 +23,8 @@ final class GameModel {
   private(set) var draft: PlacementModel
   private(set) var page: Page
   private(set) var thinkingSnapshot: ThinkingSnapshot?
+  private(set) var chosenReply: Move?
+  private(set) var hurrying = false
   private(set) var skipping = false
   private(set) var failure: SessionFailure?
   private(set) var recovery: Recovery?
@@ -286,6 +288,12 @@ final class GameModel {
     persist()
   }
 
+  func hurry() {
+    guard thinking != nil, !hurrying, !humanOut else { return }
+    hurrying = true
+    presentationDelay?.cancel()
+  }
+
   func skipToResult() {
     guard page == .game, humanOut else { return }
     skipping = true
@@ -358,6 +366,8 @@ final class GameModel {
     presentationDelay = nil
     driver = nil
     thinkingSnapshot = nil
+    chosenReply = nil
+    hurrying = false
   }
 
   private func restartDriver() {
@@ -375,6 +385,7 @@ final class GameModel {
       } catch {
         if !Task.isCancelled {
           self?.thinkingSnapshot = nil
+          self?.chosenReply = nil
           self?.failure = .computer
         }
       }
@@ -423,35 +434,39 @@ final class GameModel {
         return
       }
       guard let turn = current.position.turn, let level = current.table[turn] else { return }
-      let interval = humanOut ? Duration.milliseconds(100) : preferences.speed.interval
-      #if DEBUG
-        let start = ContinuousClock.now
-      #endif
-      async let answer = reply(to: current, level: level)
-      try await wait(interval)
-      #if DEBUG
-        let wake = NeuralTrace.milliseconds(since: start)
-      #endif
-      let move = try await answer
+      let start = ContinuousClock.now
+      func pace() -> TurnPace {
+        TurnPace(
+          speed: preferences.speed, rival: turn == current.table.rivalSeat,
+          hurrying: hurrying, playingOut: humanOut)
+      }
+      guard let move = try await reply(to: current, level: level) else { throw InvalidReply() }
       try Task.checkCancellation()
+      try await wait(pace().readingTime(after: .now - start))
+      chosenReply = current.perspective.screen(move)
+      try await wait(pace().decisionTime(after: .now - start))
       #if DEBUG
         let commit = ContinuousClock.now
+        let interval = pace().interval
       #endif
       thinkingSnapshot = nil
-      guard let move, apply(move) else { throw InvalidReply() }
+      chosenReply = nil
+      guard apply(move) else { throw InvalidReply() }
+      if humanTurn || humanOut { hurrying = false }
       #if DEBUG
         NeuralTrace.record(
           "played seed=\(current.moveSeed) seat=\(turn) level=\(level.rawValue)"
             + " minimum=\(paced && !skipping ? interval : .zero)"
             + " elapsed=\(NeuralTrace.milliseconds(since: start))"
-            + " woke=\(wake) commit=\(NeuralTrace.milliseconds(since: commit))"
+            + " commit=\(NeuralTrace.milliseconds(since: commit))"
         )
       #endif
     }
   }
 
   private func wait(_ duration: Duration) async throws {
-    guard paced && !skipping else { return }
+    try Task.checkCancellation()
+    guard paced && !skipping && duration > .zero else { return }
     let delay = Task<Void, Never> { try? await Task.sleep(for: duration) }
     presentationDelay = delay
     await withTaskCancellationHandler {
