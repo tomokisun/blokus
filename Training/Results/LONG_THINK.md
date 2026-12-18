@@ -12,7 +12,7 @@ Elapsed time includes generating legal moves, encoding, inference, tree search a
 
 ## Search experiments
 
-These are development sets with fresh seeds for each run. The performance column uses direct comparisons with level 26. Several experiments shared a table with another challenger, so their opponent mixes differ.
+These are development sets with fresh seeds for each run. **The early parallel results are exploratory only.** An overlapping-call regression on the development Mac could change a default Core AI function's output. The revised runtime uses one warmed function pair per simultaneous game, held through the output copy. It includes the app team's isolation and simulator fixes from `77c95d1`. Numeric comparisons from the earlier shared-function runtime do not qualify a level. The performance column uses direct comparisons with level 26. Several experiments shared a table with another challenger, so their opponent mixes differ.
 
 | Variant | Games | Elo gap vs 26 | 95% interval |
 | --- | ---: | ---: | ---: |
@@ -25,6 +25,8 @@ These are development sets with fresh seeds for each run. The performance column
 | Branch to a second future mover turn | 160 | +31.6 | −13.4 to +76.6 |
 | Two cycles of policy-guided play | 192 | +37.5 | −0.4 to +75.4 |
 | Policy tree, 16 roots | 256 | +80.1 | +48.4 to +111.8 |
+
+The first 1,024-game evaluation of the 401-position policy tree used the CPU backend before isolation. It gained +77.6 Elo directly (+60.1 to +95.0) and +71.8 in the mixed fit (+55.6 to +88.0). One decision under concurrent load took 2,792.5 ms, which projects to 11.17 seconds. This build failed the latency requirement. We reran the same schedule with isolated functions and also tested a smaller search.
 
 A two-line max-n prototype exceeded the timing limit in a loaded 64-position run. Its slowest Mac decision took 2,706.2 ms, including 2,502.2 ms waiting on inference, for a 10.82-second phone estimate. It was excluded before playing the single-line version.
 
