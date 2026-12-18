@@ -56,6 +56,7 @@ extension Recovery {
     Part.allCases.filter(damaged.contains).map { part in
       switch part {
       case .profile: Words.recordData
+      case .seatCycle: Words.seatCycle
       case .preferences: Words.settings
       case .match: Words.gameData
       }

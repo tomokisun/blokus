@@ -20,10 +20,11 @@ struct Archive: Codable, Sendable {
   var preferences = Preferences()
   var match: Match?
   var coaching: Coaching?
+  var seatCycle = SeatCycle()
 }
 
 extension Archive {
-  private enum CodingKeys: CodingKey { case profile, preferences, match, coaching }
+  private enum CodingKeys: CodingKey { case profile, preferences, match, coaching, seatCycle }
 
   init(from decoder: any Decoder) throws {
     let fields = try decoder.container(keyedBy: CodingKeys.self)
@@ -31,6 +32,9 @@ extension Archive {
     preferences = try fields.decode(Preferences.self, forKey: .preferences)
     match = try fields.decodeIfPresent(Match.self, forKey: .match)
     coaching = try? fields.decode(Coaching.self, forKey: .coaching)
+    if fields.contains(.seatCycle) {
+      seatCycle = try fields.decode(SeatCycle.self, forKey: .seatCycle)
+    }
   }
 }
 

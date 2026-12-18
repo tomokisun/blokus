@@ -110,30 +110,37 @@ struct SessionTests {
     #expect(afterKill.match?.position.finalScores == scores)
     afterKill.home()
     #expect(try store.load().match == nil)
+    let upcoming = afterKill.nextTable
     afterKill.play()
-    #expect(afterKill.match?.table == expected.nextTable)
+    #expect(afterKill.match?.table == upcoming)
+    #expect(upcoming == expected.nextTable.assigning(upcoming.seating))
+    #expect(upcoming.human != .blue)
     #expect(afterKill.match?.position.turn == .blue)
     #expect(afterKill.lesson == nil)
+    afterKill.home()
   }
 
-  @Test func resigningOnlyRetiresTheLessonsAlreadyDemonstratedByLegalPlacements() throws {
+  @Test func resigningOnlyRetiresTheLessonsAlreadyDemonstratedByLegalPlacements() async throws {
     let file = URL.temporaryDirectory.appending(path: UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: file) }
     let store = ArchiveStore(file: file)
-    let model = GameModel(store: store)
+    let model = GameModel(store: store, paced: false)
     for _ in 0..<5 {
       model.play()
+      await model.waitForTurns()
       #expect(model.lesson == .start)
       model.resign()
     }
-    let restored = GameModel(store: store)
+    let restored = GameModel(store: store, paced: false)
     restored.play()
+    await restored.waitForTurns()
     #expect(restored.lesson == .start)
     #expect(restored.teaches(.drag))
     #expect(restored.place(start, using: .drag))
     restored.resign()
-    let next = GameModel(store: store)
+    let next = GameModel(store: store, paced: false)
     next.play()
+    await next.waitForTurns()
     #expect(next.lesson == nil)
     #expect(!next.teaches(.drag))
     #expect(next.teaches(.tap))

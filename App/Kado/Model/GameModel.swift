@@ -47,6 +47,7 @@ final class GameModel {
   private var menuPresented = false
   private let skipLessons: Bool
   private var coaching: Coaching
+  private var seatCycle: SeatCycle
 
   init(
     store: ArchiveStore = .live, archive: Archive? = nil, seed: UInt64? = nil,
@@ -70,6 +71,7 @@ final class GameModel {
       loaded = Archive()
       failure = .load
     }
+    seatCycle = loaded.seatCycle
     coaching = Coaching(restoring: loaded)
     profile = loaded.profile
     match = loaded.match
@@ -81,7 +83,7 @@ final class GameModel {
     #if DEBUG
       if let tableOverride { return tableOverride }
     #endif
-    return profile.nextTable
+    return profile.nextTable.assigning(seatCycle.next)
   }
 
   var homeTable: ComputerTable { match?.table ?? nextTable }
@@ -118,6 +120,8 @@ final class GameModel {
     if match == nil || match?.isOver == true {
       match = Match(table: nextTable, seed: nextSeed ?? UInt64.random(in: 0...UInt64.max))
       nextSeed = nil
+      var random = SystemRandomNumberGenerator()
+      seatCycle.deal(using: &random)
       persist()
     }
     skipping = false
@@ -171,6 +175,7 @@ final class GameModel {
       return
     }
     profile = PlayerProfile()
+    seatCycle = SeatCycle()
     coaching = Coaching()
     match = nil
     page = .home
@@ -201,6 +206,7 @@ final class GameModel {
     case .load:
       switch store.inspect(reservingGame: true) {
       case .ready(let restored):
+        seatCycle = restored.seatCycle
         coaching = Coaching(restoring: restored)
         profile = restored.profile
         match = restored.match
@@ -270,7 +276,9 @@ final class GameModel {
     guard failure != .load, failure != .reset else { return }
     do {
       try store.save(
-        Archive(profile: profile, preferences: preferences, match: match, coaching: coaching))
+        Archive(
+          profile: profile, preferences: preferences, match: match, coaching: coaching,
+          seatCycle: seatCycle))
     } catch {
       panel = nil
       failure = .save

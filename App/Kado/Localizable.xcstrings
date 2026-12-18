@@ -8825,6 +8825,23 @@
           }
         }
       }
+    },
+    "Upcoming colours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upcoming colours"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の対局の色順"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
