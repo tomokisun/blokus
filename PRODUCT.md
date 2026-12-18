@@ -2,6 +2,25 @@
 
 Zero-based rebuild of the App Store app `com.tomokisun.blokus` (App Store Connect app id 6739541530, team AV9FQ3YF56). Version 2.0.0; build numbers restart for 2.0.0 (TestFlight build 1 was the first).
 
+## Release plan
+
+**2.0.0 ships the current state, submitted now** (PO decision, 2026-12-19). It contains:
+- the rules;
+- levels 1–28 with the adaptive tables and skill estimation;
+- shuffled seating;
+- English and Japanese.
+
+**Postponed to the next update:**
+- the sections "Computer turns: thinking time and presentation", "Motion, transitions and haptics" and "Adapting to the player's habits";
+- App Preview videos.
+
+**AI program.** It runs as continuous PDCA cycles on the engine branch:
+- a Rust self-play engine;
+- a first-principles network and search design;
+- RunPod GPUs within the approved budget.
+
+New strength ships in later updates, as levels above 28 that clear the adoption gate. Levels 1–28 stay bit-exact.
+
 ## Product decisions
 
 - Name: **Kado** (角, "corner"). Home-screen display name `Kado`. App Store name `Kado: Corner Block Battle` (localized per locale, max 30 chars). The word "Blokus" and any Mattel branding, artwork, or wording must not appear anywhere: app UI, user-visible identifiers, store metadata, keywords, screenshots. The rules below are the standard rules of this classic four-player corner-placement game; only the mechanics are used.
@@ -158,6 +177,6 @@ Dynamic Type for all text outside the board, VoiceOver labels and values for con
 
 - App Store name, subtitle, description, keywords, promotional text and What's New rewritten for en-US and ja. Keywords contain no trademarks.
 - iPhone 6.9" screenshots (1320×2868), 5 per locale, captured from the real app and framed with localized captions in the app's visual language. Old screenshot and preview sets removed from the new version.
-- One App Preview video per locale (6.9", 15–30 s, captured from the real app) showing the motion: pick up, snap, place, the computers' thinking show, a 1st-place finish.
+- 2.0.0 ships screenshots only. The App Preview video for each locale arrives with the motion update. Each is 6.9", 15–30 s, captured from the real app, and shows picking up, snapping, placing, the computers' thinking show and a 1st-place finish.
 - Privacy policy and support pages live on the orphan `gh-pages` branch (the GitHub Pages source, English and Japanese) and describe the app accurately: no data collected, everything stays on the device.
 - Archive locally with Xcode, upload, attach the build to version 2.0.0, submit for review with `asc`. Automatic release after approval with phased release.
