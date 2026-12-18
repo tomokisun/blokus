@@ -8,7 +8,7 @@ use std::{io::Write, path::Path, time::Instant};
 
 const USAGE: &str = concat!(
     "search|legacy games seed output.jsonl workers | fixtures records.json directory | ",
-    "replay games.jsonl ... | encode games.jsonl directory"
+    "diff positions.kadx | tape trace.kadx | replay games.jsonl ... | encode games.jsonl directory"
 );
 
 fn main() -> Result<()> {
@@ -50,6 +50,17 @@ fn main() -> Result<()> {
         }
         Some("fixtures") if args.len() == 3 => {
             return records::fixtures(Path::new(&args[1]), Path::new(&args[2]));
+        }
+        Some("tape") if args.len() == 2 => {
+            return kado_pipeline::tape::compare(std::io::BufReader::new(std::fs::File::open(
+                &args[1],
+            )?));
+        }
+        Some("diff") if args.len() == 2 => {
+            let file = std::io::BufReader::new(std::fs::File::open(&args[1])?);
+            let coverage = kado_pipeline::differential::compare(file)?;
+            println!("{coverage:?}");
+            return Ok(());
         }
         Some("replay") if args.len() >= 2 => {
             for path in &args[1..] {

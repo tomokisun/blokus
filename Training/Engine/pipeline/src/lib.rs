@@ -40,3 +40,6 @@ pub fn traditional(index: u32, seed: u64, legacy: bool) -> Game {
         visits: Vec::new(),
     }
 }
+
+pub mod differential;
+pub mod tape;
