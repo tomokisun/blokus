@@ -92,4 +92,25 @@ final class InputRegressionTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Find a legal position"].waitForExistence(timeout: 6))
     captureScreen("locator-reminder")
   }
+
+  func testTheCornerIsDirectlyDroppableAndTheGreenSeatOpensFirst() {
+    launch(["-reset-state", "-skip-coach"])
+    tap("home.play")
+    drop(0, x: 0.5, y: 19.5)
+    captureScreen("progress-one")
+    tap("piece.1")
+    tap("piece.locate")
+    tap("piece.confirm")
+    displayed("game.prompt")
+    captureScreen("progress-three")
+    let seat = displayed("seat.3")
+    let before = seat.value as? String
+    seat.tap()
+    let selected = displayed("details.seat.3")
+    XCTAssertTrue(selected.isSelected)
+    XCTAssertTrue(selected.isHittable)
+    XCTAssertEqual(selected.value as? String, before)
+    XCTAssertLessThan(selected.frame.minY, displayed("details.seat.0").frame.minY)
+    captureScreen("green-details")
+  }
 }
