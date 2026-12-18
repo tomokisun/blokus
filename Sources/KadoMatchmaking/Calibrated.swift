@@ -12,7 +12,7 @@ extension TableMode {
     switch self {
     case .normal: TableOffsets(rival: 85, firstOther: -30, secondOther: -240)
     case .relief: TableOffsets(rival: -20, firstOther: -130, secondOther: -200)
-    case .welcome: TableOffsets(rival: -100, firstOther: -190, secondOther: -210)
+    case .welcome: TableOffsets(rival: -130, firstOther: -190, secondOther: -190)
     }
   }
 }

@@ -106,7 +106,7 @@ Opponent offsets are in Elo and independent of colour. The app uses the closest 
 | --- | ---: | ---: | ---: |
 | Normal | +85 | −30 | −240 |
 | Relief | −20 | −130 | −200 |
-| Welcome | −100 | −190 | −210 |
+| Welcome | −130 | −190 | −190 |
 
 Between levels 27 and 28, normal and relief targets move linearly toward their measured ceiling lineups. They settle at 28/28/27 and 28/26/26 respectively in the same order as the table. These lineups hold above the highest rating. The rival star identifies the featured opponent even when another player shares that level. See the [fit and validation by seat](Training/Results/SEATING.md).
 

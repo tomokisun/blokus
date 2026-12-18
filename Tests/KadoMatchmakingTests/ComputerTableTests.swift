@@ -43,7 +43,7 @@ struct ComputerTableTests {
     #expect(
       TableMode.relief.offsets == TableOffsets(rival: -20, firstOther: -130, secondOther: -200))
     #expect(
-      TableMode.welcome.offsets == TableOffsets(rival: -100, firstOther: -190, secondOther: -210))
+      TableMode.welcome.offsets == TableOffsets(rival: -130, firstOther: -190, secondOther: -190))
   }
 
   @Test func eachSeatUsesItsNearestMeasuredLevelAndTiesFavorTheEasierOne() throws {
