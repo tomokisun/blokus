@@ -470,6 +470,11 @@ final class GameModel {
       }
       self.thinkingSnapshot = projected
       #if DEBUG
+        MotionTrace.current?.mark(
+          "leaders", .magnet,
+          detail:
+            "\(current.moveSeed) \(level.rawValue) \(projected.progress) \(projected.candidates.map { $0.move.origin })"
+        )
         NeuralTrace.record(
           "snapshot seed=\(current.moveSeed) level=\(level.rawValue) progress=\(snapshot.progress) candidates=\(snapshot.candidates.count)"
         )
@@ -503,6 +508,10 @@ final class GameModel {
       }
       guard let turn = current.position.turn, let level = current.table[turn] else { return }
       let start = ContinuousClock.now
+      #if DEBUG
+        MotionTrace.current?.mark(
+          "search", .breathe, detail: "\(current.moveSeed) \(level.rawValue) \(turn)")
+      #endif
       func pace() -> TurnPace {
         TurnPace(
           speed: preferences.speed, rival: turn == current.table.rivalSeat,
@@ -515,6 +524,9 @@ final class GameModel {
       #endif
       try await wait(pace().readingTime(after: .now - start))
       chosenReply = current.perspective.screen(move)
+      #if DEBUG
+        MotionTrace.current?.mark("resolve", .magnet, detail: "\(current.moveSeed) \(move.piece)")
+      #endif
       try await wait(pace().decisionTime(after: .now - start))
       #if DEBUG
         let commit = ContinuousClock.now
@@ -525,6 +537,9 @@ final class GameModel {
       guard apply(move) else { throw InvalidReply() }
       if humanTurn || humanOut { hurrying = false }
       #if DEBUG
+        MotionTrace.current?.mark(
+          "landed", .settle,
+          detail: "\(current.moveSeed) \(level.rawValue) \(NeuralTrace.milliseconds(since: start))")
         NeuralTrace.record(
           "played seed=\(current.moveSeed) seat=\(turn) level=\(level.rawValue)"
             + " minimum=\(paced && !skipping ? interval : .zero)"

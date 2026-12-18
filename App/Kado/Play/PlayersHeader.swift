@@ -3,6 +3,7 @@ import KadoRules
 import SwiftUI
 
 struct PlayersHeader: View {
+  let model: GameModel
   let match: Match
   let speed: ComputerSpeed
   let compact: Bool
@@ -53,15 +54,14 @@ struct PlayersHeader: View {
       .padding(.vertical, compact ? 4 : 6)
       .padding(.horizontal, 2)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .background(
-        player.pigment.opacity(status.active ? 0.12 : 0),
-        in: RoundedRectangle(cornerRadius: 15)
-      )
-      .overlay {
+      .background {
         if status.active {
-          RoundedRectangle(cornerRadius: 15).strokeBorder(player.pigment, lineWidth: 1.5)
+          SeatLight(player: player, thinking: status.activity == .thinking)
+            .transition(.opacity)
         }
       }
+      .opacity(status.activity == .blocked ? 0.78 : 1)
+      .animation(Motion.dissolve.animation, value: status.activity)
       .contentShape(Rectangle())
       .foregroundStyle(status.activity == .blocked ? Palette.muted : Palette.ink)
     }
@@ -82,11 +82,17 @@ struct PlayersHeader: View {
       default: "square.stack.3d.up.fill"
       }
     return HStack(spacing: 4) {
-      Image(systemName: symbol)
-        .font(.system(size: compact ? 11 : 13, weight: .bold))
-        .foregroundStyle(Palette.muted)
+      if status.activity == .thinking {
+        ThinkingGauge(model: model, size: compact ? 13 : 15, player: status.player)
+          .id(match.history.count)
+      } else {
+        Image(systemName: symbol)
+          .font(.system(size: compact ? 11 : 13, weight: .bold))
+          .foregroundStyle(Palette.muted)
+          .contentTransition(.opacity)
+      }
       Text(status.inventory.piecesLeft, format: .number)
-        .contentTransition(.numericText(countsDown: true))
+        .contentTransition(reduceMotion ? .opacity : .numericText(countsDown: true))
         .animation(
           (speed == .fast ? Motion.touch : .lift).animation(reduced: reduceMotion),
           value: status.inventory.piecesLeft)
@@ -96,6 +102,26 @@ struct PlayersHeader: View {
           .foregroundStyle(Palette.medal)
       }
     }
+  }
+}
+
+private struct SeatLight: View {
+  let player: Player
+  let thinking: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduced
+  @State private var inhaling = false
+
+  var body: some View {
+    let peak = thinking && inhaling
+    RoundedRectangle(cornerRadius: 15)
+      .fill(player.pigment.opacity(peak ? 0.22 : 0.10))
+      .strokeBorder(player.pigment.opacity(thinking && !peak ? 0.52 : 1), lineWidth: 1.5)
+      .task {
+        guard thinking, !reduced else { return }
+        withAnimation(Motion.breathe.animation.repeatForever(autoreverses: true)) {
+          inhaling = true
+        }
+      }
   }
 }
 

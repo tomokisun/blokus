@@ -14,7 +14,7 @@ enum Motion: String, CaseIterable, Sendable {
     case .dissolve: 0.16
     case .roll: 0.58
     case .progress: 0.12
-    case .breathe: 1.48
+    case .breathe: 0.78
     }
   }
 

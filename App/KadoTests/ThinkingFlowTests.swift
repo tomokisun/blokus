@@ -27,6 +27,12 @@ struct ThinkingFlowTests {
       for event in events {
         #expect((1...3).contains(event.candidates.count))
         #expect(event.candidates.allSatisfy { input.isLegal($0.move) })
+        let layers = CandidateDisplay.visible(event, choice: nil)
+        #expect(layers.map(\.move) == event.candidates.map(\.move))
+        #expect(zip(layers, layers.dropFirst()).allSatisfy { $0.opacity > $1.opacity })
+        let resolved = CandidateDisplay.visible(event, choice: observed)
+        #expect(resolved.count == 1 && resolved.first?.move == observed)
+        #expect(resolved.first?.resolving == true)
         #expect((last...1).contains(event.progress))
         last = event.progress
       }

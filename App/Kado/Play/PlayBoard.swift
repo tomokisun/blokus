@@ -133,6 +133,13 @@ struct PlayBoard: View {
         )
         .offset(x: CGFloat(ply.move.origin.column) * step, y: CGFloat(ply.move.origin.row) * step)
       }
+      if let model, let player = model.thinking, !model.skipping {
+        ThinkingLayer(
+          model: model, player: player, rival: match.table.rivalSeat == player, unit: step
+        )
+        .id(match.history.count)
+        .transition(.opacity)
+      }
       if enabled, let move = draft.preview {
         TurnableTile(
           pose: draft.pose(for: move.orientation), player: match.human, unit: step,
