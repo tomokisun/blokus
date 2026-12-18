@@ -48,9 +48,7 @@ final class GameModel {
   init(
     store: ArchiveStore = .live, archive: Archive? = nil, seed: UInt64? = nil,
     paced: Bool = true, skipLessons: Bool = false,
-    decide: @escaping Decision = { position, level, seed in
-      try await Opponent(level: level).chooseMove(in: position, seed: seed)
-    }
+    decide: @escaping Decision = ComputerEngine.choose
   ) {
     self.store = store
     self.decide = decide
