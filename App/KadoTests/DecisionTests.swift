@@ -2,6 +2,8 @@ import Foundation
 import KadoAI
 import KadoMatchmaking
 import KadoRules
+import Observation
+import Synchronization
 import Testing
 
 @testable import Kado
@@ -96,6 +98,29 @@ struct DecisionTests {
     let decisions = try #require(restored.match?.decisions)
     #expect(decisions.completed.first?.move == move)
     #expect(try store.load().match?.decisions.completed == decisions.completed)
+  }
+
+  @Test func resolvingSavedEvidenceLeavesBoardObserversIdleUntilTheNextMove() async throws {
+    var match = Match(table: PlayerProfile().nextTable, seed: 903)
+    for _ in 0..<4 { try match.play(try #require(match.position.legalMoves().first)) }
+    let expired = MoveAnalyser(identifier: GamePerformance.analyserID) { _ in
+      throw MoveAnalysis.AnalysisError.deadlineExceeded
+    }
+    let model = GameModel(store: .temporary, archive: Archive(match: match), analyser: expired)
+    model.play()
+    defer { model.home() }
+    let changed = Mutex(false)
+    let position = try #require(
+      withObservationTracking {
+        model.match?.position
+      } onChange: {
+        changed.withLock { $0 = true }
+      })
+    try await waitUntilResolved(model)
+    #expect(model.match?.decisions.failures == [0: .timeout])
+    #expect(!changed.withLock { $0 })
+    try #require(model.place(try #require(position.legalMoves().first)))
+    #expect(changed.withLock { $0 })
   }
 
   @Test func aTimeoutStaysDeferredWhileTheGameIsPlayable() async throws {

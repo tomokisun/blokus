@@ -20,7 +20,16 @@ final class GameModel {
 
   let haptics: Haptics
   private(set) var profile: PlayerProfile
-  private(set) var match: Match?
+  @ObservationIgnored private var savedMatch: Match?
+  private(set) var match: Match? {
+    get {
+      access(keyPath: \.match)
+      return savedMatch
+    }
+    set {
+      withMutation(keyPath: \.match) { savedMatch = newValue }
+    }
+  }
   private(set) var draft: PlacementModel
   private(set) var page: Page {
     didSet {
@@ -125,7 +134,7 @@ final class GameModel {
     seatCycle = loaded.seatCycle
     coaching = Coaching(restoring: loaded)
     profile = loaded.profile
-    match = loaded.match
+    savedMatch = loaded.match
     draft = PlacementModel(
       human: loaded.match?.human ?? loaded.seatCycle.next.human, haptics: haptics)
     preferences = loaded.preferences
@@ -501,7 +510,7 @@ final class GameModel {
         guard !Task.isCancelled, let self, self.page == .game, self.active,
           self.match?.id == id, self.match?.finish == nil
         else { return }
-        self.match?.resolveDecision(decision.index, result: result)
+        self.savedMatch?.resolveDecision(decision.index, result: result)
         self.persist()
         if self.failure != nil { break }
       }
