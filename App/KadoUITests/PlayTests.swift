@@ -142,6 +142,8 @@ final class PlayTests: XCTestCase {
       if action == "Cancel" { XCTAssertTrue(element("piece.7", in: app).exists) }
     }
     XCTAssertTrue(element("result.again", in: app).waitForExistence(timeout: 15))
+    XCTAssertTrue(element("result.notMeasured", in: app).exists)
+    XCTAssertFalse(element("score.1", in: app).exists)
     tap("result.home", in: app)
     XCTAssertTrue(element("home.play", in: app).waitForExistence(timeout: 10))
   }

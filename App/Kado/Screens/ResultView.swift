@@ -69,7 +69,7 @@ struct ResultView: View {
           if match.rank(of: .blue) == .first {
             Image(systemName: "trophy.fill").foregroundStyle(Palette.medal)
           }
-          Text(Words.heading(match.rank(of: .blue)))
+          Text(match.resultHeading)
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("result.placement")
         }
@@ -82,10 +82,20 @@ struct ResultView: View {
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityIdentifier("result.exit")
       }
-      VStack(spacing: 3) {
-        ForEach(match.standings, id: \.self) { player in
-          ScoreRow(match: match, player: player, compact: compact)
+      if let scores = match.position.finalScores {
+        VStack(spacing: 3) {
+          ForEach(match.standings, id: \.self) { player in
+            ScoreRow(
+              match: match, player: player, rank: scores.place(of: player),
+              score: scores[player], compact: compact
+            )
+            .accessibilityIdentifier("score.\(player.rawValue)")
+          }
         }
+      } else if finish.excludedFromMeasurement == true {
+        Text(Words.notMeasured).font(.subheadline).foregroundStyle(Palette.muted)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityIdentifier("result.notMeasured")
       }
       Divider()
       VStack(spacing: compact ? 8 : 12) {
@@ -107,32 +117,29 @@ struct ResultView: View {
 private struct ScoreRow: View {
   let match: Match
   let player: Player
+  let rank: Place
+  let score: Int
   let compact: Bool
 
   @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
     let state = match.position[player]
-    let resigned = player == .blue && match.finish?.resigned == true
-    let bonus = state.inventory.piecesLeft == 0 && !resigned
+    let bonus = state.inventory.piecesLeft == 0
     let stacked = typeSize >= .xxLarge
     VStack(alignment: .leading, spacing: 3) {
       HStack(spacing: Spacing.small) {
-        Text(Words.rank(match.rank(of: player))).font(.caption.bold())
+        Text(Words.rank(rank)).font(.caption.bold())
           .foregroundStyle(Palette.muted).frame(width: stacked ? nil : 36)
         SeatName(player: player, table: match.table)
         Spacer(minLength: 0)
-        if resigned {
-          Text(Words.resigned).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
-        } else {
-          if bonus && !stacked {
-            bonuses(state.inventory, alignment: .trailing)
-          }
-          Text(state.score, format: .number.sign(strategy: .always()))
-            .font(.headline.monospacedDigit().bold())
-            .frame(minWidth: 38, alignment: .trailing)
-            .accessibilityLabel(Words.points(state.score))
+        if bonus && !stacked {
+          bonuses(state.inventory, alignment: .trailing)
         }
+        Text(score, format: .number.sign(strategy: .always()))
+          .font(.headline.monospacedDigit().bold())
+          .frame(minWidth: 38, alignment: .trailing)
+          .accessibilityLabel(Words.points(score))
       }
       .compactLine()
       if bonus && stacked {

@@ -11,6 +11,15 @@ struct SessionTests {
   private let start = Move(
     orientation: Piece.monomino.initialOrientation, origin: .init(row: 19, column: 0))
 
+  @Test func headingDisclosesSharedPlacesInsteadOfClaimingAnOutrightWin() {
+    let scores = Scores(blue: -30, yellow: -30, red: -30, green: -30)
+    #expect(
+      Words.heading(scores.place(of: .blue), shared: scores.sharesPlace(.blue)) == Words.jointFirst)
+    #expect(Words.heading(.first) == Words.firstPlace)
+    #expect(Words.heading(.second, shared: true) == Words.jointSecond)
+    #expect(Words.heading(.third, shared: true) == Words.jointThird)
+  }
+
   @Test func theFirstFiveGamesShowProgressBeforeRevealingTheRating() {
     var profile = PlayerProfile()
     for _ in 0..<5 {
@@ -135,7 +144,11 @@ struct SessionTests {
     #expect(model.page == .result)
     let match = try #require(model.match)
     #expect(match.rank(of: .blue) == .fourth)
-    #expect(match.standings.last == .blue)
+    #expect(match.standings == [.blue])
+    #expect(match.resultHeading == Words.resignResult)
+    #expect(match.finish?.excludedFromMeasurement == true)
+    #expect(match.rank(of: .red) == nil)
+    #expect(match.position.finalScores == nil)
     #expect(match.finish?.resigned == true)
     #expect(model.profile.placements.fourth == 1)
     #expect(model.profile.rating < Double(PlayerProfile.startingLevel.elo))

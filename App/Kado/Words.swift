@@ -2,6 +2,11 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let notMeasured = String(localized: "Too few moves to count toward measuring.")
+  static let resignResult = String(localized: "Fourth by resignation")
+  static let jointThird = String(localized: "Tied for third")
+  static let jointSecond = String(localized: "Tied for second")
+  static let jointFirst = String(localized: "Tied for first")
   static let boardHint = String(localized: "Explore the board or choose a piece.")
   static let noTurns = String(localized: "No moves yet")
   static func choices(_ number: Int) -> String { String(localized: "Legal positions · \(number)") }
@@ -249,11 +254,11 @@ enum Words {
     }
   }
 
-  static func heading(_ place: Place) -> String {
+  static func heading(_ place: Place, shared: Bool = false) -> String {
     switch place {
-    case .first: firstPlace
-    case .second: secondPlace
-    case .third: thirdPlace
+    case .first: shared ? jointFirst : firstPlace
+    case .second: shared ? jointSecond : secondPlace
+    case .third: shared ? jointThird : thirdPlace
     case .fourth: fourthPlace
     }
   }

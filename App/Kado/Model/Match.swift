@@ -11,6 +11,7 @@ struct Ply: Identifiable, Equatable, Sendable {
 struct Finish: Equatable, Codable, Sendable {
   let previousRating: Double
   let resigned: Bool
+  var excludedFromMeasurement: Bool?
 }
 
 struct Match: Sendable {
@@ -58,22 +59,28 @@ struct Match: Sendable {
       change = profile.finish(scores, against: table, analyses: decisions.completed)
       finish = Finish(previousRating: change.previous, resigned: false)
     } else if resigning {
+      let previousCount = profile.measuringProgress
       change = profile.resign(against: table, analyses: decisions.completed)
-      finish = Finish(previousRating: change.previous, resigned: true)
+      finish = Finish(
+        previousRating: change.previous, resigned: true,
+        excludedFromMeasurement: profile.isMeasuring && previousCount == profile.measuringProgress)
     }
   }
 
-  func rank(of player: Player) -> Place {
-    if let scores = position.finalScores { return scores.place(of: player) }
-    if player == .blue { return .fourth }
-    let higher = Player.allCases.count {
-      $0 != .blue && position[$0].score > position[player].score
-    }
-    return Place(rawValue: higher + 1)!
+  func rank(of player: Player) -> Place? {
+    if finish?.resigned == true && player == .blue { return .fourth }
+    return position.finalScores?.place(of: player)
   }
 
   var standings: [Player] {
-    Player.allCases.sorted { rank(of: $0).rawValue < rank(of: $1).rawValue }
+    if finish?.resigned == true { return [.blue] }
+    return position.finalScores?.standings ?? []
+  }
+
+  var resultHeading: String {
+    if finish?.resigned == true { return Words.resignResult }
+    guard let scores = position.finalScores else { return Words.results }
+    return Words.heading(scores.place(of: .blue), shared: scores.sharesPlace(.blue))
   }
 }
 
