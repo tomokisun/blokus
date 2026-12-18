@@ -2,6 +2,37 @@ import XCTest
 
 @MainActor
 final class AccessibilityTests: XCTestCase {
+  func testAnOpponentMoveOpensItsOccupiedSquareAndReturnsToTheSameTurn() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-scenario", "midgame", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let seat = app.buttons["seat.0"]
+    XCTAssertTrue(seat.waitForExistence(timeout: 12))
+    let summary = seat.value as? String
+    seat.tap()
+    let moves = app.buttons["Moves"]
+    XCTAssertTrue(moves.waitForExistence(timeout: 8))
+    moves.tap()
+    let order = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Move "))
+    let first = order.element(boundBy: 0)
+    XCTAssertTrue(first.waitForExistence(timeout: 6))
+    for index in 0..<3 {
+      XCTAssertTrue(order.element(boundBy: index).label.hasPrefix("Move \(index + 30),"))
+    }
+    captureScreen("evidence-moves")
+    first.tap()
+    let occupant = app.staticTexts["cell.occupant"]
+    XCTAssertTrue(occupant.waitForExistence(timeout: 8))
+    XCTAssertTrue(occupant.label.contains("Yellow diamond"))
+    captureScreen("evidence-occupied")
+    app.buttons["details.done"].tap()
+    XCTAssertTrue(seat.waitForExistence(timeout: 8))
+    XCTAssertEqual(seat.value as? String, summary)
+  }
+
   func testBoardDetailsCanPreviewACellAndReturnToConfirmation() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
