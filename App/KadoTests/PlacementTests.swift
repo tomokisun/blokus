@@ -36,14 +36,15 @@ struct PlacementTests {
     let draft = PlacementModel()
     let board = CGRect(x: 10, y: 80, width: 360, height: 360)
     let source = CGPoint(x: 68, y: 550)
-    let finger = CGPoint(x: 18, y: 434)
+    let finger = CGPoint(x: 18, y: 468)
     for point in [finger, source] {
       draft.drag(
         facing: Piece.i3.initialOrientation, source: source, finger: point,
         board: board, position: Position())
       if point == finger {
         #expect(draft.preview?.origin == Player.blue.start)
-        #expect((draft.lift?.center(finger: finger, unit: 18).y ?? 999) < finger.y - 9)
+        let preview = draft.viewport.frame(of: draft.preview!, side: board.width)
+        #expect(preview.maxY + board.minY <= finger.y - 24)
       }
     }
     #expect(draft.preview == nil)
@@ -52,6 +53,29 @@ struct PlacementTests {
     draft.returned()
     #expect(draft.lift == nil)
     #expect(model.match?.history.isEmpty == true)
+  }
+
+  @Test func aLiftKeepsEveryFacingAndItsBadgeOnScreenEvenAtMaximumZoom() throws {
+    let side: CGFloat = 355
+    let anchor = CGPoint(x: 73, y: 246)
+    let zoom = BoardViewport().zoomed(to: 2.5, around: anchor, now: anchor, side: side)
+    for viewport in [BoardViewport(), zoom] {
+      let geometry = DragGeometry(viewport: viewport, side: side)
+      for facing in Piece.allCases.flatMap(\.orientations) {
+        for x in [0, side / 2, side] {
+          for y in [0, side / 2, side, side + geometry.clearance] {
+            let finger = CGPoint(x: x, y: y)
+            let move = try #require(geometry.proposal(at: finger, facing: facing))
+            #expect(move.orientation == facing)
+            #expect(viewport.shows(move, side: side))
+            let badge = geometry.badge(for: move, avoiding: finger)
+            #expect(hypot(badge.x - x, badge.y - y) >= 46)
+            #expect((13...side - 13).contains(badge.x))
+            #expect((13...side - 13).contains(badge.y))
+          }
+        }
+      }
+    }
   }
 
   @Test func crossingInvalidCellsIsSilentAndEachDeliberateNudgeGetsOneTick() {

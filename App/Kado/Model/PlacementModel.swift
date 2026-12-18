@@ -7,10 +7,6 @@ struct Lift: Equatable {
   let source: CGPoint
   var returning = false
 
-  func center(finger: CGPoint, unit: CGFloat) -> CGPoint {
-    if returning { return source }
-    return CGPoint(x: finger.x, y: finger.y - 22 - CGFloat(facing.height) * unit / 2)
-  }
 }
 
 enum Step: CaseIterable {
@@ -36,7 +32,6 @@ final class PlacementModel {
   @ObservationIgnored private var lastDragProposal: Move?
   @ObservationIgnored private var lastContact: ContinuousClock.Instant?
   @ObservationIgnored private var lastMagnet: ContinuousClock.Instant?
-  @ObservationIgnored private var ghostPoint = CGPoint.zero
   private struct GhostDrag {
     let grabOffset: CGPoint
   }
@@ -190,13 +185,13 @@ final class PlacementModel {
     let grabOffset = CGPoint(
       x: point.x - viewport.offset.x - CGFloat(preview.origin.column) * unit,
       y: point.y - viewport.offset.y - CGFloat(preview.origin.row) * unit)
-    ghostPoint = point
+    trace.point = point
     ghostDrag = GhostDrag(grabOffset: grabOffset)
   }
 
   func dragPreview(to point: CGPoint, side: CGFloat, position: Position) {
     guard let ghostDrag, let selected else { return }
-    ghostPoint = point
+    trace.point = point
     let unit = viewport.unit(side)
     let row = Int(((point.y - viewport.offset.y - ghostDrag.grabOffset.y) / unit).rounded())
     let column = Int(((point.x - viewport.offset.x - ghostDrag.grabOffset.x) / unit).rounded())
@@ -213,7 +208,7 @@ final class PlacementModel {
 
   func followEdge(board: CGRect, position: Position) {
     if movingPreview {
-      let point = ghostPoint
+      let point = trace.point
       let edge = CGPoint(
         x: min(board.width, max(0, point.x)), y: min(board.height, max(0, point.y)))
       let next = viewport.following(edge, side: board.width)
@@ -234,20 +229,26 @@ final class PlacementModel {
       lift = Lift(facing: facing, source: source)
       selected = facing
     }
-    trace.point = finger
+    trace.point = CGPoint(x: finger.x - board.minX, y: finger.y - board.minY)
     followFinger(board: board, position: position)
   }
 
   func followFinger(board: CGRect, position: Position, pan: Bool = false) {
     guard let lift, !lift.returning else { return }
-    guard board.contains(trace.point) else {
+    let point = trace.point
+    let side = board.width
+    if pan && preview != nil {
+      let edge = CGPoint(x: point.x, y: min(side, point.y))
+      viewport = viewport.following(edge, side: side)
+    }
+    let geometry = DragGeometry(viewport: viewport, side: side)
+    guard let move = geometry.proposal(at: point, facing: lift.facing) else {
       lastDragProposal = nil
       preview = nil
       return
     }
-    let point = CGPoint(x: trace.point.x - board.minX, y: trace.point.y - board.minY)
-    if pan { viewport = viewport.following(point, side: board.width) }
-    target(viewport.cell(at: point, side: board.width), in: position)
+    show(move, in: position)
+    if needsReveal(side: side) { reveal(side: side) }
   }
 
   func reject() {

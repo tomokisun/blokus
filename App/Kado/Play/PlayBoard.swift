@@ -27,6 +27,13 @@ struct PlayBoard: View {
         .accessibilityHidden(true)
     }
     .clipShape(border)
+    .overlay(alignment: .topLeading) {
+      if enabled, draft.followingTouch, let move = draft.preview {
+        DragBadge(
+          geometry: DragGeometry(viewport: draft.viewport, side: side),
+          move: move, legal: match.position.isLegal(move), trace: draft.trace)
+      }
+    }
     .overlay {
       border.strokeBorder(.black.opacity(0.10), lineWidth: 0.7)
         .allowsHitTesting(false)
@@ -102,12 +109,25 @@ struct PlayBoard: View {
       if enabled, let move = draft.preview {
         PieceTile(
           orientation: move.orientation, player: .blue, unit: step,
-          ghost: match.position.isLegal(move)
+          ghost: match.position.isLegal(move), showBadge: !draft.followingTouch
         )
         .offset(x: CGFloat(move.origin.column) * step, y: CGFloat(move.origin.row) * step)
       }
     }
     .allowsHitTesting(false)
+  }
+}
+
+private struct DragBadge: View {
+  let geometry: DragGeometry
+  let move: Move
+  let legal: Bool
+  let trace: TouchTrace
+
+  var body: some View {
+    PlacementBadge(valid: legal, size: 26)
+      .position(geometry.badge(for: move, avoiding: trace.point))
+      .allowsHitTesting(false)
   }
 }
 

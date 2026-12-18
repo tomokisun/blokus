@@ -68,7 +68,7 @@ final class PlayTests: XCTestCase {
     let corner = board.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.98))
     corner.doubleTap()
     piece.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
-      forDuration: 0.18, thenDragTo: corner)
+      forDuration: 0.18, thenDragTo: corner.withOffset(.init(dx: 0, dy: 50)))
     XCTAssertTrue(piece.waitForNonExistence(timeout: 10))
     XCTAssertTrue(element("game.prompt", in: app).waitForExistence(timeout: 20))
   }

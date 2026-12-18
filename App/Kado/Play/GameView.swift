@@ -106,11 +106,11 @@ struct GameView: View {
         draft.show(move, in: match.position)
         return
       }
-      let unit = draft.viewport.unit(layout.side)
+      let frame = draft.viewport.frame(of: move, side: layout.side)
+      let offset = DragGeometry(viewport: draft.viewport, side: layout.side).clearance
       let finger = CGPoint(
-        x: layout.board.minX + (CGFloat(move.origin.column + move.orientation.width / 2) + 0.5)
-          * unit,
-        y: layout.board.minY + (CGFloat(move.origin.row + move.orientation.height / 2) + 0.5) * unit
+        x: layout.board.minX + frame.midX,
+        y: layout.board.minY + frame.maxY + offset
       )
       draft.drag(
         facing: move.orientation, source: .zero, finger: finger, board: layout.board,
@@ -126,11 +126,14 @@ private struct DragLayer: View {
 
   var body: some View {
     if let lift = draft.lift {
-      let unit = draft.viewport.unit(layout.side)
-      PieceTile(orientation: lift.facing, player: .blue, unit: unit)
+      let geometry = DragGeometry(viewport: draft.viewport, side: layout.side)
+      let center = geometry.liftedCenter(at: draft.trace.point, facing: lift.facing)
+      let location = CGPoint(x: layout.board.minX + center.x, y: layout.board.minY + center.y)
+      PieceTile(orientation: lift.facing, player: .blue, unit: geometry.unit)
         .shadow(color: .black.opacity(0.25), radius: 7, y: 6)
         .scaleEffect(lift.returning ? 0.53 : 1)
-        .position(lift.center(finger: draft.trace.point, unit: unit))
+        .position(lift.returning ? lift.source : location)
+        .opacity(draft.preview == nil ? 1 : 0)
         .animation(reduced ? nil : .settle, value: lift.returning)
         .allowsHitTesting(false)
     }
