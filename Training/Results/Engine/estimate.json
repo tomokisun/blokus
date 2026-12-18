@@ -1,0 +1,107 @@
+{
+  "RTX 4090": {
+    "base": {
+      "teacher_seconds": 5219.599540010615,
+      "arena_seconds": 348.5816535826634,
+      "training_seconds": 40.169923119023,
+      "overhead_seconds": 304.4542389581911,
+      "hours": 1.6424459321306923,
+      "cost_usd": 1.4617768795963164,
+      "generations_for_100": 68,
+      "selfplay_games_per_usd": 1587.103546990384,
+      "within_timeout": true
+    },
+    "fast": {
+      "teacher_seconds": 2998.092739882215,
+      "arena_seconds": 198.48487387503843,
+      "training_seconds": 19.38118887838104,
+      "overhead_seconds": 304.4542389581911,
+      "hours": 0.9778925115538405,
+      "cost_usd": 0.870324335282918,
+      "generations_for_100": 114,
+      "selfplay_games_per_usd": 2763.1049679089233,
+      "within_timeout": true
+    },
+    "slow": {
+      "teacher_seconds": 10439.19908002123,
+      "arena_seconds": 697.1633071653268,
+      "training_seconds": 80.339846238046,
+      "overhead_seconds": 304.4542389581911,
+      "hours": 3.200321242328554,
+      "cost_usd": 2.8482859056724132,
+      "generations_for_100": 35,
+      "selfplay_games_per_usd": 793.551773495192,
+      "within_timeout": true
+    }
+  },
+  "RTX 5090": {
+    "base": {
+      "teacher_seconds": 4656.686874696342,
+      "arena_seconds": 313.39961200052136,
+      "training_seconds": 32.6938414356999,
+      "overhead_seconds": 304.4542389581911,
+      "hours": 1.4742318241918762,
+      "cost_usd": 2.0491822356267075,
+      "generations_for_100": 48,
+      "selfplay_games_per_usd": 1139.044304372813,
+      "within_timeout": true
+    },
+    "fast": {
+      "teacher_seconds": 2727.894660531364,
+      "arena_seconds": 181.59749391561024,
+      "training_seconds": 15.792669670385953,
+      "overhead_seconds": 304.4542389581911,
+      "hours": 0.8971497397432087,
+      "cost_usd": 1.24703813824306,
+      "generations_for_100": 80,
+      "selfplay_games_per_usd": 1944.4198995709419,
+      "within_timeout": true
+    },
+    "slow": {
+      "teacher_seconds": 9313.373749392684,
+      "arena_seconds": 626.7992240010427,
+      "training_seconds": 65.3876828713998,
+      "overhead_seconds": 304.4542389581911,
+      "hours": 2.8638930264509215,
+      "cost_usd": 3.980811306766781,
+      "generations_for_100": 25,
+      "selfplay_games_per_usd": 569.5221521864065,
+      "within_timeout": true
+    }
+  },
+  "H100 SXM": {
+    "base": {
+      "teacher_seconds": 5836.505813738795,
+      "arena_seconds": 387.1382956906747,
+      "training_seconds": 48.36309761576568,
+      "overhead_seconds": 304.4542389581911,
+      "hours": 1.8267948461120629,
+      "cost_usd": 8.019629374431956,
+      "generations_for_100": 12,
+      "selfplay_games_per_usd": 287.7497866973662,
+      "within_timeout": true
+    },
+    "fast": {
+      "teacher_seconds": 3294.2077512717415,
+      "arena_seconds": 216.99206208688383,
+      "training_seconds": 23.313912636817527,
+      "overhead_seconds": 304.4542389581911,
+      "hours": 1.0663799902648983,
+      "cost_usd": 4.6814081572629025,
+      "generations_for_100": 21,
+      "selfplay_games_per_usd": 509.8200932569952,
+      "within_timeout": true
+    },
+    "slow": {
+      "teacher_seconds": 11673.01162747759,
+      "arena_seconds": 774.2765913813494,
+      "training_seconds": 96.72619523153136,
+      "overhead_seconds": 304.4542389581911,
+      "hours": 3.569019070291295,
+      "cost_usd": 15.667993718578785,
+      "generations_for_100": 6,
+      "selfplay_games_per_usd": 143.8748933486831,
+      "within_timeout": true
+    }
+  }
+}
