@@ -2,13 +2,14 @@ import XCTest
 
 @MainActor
 final class PlayTests: XCTestCase {
-  private func launch(reset: Bool) -> XCUIApplication {
+  private func launch(reset: Bool, coaching: Bool = false) -> XCUIApplication {
     continueAfterFailure = false
     let app = XCUIApplication()
     app.launchArguments = [
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-      "-skip-coach", "-fast", "-seed", "7039",
+      "-fast", "-seed", "7039",
     ]
+    if !coaching { app.launchArguments.append("-skip-coach") }
     if reset { app.launchArguments.append("-reset-state") }
     app.launch()
     return app
@@ -186,13 +187,52 @@ final class PlayTests: XCTestCase {
     XCTAssertTrue(element("home.play", in: restored).waitForExistence(timeout: 10))
   }
 
-  func testPlayUntilTheFinalStandingsAndStartAgain() {
-    let app = launch(reset: true)
+  func testFiveCompletedGamesRevealTheRatingAndKeepItAfterRelaunch() {
+    var app = launch(reset: true, coaching: true)
     openAndPlace(app)
+    app.terminate()
+    app = launch(reset: false, coaching: true)
+    tap("home.resume", in: app)
+    for game in 1...5 {
+      finishGame(app, from: game == 1 ? 1 : 0)
+      let rating = element("result.rating", in: app)
+      XCTAssertTrue(rating.waitForExistence(timeout: 10))
+      if game < 5 {
+        XCTAssertEqual(rating.value as? String, "\(game)/5")
+      } else {
+        XCTAssertEqual(rating.label, "Rating")
+        XCTAssertTrue((rating.value as? String)?.contains("Rating change") == true)
+      }
+      let capture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+      capture.name = "complete-game-\(game)"
+      capture.lifetime = .keepAlways
+      add(capture)
+      if game < 5 {
+        tap("result.again", in: app)
+        XCTAssertTrue(element("piece.0", in: app).waitForExistence(timeout: 15))
+      }
+    }
+    let rating = element("result.rating", in: app).value as? String
+    tap("result.board", in: app)
+    XCTAssertTrue(element("board.last", in: app).waitForExistence(timeout: 10))
+    let board = element("board", in: app)
+    board.coordinate(withNormalizedOffset: .init(dx: 0.4, dy: 0.6)).doubleTap()
+    tap("board.results", in: app)
+    XCTAssertEqual(element("result.rating", in: app).value as? String, rating)
+    app.terminate()
+    let restored = launch(reset: false)
+    let receipt = element("result.rating", in: restored)
+    XCTAssertTrue(receipt.waitForExistence(timeout: 15))
+    XCTAssertEqual(receipt.value as? String, rating)
+    tap("result.home", in: restored)
+    XCTAssertEqual(element("home.rating", in: restored).value as? String, rating)
+  }
+
+  private func finishGame(_ app: XCUIApplication, from firstPiece: Int) {
     let prompt = element("game.prompt", in: app)
     let again = element("result.again", in: app)
     let skip = element("game.skip", in: app)
-    var remaining = Array((1..<21).reversed())
+    var remaining = Array((firstPiece..<21).reversed())
     while !remaining.isEmpty {
       if !prompt.exists && !prompt.waitForExistence(timeout: 3) {
         if again.exists { break }
@@ -229,8 +269,8 @@ final class PlayTests: XCTestCase {
     }
     XCTAssertTrue(again.waitForExistence(timeout: 50))
     XCTAssertTrue(element("result.placement", in: app).exists)
-    again.tap()
-    XCTAssertTrue(element("piece.0", in: app).waitForExistence(timeout: 10))
-    XCTAssertTrue(element("game.prompt", in: app).exists)
+    for seat in 0..<4 {
+      XCTAssertTrue(element("score.\(seat)", in: app).exists)
+    }
   }
 }
