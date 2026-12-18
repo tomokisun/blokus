@@ -90,7 +90,18 @@ struct SkillGamesTests {
     }
   }
 
-  @Test func everyRoundCoversTheEntireLadderAndRotatesEachQuartetThroughBlue() {
+  @Test func timingFourRoundsSamplesEveryLevelAtEverySeat() {
+    let games = SkillGames.schedule(rounds: 4, seed: 19)
+    let width = games.count / 4
+    for seat in Player.allCases {
+      let measured = games.enumerated().compactMap { index, game in
+        SkillGames.sampledSeat(at: index, gamesPerRound: width) == seat ? game.levels[seat] : nil
+      }
+      #expect(Set(measured) == Set(Level.allCases))
+    }
+  }
+
+  @Test func everyRoundCoversTheEntireLadderAndRotatesEachQuartetThroughEverySeat() {
     let games = SkillGames.schedule(rounds: 1, seed: 7)
     #expect(Set(games.map(\.levels.blue)) == Set(Level.allCases))
     #expect(games.count.isMultiple(of: 4))

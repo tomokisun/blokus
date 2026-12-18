@@ -117,6 +117,10 @@ enum SkillGames {
     return matches
   }
 
+  static func sampledSeat(at index: Int, gamesPerRound: Int) -> Player {
+    Player.allCases[(index / gamesPerRound) % Player.allCases.count]
+  }
+
   struct Observation: Codable, Sendable {
     let level: Level
     let seat: Player
@@ -131,18 +135,19 @@ enum SkillGames {
     let matches = schedule(rounds: rounds, seed: seed)
     print("analyser", analyser.identifier)
     let workers = benchmark ? 1 : SkillWorkers.limit
+    let gamesPerRound = matches.count / rounds
     let games = try await SkillWorkers.map(
       Array(matches.enumerated()), workers: workers,
       progress: { done, total in
         if done.isMultiple(of: max(1, total / 16)) {
           print("completed", done, "of", total, "games")
         }
-      }
-    ) { index, match in
-      try await match.skillGame(
-        seat: Player.allCases[index % Player.allCases.count],
-        analysis: benchmark ? .interactive : .training, analyser: analyser)
-    }
+      },
+      operation: { index, match in
+        try await match.skillGame(
+          seat: sampledSeat(at: index, gamesPerRound: gamesPerRound),
+          analysis: benchmark ? .interactive : .training, analyser: analyser)
+      })
     let times = games.flatMap(\.milliseconds).sorted()
     print("games", games.count, "workers", workers)
     if benchmark {

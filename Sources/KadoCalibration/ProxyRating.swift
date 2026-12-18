@@ -70,7 +70,7 @@ struct ProxyRating: Sendable, Codable {
     let size = matches.count / rounds
     let results = try await SkillWorkers.map(Array(matches.indices)) { index in
       let match = matches[index]
-      let seat = Player.allCases[(index / size) % Player.allCases.count]
+      let seat = SkillGames.sampledSeat(at: index, gamesPerRound: size)
       let game = try await match.skillGame(style: style, seat: seat, analysis: .disabled)
       return Result(levels: match.levels, scores: game.scores, seat: seat)
     }
