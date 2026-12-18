@@ -58,6 +58,7 @@ struct PrimaryButton: View {
     .buttonBorderShape(.capsule)
     .tint(Palette.tint)
     .accessibilityLabel(title)
+    .id(size)
   }
 }
 
