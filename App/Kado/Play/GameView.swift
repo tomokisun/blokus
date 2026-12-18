@@ -35,9 +35,11 @@ struct GameView: View {
         PlayBoard(
           match: match, draft: draft, side: layout.side, enabled: model.humanTurn,
           hints: model.preferences.hints, animatedFrom: animatedFrom,
-          explore: { details = .squares })
+          speed: model.preferences.speed, explore: { details = .squares })
         if !boardOnly {
-          ActionStrip(model: model, match: match, draft: draft, layout: layout)
+          ActionStrip(model: model, match: match, draft: draft, layout: layout) {
+            details = .moves
+          }
           Group {
             if draft.adjusting, draft.preview != nil, model.humanTurn {
               NudgePad(draft: draft)

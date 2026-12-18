@@ -6,6 +6,8 @@ struct ActionStrip: View {
   let match: Match
   let draft: PlacementModel
   let layout: PlayLayout
+  let showMoves: () -> Void
+  @Environment(\.dynamicTypeSize) private var textSize
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
@@ -68,14 +70,19 @@ struct ActionStrip: View {
           controls(for: facing)
         }
       } else {
-        HStack(spacing: 8) {
-          Image(systemName: model.lesson?.symbol ?? "hand.tap").accessibilityHidden(true)
-          Text(model.lesson?.title ?? Words.choose).compactLine()
+        VStack(spacing: 2) {
+          if layout.controls >= 80 && textSize < .xxLarge && !match.replies.isEmpty {
+            RecentReplies(replies: match.replies, action: showMoves)
+          }
+          HStack(spacing: 8) {
+            Image(systemName: model.lesson?.symbol ?? "hand.tap").accessibilityHidden(true)
+            Text(model.lesson?.title ?? Words.choose).compactLine()
+          }
+          .font(.subheadline.bold())
+          .foregroundStyle(model.lesson == nil ? Palette.muted : Palette.primaryText)
+          .accessibilityElement(children: .combine)
+          .accessibilityIdentifier("game.prompt")
         }
-        .font(.subheadline.bold())
-        .foregroundStyle(model.lesson == nil ? Palette.muted : Palette.primaryText)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("game.prompt")
       }
     }
     .frame(maxWidth: .infinity)
@@ -147,6 +154,37 @@ struct ActionStrip: View {
       }
     }
     .disabled(!model.humanTurn)
+  }
+}
+
+private struct RecentReplies: View {
+  let replies: [Ply]
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 14) {
+        ForEach(replies) { ply in
+          HStack(spacing: 6) {
+            Text(ply.id + 1, format: .number)
+              .font(.caption.monospacedDigit().weight(.medium))
+              .foregroundStyle(Palette.muted)
+            PieceTile(orientation: ply.move.orientation, player: ply.player, unit: 6)
+              .frame(width: 30, height: 30)
+          }
+        }
+        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Palette.muted)
+      }
+      .padding(.horizontal, 18)
+      .frame(minHeight: 38)
+      .background(Palette.surface, in: Capsule())
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(Words.recentTurns)
+    .accessibilityValue(replies.map(\.spoken).joined(separator: ". "))
+    .accessibilityIdentifier("game.replies")
   }
 }
 

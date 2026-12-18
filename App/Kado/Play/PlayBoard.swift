@@ -8,6 +8,7 @@ struct PlayBoard: View {
   let enabled: Bool
   let hints: Bool
   let animatedFrom: Int
+  let speed: ComputerSpeed
   let explore: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -101,8 +102,11 @@ struct PlayBoard: View {
         }
       }
       ForEach(match.history) { ply in
-        PlayedTile(ply: ply, unit: step, animate: ply.id >= animatedFrom)
-          .offset(x: CGFloat(ply.move.origin.column) * step, y: CGFloat(ply.move.origin.row) * step)
+        PlayedTile(
+          ply: ply, unit: step, animate: ply.id >= animatedFrom,
+          latest: ply.id == match.history.last?.id, speed: speed
+        )
+        .offset(x: CGFloat(ply.move.origin.column) * step, y: CGFloat(ply.move.origin.row) * step)
       }
       if enabled, let move = draft.preview {
         PieceTile(
@@ -169,6 +173,8 @@ private struct PlayedTile: View {
   let ply: Ply
   let unit: CGFloat
   let animate: Bool
+  let latest: Bool
+  let speed: ComputerSpeed
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var settled = false
   @State private var faded = false
@@ -176,13 +182,15 @@ private struct PlayedTile: View {
   var body: some View {
     let entering = animate && !settled && !reduceMotion
     PieceTile(
-      orientation: ply.move.orientation, player: ply.player, unit: unit, outlined: animate && !faded
+      orientation: ply.move.orientation, player: ply.player, unit: unit,
+      outlined: latest && animate && !faded
     )
     .scaleEffect(entering ? 0.78 : 1)
     .opacity(entering ? 0.2 : 1)
     .task {
       guard animate else { return }
-      withAnimation(reduceMotion ? nil : .settle) { settled = true }
+      let landing = speed == .fast ? Animation.easeOut(duration: 0.10) : .settle
+      withAnimation(reduceMotion ? nil : landing) { settled = true }
       do { try await Task.sleep(for: .milliseconds(1200)) } catch { return }
       withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) { faded = true }
     }
