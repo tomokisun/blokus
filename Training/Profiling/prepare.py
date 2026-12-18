@@ -20,9 +20,14 @@ def build(output, revision, measured):
     export = output / "Training/Export"
     shutil.copy(tools / "Driver.swift", export)
     shutil.copy(tools / "Decisions.swift", export)
+    shutil.copy(tools / "TreeTape.swift", export)
     entry = export / "Export.swift"
     hook = '    if args == ["--help"] {'
-    dispatch = """    if args.first == "decisions" {
+    dispatch = """    if args.first == "tape" {
+      try await TreeTape.run(Array(args.dropFirst()))
+      return
+    }
+    if args.first == "decisions" {
       try await Decisions.run(Array(args.dropFirst()))
       return
     }
