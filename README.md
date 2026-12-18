@@ -4,31 +4,33 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 
 - **KadoRules** owns piece geometry, legal moves, forced passes, scoring and replay. Rows run down from zero. Blue opens at (19, 0), followed by yellow, red and green.
 - **KadoAI** provides seeded opponents, [live thinking reports](THINKING.md) and move analysis. Levels 1–24 use search alone. Levels 25 and above use the prewarmed network when available. `try await Opponent(level: level).chooseMove(in: position, seed: seed)` runs off the main actor, throws on cancellation and returns `nil` at game end.
-- **KadoMatchmaking** supplies `PlayerProfile`, its `nextTable`, calibrated Elo values and `GamePerformance`. Red is the rival. The first five eligible games measure skill.
+- **KadoMatchmaking** supplies `PlayerProfile`, its `nextTable`, calibrated Elo values and `GamePerformance`. The dealt `Seating` assigns the human, the rival and the two other opponents. The first five eligible games measure skill.
 - **KadoCalibration** fits the upper levels and move-quality mapping by four-player self-play on macOS. Tuning the three tables is a separate command.
 - **KadoNeural** bundles two local Core AI models and runs their single-position and four-position functions off the main actor. The search only depends on a Swift evaluator protocol in **KadoAI**.
 - **KadoTraining** exports seeded teacher games, validates replays and generates board features and ownership labels. See the [training and conversion instructions](Training/README.md).
 
 ## Game lifecycle
 
-1. Start with `Game()` and keep `profile.nextTable` for the whole game. Use `position.turn`, `position[player]` and `position.playablePieces(for:)` for the board and tray.
-2. A move's origin is the top-left of its oriented bounding box. Preview with `position.assistedMove(near:)` and commit with `try game.play(move)`. Passes happen automatically.
-3. Save `game.record`, the table, the profile and the game seed. Restore with `try Game(record: record)`. Use the game seed plus the move count for each decision. Keep display delays in the app.
-4. When `position.finalScores` is available, call `profile.finish(scores, against: table, analyses: completed)` once. A resignation uses `profile.resign(against: table, analyses: completed)`.
+1. Keep a `SeatCycle` alongside the profile. The welcome game is blue. Each subsequent group of four deals contains every human colour once. The next cycle starts with a different colour than the previous one ended with. The three opponent roles shuffle independently.
+2. Preview `profile.nextTable.assigning(cycle.next)`. Deal once when creating a match with `cycle.deal(using: &random)`. Keep that table for the whole game. `table.human`, `table.rivalSeat`, `table.computers` and `table[player]` describe the actual seats.
+3. Start `Game(human: table.human)`. The official board and turn order never rotate. A move’s origin is the top left of the oriented bounding box. Passes happen automatically.
+4. Project the position with `let view = BoardPerspective(table.human)` and `game.position.viewed(from: view)`. Use the visible position for legal candidates, placement assistance, inspector cells and hints. `view.screen(_:)` maps either a move or a cell to the display. `view.canonical(_:)` maps it back. Apply a confirmed screen move with `try game.play(view.canonical(move))`.
+5. Save the record, table, profile, remaining cycle and seed together. Restore with `try Game(record: record)`. Use the seed plus the move count for each AI decision. The human seat in older records defaults to blue.
+6. When `position.finalScores` is available, call `profile.finish(scores, against: table, analyses: completed)` once. A resignation uses `profile.resign(against: table, analyses: completed)`. The table determines whose decisions and results are counted. Both APIs record the human colour.
 
 ## iPhone integration
 
-The main-actor `GameModel` owns navigation and settlement. The computer driver calls `ComputerEngine.choose(in:level:seed:)` for every seat. `Opponent` selects the policy from `Level`, keeping the app and calibration on the same ladder. The live opponent and the human move analyser have separate budgets.
+The main-actor `GameModel` owns navigation and settlement. The computer driver calls `ComputerEngine.choose(in:level:seed:observe:)` for each computer. It publishes projected candidates in `thinkingSnapshot` while the final decision stays in official coordinates. `Opponent` selects the policy from `Level`, keeping the app and calibration on the same ladder. The live opponent and the human move analyser have separate budgets.
 
-`Match` stores each successful blue decision with its pre-move position in memory. A separate utility task resolves that queue. The atomic save includes the verified record, analyser identifier, completed evaluations, failure reasons and recovered timeout indices. Replay reconstructs the original positions without serializing board caches. Home and backgrounding cancel the worker. An interrupted settlement resumes from the saved decisions, including a requested resignation that was waiting on a timeout. A settled receipt is never re-rated.
+`Match` stores each successful human decision with its pre-move position in memory. A separate utility task resolves that queue. The atomic save includes the verified record, analyser identifier, completed evaluations, failure reasons and recovered timeout indices. Replay reconstructs the original positions without serializing board caches. Home and backgrounding cancel the worker. An interrupted settlement resumes from the saved decisions, including a requested resignation that was waiting on a timeout. A settled receipt is never re-rated.
 
-The save lives in `Application Support/Kado/session.json`. If decoding fails, the recovery screen keeps retry and repair available. Repair preserves the original under `Kado/DamagedSaves` before replacing only unreadable sections. Reset progress removes those copies and the learning history, preserving preferences.
+The save lives in `Application Support/Kado/session.json`. If decoding fails, the recovery screen keeps retry and repair available. Repair preserves the original under `Kado/DamagedSaves` before replacing only unreadable sections. The seat cycle has its own recovery item. Reset progress removes the cycle, recovery copies and learning history while preserving preferences.
 
 Tap a seat to inspect counts, numbered moves or neighboring squares. While a piece is selected, tap to preview immediately and pinch to zoom. The locator cycles through legal moves in the current orientation first. The final board reopens for inspection without updating the result again.
 
 ## Measuring skill
 
-Capture the position immediately before each blue move. After the move succeeds, start a task alongside the computer turns. Keep the task handle with the active game.
+Capture the position immediately before each human move. After the move succeeds, start a task alongside the computer turns. Keep the task handle with the active game.
 
 ```swift
 let before = game.position
@@ -38,19 +40,19 @@ let task = Task(priority: .utility) {
 }
 ```
 
-The app uses `DecisionHistory.remember(_:before:)` and `HumanDecision.evaluate(using:)` to associate each result with one blue move. Analysis runs off the main actor with a 250 ms deadline. Cancel on leaving the game and ignore stale replies. `DecisionFailure` separates timeouts, analysis errors and mismatched results. Earlier saves with undifferentiated `expired` indices retain those as `legacyUnknown`.
+Create `DecisionHistory(human: table.human)` for the match. The app uses `DecisionHistory.remember(_:before:)` and `HumanDecision.evaluate(using:)` to associate each result with one human move. Analysis runs off the main actor with a 250 ms deadline. Cancel on leaving the game and ignore stale replies. `DecisionFailure` separates timeouts, analysis errors and mismatched results. Earlier saves with undifferentiated `expired` indices retain those as `legacyUnknown`.
 
 During the final board pause, `settling(using:)` finishes any pending first attempts and retries only timeouts, once, with a shared deadline of 1.5 seconds. At most two retries run at once. Both use the remaining budget without the individual 250 ms limit. A resignation only retries known timeouts. Apply the verified decisions to the profile once. Each decision counts at most once, regardless of completion order.
 
-Display `profile.measuringProgress` out of `PlayerProfile.measuringGames` while `profile.shownRating` is nil. Every completed game advances measurement. An early resignation with fewer than eight distinct, non-forced blue analyses records fourth place without changing measurement, rating, uncertainty or table selection, apart from streak relief. After measurement all resignations use the normal fourth-place update. After the fifth eligible game, display `shownRating` and `profile.lastChange?.delta`. The first visible change, including the fifth qualifying game, and every subsequent change preserve the sign at tied or outright extremes. First place cannot lose rating, a lowest score cannot gain it, and a four-way tie leaves it unchanged. The returned `RatingChange` contains the placement, previous estimate and current estimate. Use `profile.nextTable` for the next game. It uses `ratingEstimate` even while the number is hidden. Old JSON retains its rating, history and streak. Legacy profiles without a separate progress count retain their completed progress.
+Display `profile.measuringProgress` out of `PlayerProfile.measuringGames` while `profile.shownRating` is nil. Every completed game advances measurement. An early resignation with fewer than eight distinct, non-forced human analyses records fourth place without changing measurement, rating, uncertainty or table selection, apart from streak relief. After measurement all resignations use the normal fourth-place update. After the fifth eligible game, display `shownRating` and `profile.lastChange?.delta`. The first visible change, including the fifth qualifying game, and every subsequent change preserve the sign at tied or outright extremes. First place cannot lose rating, a lowest score cannot gain it, and a four-way tie leaves it unchanged. The returned `RatingChange` contains the human colour, placement, previous estimate and current estimate. Use `profile.nextTable.assigning(cycle.next)` to preview the next game. It uses `ratingEstimate` even while the number is hidden. Old JSON retains its rating, history and streak. Legacy profiles without a separate progress count retain their completed progress.
 
 The default `MoveAnalyser.reference` scores every legal move with level 24's territory evaluation. It reports the fraction of alternatives no better than the choice, the gap to the best in population standard deviations, legal count and phase. It uses the strongest search plan's shortlist and prior weight. When the chosen move makes the shortlist, the analyser plays one deterministic principal line to the end for each contender and ranks the resulting utilities. Each continuation runs once, so it can skip the tournament's reply cache. An excluded move already has a forecast percentile of zero. The opening uses a single candidate. Decisions with at most three choices or a standard deviation below 0.1 are forced. `GamePerformance(analyses:)` excludes them and returns nil without usable evidence.
 
 The development curve covers levels 1–20. Agreement with the reference's reply choices and the frequency of reaching its 16-candidate shortlist help distinguish the deeper searches at levels 17–20. A refinement fitted to that range requires at least four reply observations spanning the opening and middle game. A second general curve fits levels 21–24. A logistic model weights the territory curve using reference ranks, retained value, forecast ranks and the difference in normalized loss between evaluations.
 
-The strongest policies often choose a different contender than the reference. Two classifiers fitted to levels 21–26 look for precise openings and for later alternatives within the policy's 32 candidates. The two signals must agree to move the upper estimate substantially. They use the rank, loss and forecast values already in each analysis. This adjustment needs at least two early forecasts and four later ones. There is no extra inference. Only blue’s decisions enter the model. The opponent levels and the table rating are unavailable to it.
+The strongest policies often choose a different contender than the reference. Two classifiers fitted to levels 21–28 look for precise openings and for later alternatives within the policy's 32 candidates. The two signals must agree to move the upper estimate substantially. They use the rank, loss and forecast values already in each analysis. This adjustment needs at least two early forecasts and four later ones. There is no extra inference. Only the human’s decisions enter the model. The opponent levels and the table rating are unavailable to it.
 
-The curves use nonnegative ridge coefficients and pool adjacent calibration points that would reverse their order. The two general curves meet halfway between levels 20 and 21. Evidence of wider search moves the upper estimate toward a fitted endpoint capped at half a final gap beyond level 26. Table selection stays on the calibrated ladder. Whole rounds are held out in turn to fit the variance. `uncertainty` is one standard deviation in Elo and scales with the inverse square root of `decisionCount`.
+The curves use nonnegative ridge coefficients and pool adjacent calibration points that would reverse their order. The two general curves meet halfway between levels 20 and 21. With enough evidence across the opening, middle game and late moves, a separate curve distinguishes levels 25–28 by how often competitive alternatives fall outside the shorter forecasts. Sparse records keep the pooled estimate. The upper limit is half a final gap above level 28. Table selection stays on the calibrated ladder. Whole rounds are held out in turn to fit the variance. `uncertainty` is one standard deviation in Elo and scales with the inverse square root of `decisionCount`.
 
 Measuring starts at level four with a broad prior. Performance variance includes a 40 Elo model mismatch term in quadrature. The update uses the average pairwise likelihood to account for the three results sharing one game. The existing `finish(_:against:)` remains available. Without any move evidence the initial update uses K = 64. From game six, K = 32 applies to the mean pairwise residual. The quality adjustment is capped at four Elo and half the size of that change. Shared first places have a floor of zero change.
 
@@ -58,11 +60,11 @@ Measuring starts at level four with a broad prior. Performance variance includes
 
 Link the local Swift package product `KadoNeural` in the iOS 27 app target alongside `KadoAI`. SwiftPM copies `Kado.aimodel` and `KadoTree.aimodel` from `Sources/KadoNeural` into `Kado_KadoNeural.bundle`. Keep this generated resource bundle in the target. No additional model copy step, Python runtime or network connection is needed.
 
-The persistent `RootView` runs `ComputerEngine.prepare()` once in `.task(priority: .utility)` across Home, Game and Result. `KadoNetwork.prewarm()` uses the system's default Core AI specialization and runs both function shapes off the main actor. Blue can play immediately. `serveUntilCancelled()` registers the ready model, serves decisions at user-initiated priority and unregisters when the root task ends. Leaving a game cancels its pending moves independently.
+The persistent `RootView` runs `ComputerEngine.prepare()` once in `.task(priority: .utility)` across Home, Game and Result. `KadoNetwork.prewarm()` uses the system's default Core AI specialization and runs both function shapes off the main actor. Blue can play immediately. `serveUntilCancelled(whenReady:)` registers both models, serves decisions at user-initiated priority and unregisters when the root task ends. Leaving a game cancels its pending moves independently.
 
 On iOS simulator SDKs without Core AI, Accelerate executes the same graph with the bundled model’s fused weights. The [conversion workflow](Training/README.md#core-ai) includes a hash-checked parameter index. The macOS tests compare both paths against the same held-out predictions. Device builds use Core AI and omit the simulator implementation.
 
-While prewarming or after a model failure, levels 25 and above use a level-24 fallback. Use `Level.strongest` for the top of the ladder and `Level.strongestSearch` for the framework-independent reference player.
+Levels 25–28 wait for registration for up to two seconds alongside their presentation delay. A timeout offers a retry. A model or inference failure keeps the search-only safety path. Use `Level.strongest` for the top of the ladder and `Level.strongestSearch` for the framework-independent reference player.
 
 | Level | Elo | Search |
 | --- | ---: | --- |
@@ -75,7 +77,7 @@ Level 26 scored 66.58% of pairwise points against level 24 in the [2,048-game in
 
 ### Live decisions and long searches
 
-Use `Opponent(level: level).thinking(in: position, seed: seed)` in `ComputerEngine` for a visible turn. Consume the sequence once. A snapshot supplies up to three legal moves, their relative strengths and work progress. The final `.decision` event alone commits the move. Cancel the consuming task when leaving play. The [integration example](THINKING.md) covers fast replies, buffering and presentation. The original `chooseMove(in:seed:)` remains available for unobserved decisions.
+`ComputerEngine.thinking(in:level:seed:)` waits for registration when needed and returns the opponent’s sequence. Consume the sequence once. A snapshot supplies up to three legal moves, their relative strengths and work progress. The final `.decision` event alone commits the move. Cancel the consuming task when leaving play. The [integration example](THINKING.md) covers fast replies, buffering and presentation. The original `chooseMove(in:seed:)` remains available for unobserved decisions.
 
 `Level.isLongThink` identifies the extended tier. Its work is fixed by node and playout counts, with a 10-second safety cap. The [long-think experiments](Training/Results/LONG_THINK.md) include the per-game scorecards, confidence intervals, latency, processor time, simulator checks and adoption decisions. The same bundle runs in the iOS simulator using a hash-checked Accelerate graph when the SDK lacks Core AI.
 
@@ -134,13 +136,17 @@ The scheme includes Swift Testing application tests and XCUITests for input, res
 | `-reset-state` | Clear local games, profile, coaching progress, recovery copies and preferences |
 | `-skip-coach` | Hide introductory prompts |
 | `-fast` | Use the fast computer pace |
-| `-neural-table` | Start new games with yellow 25, red 26 and green 25. Retain saved seats on resume. |
+| `-human-color green` | Fix the human in new games or isolated captures. Accepts blue, yellow, red or green. Resume preserves a saved match. |
+| `-neural-table` | Two level-25 opponents and a level-26 rival |
+| `-mixed-long-table` | Two level-27 opponents and a level-28 rival |
+| `-long-think-table` | Three level-28 opponents |
+| `-engine-trace` | Include registration, candidate counts, inference and turn times in the Debug log |
 | `-seed 7039` | Fix the seed of the next new game |
 | `-scenario NAME` | Replay an isolated capture without altering the player’s save |
 
-Use `-reset-state -neural-table -skip-coach -seed 7039` for a fresh test. Add `-scenario opening` for an isolated cold start directly on the board. Filter the unified log by subsystem `Kado` and category `Neural` to see readiness, accepted prediction counts, fallback, decision time and the time from turn start to save. A forced placement or unopposed finish can need zero predictions. A decision can also run out of time for a new batch. Only Debug builds include this trace.
+Use `-scenario opening -human-color green -long-think-table` for three maximum-strength replies immediately after launch. For an isolated colour-specific capture, use `-scenario midgame -human-color yellow`. Filter the unified log by subsystem `Kado` and category `Neural` to see readiness, accepted prediction counts, fallback, decision time and the time from turn start to save. A forced placement or unopposed finish can need zero predictions. A decision can also run out of time for a new batch. Only Debug builds include this trace.
 
-Available scenarios are `opening`, `second-turn`, `midgame`, `dragging-preview`, `precise`, `thinking`, `out-of-moves`, `first-result`, `result-win`, `final-board`, `home-progress`, `resume`, `instructions`, `settings`, `privacy` and `damaged-save`. The last scenario removes the record from a temporary copy of the resume example. Computer turns pause for capture in `thinking` and `out-of-moves`. Use Home and Resume to continue, or Skip after blue passes. The capture library is excluded from Release.
+Available scenarios are `opening`, `second-turn`, `midgame`, `dragging-preview`, `precise`, `thinking`, `out-of-moves`, `first-result`, `result-win`, `final-board`, `home-progress`, `resume`, `instructions`, `settings`, `privacy` and `damaged-save`. The last scenario removes the record from a temporary copy of the resume example. Computer turns pause for capture in `thinking` and `out-of-moves`. Use Home and Resume to continue, or Skip after the human passes. The capture library is excluded from Release.
 
 Regenerate all three icons from the repository root with `swiftc App/Kado/Design/TileContour.swift App/Tools/GenerateIcon.swift -o /tmp/kado-icon && /tmp/kado-icon`.
 
