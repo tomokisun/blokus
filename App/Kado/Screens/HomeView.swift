@@ -7,6 +7,7 @@ struct HomeView: View {
   let shortcuts: Namespace.ID
   @Environment(\.dynamicTypeSize) private var typeSize
   @State private var buttonFrame = CGRect.zero
+  private let material = BoardMaterial()
 
   var body: some View {
     GeometryReader { proxy in
@@ -27,6 +28,11 @@ struct HomeView: View {
           .padding(.horizontal, Spacing.large)
           .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
           .padding(.bottom, proxy.size.height < 700 ? 18 : 12)
+      }
+    }
+    .task(id: material.finish) {
+      if let match = model.match {
+        await material.artwork.prepare(match.history, finish: material.finish)
       }
     }
   }

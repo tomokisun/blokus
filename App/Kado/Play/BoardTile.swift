@@ -1,23 +1,87 @@
 import KadoRules
 import SwiftUI
 
+@MainActor @Observable
+final class BoardArtwork {
+  struct Finish: Equatable {
+    let scheme: ColorScheme
+    let contrast: ColorSchemeContrast
+    let scale: CGFloat
+  }
+
+  private struct Key: Hashable {
+    let orientation: Orientation
+    let player: Player
+  }
+
+  static let step: CGFloat = 24
+  static let border: CGFloat = 4
+  @ObservationIgnored private var finish: Finish?
+  @ObservationIgnored private var images = [Key: CGImage]()
+
+  func clear() { images.removeAll() }
+
+  func image(_ orientation: Orientation, for player: Player, finish: Finish) -> CGImage? {
+    if self.finish != finish {
+      clear()
+      self.finish = finish
+    }
+    let key = Key(orientation: orientation, player: player)
+    if let image = images[key] { return image }
+    let tile = PieceTile(
+      orientation: orientation, player: player, unit: Self.step,
+      increasedContrast: finish.contrast == .increased
+    )
+    .padding(Self.border)
+    .environment(\.colorScheme, finish.scheme)
+    .environment(\.displayScale, finish.scale)
+    let renderer = ImageRenderer(content: tile)
+    renderer.scale = finish.scale * 1.25
+    let result = renderer.cgImage
+    images[key] = result
+    return result
+  }
+
+  func prepare(_ history: [Ply], finish: Finish) async {
+    let remaining = history.filter {
+      self.finish != finish
+        || images[Key(orientation: $0.move.orientation, player: $0.player)] == nil
+    }
+    guard !remaining.isEmpty else { return }
+    let clock = DisplayPulses()
+    defer { clock.stop() }
+    var frames = clock.start().makeAsyncIterator()
+    for ply in remaining {
+      guard await frames.next() != nil, !Task.isCancelled else { return }
+      _ = image(ply.move.orientation, for: ply.player, finish: finish)
+    }
+  }
+}
+
+struct BoardMaterial: DynamicProperty {
+  @Environment(BoardArtwork.self) var artwork
+  @Environment(\.colorScheme) private var scheme
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.displayScale) private var scale
+
+  var finish: BoardArtwork.Finish {
+    .init(scheme: scheme, contrast: contrast, scale: scale)
+  }
+}
+
 struct BoardTile: View {
   let orientation: Orientation
   let player: Player
   let unit: CGFloat
   let outlined: Bool
-  @Environment(\.colorScheme) private var scheme
-  @Environment(\.colorSchemeContrast) private var contrast
-  @Environment(\.displayScale) private var scale
-  @State private var image = Raster()
+  private let material = BoardMaterial()
 
   var body: some View {
-    let art = Artwork(
-      orientation: orientation, player: player, scheme: scheme, contrast: contrast, scale: scale)
+    let finish = material.finish
     Group {
-      if let raster = image.render(art) {
-        let margin = Artwork.border * unit / Artwork.step
-        Image(decorative: raster, scale: scale)
+      if let raster = material.artwork.image(orientation, for: player, finish: finish) {
+        let margin = BoardArtwork.border * unit / BoardArtwork.step
+        Image(decorative: raster, scale: finish.scale)
           .resizable()
           .frame(
             width: unit * CGFloat(orientation.width) + margin * 2,
@@ -34,38 +98,6 @@ struct BoardTile: View {
           .stroke(.white.opacity(0.98), lineWidth: min(2, unit * 0.085))
           .shadow(color: player.pigment.opacity(0.84), radius: 2)
       }
-    }
-  }
-
-  private struct Artwork: Equatable {
-    static let step: CGFloat = 24
-    static let border: CGFloat = 4
-    let orientation: Orientation
-    let player: Player
-    let scheme: ColorScheme
-    let contrast: ColorSchemeContrast
-    let scale: CGFloat
-  }
-
-  @MainActor
-  private final class Raster {
-    private var last: Artwork?
-    private var result: CGImage?
-
-    func render(_ art: Artwork) -> CGImage? {
-      if last == art { return result }
-      let tile = PieceTile(
-        orientation: art.orientation, player: art.player, unit: Artwork.step,
-        increasedContrast: art.contrast == .increased
-      )
-      .padding(Artwork.border)
-      .environment(\.colorScheme, art.scheme)
-      .environment(\.displayScale, art.scale)
-      let renderer = ImageRenderer(content: tile)
-      renderer.scale = art.scale * 1.25
-      result = renderer.cgImage
-      last = art
-      return result
     }
   }
 }

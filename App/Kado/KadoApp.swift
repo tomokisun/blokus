@@ -22,6 +22,7 @@ struct KadoApp: App {
 private struct RootView: View {
   @Bindable var model: GameModel
   @Namespace private var shortcuts
+  @State private var artwork = BoardArtwork()
   @Environment(\.reduceGameMotion) private var reduceMotion
   @Environment(\.scenePhase) private var scenePhase
 
@@ -64,6 +65,13 @@ private struct RootView: View {
         NeuralTrace.record("screen=\(page) humanTurn=\(model.humanTurn)")
       }
     #endif
+    .environment(artwork)
+    .onChange(of: model.match?.id) { artwork.clear() }
+    .onReceive(
+      NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)
+    ) { _ in
+      artwork.clear()
+    }
     .onAppear { model.syncHaptics() }
     .task(priority: .utility) { await ComputerEngine.prepare() }
     .fontDesign(.rounded)
