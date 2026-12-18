@@ -1,0 +1,15 @@
+{
+  "generations": 1,
+  "games": 2048,
+  "teacher_multiplier": 4,
+  "arena_games": 512,
+  "workers": 10,
+  "overlap": false,
+  "inflight": 64,
+  "batch": 256,
+  "train_batch": 512,
+  "epochs": 6,
+  "lr": 0.0004,
+  "seed": 38110,
+  "timeout_seconds": 21600
+}
