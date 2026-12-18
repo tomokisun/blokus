@@ -14,6 +14,7 @@ struct ComputerTableTests {
       ])
     #expect(Level.allCases[20..<24].map(\.elo) == [2049, 2113, 2174, 2245])
     #expect(Level.strongestSearch.rawValue == 24)
+    #expect(Level.allCases.dropFirst(24).map(\.elo) == [2307, 2357])
     #expect(TableMode.normal.offsets == TableOffsets(rival: 135, yellow: -20, green: -105))
     #expect(TableMode.relief.offsets == TableOffsets(rival: 50, yellow: -80, green: -240))
     #expect(TableMode.welcome.offsets == TableOffsets(rival: -100, yellow: -190, green: -200))
