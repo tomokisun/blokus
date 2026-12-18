@@ -2,6 +2,8 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let lastMove = String(localized: "Last move")
+  static let reviewBoard = String(localized: "View board")
   static let notMeasured = String(localized: "Too few moves to count toward measuring.")
   static let resignResult = String(localized: "Fourth by resignation")
   static let jointThird = String(localized: "Tied for third")

@@ -46,7 +46,9 @@ struct PlayBoard: View {
     .accessibilityIdentifier("board")
     .accessibilityLabel(Words.board)
     .accessibilityValue(spokenPosition)
-    .accessibilityHint(draft.selected == nil ? Words.boardHint : Words.cycleHint)
+    .accessibilityHint(
+      match.isOver ? Words.explore : (draft.selected == nil ? Words.boardHint : Words.cycleHint)
+    )
     .accessibilityAction(named: Text(Words.explore), explore)
     .accessibilityAdjustableAction { direction in
       guard enabled else { return }
@@ -104,7 +106,7 @@ struct PlayBoard: View {
       ForEach(match.history) { ply in
         PlayedTile(
           ply: ply, unit: step, animate: ply.id >= animatedFrom,
-          latest: ply.id == match.history.last?.id, speed: speed
+          latest: ply.id == match.history.last?.id, speed: speed, reviewing: match.isOver
         )
         .offset(x: CGFloat(ply.move.origin.column) * step, y: CGFloat(ply.move.origin.row) * step)
       }
@@ -175,6 +177,7 @@ private struct PlayedTile: View {
   let animate: Bool
   let latest: Bool
   let speed: ComputerSpeed
+  let reviewing: Bool
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var settled = false
   @State private var faded = false
@@ -183,7 +186,7 @@ private struct PlayedTile: View {
     let entering = animate && !settled && !reduceMotion
     PieceTile(
       orientation: ply.move.orientation, player: ply.player, unit: unit,
-      outlined: latest && animate && !faded
+      outlined: latest && (reviewing || (animate && !faded))
     )
     .scaleEffect(entering ? 0.78 : 1)
     .opacity(entering ? 0.2 : 1)

@@ -4,7 +4,7 @@ import KadoMatchmaking
 import KadoRules
 import Observation
 
-enum Page { case home, game, result }
+enum Page { case home, game, result, finalBoard }
 enum Panel: String, Identifiable {
   case instructions, settings, privacy
   var id: String { rawValue }
@@ -107,6 +107,16 @@ final class GameModel {
     skipping = false
     page = .game
     restartDriver()
+  }
+
+  func inspectFinalBoard() {
+    guard page == .result, match?.isOver == true, match?.history.isEmpty == false else { return }
+    page = .finalBoard
+  }
+
+  func returnToResult() {
+    guard page == .finalBoard else { return }
+    page = .result
   }
 
   func home() {

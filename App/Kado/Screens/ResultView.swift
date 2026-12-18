@@ -18,7 +18,10 @@ struct ResultView: View {
     GeometryReader { geometry in
       let compact = geometry.size.height < 700
       VStack {
-        Spacer(minLength: geometry.size.height * (typeSize.isAccessibilitySize ? 0.075 : 0.22))
+        Spacer(minLength: geometry.size.height * (typeSize.isAccessibilitySize ? 0.04 : 0.12))
+        if !match.history.isEmpty && !typeSize.isAccessibilitySize {
+          review
+        }
         ViewThatFits(in: .vertical) {
           summary(compact: compact)
           ScrollView { summary(compact: compact) }
@@ -35,6 +38,18 @@ struct ResultView: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("result")
+  }
+
+  private var review: some View {
+    Button(action: model.inspectFinalBoard) {
+      Label(Words.reviewBoard, systemImage: "square.grid.3x3")
+        .font(.subheadline.bold())
+        .foregroundStyle(Palette.ink)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(minHeight: 32)
+    }
+    .buttonStyle(.glass)
+    .accessibilityIdentifier("result.board")
   }
 
   private var ratingView: some View {
@@ -101,6 +116,9 @@ struct ResultView: View {
       VStack(spacing: compact ? 8 : 12) {
         Text(Words.nextTable).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
         TableLine(table: model.profile.nextTable)
+      }
+      if !match.history.isEmpty && typeSize.isAccessibilitySize {
+        review
       }
       HStack(spacing: 12) {
         GlassControl(title: Words.home, symbol: "house") { model.home() }

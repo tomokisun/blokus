@@ -30,6 +30,9 @@ private struct RootView: View {
         RecoveryView(model: model, failure: failure)
       } else if model.page == .home {
         HomeView(model: model).transition(.opacity)
+      } else if let match = model.match, model.page == .finalBoard {
+        FinalBoardView(match: match, finish: model.returnToResult)
+          .transition(.opacity)
       } else if let match = model.match {
         GameView(model: model, match: match)
           .id(match.seed)
