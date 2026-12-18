@@ -1,0 +1,5 @@
+version = 4
+
+[[package]]
+name = "kado-rules"
+version = "0.1.0"

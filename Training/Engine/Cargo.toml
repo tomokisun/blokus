@@ -1,0 +1,13 @@
+[workspace]
+resolver = "3"
+members = ["rules"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.91"
+version = "0.1.0"
+publish = false
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
