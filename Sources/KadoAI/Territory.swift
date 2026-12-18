@@ -57,9 +57,10 @@ struct Territory {
   }
 
   func value(of placement: Placement) -> Double {
-    let cells = placement.cells
-    let unavailable = blocked | cells | cells.edges
-    let next = Reach(corners: (corners | cells.diagonals) - unavailable, blocked: unavailable)
+    let footprint = placement.footprint
+    let cells = footprint.cells
+    let unavailable = blocked | cells | footprint.edges
+    let next = Reach(corners: (corners | footprint.diagonals) - unavailable, blocked: unavailable)
     let piece = placement.orientation.piece
     let space =
       0.30 * Double(next.one.count) + 0.24 * Double(next.two.count)

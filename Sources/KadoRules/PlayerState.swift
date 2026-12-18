@@ -20,11 +20,11 @@ public struct PlayerState: Equatable, Sendable {
   public var isOut: Bool { hasPassed || inventory.piecesLeft == 0 }
   public var score: Int { inventory.score }
 
-  mutating func place(_ placement: Placement, occupied: CellSet) {
-    inventory.use(placement.orientation.piece)
-    cells = cells | placement.cells
-    edges = edges | placement.cells.edges
-    openCorners = (openCorners | placement.cells.diagonals) - (edges | occupied)
+  mutating func place(_ piece: Piece, footprint: Placement.Footprint, occupied: CellSet) {
+    inventory.use(piece)
+    cells = cells | footprint.cells
+    edges = edges | footprint.edges
+    openCorners = (openCorners | footprint.diagonals) - (edges | occupied)
   }
 
   mutating func coverCorners(with mask: CellSet) {

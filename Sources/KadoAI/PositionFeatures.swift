@@ -86,9 +86,10 @@ package struct PolicyEncoding: Sendable {
   }
 
   package func indices(for placement: Placement) -> [UInt16] {
-    let cells = placement.cells
-    let edges = cells.edges - (forbidden | cells)
-    let newCorners = cells.diagonals - (forbidden | corners | cells | edges)
+    let footprint = placement.footprint
+    let cells = footprint.cells
+    let edges = footprint.edges - (forbidden | cells)
+    let newCorners = footprint.diagonals - (forbidden | corners | cells | edges)
     var result = [UInt16]()
     result.reserveCapacity(Self.maxIndices)
     for cell in cells { result.append(UInt16(perspective.index(of: cell))) }
