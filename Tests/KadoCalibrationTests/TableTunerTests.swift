@@ -65,6 +65,23 @@ struct TableTunerTests {
     #expect(candidates.allSatisfy { $0.fixtures.first?.proxy == PlayerProfile.startingLevel })
   }
 
+  @Test func refiningTheNormalTableChecksExactAndNeighboringEstimatesAtTheSameStrengths() throws {
+    let scale = try #require(LevelScale(ratings: Level.allCases.map(\.elo)))
+    let tuner = TableTuner(scale: scale, workers: 1)
+    let offsets = TableMode.normal.offsets
+    let option = tuner.normalCandidate(offsets)
+    #expect(option.anchored.count == 16)
+    #expect(option.estimated.count == 5 * option.anchored.count)
+    #expect(option.estimated.starts(with: option.anchored))
+    for fixture in option.anchored {
+      let estimates = option.estimated.filter { $0.proxy == fixture.proxy }
+      #expect(estimates.count == 5)
+      for (f, delta) in zip(estimates, [0, -60, -30, 30, 60]) {
+        #expect(f.table == scale.table(at: Double(f.proxy.elo + delta), offsets: offsets))
+      }
+    }
+  }
+
   @Test func parallelGameSchedulingDoesNotChangeOutcomes() async throws {
     let low = Array(Level.allCases.prefix(4))
     let levels = Seats(blue: low[0], yellow: low[1], red: low[2], green: low[3])

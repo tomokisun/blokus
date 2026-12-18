@@ -261,6 +261,66 @@ struct TableTuner {
     return results.aggregate
   }
 
+  struct NormalCandidate {
+    let offsets: TableOffsets
+    let anchored: [Fixture]
+    let estimated: [Fixture]
+  }
+
+  func normalCandidate(_ offsets: TableOffsets) -> NormalCandidate {
+    let proxies = Level.allCases.filter { (3...18).contains($0.rawValue) }
+    let bands = [0, -60, -30, 30, 60].map { delta in
+      proxies.map { level in
+        let estimate = Double(scale[level] + delta)
+        return Fixture(proxy: level, table: scale.table(at: estimate, offsets: offsets))
+      }
+    }
+    return NormalCandidate(offsets: offsets, anchored: bands[0], estimated: bands.flatMap { $0 })
+  }
+
+  func refineNormal(games: Int, seed: UInt64) async throws -> TableOffsets {
+    var candidates = [NormalCandidate]()
+    for rival in stride(from: 50, through: 95, by: 5) {
+      for first in [-25, -29, -30, -31, -35, -45, -55, -70] {
+        for second in stride(from: -240, through: -150, by: 10) {
+          candidates.append(
+            normalCandidate(TableOffsets(rival: rival, firstOther: first, secondOther: second)))
+        }
+      }
+    }
+    var seen = Set<Fixture>()
+    let fixtures = candidates.flatMap(\.estimated).filter { seen.insert($0).inserted }
+    print("normal refinement", candidates.count, "candidates", fixtures.count * games, "games")
+    var stream = RandomStream(seed: seed)
+    var counts = [Fixture: TableResults]()
+    for level in Set(fixtures.map(\.proxy)).sorted() {
+      let group = fixtures.filter { $0.proxy == level }
+      let results = try await evaluate(group, mode: .normal, games: games, seed: stream.next())
+      counts.merge(results) { original, _ in original }
+      print("through level", level.rawValue, "fixtures", counts.count)
+    }
+    func total(_ fixtures: [Fixture]) -> Placements {
+      fixtures.reduce(into: Placements()) { total, fixture in
+        total.combine(counts[fixture]!.aggregate)
+      }
+    }
+    let ranked = candidates.map { candidate in
+      let exact = total(candidate.anchored)
+      let estimated = total(candidate.estimated)
+      return (
+        candidate.offsets, exact.loss(for: .normal) + estimated.loss(for: .normal), exact, estimated
+      )
+    }
+    guard let best = ranked.min(by: { $0.1 < $1.1 }) else {
+      throw CalibrationError.insufficientResults
+    }
+    for (offsets, loss, exact, estimated) in ranked
+    where offsets == best.0 || offsets == TableMode.normal.offsets {
+      print(offsets, "loss", loss, "fixed", exact.percentages, "estimated", estimated.percentages)
+    }
+    return best.0
+  }
+
   func screenCeiling(games: Int, seed: UInt64) async throws {
     var random = RandomStream(seed: seed)
     for first in Level.allCases.suffix(3).reversed() {

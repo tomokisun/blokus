@@ -28,6 +28,7 @@ struct RunOptions {
   enum Action: String {
     case calibrate, rate, tune, validate, benchmark, duel
     case ceiling
+    case refineNormal = "refine-normal"
     case validateLadder = "validate-ladder"
     case validateCeiling = "validate-ceiling"
     case benchmarkSkill = "benchmark-skill"
@@ -40,7 +41,7 @@ struct RunOptions {
 
   static let analysers = [MoveAnalyser.reference, .territory]
   static let usage = """
-    Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|validate|ceiling|validate-ladder|validate-ceiling <count> <seed>]
+    Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|refine-normal|validate|ceiling|validate-ladder|validate-ceiling <count> <seed>]
            KadoCalibration fit-skill|validate-skill|validate-measuring|validate-live|measure-live|benchmark-skill <count> <seed> [analyser-id]
     Analysers: \(analysers.map(\.identifier).joined(separator: ", "))
     """
@@ -94,7 +95,7 @@ enum Command {
           .benchmarkSkill:
           let model = try await KadoNetwork.prewarm(cpuOnly: false, parallelism: SkillWorkers.limit)
           try await model.withOpponents(parallelism: SkillWorkers.limit) { try await run(options) }
-        case .tune, .validate:
+        case .tune, .refineNormal, .validate:
           try await run(options)
         }
       }
@@ -140,6 +141,12 @@ enum Command {
         let offsets = Dictionary(uniqueKeysWithValues: TableMode.allCases.map { ($0, $0.offsets) })
         try write(scale: scale, offsets: offsets)
       }
+    case .refineNormal:
+      let tuner = TableTuner(scale: scale, workers: workers)
+      let chosen = try await tuner.refineNormal(games: count, seed: seed)
+      var offsets = Dictionary(uniqueKeysWithValues: TableMode.allCases.map { ($0, $0.offsets) })
+      offsets[.normal] = chosen
+      try write(scale: scale, offsets: offsets)
     case .ceiling:
       try await TableTuner(scale: scale, workers: workers).screenCeiling(games: count, seed: seed)
     case .validateCeiling:
