@@ -2,8 +2,14 @@ import KadoAI
 import Synchronization
 
 final class InferenceTiming: PositionEvaluator {
+  struct Sample {
+    var positions = 0
+    var calls = 0
+    var milliseconds = 0.0
+  }
+
   private let model: any PositionEvaluator
-  private let durations = Mutex<[Double]>([])
+  private let sample = Mutex(Sample())
   var batchSize: Int { model.batchSize }
 
   init(_ model: any PositionEvaluator) {
@@ -14,12 +20,20 @@ final class InferenceTiming: PositionEvaluator {
     let start = ContinuousClock.now
     defer {
       let elapsed = start.duration(to: .now).milliseconds
-      durations.withLock { $0.append(elapsed) }
+      sample.withLock {
+        $0.positions += inputs.count
+        $0.calls += 1
+        $0.milliseconds += elapsed
+      }
     }
     return try await model.evaluate(inputs)
   }
 
-  var calls: [Double] {
-    durations.withLock { $0 }
+  func take() -> Sample {
+    sample.withLock {
+      let result = $0
+      $0 = Sample()
+      return result
+    }
   }
 }

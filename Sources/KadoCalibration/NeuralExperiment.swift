@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import KadoAI
 import KadoMatchmaking
@@ -166,46 +167,52 @@ struct NeuralExperiment {
         }
         reportTimes("inference-\(size)", times: times)
       }
-      try await InferenceSession.withSession(using: network, parallelism: 1) { service in
+      let timing = InferenceTiming(network)
+      try await InferenceSession.withSession(using: timing, parallelism: 1) { service in
         try await LiveOpponents.shared.withSession(service) {
-          try await benchmarkMoves(using: service, positions: positions, seeds: seeds)
+          try await benchmarkMoves(
+            using: service, timing: timing, positions: positions, seeds: seeds)
         }
       }
     }
   }
 
   private func benchmarkMoves(
-    using service: InferenceSession, positions: [Position], seeds: [UInt64]
+    using service: InferenceSession, timing: InferenceTiming, positions: [Position], seeds: [UInt64]
   ) async throws {
     for entrant in entrants {
-      var times: [Double] = []
-      var worst = 0
-      var calls = [Double]()
+      var wall = [Double]()
+      var cpu = [Double]()
+      var samples = [InferenceTiming.Sample]()
       for (index, position) in positions.enumerated() {
-        let timing = InferenceTiming(service)
+        let cpuStart = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
         let begin = ContinuousClock.now
-        let move = try await entrant.move(in: position, seed: seeds[index], network: timing)
-        let duration = begin.duration(to: .now).milliseconds
-        times.append(duration)
-        if duration >= times[worst] {
-          worst = index
-          calls = timing.calls
-        }
+        let move = try await entrant.move(in: position, seed: seeds[index], network: service)
+        wall.append(begin.duration(to: .now).milliseconds)
+        cpu.append(Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - cpuStart) / 1e6)
+        samples.append(timing.take())
         guard let move, position.isLegal(move) else { throw CalibrationError.missingMove }
       }
-      reportTimes(entrant.name, times: times)
+      reportTimes(entrant.name, times: wall)
+      reportTimes("process CPU", times: cpu)
+      reportTimes("inference wall", times: samples.map(\.milliseconds))
+      reportTimes("inference calls", times: samples.map { Double($0.calls) }, unit: "calls")
+      reportTimes("network inputs", times: samples.map { Double($0.positions) }, unit: "positions")
+      let worst = wall.firstIndex(of: wall.max()!)!
       print(
-        "slowest position", worst, "inference calls ms", calls, "other ms",
-        times[worst] - calls.reduce(0, +))
+        "slowest position", worst, "cpu ms", cpu[worst], "inference ms",
+        samples[worst].milliseconds, "calls", samples[worst].calls,
+        "inputs", samples[worst].positions)
     }
   }
 
-  private func reportTimes(_ name: String, times: [Double]) {
+  private func reportTimes(_ name: String, times: [Double], unit: String = "ms") {
     let sorted = times.sorted()
     let mean = times.reduce(0, +) / Double(times.count)
+    let median = (sorted[(sorted.count - 1) / 2] + sorted[sorted.count / 2]) / 2
     let p95 = sorted[(95 * sorted.count - 1) / 100]
     print(
-      name, "n", times.count, "mean/p95/max ms",
-      String(format: "%.4f %.4f %.4f", mean, p95, sorted.last!))
+      name, "n", times.count, "mean/median/p95/max", unit,
+      String(format: "%.4f %.4f %.4f %.4f", mean, median, p95, sorted.last!))
   }
 }
