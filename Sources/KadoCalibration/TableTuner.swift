@@ -276,11 +276,14 @@ struct TableTuner {
     }
   }
 
-  func validateLadder(games: Int, seed: UInt64) async throws {
+  func validateLadder(
+    games: Int, seed: UInt64, levels: [Level] = Level.allCases,
+    modes: [TableMode] = TableMode.allCases
+  ) async throws {
     var random = RandomStream(seed: seed)
-    for mode in TableMode.allCases {
+    for mode in modes {
       var total = TableResults()
-      for level in Level.allCases {
+      for level in levels {
         let rating = Double(scale[level])
         let fixture = Fixture(
           proxy: level, table: scale.table(at: rating, offsets: mode.offsets(at: rating)))

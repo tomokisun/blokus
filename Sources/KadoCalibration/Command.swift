@@ -29,6 +29,7 @@ struct RunOptions {
     case calibrate, rate, tune, validate, benchmark, duel
     case ceiling
     case validateLadder = "validate-ladder"
+    case validateCeiling = "validate-ceiling"
     case benchmarkSkill = "benchmark-skill"
     case fitSkill = "fit-skill"
     case validateSkill = "validate-skill"
@@ -39,7 +40,7 @@ struct RunOptions {
 
   static let analysers = [MoveAnalyser.reference, .territory]
   static let usage = """
-    Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|validate|ceiling|validate-ladder <count> <seed>]
+    Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|validate|ceiling|validate-ladder|validate-ceiling <count> <seed>]
            KadoCalibration fit-skill|validate-skill|validate-measuring|validate-live|measure-live|benchmark-skill <count> <seed> [analyser-id]
     Analysers: \(analysers.map(\.identifier).joined(separator: ", "))
     """
@@ -88,7 +89,7 @@ enum Command {
       } else {
         let options = try RunOptions(arguments)
         switch options.action {
-        case .rate, .calibrate, .duel, .benchmark, .ceiling, .validateLadder,
+        case .rate, .calibrate, .duel, .benchmark, .ceiling, .validateLadder, .validateCeiling,
           .fitSkill, .validateSkill, .validateMeasuring, .validateLive, .measureLive,
           .benchmarkSkill:
           let model = try await KadoNetwork.prewarm(cpuOnly: false, parallelism: SkillWorkers.limit)
@@ -141,6 +142,9 @@ enum Command {
       }
     case .ceiling:
       try await TableTuner(scale: scale, workers: workers).screenCeiling(games: count, seed: seed)
+    case .validateCeiling:
+      try await TableTuner(scale: scale, workers: workers).validateLadder(
+        games: count, seed: seed, levels: [.strongest], modes: [.relief, .normal])
     case .validateLadder:
       try await TableTuner(scale: scale, workers: workers).validateLadder(games: count, seed: seed)
     case .tune:
