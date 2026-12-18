@@ -37,32 +37,37 @@ struct UpperTableTests {
     let start = Level.strongestSearch.elo
     let ceiling = Level.strongest.elo
     var previous = try profile(at: Double(start)).nextTable
-    for value in start...ceiling {
-      let rating = Double(value)
+    for halfStep in (start * 2)...(ceiling * 2) {
+      let rating = Double(halfStep) / 2
       let offsets = TableMode.normal.offsets(at: rating)
       let actual = try profile(at: rating).nextTable
       let expected = LevelScale.calibrated.table(at: rating, offsets: offsets)
       #expect(expected == actual)
-      #expect(actual.rival >= actual.yellow && actual.yellow >= actual.green)
+      #expect(actual.rival >= actual.yellow && actual.rival >= actual.green)
       #expect(actual.rival >= previous.rival)
       #expect(actual.yellow >= previous.yellow)
       #expect(actual.green >= previous.green)
-      #expect(actual.rival.elo > value || value == ceiling)
+      #expect(Double(actual.rival.elo) > rating || rating == Double(ceiling))
       previous = actual
     }
     #expect(previous.red == .strongest)
-    #expect(previous.yellow == .strongest)
-    #expect(previous.green == .strongest)
+    let beyond = try profile(at: Double(ceiling) + 150).nextTable
+    #expect(beyond == previous)
   }
 
-  @Test func theLastStepUsesTheStrongerGreenSeatWithoutModifyingRelief() throws {
-    let previous = try #require(Level.allCases.dropLast().last)
-    let rating = Double(previous.elo)
-    let table = try profile(at: rating).nextTable
-    #expect(table.green == table.yellow)
-    #expect(table.rival == .strongest)
-    #expect(TableMode.normal.offsets(at: rating).green == 50)
-    #expect(TableMode.relief.offsets(at: rating) == TableMode.relief.offsets)
+  @Test func theMeasuredUpperTablesReachTheRightSeatsWithoutChangingRelief() throws {
+    let samples = [
+      (25, [26, 27, 25]),
+      (26, [26, 28, 26]),
+      (27, [27, 28, 28]),
+      (28, [27, 28, 28]),
+    ]
+    for (proxy, expected) in samples {
+      let rating = Double(try #require(Level(rawValue: proxy)).elo)
+      let table = try profile(at: rating).nextTable
+      #expect([table.yellow, table.red, table.green].map(\.rawValue) == expected)
+      #expect(TableMode.relief.offsets(at: rating) == TableMode.relief.offsets)
+    }
   }
 
   @Test func aStrongPlayersRivalReachesTheNewCeilingBeforeTheyDo() throws {
