@@ -24,7 +24,7 @@ package struct SearchLimit {
 }
 
 private func placementKey(_ placement: Placement, for player: Player) -> UInt64 {
-  let code = UInt64(placement.catalogueIndex) | (UInt64(player.rawValue) << 16)
+  let code = UInt64(placement.catalogueIndex) | (UInt64(player.rawValue) << 17)
   var key = RandomStream(seed: code)
   return key.next()
 }

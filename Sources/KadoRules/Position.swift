@@ -117,12 +117,11 @@ public struct Position: Equatable, Sendable {
 
   package mutating func playGenerated(_ placement: Placement) {
     let mover = turn!
-    let footprint = placement.footprint
-    occupied = occupied | footprint.cells
-    players[mover].place(placement.orientation.piece, footprint: footprint, occupied: occupied)
+    occupied = occupied | placement.cells
+    players[mover].place(placement, occupied: occupied)
     var next = mover.next
     while next != mover {
-      players[next].coverCorners(with: footprint.cells)
+      players[next].coverCorners(with: placement.cells)
       next = next.next
     }
     advance(after: mover)
