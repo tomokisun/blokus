@@ -13,7 +13,8 @@ from network import load_model
 
 
 class NeuralGames(Samples):
-    def __init__(self, rows, *, testing=False):
+    def __init__(self, rows, expert, *, testing=False):
+        self.expert = expert
         super().__init__(rows, torch.device("mps"), testing=testing)
         rows = rows[-self.size:] if testing else rows[:self.size]
         phase = np.searchsorted([8, 16, 28, 40, 48, 56, 64], rows["ply"], side="right")
@@ -22,7 +23,7 @@ class NeuralGames(Samples):
 
     def batch(self, indices):
         board, context, moves, priors, targets, levels, valid, margins = super().batch(indices)
-        return board, context, moves, priors, targets, levels, valid & (levels >= 25), margins
+        return board, context, moves, priors, targets, levels, valid & (levels >= self.expert - 1), margins
 
 
 def symmetries(device):
@@ -44,12 +45,12 @@ def transform(board, labels, moves, symmetry):
     return board, labels, moves
 
 
-def objective(net, batch, labels, symmetry):
+def objective(net, batch, labels, symmetry, expert):
     board, context, moves, priors, targets, teachers, valid, margins = batch
     if symmetry is not None:
         board, labels, moves = transform(board, labels, moves, symmetry)
     outputs, ownership, _ = net.predictions(board, context)
-    weights = valid.float() * (0.7 + 0.3 * (teachers == 26).float())
+    weights = valid.float() * (0.7 + 0.3 * (teachers == expert).float())
     policy = F.cross_entropy(policy_logits(outputs, moves, priors), targets, reduction="none")
     policy = (policy * weights).sum() / weights.sum().clamp_min(1)
     value = F.smooth_l1_loss(outputs[:, -4:].contiguous(), margins, beta=0.5)
@@ -68,7 +69,7 @@ def evaluate(net, data, group, batch_size):
         outputs, _, _ = net.predictions(board, context)
         logits = policy_logits(outputs, moves, priors)
         errors = outputs[:, -4:] - margins
-        selected = valid & (teachers == 26)
+        selected = valid & (teachers == data.expert)
         best = logits.gather(1, targets[:, None])
         hits = (logits > best).sum(dim=1) < 4
         totals += torch.stack([
@@ -80,7 +81,7 @@ def evaluate(net, data, group, batch_size):
         ])
     n, prior, policy, prior4, policy4, ce, mae, mse, seats = totals.tolist()
     if n == 0:
-        raise ValueError("Level 26 decisions are required in each split")
+        raise ValueError("Each split needs decisions by the requested teacher")
     return {
         "positions": int(seats / 4), "expert": int(n), "prior": prior / n,
         "policy": policy / n, "prior4": prior4 / n, "policy4": policy4 / n,
@@ -96,7 +97,7 @@ def run(args):
     torch.mps.manual_seed(args.seed)
     order = np.random.default_rng(args.seed)
     rows = records(args.data)
-    train = NeuralGames(rows)
+    train = NeuralGames(rows, args.expert)
     owners = args.owners
     with owners.open("rb") as source:
         if source.read(8) != b"KADOEND1" or owners.stat().st_size != 8 + len(rows) * 400:
@@ -121,7 +122,7 @@ def run(args):
                 optimiser.zero_grad(set_to_none=True)
                 end = labels.index_select(0, batch.to(train.device))
                 symmetry = transformations[order.integers(1, 8)] if order.random() < 0.6 else None
-                loss = objective(model, train.batch(batch), end, symmetry)
+                loss = objective(model, train.batch(batch), end, symmetry, args.expert)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 2)
                 optimiser.step()
@@ -136,7 +137,7 @@ def run(args):
                         "metrics": report, "seed": args.seed}, args.output)
     if not math.isfinite(best):
         raise ValueError("No finite checkpoint")
-    test = NeuralGames(rows, testing=True)
+    test = NeuralGames(rows, args.expert, testing=True)
     final = load_model(args.output).to(test.device)
     print(json.dumps({"test": evaluate(final, test, "test", args.batch)}))
 
@@ -151,4 +152,5 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", type=int, default=12)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--seed", type=int, default=271112)
+    parser.add_argument("--expert", type=int, choices=[26, 102], default=26)
     run(parser.parse_args())
