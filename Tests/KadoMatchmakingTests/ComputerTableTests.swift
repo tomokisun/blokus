@@ -6,8 +6,19 @@ import Testing
 @testable import KadoMatchmaking
 
 struct ComputerTableTests {
+  @Test func extendingTheLadderPreservesTheOriginalRatingsAndTunedTables() {
+    #expect(
+      Level.allCases.prefix(20).map(\.elo) == [
+        800, 852, 914, 980, 1043, 1096, 1152, 1213, 1275, 1331,
+        1396, 1460, 1517, 1575, 1628, 1683, 1744, 1815, 1904, 1991,
+      ])
+    #expect(TableMode.normal.offsets == TableOffsets(rival: 135, yellow: -20, green: -105))
+    #expect(TableMode.relief.offsets == TableOffsets(rival: 50, yellow: -80, green: -240))
+    #expect(TableMode.welcome.offsets == TableOffsets(rival: -100, yellow: -190, green: -200))
+  }
+
   @Test func eachSeatUsesItsNearestMeasuredLevelAndTiesFavorTheEasierOne() throws {
-    let scale = try #require(LevelScale(ratings: (0..<20).map { 800 + $0 * 60 }))
+    let scale = try #require(LevelScale(ratings: Level.allCases.indices.map { 800 + $0 * 60 }))
     let offsets = TableOffsets(rival: 70, yellow: -90, green: -121)
     let table = scale.table(at: 1100, offsets: offsets)
     #expect(table[.blue] == nil)
@@ -44,10 +55,33 @@ struct ComputerTableTests {
     #expect(welcome.green <= welcome.rival)
   }
 
+  @Test func eachNewStepIsAtLeastFortyEloAboveItsPredecessor() {
+    let levels = Level.allCases.dropFirst(19)
+    for (previous, next) in zip(levels, levels.dropFirst()) {
+      #expect(next.elo - previous.elo >= 40)
+    }
+  }
+
+  @Test func aWinningPlayerFacesAHigherRivalUntilReachingTheLastRating() {
+    var profile = PlayerProfile()
+    let win = Scores(blue: 20, yellow: -2, red: -5, green: -8)
+    let ceiling = Double(Level.strongest.elo)
+    for _ in 0..<150 where profile.rating < ceiling {
+      let table = profile.nextTable
+      if profile.tableMode == .normal {
+        #expect(Double(table.rival.elo) > profile.rating)
+      }
+      profile.finish(win, against: table)
+    }
+    #expect(profile.rating >= ceiling)
+    #expect(profile.nextTable.rival == .strongest)
+  }
+
   @Test func incompleteUnanchoredOrNonIncreasingRatingsAreRejected() {
     #expect(LevelScale(ratings: [800, 900]) == nil)
-    #expect(LevelScale(ratings: Array(900..<920)) == nil)
-    #expect(LevelScale(ratings: Array(repeating: 800, count: 20)) == nil)
-    #expect(LevelScale(ratings: Array(800..<819) + [808]) == nil)
+    let count = Level.allCases.count
+    #expect(LevelScale(ratings: Array(900..<(900 + count))) == nil)
+    #expect(LevelScale(ratings: Array(repeating: 800, count: count)) == nil)
+    #expect(LevelScale(ratings: Array(800..<(799 + count)) + [808]) == nil)
   }
 }

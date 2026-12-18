@@ -1,0 +1,106 @@
+import Foundation
+import KadoAI
+import KadoMatchmaking
+import KadoRules
+
+struct SkillSimulation: Sendable {
+  static let games = PlayerProfile.measuringGames + 20
+  private static let scale = LevelScale(ratings: Level.allCases.map(\.elo))!
+
+  let proxy: ProxyRating
+  let seed: UInt64
+  let analyser: MoveAnalyser
+
+  init(proxy: ProxyRating, seed: UInt64, analyser: MoveAnalyser = .reference) {
+    self.proxy = proxy
+    self.seed = seed
+    self.analyser = analyser
+  }
+
+  struct Step: Sendable {
+    let error: Double
+    let baselineError: Double
+    let performanceError: Double?
+    let change: Double
+    let rivalDifference: Int
+    let normalScores: Scores?
+    let baselineNormalScores: Scores?
+  }
+
+  struct Run: Sendable {
+    let proxy: ProxyRating
+    let steps: [Step]
+  }
+
+  func play(games: Int = games) async throws -> Run {
+    var adaptive = PlayerProfile()
+    var baseline = PlayerProfile()
+    var random = RandomStream(seed: seed)
+    var steps = [Step]()
+    for _ in 0..<games {
+      let gameSeed = random.next()
+      let table = adaptive.nextTable
+      let comparison = baseline.nextTable
+      let game = try await play(table, seed: gameSeed, analyze: true)
+      let scores: Scores
+      if table == comparison {
+        scores = game.scores
+      } else {
+        scores = try await play(comparison, seed: gameSeed, analyze: false).scores
+      }
+      let normal = adaptive.tableMode == .normal && !adaptive.isMeasuring
+      let baselineNormal = baseline.tableMode == .normal && !baseline.isMeasuring
+      let change = adaptive.finish(game.scores, against: table, analyses: game.analyses)
+      baseline.finish(scores, against: comparison)
+      let performance = GamePerformance(analyses: game.analyses)
+      let ideal = Self.scale.table(at: proxy.elo, offsets: adaptive.tableMode.offsets)
+      steps.append(
+        Step(
+          error: adaptive.ratingEstimate - proxy.elo,
+          baselineError: baseline.ratingEstimate - proxy.elo,
+          performanceError: performance.map { $0.rating - proxy.elo }, change: change.delta,
+          rivalDifference: adaptive.nextTable.rival.rawValue - ideal.rival.rawValue,
+          normalScores: normal ? game.scores : nil,
+          baselineNormalScores: baselineNormal ? scores : nil))
+    }
+    return Run(proxy: proxy, steps: steps)
+  }
+
+  private func play(_ table: ComputerTable, seed: UInt64, analyze: Bool) async throws -> SkillGame {
+    let levels = Fixture(proxy: proxy.level, table: table).levels
+    return try await Match(levels: levels, seed: seed).skillGame(
+      style: proxy.style, analysis: analyze ? .offline : .disabled, analyser: analyser)
+  }
+
+  static func validate(
+    repetitions: Int, seed: UInt64, analyser: MoveAnalyser, games: Int = Self.games
+  ) async throws {
+    guard analyser.identifier == GamePerformance.analyserID else {
+      throw CalibrationError.unfittedAnalyser
+    }
+    print("analyser", analyser.identifier)
+    var stream = RandomStream(seed: seed)
+    var simulations = [Self]()
+    let referenceRounds = max(32, 16 * repetitions)
+    print("workers", SkillWorkers.limit, "games per run", games, "runs per proxy", repetitions)
+    for style in ProxyStyle.allCases {
+      let ratings = try await ProxyRating.measure(
+        style: style, rounds: referenceRounds, seed: stream.next())
+      for proxy in ratings {
+        for _ in 0..<repetitions {
+          simulations.append(Self(proxy: proxy, seed: stream.next(), analyser: analyser))
+        }
+      }
+    }
+    simulations.shuffle(using: &stream)
+    let runs = try await SkillWorkers.map(
+      simulations,
+      progress: { completed, total in
+        if completed.isMultiple(of: max(1, total / 10)) {
+          print("completed", completed, "of", total, "paired runs")
+        }
+      },
+      operation: { try await $0.play(games: games) })
+    SkillReport(runs: runs).printResults()
+  }
+}

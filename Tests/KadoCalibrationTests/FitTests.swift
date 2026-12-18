@@ -1,3 +1,4 @@
+import KadoAI
 import KadoRules
 import Testing
 
@@ -23,10 +24,57 @@ struct FitTests {
     #expect(fit.rounded == [800, 800, 991])
   }
 
+  @Test func anchorResultsStayFixedAndOnlyNewRatingsAccumulateUncertainty() throws {
+    let games = [
+      [Comparison(first: 0, second: 1, result: 1)],
+      [Comparison(first: 2, second: 1, result: 1)],
+      [Comparison(first: 1, second: 2, result: 0)],
+      [Comparison(first: 2, second: 1, result: 0)],
+    ]
+    let fit = try BradleyTerry.fit(games, count: 3, anchors: [800, 1991])
+    #expect(fit.rounded == [800, 1991, 2111])
+    #expect(fit.gapErrors[0] == 0)
+    #expect(fit.gapErrors[1] > 0)
+  }
+
+  @Test func everyNewStepNeedsAtLeastFortyEloAndAConfidentPositiveGap() {
+    let small = RatingFit(ratings: [800, 1991, 2030], gapErrors: [0, 1])
+    let uncertain = RatingFit(ratings: [800, 1991, 2051], gapErrors: [0, 31])
+    let clear = RatingFit(ratings: [800, 1991, 2031, 2095], gapErrors: [0, 20, 11])
+    #expect(small.supportsExtension(after: 2) == false)
+    #expect(uncertain.supportsExtension(after: 2) == false)
+    #expect(clear.supportsExtension(after: 2))
+  }
+
   @Test func disconnectedLevelsCannotYieldAConfidentFit() {
     let games = [[Comparison(first: 0, second: 2, result: 0.5)]]
     #expect(throws: CalibrationError.insufficientResults) {
       try BradleyTerry.fit(games, count: 3)
+    }
+  }
+
+  @Test func everyNewLevelMeetsItsPredecessorAndTheAnchorInEverySeat() {
+    let games = SelfPlay.schedule(rounds: 1, seed: 42)
+    let additions = Level.allCases.dropFirst(SelfPlay.anchors.count)
+    #expect(games.count == additions.count * 4)
+    for level in additions {
+      for player in Player.allCases {
+        #expect(
+          games.contains { game in
+            let seats = Player.allCases.map { game.levels[$0].rawValue }
+            return game.levels[player] == level && seats.contains(level.rawValue - 1)
+              && seats.contains(20)
+          })
+      }
+    }
+  }
+
+  @Test func theChallengeRotatesOneTopSeatAgainstThreeLevelTwenties() {
+    let matches = SelfPlay.challenge(rounds: 3, seed: 33)
+    #expect(matches.count == 12)
+    for player in Player.allCases {
+      #expect(matches.count { $0.levels[player] == .strongest } == 3)
+      #expect(matches.count { $0.levels[player].rawValue == 20 } == 9)
     }
   }
 

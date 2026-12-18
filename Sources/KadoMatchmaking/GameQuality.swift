@@ -1,0 +1,171 @@
+import Foundation
+import KadoAI
+import KadoRules
+
+package struct GameQuality: Sendable {
+  package typealias Features = SIMD8<Double>
+
+  package let development: Features
+  package let territory: Features
+  package let style: Features
+  package let decisionCount: Int
+
+  package init?(_ analyses: [MoveAnalysis]) {
+    var seen = Set<Int>()
+    var opening = PhaseQuality()
+    var middle = PhaseQuality()
+    var development = PhaseQuality()
+    var endgame = PhaseQuality()
+    var searched = 0.0
+    var matches = 0.0
+    for decision in analyses.sorted(by: { $0.piecesPlaced < $1.piecesPlaced }) {
+      guard decision.player == .blue, !decision.isForced, decision.legalMoveCount > 3,
+        Piece.allCases.indices.contains(decision.piecesPlaced),
+        (0...1).contains(decision.rankPercentile), decision.normalizedLoss.isFinite,
+        decision.normalizedLoss >= 0, seen.insert(decision.piecesPlaced).inserted
+      else { continue }
+      if decision.phase == .endgame {
+        endgame.record(decision)
+      } else {
+        if decision.phase == .opening {
+          opening.record(decision)
+        } else {
+          middle.record(decision)
+        }
+        development.record(decision)
+        if let agreed = decision.matchesReplySearch {
+          searched += 1
+          if agreed { matches += 1 }
+        }
+      }
+    }
+    guard !seen.isEmpty else { return nil }
+    let early = development.average ?? endgame.average!
+    let late = endgame.average ?? early
+    let start = opening.average ?? early
+    let middleGame = middle.average ?? early
+    let agreement = matches / max(1, searched)
+    decisionCount = seen.count
+    self.development = Features(
+      early.rank, early.logRank, early.retained, late.rank, late.logRank, late.retained,
+      agreement, agreement * agreement)
+    territory = Features(
+      start.precision, middleGame.precision, late.precision,
+      middleGame.forecast, late.forecast, middleGame.best, late.best, start.best)
+    style = Features(
+      early.referenceLogRank, late.referenceLogRank, early.referenceRetained,
+      late.referenceRetained,
+      middleGame.forecast, late.forecast, early.relativeLoss, late.relativeLoss)
+  }
+
+  private struct PhaseQuality {
+    var rank = 0.0
+    var logRank = 0.0
+    var retained = 0.0
+    var referenceLogRank = 0.0
+    var referenceRetained = 0.0
+    var relativeLoss = 0.0
+    var precision = 0.0
+    var forecast = 0.0
+    var best = 0.0
+    private var weight = 0.0
+
+    var average: Self? { weight > 0 ? self : nil }
+
+    mutating func record(_ decision: MoveAnalysis) {
+      let count = Double(decision.legalMoveCount)
+      let importance = min(1, (count / 50).squareRoot())
+      weight += importance
+      let fraction = importance / weight
+      func logPercentile(_ rank: Double) -> Double {
+        let better = (1 - rank) * (count - 1)
+        return min(1, log(count / (better + 0.5)) / 5)
+      }
+      func blend(_ original: Double, _ reference: Double) -> Double {
+        0.75 * original + 0.25 * reference
+      }
+      let primaryRank = decision.rankPercentile
+      let primaryLoss = decision.normalizedLoss
+      let otherRank = decision.development?.rankPercentile ?? primaryRank
+      let otherLoss = decision.development?.normalizedLoss ?? primaryLoss
+      let retainedValue = max(0, 1 - primaryLoss / 3)
+      let forecastRank = decision.forecastPercentile ?? primaryRank
+      rank += fraction * (blend(otherRank, primaryRank) - rank)
+      logRank += fraction * (blend(logPercentile(otherRank), logPercentile(primaryRank)) - logRank)
+      retained += fraction * (blend(max(0, 1 - otherLoss / 3), retainedValue) - retained)
+      referenceLogRank += fraction * (logPercentile(primaryRank) - referenceLogRank)
+      referenceRetained += fraction * (retainedValue - referenceRetained)
+      relativeLoss += fraction * (min(2, otherLoss) - min(2, primaryLoss) - relativeLoss)
+      precision += fraction * (exp(-6 * primaryLoss) - precision)
+      forecast += fraction * (forecastRank - forecast)
+      best += fraction * ((forecastRank == 1 ? 1 : 0) - best)
+    }
+  }
+}
+
+package struct PerformanceModel: Sendable {
+  package let development: PerformanceCurve
+  package let territory: PerformanceCurve
+  package let style: StyleClassifier
+
+  package init(development: PerformanceCurve, territory: PerformanceCurve, style: StyleClassifier) {
+    self.development = development
+    self.territory = territory
+    self.style = style
+  }
+
+  package func rating(for game: GameQuality) -> Double {
+    let weight = style.probability(game.style)
+    let base = development.rating(for: game.development)
+    return base + weight * (territory.rating(for: game.territory) - base)
+  }
+}
+
+package struct StyleClassifier: Sendable {
+  package let weights: GameQuality.Features
+  package let intercept: Double
+
+  package init(weights: GameQuality.Features, intercept: Double) {
+    self.weights = weights
+    self.intercept = intercept
+  }
+
+  package func probability(_ features: GameQuality.Features) -> Double {
+    1 / (1 + exp(-intercept - (weights * features).sum()))
+  }
+}
+
+package struct PerformanceCurve: Sendable {
+  package struct Knot: Sendable {
+    package let quality: Double
+    package let elo: Double
+
+    package init(_ quality: Double, _ elo: Double) {
+      self.quality = quality
+      self.elo = elo
+    }
+  }
+
+  package let weights: GameQuality.Features
+  package let knots: [Knot]
+
+  package init(weights: GameQuality.Features, knots: [Knot]) {
+    self.weights = weights
+    self.knots = knots
+  }
+
+  package func rating(for features: GameQuality.Features) -> Double {
+    rating(at: (weights * features).sum())
+  }
+
+  package func rating(at quality: Double) -> Double {
+    guard let index = knots.firstIndex(where: { $0.quality >= quality }) else {
+      return knots.last!.elo
+    }
+    guard index > 0 else { return knots[0].elo }
+    let lower = knots[index - 1]
+    let upper = knots[index]
+    let fraction = (quality - lower.quality) / (upper.quality - lower.quality)
+    return lower.elo + fraction * (upper.elo - lower.elo)
+  }
+}

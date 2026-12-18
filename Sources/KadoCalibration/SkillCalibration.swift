@@ -1,0 +1,71 @@
+import Foundation
+import KadoAI
+import KadoMatchmaking
+
+enum SkillCalibration {
+  static func run(rounds: Int, seed: UInt64, analyser: MoveAnalyser = .reference) async throws {
+    guard rounds >= 2 else { throw CalibrationError.insufficientResults }
+    let games = try await SkillGames.collect(rounds: rounds, seed: seed, analyser: analyser)
+    let roundSize = games.count / rounds
+    let samples = games.enumerated().compactMap { index, result -> PerformanceSample? in
+      guard let game = GameQuality(result.game.analyses) else { return nil }
+      return PerformanceSample(level: result.level, game: game, fold: (index / roundSize) % 5)
+    }
+    let fit = try PerformanceFit.fit(samples)
+    let errors = fit.validationErrors
+    let rmse = sqrt(errors.reduce(0.0) { $0 + $1 * $1 } / Double(errors.count))
+    print("out-of-fold games", samples.count, "RMSE", rmse)
+    let groups = Dictionary(grouping: samples.indices) { samples[$0].level }
+    for level in groups.keys.sorted() {
+      let residuals = groups[level]!.map { errors[$0] }
+      print(
+        "level", level.rawValue, "out-of-fold games", residuals.count,
+        String(format: "bias %+.1f SD %.1f", residuals.mean, residuals.standardDeviation))
+    }
+    for count in [4, 8, 12, 16, 20] {
+      print("decisions", count, "Elo SD", sqrt(fit.singleDecisionVariance / Double(count)))
+    }
+    let path = URL.currentDirectory()
+      .appending(path: "Sources/KadoMatchmaking/CalibratedPerformance.swift")
+    try source(fit, analyser: analyser).write(to: path, atomically: true, encoding: .utf8)
+    print("wrote", path.lastPathComponent)
+  }
+
+  static func source(_ fit: PerformanceFit, analyser: MoveAnalyser = .reference) -> String {
+    func number(_ value: Double) -> String { String(format: "%.10f", value) }
+    func vector(_ weights: GameQuality.Features) -> String {
+      let values = weights.indices.map { number(weights[$0]) }
+      return """
+        GameQuality.Features(
+                \(values.prefix(4).joined(separator: ", ")),
+                \(values.dropFirst(4).joined(separator: ", ")))
+        """
+    }
+    func curve(_ model: PerformanceCurve) -> String {
+      let knots = model.knots.map { "        .init(\(number($0.quality)), \(number($0.elo)))," }
+      return """
+        PerformanceCurve(
+              weights: \(vector(model.weights)),
+              knots: [
+        \(knots.joined(separator: "\n"))
+              ])
+        """
+    }
+    return """
+      extension GamePerformance {
+        public static let analyserID = \(String(reflecting: analyser.identifier))
+      }
+
+      extension PerformanceModel {
+        static let calibrated = PerformanceModel(
+          development: \(curve(fit.model.development)),
+          territory: \(curve(fit.model.territory)),
+          style: StyleClassifier(
+            weights: \(vector(fit.model.style.weights)),
+            intercept: \(number(fit.model.style.intercept))))
+        static let singleDecisionVariance = \(number(fit.singleDecisionVariance))
+      }
+
+      """
+  }
+}

@@ -1,0 +1,146 @@
+import Foundation
+import KadoRules
+import Testing
+
+@testable import KadoAI
+@testable import KadoMatchmaking
+
+struct SkillMeasurementTests {
+  private let first = Scores(blue: 15, yellow: -8, red: -4, green: -7)
+  private let fourth = Scores(blue: -15, yellow: -8, red: -4, green: -7)
+
+  @Test func measuringCountsFiveGamesThenShowsTheEstimateAndLastChange() throws {
+    var profile = PlayerProfile()
+    #expect(profile.lastChange == nil)
+    let analyses = try evidence(strong: true)
+    for index in 0..<PlayerProfile.measuringGames {
+      #expect(profile.isMeasuring)
+      #expect(profile.measuringProgress == index)
+      #expect(profile.shownRating == nil)
+      let change = profile.finish(first, against: profile.nextTable, analyses: analyses)
+      #expect(profile.lastChange == change)
+      let encoded = try JSONEncoder().encode(profile)
+      #expect(try JSONDecoder().decode(PlayerProfile.self, from: encoded) == profile)
+    }
+    #expect(profile.gamesPlayed == 5)
+    #expect(profile.isMeasuring == false)
+    #expect(profile.measuringProgress == 5)
+    #expect(profile.shownRating == profile.ratingEstimate)
+    let change = profile.resign(against: profile.nextTable)
+    #expect(profile.measuringProgress == 5)
+    #expect(change.delta < 0)
+    #expect(profile.lastChange == change)
+  }
+
+  @Test func theSecondTableUsesBothMoveQualityAndWelcomeResultsBeforeShowingARating() throws {
+    var strong = PlayerProfile()
+    var weak = strong
+    var lost = strong
+    let welcome = strong.nextTable
+    let good = try evidence(strong: true)
+    strong.finish(first, against: welcome, analyses: good)
+    weak.finish(first, against: welcome, analyses: try evidence(strong: false))
+    lost.finish(fourth, against: welcome, analyses: good)
+    #expect(strong.shownRating == nil)
+    #expect(strong.ratingEstimate > lost.ratingEstimate)
+    #expect(strong.ratingEstimate > weak.ratingEstimate)
+    #expect(strong.nextTable.rival > weak.nextTable.rival)
+    #expect(
+      strong.nextTable
+        == LevelScale.calibrated.table(
+          at: strong.ratingEstimate, offsets: TableMode.normal.offsets))
+  }
+
+  @Test func anOldSaveResumesMeasuringOrShowsTheEstablishedRating() throws {
+    for games in [2, 5, 29] {
+      let json = """
+        {"rating":1320.5,"placements":{"first":\(games - 2),"second":0,"third":0,"fourth":2},
+         "consecutiveFourths":2}
+        """
+      var profile = try JSONDecoder().decode(PlayerProfile.self, from: Data(json.utf8))
+      #expect(profile.lastChange == nil)
+      #expect(profile.ratingEstimate == 1320.5)
+      #expect(profile.shownRating == (games < 5 ? nil : 1320.5))
+      #expect(profile.measuringProgress == min(games, 5))
+      #expect(profile.tableMode == .relief)
+      let update = profile.finish(
+        first, against: profile.nextTable, analyses: try evidence(strong: true))
+      #expect(profile.gamesPlayed == games + 1)
+      #expect(profile.lastChange == update)
+      #expect(profile.tableMode == .normal)
+    }
+  }
+
+  @Test func contradictoryMoveQualityCannotReverseAnEstablishedResult() throws {
+    var measured = PlayerProfile()
+    for _ in 0..<5 { measured.finish(first, against: measured.nextTable) }
+    let cases = [
+      first, fourth, Scores(blue: -6, yellow: -8, red: -4, green: -7),
+      Scores(blue: -7, yellow: -8, red: -4, green: -6),
+    ]
+    for scores in cases {
+      var baseline = measured
+      let table = baseline.nextTable
+      let result = baseline.finish(scores, against: table)
+      for strong in [false, true] {
+        var profile = measured
+        let change = profile.finish(scores, against: table, analyses: try evidence(strong: strong))
+        #expect(abs(change.delta - result.delta) <= 4.000001)
+        #expect(change.delta * result.delta >= 0)
+        if change.placement == .first { #expect(change.delta >= 0) }
+        if change.placement == .fourth { #expect(change.delta <= 0) }
+        #expect(profile.shownRating == change.current)
+      }
+    }
+  }
+
+  @Test func evenASharedFirstAgainstWeakerSeatsCannotLowerTheShownRating() throws {
+    var profile = PlayerProfile()
+    for _ in 0..<5 { profile.finish(first, against: profile.nextTable) }
+    let table = ComputerTable(yellow: .weakest, red: .weakest, green: .weakest)
+    let tie = Scores(blue: -1, yellow: -1, red: -1, green: -1)
+    let change = profile.finish(tie, against: table, analyses: try evidence(strong: false))
+    #expect(change.placement == .first)
+    #expect(change.delta == 0)
+  }
+
+  @Test func aNearZeroResultKeepsItsDirectionAndAZeroResultNeverMoves() throws {
+    let level = PlayerProfile.startingLevel
+    let table = ComputerTable(yellow: level, red: level, green: level)
+    var profile = PlayerProfile()
+    let split = Scores(blue: -5, yellow: -4, red: -5, green: -6)
+    for _ in 0..<5 { profile.finish(split, against: table) }
+    let good = try evidence(strong: true)
+    #expect(profile.finish(split, against: table, analyses: good).delta == 0)
+    let near = ComputerTable(yellow: .weakest, red: level, green: level)
+    var baseline = profile
+    let result = baseline.finish(split, against: near)
+    let adjusted = profile.finish(split, against: near, analyses: good)
+    #expect(result.delta < 0)
+    #expect(adjusted.delta > result.delta)
+    #expect(adjusted.delta < 0)
+  }
+
+  @Test func missingAnalysesAfterSavingKeepTheAccumulatedEvidence() throws {
+    var profile = PlayerProfile()
+    profile.finish(first, against: profile.nextTable, analyses: try evidence(strong: true))
+    let saved = try JSONEncoder().encode(profile)
+    var resumed = try JSONDecoder().decode(PlayerProfile.self, from: saved)
+    let table = profile.nextTable
+    profile.finish(fourth, against: table, analyses: [])
+    resumed.resign(against: table)
+    #expect(resumed == profile)
+    #expect(resumed.nextTable == profile.nextTable)
+  }
+
+  private func evidence(strong: Bool) throws -> [MoveAnalysis] {
+    let move = try #require(Position().legalMoves().first)
+    let values = (0..<128).map(Double.init)
+    return (0..<16).map { turn in
+      MoveAnalysis(
+        player: .blue, move: move, piecesPlaced: turn, values: values,
+        chosen: strong ? values.count - 1 : 0, matchesReplySearch: turn < 8 ? strong : nil,
+        analyserID: GamePerformance.analyserID)
+    }
+  }
+}
