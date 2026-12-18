@@ -1,3 +1,4 @@
+import Dispatch
 import KadoRules
 import Testing
 
@@ -49,14 +50,17 @@ private actor SuspendedEvaluator: PositionEvaluator {
 
 struct NeuralSearchTests {
   @Test func aStalledEvaluatorIsCancelledAndTheOpponentKeepsALegalMove() async throws {
-    let evaluator = SuspendedEvaluator()
-    let opponent = NeuralOpponent(level: .defend, evaluator: evaluator)
-    let position = Position()
-    _ = position.legalMoves()
-    let move = try await opponent.chooseMove(
-      in: position, seed: 92, limit: SearchLimit(deadline: .now + .milliseconds(450)))
-    #expect(position.isLegal(try #require(move)))
-    #expect(await evaluator.cancelled)
+    let executor = DispatchQueue(label: "KadoAITests.NeuralSearchTests", qos: .userInitiated)
+    try await withTaskExecutorPreference(executor) {
+      let evaluator = SuspendedEvaluator()
+      let opponent = NeuralOpponent(level: .defend, evaluator: evaluator)
+      let position = Position()
+      _ = position.legalMoves()
+      let move = try await opponent.chooseMove(
+        in: position, seed: 92, limit: SearchLimit(deadline: .now + .milliseconds(450)))
+      #expect(position.isLegal(try #require(move)))
+      #expect(await evaluator.cancelled)
+    }
   }
 
   @Test func theNetworkCanReorderLegalOpeningMoves() async throws {

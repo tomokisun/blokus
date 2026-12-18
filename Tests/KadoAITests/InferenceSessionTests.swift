@@ -1,3 +1,4 @@
+import Dispatch
 import KadoRules
 import Testing
 
@@ -48,19 +49,22 @@ struct InferenceSessionTests {
   }
 
   @Test func aLateNativeResultDoesNotHoldTheTurnOrLeakIntoTheNextRequest() async throws {
-    let network = DelayedNetwork()
-    let opening = Position()
-    _ = opening.legalMoves()
-    try await InferenceSession.withSession(using: network, parallelism: 2) { service in
-      let agent = NeuralOpponent(level: .defend, evaluator: service)
-      let move = try await agent.chooseMove(
-        in: opening, seed: 331, limit: SearchLimit(deadline: .now + .milliseconds(450)))
-      #expect(opening.isLegal(try #require(move)))
-      try #require(await network.firstPending)
-      let input = PositionFeatures(opening, perspective: BoardPerspective(.blue))
-      let next = try await service.evaluate([input])
-      #expect(next.first?.components.first == 2)
+    let executor = DispatchQueue(label: "KadoAITests.InferenceSessionTests", qos: .userInitiated)
+    try await withTaskExecutorPreference(executor) {
+      let network = DelayedNetwork()
+      let opening = Position()
+      _ = opening.legalMoves()
+      try await InferenceSession.withSession(using: network, parallelism: 2) { service in
+        let agent = NeuralOpponent(level: .defend, evaluator: service)
+        let move = try await agent.chooseMove(
+          in: opening, seed: 331, limit: SearchLimit(deadline: .now + .milliseconds(450)))
+        #expect(opening.isLegal(try #require(move)))
+        try #require(await network.firstPending)
+        let input = PositionFeatures(opening, perspective: BoardPerspective(.blue))
+        let next = try await service.evaluate([input])
+        #expect(next.first?.components.first == 2)
+      }
+      #expect(await network.firstPending == false)
     }
-    #expect(await network.firstPending == false)
   }
 }
