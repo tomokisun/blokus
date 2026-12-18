@@ -52,8 +52,17 @@ struct NeuralResults {
           "95% CI", result.gap - 1.96 * result.error, result.gap + 1.96 * result.error)
       }
     }
+    if mode == .gate {
+      let subset = games.filter { $0.seats.count { $0 == entrants[1] } == 3 }
+      let direct = Matchup(subset, player: entrants[0], against: entrants[1])
+      print(
+        "three champions", subset.count, "W/D/L", direct.wins, direct.draws, direct.losses,
+        "gap", direct.gap, "95% CI", direct.gap - 1.96 * direct.error,
+        direct.gap + 1.96 * direct.error)
+    }
     let candidates = field.filter(\.isExperiment)
-    guard mode == .rate || mode == .compare, !candidates.isEmpty, candidates.count < field.count
+    guard mode == .rate || mode == .compare || mode == .gate, !candidates.isEmpty,
+      candidates.count < field.count
     else { return }
     let fixed = field.compactMap { entrant -> Int? in
       guard case .search(let level) = entrant else { return nil }

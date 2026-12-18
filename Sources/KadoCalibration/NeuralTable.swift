@@ -45,9 +45,15 @@ struct NeuralTable: Sendable {
   {
     try await withThrowingTaskGroup(of: (Int, PlayedTable).self) { group in
       var results = [PlayedTable?](repeating: nil, count: tables.count)
+      let start = ContinuousClock.now
       for (index, table) in tables.enumerated() {
         if index >= workers, let (finished, result) = try await group.next() {
           results[finished] = result
+          if (index - workers + 1).isMultiple(of: 64) {
+            let progress =
+              "played \(index - workers + 1)/\(tables.count) in \(start.duration(to: .now))\n"
+            try FileHandle.standardError.write(contentsOf: Data(progress.utf8))
+          }
         }
         group.addTask { (index, try await table.play(network)) }
       }

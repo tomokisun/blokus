@@ -59,12 +59,13 @@ enum Entrant: Hashable, Sendable {
 
 struct NeuralExperiment {
   enum Mode: String {
-    case rate, duel, table, benchmark, compare, seats
+    case rate, duel, table, benchmark, compare, seats, gate
   }
 
   static let usage = """
-    KadoCalibration neural [--cpu] [--model <path.aimodel>] compare|seats ...
+    KadoCalibration neural [--cpu] [--model <path.aimodel>] compare|seats|gate ...
     KadoCalibration neural --model <path.aimodel> benchmark ...
+    KadoCalibration neural gate <rounds> <seed> <candidate> <previous>
     KadoCalibration neural rate <rounds> <seed>
     KadoCalibration neural duel <rounds> <seed> <candidate>
     KadoCalibration neural table <rounds> <seed> <blue> <yellow> <red> <green>
@@ -96,11 +97,12 @@ struct NeuralExperiment {
     else { throw CalibrationError.invalidArguments }
     let chosen = arguments.dropFirst(3).compactMap(Entrant.init)
     guard chosen.count == arguments.count - 3 else { throw CalibrationError.invalidArguments }
-    if cpuOnly, ![.compare, .seats].contains(mode) {
+    if cpuOnly, ![.compare, .seats, .gate].contains(mode) {
       throw CalibrationError.invalidArguments
     }
     if asset != nil {
-      guard [.compare, .seats, .benchmark].contains(mode), chosen.contains(where: \.isExperiment),
+      guard [.compare, .seats, .gate, .benchmark].contains(mode),
+        chosen.contains(where: \.isExperiment),
         mode != .benchmark || chosen.allSatisfy(\.isExperiment)
       else { throw CalibrationError.invalidArguments }
     }
@@ -109,6 +111,11 @@ struct NeuralExperiment {
       .compare where chosen.count != 4, .seats where chosen.count != 4:
       throw CalibrationError.invalidArguments
     default: break
+    }
+    if mode == .gate {
+      guard count.isMultiple(of: 4), chosen.count == 2, case .deep = chosen[0],
+        case .search(let previous) = chosen[1], previous.rawValue >= 26
+      else { throw CalibrationError.invalidArguments }
     }
     if mode == .duel, case .search = chosen[0] { throw CalibrationError.invalidArguments }
     self.mode = mode
@@ -120,13 +127,21 @@ struct NeuralExperiment {
   func schedule() -> [NeuralTable] {
     var random = RandomStream(seed: seed)
     var tables: [NeuralTable] = []
-    for _ in 0..<count {
+    for round in 0..<count {
       var groups: [[Entrant]] = []
       switch mode {
       case .benchmark: break
       case .seats: tables.append(NeuralTable(seats: entrants, seed: random.next()))
       case .compare, .table: groups = [entrants]
       case .duel: groups = [[entrants[0], .champion, .champion, .champion]]
+      case .gate:
+        guard case .search(let previous) = entrants[1] else { preconditionFailure() }
+        var group = [entrants[0], entrants[1], entrants[1], entrants[1]]
+        if round % 4 >= 2 { group[2] = .search(Level(rawValue: previous.rawValue - 1)!) }
+        if round % 4 == 3 { group[3] = .search(Level(rawValue: previous.rawValue - 2)!) }
+        group.swapAt(1, 1 + random.index(below: 3))
+        group.swapAt(2, 2 + random.index(below: 2))
+        groups = [group]
       case .rate:
         for index in entrants.indices {
           let anchor = Level(rawValue: 22 + random.index(below: 2))!
@@ -166,13 +181,22 @@ struct NeuralExperiment {
         cpuOnly)
       let results = try await network.withOpponents(parallelism: workers) {
         try await InferenceSession.withSession(using: candidate, parallelism: workers) { service in
-          try await Opponent.$offlineSkillCalibration.withValue(mode == .compare || mode == .seats)
-          {
+          try await Opponent.$offlineSkillCalibration.withValue(
+            mode == .compare || mode == .seats || mode == .gate
+          ) {
             try await NeuralTable.play(tables, network: service, workers: workers)
           }
         }
       }
-      try NeuralResults(games: results).report(mode: mode, entrants: entrants)
+      let measured = NeuralResults(games: results)
+      try measured.report(mode: mode, entrants: entrants)
+      if mode == .gate {
+        for (game, table) in zip(results, tables) {
+          let levels = game.seats.map(\.name).joined(separator: ",")
+          let scores = Player.allCases.map { String(game.scores[$0]) }.joined(separator: ",")
+          print("game", table.seed, levels, scores)
+        }
+      }
     }
     print("elapsed", start.duration(to: .now))
   }

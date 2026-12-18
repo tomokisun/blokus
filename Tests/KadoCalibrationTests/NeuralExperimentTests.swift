@@ -38,6 +38,21 @@ struct NeuralExperimentTests {
     #expect(try #require(fit.gapErrors.last) > 0)
   }
 
+  @Test func theAdoptionRunBalancesEverySeatAcrossDirectAndMixedTables() throws {
+    let experiment = try NeuralExperiment(["--cpu", "gate", "8", "253", "tree", "26"])
+    let games = experiment.schedule()
+    #expect(games.count == 32)
+    #expect(Set(games.map(\.seed)).count == 32)
+    for player in Player.allCases {
+      let column = games.map { $0.seats[player.rawValue].name }
+      #expect(column.count { $0 == "tree" } == 8)
+      #expect(column.count { $0 == "26" } == 18)
+      #expect(column.count { $0 == "25" } == 4)
+      #expect(column.count { $0 == "24" } == 2)
+    }
+    #expect(games.count { $0.seats.count { $0.name == "26" } == 3 } == 16)
+  }
+
   @Test func aCustomModelCanOnlyReplaceNamedChallengers() throws {
     let args = ["--cpu", "--model", "Refined.aimodel"]
     let experiment = try NeuralExperiment(args + ["compare", "1", "5", "tree", "26", "26", "25"])
