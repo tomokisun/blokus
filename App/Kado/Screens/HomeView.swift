@@ -5,6 +5,7 @@ import SwiftUI
 struct HomeView: View {
   let model: GameModel
   @Environment(\.dynamicTypeSize) private var typeSize
+  @State private var buttonFrame = CGRect.zero
 
   var body: some View {
     GeometryReader { proxy in
@@ -30,8 +31,15 @@ struct HomeView: View {
   }
 
   private var playButton: some View {
-    PrimaryButton(title: model.match == nil ? Words.play : Words.resume) { model.play() }
-      .accessibilityIdentifier(model.match == nil ? "home.play" : "home.resume")
+    PrimaryButton(title: model.match == nil ? Words.play : Words.resume) {
+      model.play(from: buttonFrame)
+    }
+    .onGeometryChange(for: CGRect.self) {
+      $0.frame(in: .global)
+    } action: {
+      buttonFrame = $0
+    }
+    .accessibilityIdentifier(model.match == nil ? "home.play" : "home.resume")
   }
 
   private func page(size: CGSize) -> some View {
@@ -47,7 +55,7 @@ struct HomeView: View {
         Spacer(minLength: 0)
         if large {
           HStack(spacing: Spacing.small) {
-            Emblem(side: 42)
+            Emblem(side: 42, assembling: true)
             Text(Words.name).font(.title3.weight(.heavy)).compactLine().tracking(-2)
               .accessibilityAddTraits(.isHeader)
           }
@@ -60,7 +68,7 @@ struct HomeView: View {
       if !large {
         Spacer(minLength: Spacing.medium)
         VStack(spacing: compact ? 14 : 21) {
-          Emblem(side: iconSize)
+          Emblem(side: iconSize, assembling: true)
           Text(Words.name)
             .font(.system(size: compact ? 58 : 72, weight: .heavy, design: .rounded))
             .compactLine()

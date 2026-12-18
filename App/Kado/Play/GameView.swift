@@ -9,6 +9,9 @@ struct GameView: View {
   @State private var details: DetailDestination?
   @State private var confirming = false
   @State private var animatedFrom: Int
+  @State private var entered: Bool
+  @State private var litCorners: Int
+  @State private var entry: BoardEntry?
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -18,6 +21,10 @@ struct GameView: View {
     self.match = match
     _draft = State(initialValue: model.draft)
     _animatedFrom = State(initialValue: match.history.count)
+    let opening = model.page == .game ? model.entrance : nil
+    _entry = State(initialValue: opening)
+    _entered = State(initialValue: opening == nil)
+    _litCorners = State(initialValue: opening?.lightsCorners == true ? 0 : 4)
   }
 
   var body: some View {
@@ -33,11 +40,26 @@ struct GameView: View {
             menu = true
           }
           .frame(height: layout.header)
+          .rotation3DEffect(
+            .degrees(
+              reduceMotion ? 0 : model.clearing ? 89 : !entered && entry?.source == .again ? -89 : 0
+            ), axis: (0, 1, 0)
+          )
+          .opacity(model.clearing || !entered ? 0 : 1)
+          .animation(Motion.turn.animation(reduced: reduceMotion), value: model.clearing)
+          .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
         }
         PlayBoard(
           match: match, draft: draft, side: layout.side, enabled: model.canPrepare,
           hints: model.preferences.hints, animatedFrom: animatedFrom,
-          speed: model.preferences.speed, explore: { details = .squares }, model: model)
+          speed: model.preferences.speed, explore: { details = .squares }, model: model,
+          litCorners: litCorners
+        )
+        .modifier(
+          BoardGrowth(
+            entry: entry, board: layout.board, screen: proxy.frame(in: .global), open: entered)
+        )
+        .zIndex(1)
         if !boardOnly {
           if let reason = match.humanExit, typeSize >= .xxLarge {
             PlayoutNotice(model: model, reason: reason, stacked: true)
@@ -46,6 +68,8 @@ struct GameView: View {
             ActionStrip(model: model, match: match, draft: draft, layout: layout) {
               details = match.latestSoloMove.map { .move($0.id) } ?? .moves
             }
+            .opacity(entered && !model.clearing ? 1 : 0)
+            .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
             Group {
               if draft.adjusting, draft.preview != nil, model.canPrepare {
                 NudgePad(draft: draft, position: match.board)
@@ -54,6 +78,9 @@ struct GameView: View {
               }
             }
             .frame(height: layout.tray)
+            .offset(y: !entered && !reduceMotion ? 16 : 0)
+            .opacity(entered && !model.clearing ? 1 : 0)
+            .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
           }
         }
       }
@@ -64,6 +91,7 @@ struct GameView: View {
         DragLayer(draft: draft, layout: layout, position: match.board, reduced: reduceMotion)
       }
       .coordinateSpace(name: "playfield")
+      .task { await arrive() }
       .task(id: draft.followingTouch) { await followEdges(layout: layout) }
       .task(id: draft.lift?.returning) {
         guard draft.lift?.returning == true else { return }
@@ -114,6 +142,29 @@ struct GameView: View {
         title: Words.resignTitle, message: Words.resignBody,
         action: Words.resign, confirm: model.resign)
     }
+  }
+
+  private func arrive() async {
+    guard !entered, let entry else { return }
+    let start = ContinuousClock.now
+    #if DEBUG
+      MotionTrace.current?.mark("unfold", .travel, detail: String(describing: entry.source))
+    #endif
+    entered = true
+    guard entry.lightsCorners else { return }
+    model.haptics.play(.board)
+    do {
+      for index in 0..<4 {
+        try await Task.sleep(
+          until: start + .milliseconds(Rhythm.openingCorner(index)), clock: .continuous)
+        #if DEBUG
+          MotionTrace.current?.mark("corner", .lift, detail: String(index))
+        #endif
+        litCorners = index + 1
+      }
+      try await Task.sleep(until: start + .milliseconds(Rhythm.firstTurn), clock: .continuous)
+      if model.humanTurn && model.match?.history.isEmpty == true { model.haptics.play(.yourTurn) }
+    } catch { litCorners = 4 }
   }
 
   private func followEdges(layout: PlayLayout) async {

@@ -11,6 +11,7 @@ struct PlayBoard: View {
   let speed: ComputerSpeed
   let explore: () -> Void
   var model: GameModel?
+  var litCorners = 4
   private var planning: Bool { model?.planning == true }
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -113,7 +114,7 @@ struct PlayBoard: View {
       ForEach(Player.allCases, id: \.self) { player in
         if match.board[player].cells.isEmpty {
           let corner = match.perspective.screen(player.start)
-          StartSquare(player: player, size: step)
+          StartSquare(player: player, size: step, lit: player.rawValue < litCorners)
             .offset(x: CGFloat(corner.column) * step, y: CGFloat(corner.row) * step)
         }
       }
@@ -134,10 +135,10 @@ struct PlayBoard: View {
       }
       HistoryLayer(
         moves: match.history, human: match.human, unit: step, animatedFrom: animatedFrom,
-        speed: speed
+        speed: speed, clearing: model?.clearing == true
       )
       .equatable()
-      if let model, let player = model.thinking, !model.skipping {
+      if let model, let player = model.thinking, !model.skipping, litCorners == 4 {
         ThinkingLayer(
           model: model, player: player, rival: match.table.rivalSeat == player, unit: step
         )
@@ -206,6 +207,8 @@ private struct GridPaper: View {
 private struct StartSquare: View {
   let player: Player
   let size: CGFloat
+  let lit: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduced
 
   var body: some View {
     ZStack {
@@ -215,5 +218,8 @@ private struct StartSquare: View {
       ColorMark(player: player, size: size * 0.47)
     }
     .frame(width: size, height: size)
+    .opacity(lit ? 1 : 0.10)
+    .scaleEffect(lit || reduced ? 1 : 0.63)
+    .animation(Motion.lift.animation(reduced: reduced), value: lit)
   }
 }

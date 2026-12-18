@@ -61,7 +61,7 @@ struct ResultView: View {
   }
 
   private var again: some View {
-    PrimaryButton(title: Words.again, symbol: "arrow.clockwise") { model.play() }
+    PrimaryButton(title: Words.again, symbol: "arrow.clockwise") { model.playAgain() }
       .accessibilityIdentifier("result.again")
   }
 

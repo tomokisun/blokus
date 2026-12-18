@@ -39,7 +39,7 @@ private struct RootView: View {
           .id(match.id)
           .accessibilityHidden(model.page == .result)
           .allowsHitTesting(model.page == .game)
-        if model.page == .result, let finish = match.finish {
+        if model.page == .result, !model.clearing, let finish = match.finish {
           ResultView(model: model, match: match, finish: finish)
             .appear(reduced: reduceMotion)
         }
@@ -65,6 +65,7 @@ private struct RootView: View {
     .foregroundStyle(Palette.ink)
     .tint(Palette.primaryText)
     .animation(Motion.travel.animation(reduced: reduceMotion), value: model.page)
+    .animation(Motion.lift.animation(reduced: reduceMotion), value: model.clearing)
     .sheet(item: $model.panel) { panel in PanelView(panel: panel, model: model) }
     .onChange(of: scenePhase, initial: true) { _, phase in model.setActive(phase == .active) }
   }

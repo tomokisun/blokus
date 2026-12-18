@@ -2,7 +2,7 @@ struct TurnPace: Equatable, Sendable {
   let interval: Duration
   let resolution: Duration
 
-  init(speed: ComputerSpeed, rival: Bool, hurrying: Bool, playingOut: Bool) {
+  init(speed: ComputerSpeed, rival: Bool, hurrying: Bool, playingOut: Bool, opening: Bool = false) {
     if playingOut {
       interval = .milliseconds(100)
       resolution = .milliseconds(35)
@@ -15,7 +15,7 @@ struct TurnPace: Equatable, Sendable {
         interval = speed.interval + (rival ? .milliseconds(120) : .zero)
         resolution = .milliseconds(145)
       case .fast:
-        interval = speed.interval
+        interval = opening ? max(Rhythm.openingDelay, speed.interval) : speed.interval
         resolution = .milliseconds(80)
       }
     }

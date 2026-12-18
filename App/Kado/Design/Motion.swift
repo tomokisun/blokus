@@ -55,7 +55,9 @@ enum Rhythm {
   }
   static let handover = 108
   static let lesson = 238
-  static let seatFlip = 260
+  static let clearing = Duration.milliseconds(370)
+  static let openingDelay = Duration.milliseconds(550)
+  static let firstTurn = 562
   static let rankStep = 215
   static let rankLead = 170
   static let countTick = 82

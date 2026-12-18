@@ -32,6 +32,9 @@ final class GameModel {
   private(set) var chosenReply: Move?
   private(set) var hurrying = false
   private(set) var skipping = false
+  private(set) var entrance: BoardEntry?
+  private(set) var clearing = false
+  @ObservationIgnored private var nextGame: Task<Void, Never>?
   private(set) var failure: SessionFailure?
   private(set) var recovery: Recovery?
   private(set) var recoveryNote: String?
@@ -151,14 +154,40 @@ final class GameModel {
     !skipLessons && humanTurn && coaching.teaches(method)
   }
 
-  func play() {
+  func playAgain() {
+    guard page == .result, !clearing, active, failure == nil else { return }
+    haptics.play(.playAgain)
+    clearing = true
+    nextGame = Task { [weak self] in
+      do { try await Task.sleep(for: Rhythm.clearing) } catch { return }
+      guard let self, page == .result, clearing, active else { return }
+      play()
+    }
+  }
+
+  private func cancelRematch() {
+    nextGame?.cancel()
+    nextGame = nil
+    clearing = false
+  }
+
+  func play(from frame: CGRect? = nil) {
     guard page != .game, failure == nil else { return }
     guard profile.canRecordGame else {
       if case .damaged(let issue) = store.inspect(reservingGame: true) { recovery = issue }
       failure = .load
       return
     }
-    if match == nil || match?.isOver == true {
+    let newGame = match == nil || match?.isOver == true
+    if page == .result {
+      entrance = BoardEntry(source: .again, origin: .zero)
+    } else {
+      entrance = frame.map { BoardEntry(source: newGame ? .play : .resume, origin: $0) }
+      if frame != nil { haptics.play(.play) }
+    }
+    nextGame = nil
+    clearing = false
+    if newGame {
       draft = PlacementModel(human: nextTable.human, haptics: haptics)
       match = Match(table: nextTable, seed: nextSeed ?? UInt64.random(in: 0...UInt64.max))
       nextSeed = nil
@@ -187,6 +216,8 @@ final class GameModel {
   }
 
   func home() {
+    cancelRematch()
+    entrance = nil
     stopDriver()
     stopAnalysis()
     #if DEBUG
@@ -205,6 +236,7 @@ final class GameModel {
     active = value
     syncHaptics()
     if !active {
+      cancelRematch()
       if draft.followingTouch { draft.cancel() }
       stopAnalysis()
     }
@@ -220,6 +252,8 @@ final class GameModel {
 
   func resetProgress() {
     guard failure != .load else { return }
+    cancelRematch()
+    entrance = nil
     stopDriver()
     stopAnalysis()
     do { try store.removeBackups() } catch {
@@ -515,7 +549,8 @@ final class GameModel {
       func pace() -> TurnPace {
         TurnPace(
           speed: preferences.speed, rival: turn == current.table.rivalSeat,
-          hurrying: hurrying, playingOut: humanOut)
+          hurrying: hurrying, playingOut: humanOut,
+          opening: current.history.isEmpty && entrance?.lightsCorners == true)
       }
       guard let move = try await reply(to: current, level: level) else { throw InvalidReply() }
       try Task.checkCancellation()
