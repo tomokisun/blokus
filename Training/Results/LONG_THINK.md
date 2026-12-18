@@ -1,5 +1,13 @@
 # Kado long-think experiments
 
+**Ship levels 27 and 28. Stop at 28.** All 26 earlier ratings and their Release search budgets stay fixed. Comparisons against the immediate predecessor and the full fits are separate checks. The confidence limits are for the increase over the previous published rating.
+
+| Step | Fitted Elo | Fixed-anchor gap and 95% CI | Direct gap and 95% CI | Decision |
+| --- | ---: | --- | --- | --- |
+| 26 to 27 | 2,421 | +63.58 [+47.67, +79.48] | +68.27 [+51.21, +85.33] | Adopt |
+| 27 to 28 | 2,508 | +86.60 [+70.45, +102.75] | +85.85 [+68.34, +103.36] | Adopt |
+| Twice the visits above 28 | 2,531.51 experimental | +23.51 [+1.51, +45.51] | +17.20 [−6.62, +41.03] | Reject |
+
 The [thinking interface](../../THINKING.md) was released independently at `cc84c90070341f01367360d831bd27b04cb243dd` on `renewal/v2-thinking`. The app forwards one `Opponent(level:).thinking(in:seed:)` sequence from its computer-turn driver. It consumes ranked legal placements and work progress from each snapshot, then applies the single decision. Launch-time model registration stays in the existing cancellable session.
 
 ## Level 28
@@ -202,7 +210,7 @@ KADO_SKILL_WORKERS=3 .build/release/KadoCalibration neural --model Training/runs
 
 ## Test above 28
 
-The next experiment keeps the published level-28 weights, priors and 16 roots. It doubles visits per surviving root to 20, 40 and 80, and doubles terminal trials. It can use up to 977 neural inputs per decision. The [timing screen](LongThink/doubled-timing.txt) recorded 307.22 / 420.88 / 511.84 ms at the median / p95 / maximum with default specialization and 288.03 / 379.23 / 493.94 ms on CPU. The strength check uses 512 independent games with all ratings through 28 fixed.
+The next experiment keeps the published level-28 weights, priors and 16 roots. It doubles visits per surviving root to 20, 40 and 80, and doubles terminal trials. It can use up to 977 neural inputs per decision. The [timing screen](LongThink/doubled-timing.txt) recorded 307.22 / 420.88 / 511.84 ms at the median / p95 / maximum with default specialization and 288.03 / 379.23 / 493.94 ms on CPU. The [512 independent games](LongThink/doubled-gate.txt) kept all ratings through 28 fixed. The challenger won 558 comparisons with level 28, tied 93 and lost 501. Its 52.47% points imply +17.20 Elo (CI −6.62 to +41.03). The [fixed-anchor fit](LongThink/doubled-gate.json) adds +23.51 Elo (CI +1.51 to +45.51). Both upper limits fall short of a 50 Elo step. The longest of 9,590 moves took 1,367.98 ms under load. The experiment increased compute without enough strength to justify another level. The public range ends at 28.
 
 ```sh
 .build/release/KadoCalibration neural --model Sources/KadoNeural/KadoTree.aimodel benchmark 6 260403 doubledTree

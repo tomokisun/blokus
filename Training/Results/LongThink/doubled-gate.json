@@ -1,0 +1,36 @@
+{
+  "challenger": "doubledTree",
+  "previous_level": 28,
+  "games": 512,
+  "games_per_seat": 128,
+  "versus_previous": {
+    "losses": 501,
+    "wins": 558,
+    "draws": 93,
+    "points": 0.5247395833333334,
+    "gap": 17.20487267385384,
+    "game_se": 12.157591462669101,
+    "game_ci95": [
+      -6.624006592977601,
+      41.03375194068528
+    ],
+    "rotation_bootstrap_ci95": [
+      -4.895322345164647,
+      39.908575139004704
+    ]
+  },
+  "fixed_anchors": {
+    "gap": 23.509601899970757,
+    "game_se": 11.22293939269388,
+    "game_ci95": [
+      1.5126406902907554,
+      45.506563109650756
+    ],
+    "rotation_bootstrap_ci95": [
+      3.251951451598198,
+      44.2211655299275
+    ],
+    "elo": 2531.5096018999707
+  },
+  "strength_pass": false
+}
