@@ -176,8 +176,7 @@ package struct PerformanceModel: Sendable {
     var upper = PerformanceEstimate(territory.rating(for: game.territory))
     if let wideSearch, let features = game.choices {
       let probability = wideSearch.classifier.weight(features, supportedBy: wideSearch.support)
-      let estimate = game.hasDepthEvidence ? wideSearch.depth?.rating(for: game.depth) : nil
-      upper.blend(.init(estimate ?? wideSearch.elo), weight: probability)
+      upper.blend(.init(wideSearch.rating(for: game)), weight: probability)
     }
     base.blend(upper, weight: style.probability(game.style))
     return base
@@ -198,6 +197,11 @@ package struct PerformanceModel: Sendable {
     package let support: StyleClassifier
     package let elo: Double
     package let depth: PerformanceCurve?
+
+    package func rating(for game: GameQuality) -> Double {
+      guard game.hasDepthEvidence, let depth else { return elo }
+      return depth.rating(for: game.depth)
+    }
 
     package init(
       classifier: StyleClassifier, support: StyleClassifier, elo: Double,

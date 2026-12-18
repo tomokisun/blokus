@@ -54,12 +54,16 @@ struct PerformanceFit {
       && examples.contains { $0.level <= .strongestSearch }
     let reference = usable ? newer.filter { $0.level <= .strongestSearch } : newer
     let territory = try curve(reference, features: \.territory, floor: midpoint)
+    let upper = try SearchCalibration(
+      territory: territory,
+      wideSearch: usable ? fitWideSearch(examples, curve: territory) : nil
+    ).balanced(on: examples)
     return try PerformanceModel(
       development: curve(older, features: \.development, ceiling: midpoint),
-      territory: territory,
+      territory: upper.territory,
       style: NonnegativeRegression.classifier(
         samples.map(\.game.style), positive: samples.map(\.usesTerritory)),
-      wideSearch: usable ? fitWideSearch(examples, curve: territory) : nil,
+      wideSearch: upper.wideSearch,
       replySearch: fitReplies(older, ceiling: midpoint))
   }
 

@@ -69,6 +69,29 @@ struct PerformanceFitTests {
     #expect(SkillCalibration.source(fit).contains("replySearch: ReplySearch("))
   }
 
+  @Test func balancingTheBlendedPredictionPreservesTheBoundaryAndRecoversTheDeepMean() throws {
+    let samples = try trainingGames(forecasts: true)
+    let lower = try #require(samples.first { $0.level.rawValue == 23 })
+    let higher = try #require(samples.first { $0.level.rawValue == 25 })
+    let prior = StyleClassifier(weights: .zero, intercept: 0)
+    let reference = PerformanceCurve(
+      weights: .zero, knots: [.init(-1, 2020), .init(0, 2180)])
+    let wide = PerformanceModel.WideSearch(
+      classifier: prior, support: prior, elo: 2508,
+      depth: PerformanceCurve(weights: .zero, knots: [.init(0, 2508)]))
+    let fit = SearchCalibration(territory: reference, wideSearch: wide)
+      .balanced(on: [lower, higher])
+    let calibrated = try #require(fit.wideSearch)
+    #expect(fit.territory.knots.first?.elo == 2020)
+    #expect(fit.territory.rating(for: lower.game.territory) < 2180)
+    #expect(calibrated.classifier.intercept == calibrated.support.intercept)
+    let choices = try #require(higher.game.choices)
+    let weight = calibrated.classifier.weight(choices, supportedBy: calibrated.support)
+    let base = fit.territory.rating(for: higher.game.territory)
+    let combined = base + weight * (calibrated.rating(for: higher.game) - base)
+    #expect(abs(combined - higher.elo) < 0.00001)
+  }
+
   @Test func trainingWithoutIndependentValidationOrLadderCoverageIsRejected() throws {
     let samples = try trainingGames()
     #expect(throws: CalibrationError.insufficientResults) {
