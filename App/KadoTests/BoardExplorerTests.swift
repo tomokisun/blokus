@@ -13,7 +13,9 @@ struct BoardExplorerTests {
     }
     let preview = try #require(match.options[.domino].first)
     let explorer = BoardExplorer(match: match, preview: preview, section: .squares)
-    #expect(match.replies.map(\.player) == [.yellow, .red, .green])
+    #expect(explorer.replies.map(\.player) == [.yellow, .red, .green])
+    #expect(explorer.otherMoves.map(\.player) == [.blue])
+    #expect((explorer.replies + explorer.otherMoves).map(\.id).sorted() == match.history.map(\.id))
     #expect(explorer.focus == preview.cells.first)
     #expect(explorer.describe(Cell(row: 18, column: 1)) == Words.openCorner)
     #expect(match.connections(to: preview) == [Player.blue.start])

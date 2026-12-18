@@ -63,16 +63,19 @@ struct MoveList: View {
     if explorer.match.history.isEmpty {
       Text(Words.noTurns)
     } else {
-      if !explorer.match.replies.isEmpty {
+      if !explorer.replies.isEmpty {
         Text(Words.recentTurns).font(.headline).accessibilityAddTraits(.isHeader)
-        ForEach(explorer.match.replies) { ply in
+        ForEach(explorer.replies) { ply in
           summary(ply)
         }
       }
-      Text(Words.turns).font(.headline).accessibilityAddTraits(.isHeader)
-      LazyVStack(spacing: 12) {
-        ForEach(explorer.match.history.reversed()) { ply in
-          summary(ply)
+      if !explorer.otherMoves.isEmpty {
+        Text(explorer.replies.isEmpty ? Words.turns : Words.otherMoves)
+          .font(.headline).accessibilityAddTraits(.isHeader)
+        LazyVStack(spacing: 12) {
+          ForEach(explorer.otherMoves) { ply in
+            summary(ply)
+          }
         }
       }
     }

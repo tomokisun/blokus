@@ -2,6 +2,7 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let otherMoves = String(localized: "Other moves")
   static let zeroDelta = String(localized: "±0")
   static let unchanged = String(localized: "No change")
   static let dragPrompt = String(localized: "Drag onto the board")
@@ -27,7 +28,7 @@ enum Words {
   static let turns = String(localized: "Moves")
   static let players = String(localized: "Players")
   static func moveNumber(_ number: Int) -> String { String(localized: "Move \(number)") }
-  static let recentTurns = String(localized: "Recent moves")
+  static let recentTurns = String(localized: "Recent opponent moves")
   static let rivalHelp = String(localized: "The star marks your strongest opponent.")
   static let headerLegend = String(
     localized: "The bar fills as you cover squares. The number shows pieces left.")

@@ -4874,6 +4874,53 @@
         }
       }
     },
+    "Other moves": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other moves"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他の手"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres coups"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otras jugadas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他着手"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 수"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अन्य चालें"
+          }
+        }
+      }
+    },
     "Out": {
       "extractionState": "manual",
       "localizations": {
@@ -5673,49 +5720,49 @@
         }
       }
     },
-    "Recent moves": {
+    "Recent opponent moves": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recent moves"
+            "value": "Recent opponent moves"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "直前の着手"
+            "value": "相手の直近の手"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Derniers coups"
+            "value": "Derniers coups adverses"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Últimas jugadas"
+            "value": "Últimas jugadas rivales"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "最近落子"
+            "value": "对手最近的着手"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "최근 수"
+            "value": "상대의 최근 수"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "हाल की चालें"
+            "value": "प्रतिद्वंद्वियों की हाल की चालें"
           }
         }
       }

@@ -22,6 +22,7 @@ final class AccessibilityTests: XCTestCase {
     for index in 0..<3 {
       XCTAssertTrue(order.element(boundBy: index).label.hasPrefix("Move \(index + 30),"))
     }
+    XCTAssertTrue(order.element(boundBy: 3).label.hasPrefix("Move 29,"))
     captureScreen("evidence-moves")
     first.tap()
     let occupant = app.staticTexts["cell.occupant"]

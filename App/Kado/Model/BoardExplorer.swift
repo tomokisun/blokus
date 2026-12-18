@@ -75,6 +75,8 @@ extension Match {
 @MainActor @Observable
 final class BoardExplorer {
   let match: Match
+  let replies: [Ply]
+  let otherMoves: [Ply]
   private let occupants: [Cell: Ply]
   var section: DetailSection
   var row: Int
@@ -83,6 +85,9 @@ final class BoardExplorer {
   init(match: Match, preview: Move?, section: DetailSection) {
     self.match = match
     self.section = section
+    replies = match.replies
+    let recent = Set(replies.map(\.id))
+    otherMoves = match.history.reversed().filter { !recent.contains($0.id) }
     let first = preview?.cells.first ?? match.history.last?.move.cells.first ?? Player.blue.start
     row = first.row + 1
     column = first.column + 1
