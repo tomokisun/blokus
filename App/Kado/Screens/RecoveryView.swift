@@ -26,11 +26,11 @@ struct RecoveryView: View {
             .font(.headline).foregroundStyle(Palette.warning)
             .frame(minHeight: 44)
             .accessibilityIdentifier("recovery.repair")
-            .alert(Words.recoverQuestion, isPresented: $confirming) {
-              Button(issue.action, role: .destructive) { model.repairSave() }
-              Button(Words.cancel, role: .cancel) {}
-            } message: {
-              Text([Words.backupNotice, issue.items].joined(separator: "\n\n"))
+            .sheet(isPresented: $confirming) {
+              DestructiveConfirmation(
+                title: Words.recoverQuestion,
+                message: [Words.backupNotice, issue.items].joined(separator: "\n\n"),
+                action: issue.action, confirm: model.repairSave)
             }
         } else if failure == .computer {
           Button(Words.home) { model.leaveAfterComputerError() }

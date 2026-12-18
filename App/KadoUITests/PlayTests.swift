@@ -130,14 +130,15 @@ final class PlayTests: XCTestCase {
     pad.tap()
     tap("piece.cancel", in: app)
     XCTAssertTrue(element("piece.7", in: app).exists)
-    let confirmation = app.alerts.staticTexts["Resign this game?"]
+    let confirmation = app.staticTexts["confirmation.title"]
     for action in ["Cancel", "Resign"] {
       tap("game.menu", in: app)
       let resign = app.buttons["Resign"]
       XCTAssertTrue(resign.waitForExistence(timeout: 8))
       resign.tap()
       XCTAssertTrue(confirmation.waitForExistence(timeout: 8), app.debugDescription)
-      app.alerts.buttons[action].tap()
+      XCTAssertEqual(confirmation.label, "Resign this game?")
+      app.buttons[action == "Cancel" ? "confirmation.cancel" : "confirmation.accept"].tap()
       XCTAssertTrue(confirmation.waitForNonExistence(timeout: 8))
       if action == "Cancel" { XCTAssertTrue(element("piece.7", in: app).exists) }
     }
@@ -169,15 +170,16 @@ final class PlayTests: XCTestCase {
     XCTAssertTrue(savedHints.waitForExistence(timeout: 10))
     XCTAssertEqual(savedHints.value as? String, "0")
     tap("settings.reset", in: restored)
-    let question = restored.alerts.staticTexts["Reset progress?"]
+    let question = restored.staticTexts["confirmation.title"]
     XCTAssertTrue(question.waitForExistence(timeout: 10))
-    restored.alerts.buttons["Cancel"].tap()
+    XCTAssertEqual(question.label, "Reset progress?")
+    restored.buttons["confirmation.cancel"].tap()
     tap("panel.done", in: restored)
     XCTAssertTrue(element("home.resume", in: restored).waitForExistence(timeout: 10))
     tap("home.settings", in: restored)
     tap("settings.reset", in: restored)
     XCTAssertTrue(question.waitForExistence(timeout: 10))
-    restored.alerts.buttons["Reset progress"].tap()
+    restored.buttons["confirmation.accept"].tap()
     XCTAssertTrue(question.waitForNonExistence(timeout: 10))
     XCTAssertEqual(savedHints.value as? String, "0")
     tap("panel.done", in: restored)

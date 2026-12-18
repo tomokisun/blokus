@@ -24,7 +24,7 @@ struct PanelView: View {
     }
     .fontDesign(.rounded)
     .foregroundStyle(Palette.ink)
-    .tint(Palette.tint)
+    .tint(Palette.primaryText)
     .presentationBackground(Palette.paper)
   }
 }
@@ -90,11 +90,10 @@ private struct SettingsView: View {
     .scrollContentBackground(.hidden)
     .background(Palette.paper)
     .navigationTitle(Words.settings)
-    .alert(Words.resetTitle, isPresented: $confirming) {
-      Button(Words.reset, role: .destructive) { model.resetProgress() }
-      Button(Words.cancel, role: .cancel) {}
-    } message: {
-      Text(Words.resetBody)
+    .sheet(isPresented: $confirming) {
+      DestructiveConfirmation(
+        title: Words.resetTitle, message: Words.resetBody,
+        action: Words.reset, confirm: model.resetProgress)
     }
   }
 }

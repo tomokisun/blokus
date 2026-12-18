@@ -100,11 +100,10 @@ struct GameView: View {
       }
       Button(Words.cancel, role: .cancel) {}
     }
-    .alert(Words.resignTitle, isPresented: $confirming) {
-      Button(Words.resign, role: .destructive) { model.resign() }
-      Button(Words.cancel, role: .cancel) {}
-    } message: {
-      Text(Words.resignBody)
+    .sheet(isPresented: $confirming) {
+      DestructiveConfirmation(
+        title: Words.resignTitle, message: Words.resignBody,
+        action: Words.resign, confirm: model.resign)
     }
   }
 

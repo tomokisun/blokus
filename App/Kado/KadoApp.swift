@@ -46,7 +46,7 @@ private struct RootView: View {
     }
     .fontDesign(.rounded)
     .foregroundStyle(Palette.ink)
-    .tint(Palette.tint)
+    .tint(Palette.primaryText)
     .animation(reduceMotion ? nil : .slide, value: model.page)
     .sheet(item: $model.panel) { panel in PanelView(panel: panel, model: model) }
     .onChange(of: scenePhase, initial: true) { _, phase in model.setActive(phase == .active) }
