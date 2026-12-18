@@ -141,6 +141,19 @@ struct PlayerProfileTests {
       try JSONDecoder().decode(PlayerProfile.self, from: JSONEncoder().encode(profile)) == profile)
   }
 
+  @Test(arguments: [
+    Scores(blue: -2, yellow: -1, red: -3, green: -4),
+    Scores(blue: -3, yellow: -1, red: -2, green: -4),
+  ])
+  func aSecondOrThirdAfterTwoFourthsRestoresNormalTables(_ scores: Scores) {
+    var profile = PlayerProfile()
+    for _ in 0..<2 { profile.finish(loss, against: profile.nextTable) }
+    #expect(profile.tableMode == .relief)
+    profile.finish(scores, against: profile.nextTable)
+    #expect(profile.consecutiveFourths == 0)
+    checkTable(profile, mode: .normal)
+  }
+
   private func checkTable(_ profile: PlayerProfile, mode: TableMode) {
     #expect(profile.tableMode == mode)
     let table = profile.nextTable
