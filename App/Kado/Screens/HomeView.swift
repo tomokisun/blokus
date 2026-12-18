@@ -8,19 +8,21 @@ struct HomeView: View {
 
   var body: some View {
     GeometryReader { proxy in
-      if typeSize.isAccessibilitySize {
-        ScrollView { page(size: proxy.size) }
-          .safeAreaInset(edge: .bottom, spacing: 0) {
-            playButton
-              .padding(.horizontal, Spacing.large)
-              .padding(.vertical, 12)
-              .background(Palette.paper)
-          }
-      } else {
-        ViewThatFits(in: .vertical) {
-          page(size: proxy.size)
+      VStack(spacing: 0) {
+        if typeSize >= .xxLarge {
           ScrollView { page(size: proxy.size) }
+            .scrollBounceBehavior(.basedOnSize)
+        } else {
+          ViewThatFits(in: .vertical) {
+            page(size: proxy.size)
+            ScrollView { page(size: proxy.size) }
+          }
         }
+        playButton
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.horizontal, Spacing.large)
+          .padding(.top, typeSize >= .xxLarge ? 12 : 0)
+          .padding(.bottom, proxy.size.height < 700 ? 18 : 12)
       }
     }
   }
@@ -31,7 +33,7 @@ struct HomeView: View {
   }
 
   private func page(size: CGSize) -> some View {
-    let large = typeSize.isAccessibilitySize
+    let large = typeSize >= .xxLarge
     let compact = size.height < 700 || large
     let iconSize = min(size.width * 0.44, size.height * 0.225)
     return VStack(spacing: 0) {
@@ -87,10 +89,9 @@ struct HomeView: View {
         TableLine(table: model.homeTable)
       }
       .padding(.bottom, compact ? Spacing.large : Spacing.roomy)
-      if !large { playButton.padding(.bottom, compact ? 18 : 12) }
     }
     .padding(.horizontal, Spacing.large)
-    .frame(maxWidth: .infinity, minHeight: size.height)
+    .frame(maxWidth: .infinity)
   }
 }
 

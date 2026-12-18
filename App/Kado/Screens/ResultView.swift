@@ -22,19 +22,28 @@ struct ResultView: View {
         if !match.history.isEmpty && !typeSize.isAccessibilitySize {
           review
         }
-        Group {
-          if typeSize.isAccessibilitySize {
-            VStack(spacing: 0) {
-              ScrollView { summary(compact: compact) }
-              Divider()
-              again.padding(.horizontal, 18).padding(.vertical, 12)
-            }
+        VStack(spacing: 0) {
+          if typeSize >= .xxLarge {
+            ScrollView { summary(compact: compact) }
+              .scrollBounceBehavior(.basedOnSize)
+            Divider()
           } else {
             ViewThatFits(in: .vertical) {
-              summary(compact: compact)
+              summary(compact: compact).fixedSize(horizontal: false, vertical: true)
               ScrollView { summary(compact: compact) }
             }
           }
+          HStack(spacing: 12) {
+            if !typeSize.isAccessibilitySize {
+              GlassControl(title: Words.home, symbol: "house") { model.home() }
+                .accessibilityIdentifier("result.home")
+            }
+            again
+          }
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.horizontal, 18)
+          .padding(.top, typeSize >= .xxLarge ? 12 : 0)
+          .padding(.bottom, compact ? 16 : 22)
         }
         .background(Palette.paper, in: RoundedRectangle(cornerRadius: 32))
         .clipShape(RoundedRectangle(cornerRadius: 32))
@@ -145,16 +154,11 @@ struct ResultView: View {
         Button(Words.home) { model.home() }
           .font(.headline).buttonStyle(.glass)
           .accessibilityIdentifier("result.home")
-      } else {
-        HStack(spacing: 12) {
-          GlassControl(title: Words.home, symbol: "house") { model.home() }
-            .accessibilityIdentifier("result.home")
-          again
-        }
       }
     }
     .padding(.horizontal, 18)
-    .padding(.vertical, compact ? 16 : 22)
+    .padding(.top, compact ? 16 : 22)
+    .padding(.bottom, typeSize.isAccessibilitySize ? 12 : (compact ? 12 : 18))
   }
 }
 
