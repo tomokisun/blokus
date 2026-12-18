@@ -4,6 +4,7 @@ public enum Piece: UInt8, CaseIterable, Codable, Sendable {
   case i4, o4, t4, l4, z4
   case f5, i5, l5, n5, p5, t5, u5, v5, w5, x5, y5, z5
 
+  @inlinable
   public var size: Int {
     switch self {
     case .monomino: 1
@@ -52,6 +53,8 @@ public enum Piece: UInt8, CaseIterable, Codable, Sendable {
 public struct Orientation: Hashable, Codable, Sendable {
   public let piece: Piece
   private let index: UInt8
+
+  var catalogueSlot: Int { Int(piece.rawValue) * 8 + Int(index) }
 
   fileprivate init(piece: Piece, index: Int) {
     self.piece = piece

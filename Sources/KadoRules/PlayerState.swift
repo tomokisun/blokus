@@ -43,12 +43,8 @@ public struct PlayerState: Equatable, Sendable {
     var anchors = openCorners
     var blocked = occupied | edges
     while let bit = anchors.popBit() {
-      for placement in Placement.candidates(at: bit, blocked: blocked) {
-        if inventory.bits & placement.pieceBit != 0, !blocked.intersects(placement.cells),
-          stop(placement)
-        {
-          return true
-        }
+      if Placement.visit(at: bit, blocked: blocked, inventory: inventory.bits, until: stop) {
+        return true
       }
       blocked = blocked | (openCorners - anchors)
     }

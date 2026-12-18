@@ -29,7 +29,7 @@ public struct CellSet: Equatable, Sendable, Sequence {
   }
 
   public func contains(_ cell: Cell) -> Bool {
-    cell.isOnBoard && intersects(CellSet(cell))
+    cell.isOnBoard && bits[cell.row / 3] & (1 &<< cell.bitIndex) != 0
   }
 
   @inlinable
