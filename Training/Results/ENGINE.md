@@ -149,6 +149,56 @@ python3 Training/Profiling/phases.py "$X/profile-after/phases.csv"
 python3 Training/Profiling/device.py "$X/profiling/original/.build/release/KadoTraining" "$O" "$X/corpus.jsonl" "$X/device"
 ```
 
+### Release timing by level
+
+[Device blocks](Engine/device.json) use seed 38111 and the same 1,680 decisions within each block. Each of six paired blocks runs once per build on each specialization. All 20,160 decisions and both analysis results per build matched. A level contributes 60 decisions to each of 12 pairs, 720 timings per build. The analyser rows cover all 20,160 decisions each. The reference is always the same pinned Swift build.
+
+The ratio is the median before/after wall-time ratio across the 12 pairs. The interval shows every pair's range. The two time columns are arithmetic means per call across both backends. The phone columns multiply the higher of the two Mac measurements by four, separately for each statistic. That allowance covers an older CPU and the possibility of CPU inference. No physical phone was measured. The runs allow the full deterministic analysis, so long-tail analysis times can exceed the live cut-off.
+
+| Specialization | Build | Move wall s | Move CPU s | Load minimum / mean of block means / maximum |
+| --- | --- | ---: | ---: | --- |
+| CPU only | Before | 134.98 | 95.73 | 12.60 / 182.61 / 402.65 |
+| CPU only | After | 117.54 | 85.32 | 17.22 / 208.19 / 406.16 |
+| Default | Before | 148.84 | 84.50 | 14.45 / 230.30 / 428.86 |
+| Default | After | 118.48 | 69.02 | 13.35 / 226.78 / 422.03 |
+
+Every level has a positive median improvement on each specialization and lower mean process CPU. **Levels 11 and 21 have slower arithmetic mean wall times** under contention. For example, the slowest optimized level 21 sample took 37.39 ms wall and 1.38 ms CPU. The level 2 high ratio includes a 22.61 ms reference decision using just 0.049 ms CPU. No high-load stalls were removed.
+
+| Level | Paired wall ratio, median (range) | Wall ms before → after | CPU ms before → after | Phone ms after, median / p95 / max |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1.44 (0.80–2.36) | 0.0186 → 0.0128 | 0.0184 → 0.0124 | 0.0382 / 0.104 / 2.075 |
+| 2 | 1.28 (0.82–39.81) | 0.0423 → 0.0085 | 0.0110 → 0.0089 | 0.0281 / 0.0728 / 0.420 |
+| 3 | 1.35 (0.46–1.83) | 0.0124 → 0.0102 | 0.0127 → 0.0100 | 0.0335 / 0.0855 / 2.515 |
+| 4 | 1.29 (0.71–3.32) | 0.0173 → 0.0123 | 0.0139 → 0.0115 | 0.0405 / 0.0982 / 1.775 |
+| 5 | 1.26 (0.64–5.95) | 0.0215 → 0.0125 | 0.0148 → 0.0123 | 0.0438 / 0.108 / 1.117 |
+| 6 | 1.24 (0.96–1.43) | 0.0149 → 0.0121 | 0.0153 → 0.0125 | 0.0447 / 0.107 / 0.689 |
+| 7 | 1.19 (0.64–1.35) | 0.0156 → 0.0142 | 0.0159 → 0.0133 | 0.0488 / 0.116 / 2.164 |
+| 8 | 1.22 (0.78–1.54) | 0.0163 → 0.0138 | 0.0167 → 0.0138 | 0.0519 / 0.123 / 0.821 |
+| 9 | 1.33 (0.62–5.37) | 0.0225 → 0.0143 | 0.0176 → 0.0144 | 0.0556 / 0.123 / 1.462 |
+| 10 | 1.24 (0.78–1.84) | 0.0190 → 0.0149 | 0.0177 → 0.0146 | 0.0517 / 0.127 / 1.510 |
+| 11 | 1.29 (0.13–2.73) | 0.0243 → 0.0267 | 0.0184 → 0.0153 | 0.0566 / 0.138 / 33.03 |
+| 12 | 1.23 (0.77–5.22) | 0.0288 → 0.0174 | 0.0194 → 0.0157 | 0.0590 / 0.144 / 3.860 |
+| 13 | 1.24 (0.48–1.88) | 0.0200 → 0.0173 | 0.0196 → 0.0157 | 0.0517 / 0.142 / 6.039 |
+| 14 | 1.24 (0.95–1.48) | 0.0228 → 0.0188 | 0.0229 → 0.0188 | 0.0532 / 0.212 / 0.788 |
+| 15 | 1.29 (1.06–7.05) | 0.0349 → 0.0193 | 0.0241 → 0.0193 | 0.0558 / 0.203 / 1.229 |
+| 16 | 1.27 (0.75–1.74) | 0.0877 → 0.0724 | 0.0830 → 0.0663 | 0.130 / 1.136 / 6.866 |
+| 17 | 1.32 (0.13–4.46) | 0.208 → 0.187 | 0.129 → 0.103 | 0.284 / 1.229 / 213.72 |
+| 18 | 1.32 (0.80–7.54) | 0.369 → 0.205 | 0.234 → 0.185 | 0.518 / 2.313 / 16.07 |
+| 19 | 1.40 (0.80–1.86) | 0.584 → 0.425 | 0.533 → 0.378 | 1.387 / 3.829 / 25.20 |
+| 20 | 1.26 (0.52–2.84) | 2.240 → 1.823 | 6.130 → 4.239 | 3.318 / 29.04 / 330.28 |
+| 21 | 1.44 (0.24–2.16) | 0.226 → 0.244 | 0.212 → 0.147 | 0.242 / 3.165 / 149.55 |
+| 22 | 1.40 (0.83–2.01) | 0.520 → 0.410 | 0.445 → 0.319 | 0.300 / 7.486 / 99.07 |
+| 23 | 1.37 (1.00–2.08) | 2.771 → 1.961 | 2.075 → 1.559 | 1.009 / 38.46 / 188.98 |
+| 24 | 1.36 (0.74–2.58) | 14.95 → 10.89 | 10.21 → 7.627 | 26.02 / 169.55 / 886.69 |
+| 25 | 1.11 (0.65–2.30) | 12.85 → 11.13 | 7.768 → 6.643 | 35.65 / 131.40 / 582.50 |
+| 26 | 1.12 (0.69–1.74) | 20.58 → 16.98 | 12.30 → 10.57 | 57.46 / 221.50 / 787.07 |
+| 27 | 1.15 (0.59–1.66) | 120.06 → 103.64 | 76.65 → 66.20 | 422.76 / 1104.46 / 4914.91 |
+| 28 | 1.15 (0.61–1.68) | 218.41 → 179.60 | 133.30 → 116.11 | 754.42 / 2064.76 / 6442.34 |
+| Reference analysis | 1.40 (0.80–2.33) | 1.679 → 1.173 | 1.199 → 0.884 | 0.884 / 22.13 / 847.85 |
+| Territory analysis | 1.23 (0.86–2.09) | 0.240 → 0.186 | 0.185 → 0.152 | 0.111 / 4.414 / 246.33 |
+
+Level 28 after optimization measured 170.68 / 516.19 / 1,610.59 ms on CPU and 188.60 / 450.07 / 1,047.17 ms on default specialization (median / p95 / maximum). The conservative estimate is 0.754 / 2.065 / 6.442 s.
+
 ## Phone gate and handoff
 
 X1 contains **zero production generations, zero size comparisons and zero new levels**. There are no new Elo estimates or confidence intervals. The current anchors remain 2,421 at 27 and 2,508 at 28. Both 48-channel, four-block networks still have 238,545 parameters each. The assets are unchanged at 976,070 and 976,072 bytes. The [iOS 27 arm64 Release probe](Engine/ios-size.txt) measured 841,528 bytes of executable plus 1,952,793 bundle bytes versus 345,968 bytes for the search-only executable. Growth is **2,448,353 bytes**. This is a linked probe built with `python3 Training/size.py --baseline 02dd243`. Store signing and thinning are outside its scope. No new model assets enter the app in this track.
