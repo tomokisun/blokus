@@ -9,7 +9,7 @@ const THREE: u64 = TWO | (ROW << (2 * STRIDE));
 const BOARD: Bits = Bits([THREE, THREE, THREE, THREE, THREE, THREE, TWO, 0]);
 
 #[derive(Debug, Clone, Copy, Default, Eq, PartialEq)]
-pub struct Bits(pub [u64; 8]);
+pub struct Bits(pub(crate) [u64; 8]);
 
 impl Bits {
     #[inline(always)]
@@ -36,6 +36,19 @@ impl Bits {
         self.0.iter().fold(0, |v, word| v | word) == 0
     }
 
+    #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+    #[inline(always)]
+    pub fn count(self) -> u32 {
+        use std::arch::aarch64::{uint8x16_t, vaddlvq_u8, vaddq_u8, vcntq_u8};
+        unsafe {
+            let bytes: [uint8x16_t; 4] = std::mem::transmute(self.0);
+            let low = vaddq_u8(vcntq_u8(bytes[0]), vcntq_u8(bytes[1]));
+            let high = vaddq_u8(vcntq_u8(bytes[2]), vcntq_u8(bytes[3]));
+            u32::from(vaddlvq_u8(vaddq_u8(low, high)))
+        }
+    }
+
+    #[cfg(not(all(target_arch = "aarch64", target_feature = "neon")))]
     #[inline(always)]
     pub fn count(self) -> u32 {
         self.0.iter().map(|x| x.count_ones()).sum()
@@ -97,3 +110,20 @@ macro_rules! bit_op {
 bit_op!(BitAnd, bitand, |a, b| a & b);
 bit_op!(BitOr, bitor, |a, b| a | b);
 bit_op!(Sub, sub, |a, b: u64| a & !b);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dense_populations_do_not_wrap_at_a_byte_boundary() {
+        let mut cells = Bits::default();
+        for index in 0..AREA {
+            cells = cells | Bits::bit(index);
+            assert_eq!(cells.count(), index as u32 + 1);
+        }
+        assert_eq!(cells, BOARD);
+        assert_eq!(cells.edges(), BOARD);
+        assert_eq!(cells.diagonals(), BOARD);
+    }
+}
