@@ -199,3 +199,21 @@ cd ..
 .build/release/KadoCalibration neural --model Training/runs/trees/KadoTree.aimodel benchmark 6 260403 guidedTree
 KADO_SKILL_WORKERS=3 .build/release/KadoCalibration neural --model Training/runs/trees/KadoTree.aimodel gate 256 91852027 guidedTree 27
 ```
+
+## App handoff
+
+Use the existing `KadoNeural` package product and preserve `Kado_KadoNeural.bundle`. Do not add another copy of either graph to the app target. The existing root task awaits `KadoNetwork.prewarm()` then `network.serveUntilCancelled()`. Forward one [thinking sequence](../../THINKING.md) per decision in `ComputerEngine`. Map the candidates to ghosts and the work fraction to progress. Keep the driver alive if the player accelerates the presentation. For Debug, route `-long-think-table` to `ComputerTable.longThinkTable` when creating a fresh match. The temporary simulator client adds only a diagnostic HUD and the launch hook. The app's actual presentation remains in the app workstream.
+
+The early branch stays at `cc84c90070341f01367360d831bd27b04cb243dd`. The later consumer-side coalescing fix is in `aaa4301` on the deep branch. No changes to the app directory are part of these commits.
+
+We rehearsed the package merge with the app snapshot at `893fb5f` in a temporary directory. For that snapshot the overlapping edits resolve as follows.
+
+| File under the package root | Resolution |
+| --- | --- |
+| `Sources/KadoNeural/KadoNetwork.swift` | Keep the deep branch's two checkpoints and per-worker warm-up. |
+| `Sources/KadoNeural/SimulatorGraph.swift` and `SimulatorInference.swift` | Keep the deep branch's weight selection and per-file digest check. |
+| `Sources/KadoCalibration/Command.swift` | Keep the app branch's `validateLive` and `measureLive` cases and the deep branch's fixed-work rating call. |
+| `Tests/KadoMatchmakingTests/ComputerTableTests.swift` | Keep separate assertions for 25–26 and the new levels. |
+| `README.md` | Keep the app's latest launch and skill-estimation instructions together with the two-asset bundle, long levels and thinking API. |
+
+One app-branch test still asserted an upper bound of 26 and 24 fixed ratings. The [three-line patch](LongThink/upper-tests.patch) updates only those assumptions. If they are still present after merging, run `git apply --check Training/Results/LongThink/upper-tests.patch` followed by `git apply Training/Results/LongThink/upper-tests.patch`. The search-only boundary remains 24. The calibration anchors extend through 26. The temporary combined package passed the 40 selected level, table, calibration and fitting checks with this change.

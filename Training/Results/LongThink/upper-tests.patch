@@ -1,0 +1,15 @@
+--- a/Tests/KadoCalibrationTests/PerformanceFitTests.swift
++++ b/Tests/KadoCalibrationTests/PerformanceFitTests.swift
+@@ -35,9 +35,9 @@
+   @Test func extendingTheFixedRatingsDoesNotMoveTheTerritoryBoundary() throws {
+     let samples = try trainingGames()
+     let territoryLevels = Set(samples.filter(\.usesTerritory).map(\.level.rawValue))
+-    #expect(territoryLevels == Set(21...26))
+-    #expect(SelfPlay.anchors.last == .strongestSearch)
+-    #expect(SelfPlay.anchors.count == 24)
++    #expect(territoryLevels == Set(21...Level.strongest.rawValue))
++    #expect(SelfPlay.anchors.last?.rawValue == 26)
++    #expect(SelfPlay.anchors.count == 26)
+     let fit = try PerformanceFit.fit(samples)
+     #expect(fit.model.wideSearch == nil)
+     #expect(fit.model.replySearch == nil)
