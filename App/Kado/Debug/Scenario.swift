@@ -201,6 +201,7 @@
         store: store, archive: data,
         seed: value(after: "-seed").flatMap(UInt64.init),
         skipLessons: arguments.contains("-skip-coach"))
+      model.runningScenario = scenario != nil && arguments.contains("-run-scenario")
       model.forcedHuman = override
       model.tableOverride = table
       if arguments.contains("-hold-reply") {
@@ -211,7 +212,7 @@
       case .opening, .second, .midgame, .preview, .precise, .lastTurn, .beforePass: model.play()
       case .finalBoard: model.inspectFinalBoard()
       case .out, .thinking, .plan:
-        model.capturePly = data?.match?.moveSeed
+        if !model.runningScenario { model.capturePly = data?.match?.moveSeed }
         model.play()
       case .settings: model.panel = .settings
       case .instructions: model.panel = .instructions

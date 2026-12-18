@@ -60,6 +60,7 @@ final class GameModel {
     var forcedHuman: Player?
     var previewMove: Move?
     var previewLifted = false
+    var runningScenario = false
     @ObservationIgnored var capturePly: UInt64?
     @ObservationIgnored private var heldDecision: AsyncStream<Void>.Continuation?
 

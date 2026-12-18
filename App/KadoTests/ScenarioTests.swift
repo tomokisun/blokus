@@ -34,6 +34,20 @@
       #expect(data.seatCycle.next.human != data.match?.human)
     }
 
+    @Test func unsupervisedRecordingsLetTheRealSearchFinishWithoutAHurryTap() throws {
+      let recorded = GameModel.launch(arguments: ["-scenario", "thinking", "-run-scenario"])
+      defer { recorded.home() }
+      let paused = GameModel.launch(arguments: ["-scenario", "thinking"])
+      defer { paused.home() }
+      let before = try #require(recorded.match)
+      #expect(recorded.runningScenario)
+      #expect(recorded.capturePly == nil)
+      #expect(!recorded.hurrying)
+      #expect(!paused.runningScenario)
+      #expect(paused.capturePly == before.moveSeed)
+      #expect(paused.match?.position == before.position)
+    }
+
     @Test func repeatedIsolatedCapturesStartWithTheSameWelcomeDeal() throws {
       let first = try Scenario.opening.state()
       let repeated = try Scenario.opening.state()

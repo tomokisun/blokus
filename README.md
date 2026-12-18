@@ -161,6 +161,7 @@ The scheme includes Swift Testing application tests and XCUITests for input, res
 | `-seed 7039` | Fix the seed of the next new game |
 | `-hold-reply` | Hold the first computed reply in a seeded computer opening until a hurry tap |
 | `-scenario NAME` | Replay an isolated capture without altering the player’s save |
+| `-run-scenario` | Let isolated scenarios play at normal pacing without polling from a test runner. Continue computer turns or confirm the recorded, unmodified legal preview in `precise`, `last-turn` and `before-pass` after a second. |
 
 Use `-scenario opening -human-color green -long-think-table` for three maximum-strength replies immediately after launch. For an isolated colour-specific capture, use `-scenario midgame -human-color yellow`. Filter the unified log by subsystem `Kado` and category `Neural` to see readiness, accepted prediction counts, fallback, decision time and the time from turn start to save. A forced placement or unopposed finish can need zero predictions. A decision can also run out of time for a new batch. Only Debug builds include this trace.
 

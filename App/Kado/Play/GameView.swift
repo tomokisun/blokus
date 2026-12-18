@@ -109,7 +109,7 @@ struct GameView: View {
       .task(id: scenePhase) {
         guard scenePhase == .active else { return }
         await Task.yield()
-        if !Task.isCancelled { preparePreview(layout) }
+        if !Task.isCancelled { await preparePreview(layout) }
       }
     }
     .onChange(of: model.canPrepare) { _, allowed in
@@ -204,7 +204,7 @@ struct GameView: View {
     }
   }
 
-  private func preparePreview(_ layout: PlayLayout) {
+  private func preparePreview(_ layout: PlayLayout) async {
     #if DEBUG
       guard let move = model.previewMove, match.board.canPlace(move, for: match.human) else {
         return
@@ -212,6 +212,13 @@ struct GameView: View {
       defer { model.previewMove = nil }
       guard model.previewLifted else {
         draft.show(move, in: match.board)
+        if model.runningScenario, model.humanTurn {
+          do { try await Task.sleep(for: .seconds(1)) } catch { return }
+          guard draft.preview == move, !draft.followingTouch, model.match?.id == match.id else {
+            return
+          }
+          draft.commit(to: model, side: layout.side)
+        }
         return
       }
       let geometry = DragGeometry(viewport: draft.viewport, side: layout.side)
