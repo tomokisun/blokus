@@ -71,8 +71,14 @@ struct ActionStrip: View {
         .multilineTextAlignment(.center)
         .minimumScaleFactor(0.75)
       } else {
-        VStack(spacing: 2) {
-          if layout.controls >= 80 && textSize < .xxLarge && !match.replies.isEmpty {
+        let solo = match.latestSoloMove
+        let inline = solo != nil && layout.controls < 90
+        let row =
+          inline ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 2))
+        row {
+          if let solo {
+            RecentReplies(replies: [solo], action: showMoves)
+          } else if layout.controls >= 80 && textSize < .xxLarge && !match.replies.isEmpty {
             RecentReplies(replies: match.replies, action: showMoves)
           }
           HStack(spacing: 8) {
@@ -228,7 +234,7 @@ private struct RecentReplies: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(Words.recentTurns)
+    .accessibilityLabel(replies.first?.player == .blue ? Words.lastMove : Words.recentTurns)
     .accessibilityValue(replies.map(\.spoken).joined(separator: ". "))
     .accessibilityIdentifier("game.replies")
   }

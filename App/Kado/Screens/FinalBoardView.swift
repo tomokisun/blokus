@@ -29,7 +29,7 @@ struct FinalBoardView: View {
           let facing = last.move.orientation
           let unit = min(28, 60 / CGFloat(max(facing.width, facing.height)))
           Button {
-            section = .moves
+            section = .move(last.id)
           } label: {
             HStack(spacing: 12) {
               PieceTile(orientation: facing, player: last.player, unit: unit)

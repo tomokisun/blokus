@@ -4,6 +4,7 @@ import Observation
 
 enum DetailDestination: Identifiable, Hashable {
   case player(Player)
+  case move(Int)
   case moves
   case squares
 
@@ -11,9 +12,14 @@ enum DetailDestination: Identifiable, Hashable {
   var section: DetailSection {
     switch self {
     case .player: .players
-    case .moves: .moves
+    case .moves, .move: .moves
     case .squares: .squares
     }
+  }
+
+  var selectedMoveID: Int? {
+    if case .move(let id) = self { return id }
+    return nil
   }
 
   var selectedPlayer: Player? {
@@ -72,6 +78,13 @@ extension ComputerTable {
 }
 
 extension Match {
+  var latestSoloMove: Ply? {
+    guard position.turn == .blue,
+      Player.allCases.allSatisfy({ $0 == .blue || position[$0].isOut })
+    else { return nil }
+    return history.last { $0.player == .blue }
+  }
+
   var replies: [Ply] {
     history.reversed().lazy.filter { $0.player != .blue }.prefix(3).reversed()
   }
@@ -107,6 +120,7 @@ extension Match {
 @MainActor @Observable
 final class BoardExplorer {
   let match: Match
+  let selectedMove: Ply?
   let replies: [Ply]
   let otherMoves: [Ply]
   private let occupants: [Cell: Ply]
@@ -114,13 +128,19 @@ final class BoardExplorer {
   var row: Int
   var column: Int
 
-  init(match: Match, preview: Move?, section: DetailSection) {
+  init(match: Match, preview: Move?, section: DetailSection, selectedMoveID: Int? = nil) {
     self.match = match
     self.section = section
-    replies = match.replies
+    let selected = match.history.first { $0.id == selectedMoveID }
+    selectedMove = selected
+    replies = match.replies.filter { $0.id != selected?.id }
     let recent = Set(replies.map(\.id))
-    otherMoves = match.history.reversed().filter { !recent.contains($0.id) }
-    let first = preview?.cells.first ?? match.history.last?.move.cells.first ?? Player.blue.start
+    otherMoves = match.history.reversed().filter {
+      !recent.contains($0.id) && $0.id != selected?.id
+    }
+    let first =
+      selected?.move.cells.first ?? preview?.cells.first
+      ?? match.history.last?.move.cells.first ?? Player.blue.start
     row = first.row + 1
     column = first.column + 1
     occupants = Dictionary(

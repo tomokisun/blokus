@@ -62,11 +62,16 @@ struct CellInspector: View {
 
 struct MoveList: View {
   let explorer: BoardExplorer
+  let focus: AccessibilityFocusState<DetailDestination?>.Binding
 
   var body: some View {
     if explorer.match.history.isEmpty {
       Text(Words.noTurns)
     } else {
+      if let selected = explorer.selectedMove {
+        Text(Words.lastMove).font(.headline).accessibilityAddTraits(.isHeader)
+        summary(selected)
+      }
       if !explorer.replies.isEmpty {
         Text(Words.recentTurns).font(.headline).accessibilityAddTraits(.isHeader)
         ForEach(explorer.replies) { ply in
@@ -74,8 +79,10 @@ struct MoveList: View {
         }
       }
       if !explorer.otherMoves.isEmpty {
-        Text(explorer.replies.isEmpty ? Words.turns : Words.otherMoves)
-          .font(.headline).accessibilityAddTraits(.isHeader)
+        Text(
+          explorer.replies.isEmpty && explorer.selectedMove == nil ? Words.turns : Words.otherMoves
+        )
+        .font(.headline).accessibilityAddTraits(.isHeader)
         LazyVStack(spacing: 12) {
           ForEach(explorer.otherMoves) { ply in
             summary(ply)
@@ -105,6 +112,14 @@ struct MoveList: View {
       .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18))
     }
     .buttonStyle(.plain)
+    .overlay {
+      if ply == explorer.selectedMove {
+        RoundedRectangle(cornerRadius: 18).strokeBorder(ply.player.pigment, lineWidth: 2)
+      }
+    }
+    .accessibilityAddTraits(ply == explorer.selectedMove ? .isSelected : [])
+    .accessibilityIdentifier("details.move.\(ply.id + 1)")
+    .accessibilityFocused(focus, equals: .move(ply.id))
     .accessibilityLabel(ply.spoken)
     .accessibilityHint(Words.explore)
   }

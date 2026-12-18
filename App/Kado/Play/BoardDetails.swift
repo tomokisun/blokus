@@ -5,7 +5,7 @@ import SwiftUI
 struct BoardDetails: View {
   let draft: PlacementModel
   let destination: DetailDestination
-  @AccessibilityFocusState private var focusedSeat: Player?
+  @AccessibilityFocusState private var focus: DetailDestination?
   @State private var explorer: BoardExplorer
   @Environment(\.dynamicTypeSize) private var size
   private var match: Match { explorer.match }
@@ -15,7 +15,8 @@ struct BoardDetails: View {
     self.draft = draft
     _explorer = State(
       initialValue: BoardExplorer(
-        match: match, preview: draft.preview, section: destination.section))
+        match: match, preview: draft.preview, section: destination.section,
+        selectedMoveID: destination.selectedMoveID))
   }
   @Environment(\.dismiss) private var dismiss
 
@@ -38,7 +39,7 @@ struct BoardDetails: View {
               Label(match.table.rivalLegend, systemImage: "star.fill")
                 .accessibilityIdentifier("details.rival")
             case .moves:
-              MoveList(explorer: explorer)
+              MoveList(explorer: explorer, focus: $focus)
             case .squares:
               CellInspector(explorer: explorer, draft: draft)
             }
@@ -50,7 +51,8 @@ struct BoardDetails: View {
         .id(explorer.section)
         .task(id: explorer.section) {
           await Task.yield()
-          if explorer.section == .players { focusedSeat = destination.selectedPlayer }
+          guard !Task.isCancelled, explorer.section == destination.section else { return }
+          focus = destination
         }
       }
       .background(Palette.paper)
@@ -64,6 +66,7 @@ struct BoardDetails: View {
         }
       }
     }
+    .accessibilityDefaultFocus($focus, destination)
     .fontDesign(.rounded)
     .tint(Palette.primaryText)
     .presentationBackground(Palette.paper)
@@ -106,6 +109,6 @@ struct BoardDetails: View {
     .accessibilityAddTraits(.isStaticText)
     .accessibilityAddTraits(destination.selectedPlayer == status.player ? .isSelected : [])
     .accessibilityIdentifier("details.seat.\(status.player.rawValue)")
-    .accessibilityFocused($focusedSeat, equals: status.player)
+    .accessibilityFocused($focus, equals: .player(status.player))
   }
 }

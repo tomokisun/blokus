@@ -52,6 +52,21 @@ struct BoardExplorerTests {
   }
 
   #if DEBUG
+    @Test func theFinalCardSelectsTheActualLastMoveAndDoesNotDuplicateItInAnyList() throws {
+      let match = try #require(try Scenario.finalBoard.state().match)
+      let last = try #require(match.history.last)
+      #expect(last.id == 66)
+      #expect(last.player == .blue)
+      let destination = DetailDestination.move(last.id)
+      let explorer = BoardExplorer(
+        match: match, preview: nil, section: destination.section,
+        selectedMoveID: destination.selectedMoveID)
+      #expect(explorer.selectedMove == last)
+      #expect(explorer.focus == last.move.cells.first)
+      let listed = [last] + explorer.replies + explorer.otherMoves
+      #expect(listed.map(\.id).sorted() == match.history.map(\.id))
+    }
+
     @Test func everySpokenMidgameCandidateSurvivesInspectionAndPlacesTheAnnouncedCells() throws {
       let match = try #require(try Scenario.midgame.state().match)
       let original = Set(match.position[.blue].cells)

@@ -2,6 +2,31 @@ import XCTest
 
 @MainActor
 final class AccessibilityTests: XCTestCase {
+  func testTheLastMoveCardSelectsBlueMove67FirstAtMaximumTextSize() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-scenario", "final-board", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+    ]
+    app.launch()
+    let last = app.buttons["board.last"]
+    XCTAssertTrue(last.waitForExistence(timeout: 12))
+    let summary = last.value as? String
+    XCTAssertTrue(summary?.hasPrefix("Move 67,") == true)
+    last.tap()
+    let selected = app.buttons["details.move.67"]
+    XCTAssertTrue(selected.waitForExistence(timeout: 10))
+    XCTAssertEqual(selected.label, summary)
+    XCTAssertTrue(selected.isSelected)
+    XCTAssertTrue(selected.isHittable)
+    captureScreen("last-67-maximum")
+    selected.tap()
+    let cell = app.staticTexts["cell.occupant"]
+    XCTAssertTrue(cell.waitForExistence(timeout: 10))
+    XCTAssertTrue(cell.label.contains("Move 67"))
+  }
+
   func testAnOpponentMoveOpensItsOccupiedSquareAndReturnsToTheSameTurn() {
     continueAfterFailure = false
     let app = XCUIApplication()

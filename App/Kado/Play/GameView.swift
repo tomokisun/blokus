@@ -43,7 +43,7 @@ struct GameView: View {
               .frame(height: layout.controls + layout.gap + layout.tray)
           } else {
             ActionStrip(model: model, match: match, draft: draft, layout: layout) {
-              details = .moves
+              details = match.latestSoloMove.map { .move($0.id) } ?? .moves
             }
             Group {
               if draft.adjusting, draft.preview != nil, model.humanTurn {
