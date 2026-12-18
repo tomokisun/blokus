@@ -8,7 +8,12 @@ struct ResultView: View {
   let finish: Finish
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.dynamicTypeSize) private var typeSize
-  @State private var counted = false
+  @State private var revealed = Set<Player>()
+  @State private var counted = Set<Player>()
+  @State private var rolled = 0
+  @State private var accented = false
+
+  private var won: Bool { match.rank(of: match.human) == .first }
 
   private var rating: RatingDisplay {
     RatingDisplay(model.profile, previousRating: finish.previousRating)
@@ -48,16 +53,50 @@ struct ResultView: View {
         .background(Palette.paper, in: RoundedRectangle(cornerRadius: 32))
         .clipShape(RoundedRectangle(cornerRadius: 32))
         .shadow(color: .black.opacity(0.16), radius: 18, y: 4)
+        .overlay { if accented { FinishAccent(human: match.human, won: won) } }
         .padding(.horizontal, 10)
         .padding(.bottom, compact ? 10 : 0)
       }
     }
     .background { Color.black.opacity(0.16).ignoresSafeArea() }
-    .onAppear {
-      withAnimation(Motion.roll.animation(reduced: reduceMotion)) { counted = true }
-    }
+    .task { await reveal() }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("result")
+  }
+
+  private func reveal() async {
+    let rows = finish.resigned ? [] : match.standings
+    guard model.beginReveal(for: match.id) else {
+      revealed = Set(rows)
+      counted = Set(rows)
+      rolled = rating.change ?? 0
+      return
+    }
+    let schedule = ResultSequence(standings: rows, won: won, change: rating.change)
+    let start = ContinuousClock.now
+    #if DEBUG
+      MotionTrace.current?.mark("result", .travel, detail: won ? "first" : "other")
+    #endif
+    for beat in schedule.beats {
+      do { try await Task.sleep(until: start + .milliseconds(beat.time), clock: .continuous) } catch
+      { return }
+      guard model.page == .result, !model.clearing, model.match?.id == match.id else { return }
+      model.haptics.play(beat.cue)
+      switch beat.moment {
+      case .reveal(let player):
+        #if DEBUG
+          MotionTrace.current?.mark("row", .lift, detail: String(describing: player))
+        #endif
+        withAnimation(Motion.lift.animation(reduced: reduceMotion)) { _ = revealed.insert(player) }
+      case .count(let player):
+        withAnimation(Motion.touch.animation(reduced: reduceMotion)) { _ = counted.insert(player) }
+      case .rating(let change):
+        withAnimation(Motion.touch.animation(reduced: reduceMotion)) { rolled = change }
+      case .finish:
+        accented = true
+        AccessibilityNotification.Announcement(match.resultHeading).post()
+      }
+    }
   }
 
   private var again: some View {
@@ -82,14 +121,14 @@ struct ResultView: View {
     VStack(alignment: typeSize.isAccessibilitySize ? .center : .trailing, spacing: 1) {
       Text(rating.caption).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
       HStack(spacing: 6) {
-        if let score = rating.score, let previous = rating.previous, let delta = rating.change {
-          Text(counted ? score : previous, format: .number)
+        if let previous = rating.previous, let delta = rating.change {
+          Text(previous + rolled, format: .number)
             .font(.title3.bold())
-            .contentTransition(.numericText(countsDown: delta < 0))
-          Text(RatingDisplay.formattedChange(counted ? delta : 0))
+            .contentTransition(reduceMotion ? .opacity : .numericText(countsDown: delta < 0))
+          Text(RatingDisplay.formattedChange(rolled))
             .font(.subheadline.bold())
             .foregroundStyle(Palette.delta(delta))
-            .contentTransition(.numericText(countsDown: delta < 0))
+            .contentTransition(reduceMotion ? .opacity : .numericText(countsDown: delta < 0))
         } else {
           Text(rating.value).font(.headline.bold())
         }
@@ -110,7 +149,7 @@ struct ResultView: View {
         ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
       layout {
         HStack(spacing: 8) {
-          if match.rank(of: match.human) == .first && !typeSize.isAccessibilitySize {
+          if won && !typeSize.isAccessibilitySize {
             Image(systemName: "trophy.fill").foregroundStyle(Palette.medal).accessibilityHidden(
               true)
           }
@@ -118,6 +157,7 @@ struct ResultView: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("result.placement")
         }
+        .opacity(finish.resigned || revealed.contains(match.human) ? 1 : 0)
         .font(typeSize.isAccessibilitySize ? .title3.bold() : .title2.bold())
         .fixedSize(horizontal: false, vertical: true)
         .multilineTextAlignment(.center)
@@ -134,8 +174,10 @@ struct ResultView: View {
           ForEach(match.standings, id: \.self) { player in
             ScoreRow(
               match: match, player: player, rank: scores.place(of: player),
-              score: scores[player], compact: compact
+              score: scores[player], compact: compact, counted: counted.contains(player)
             )
+            .offset(y: reduceMotion || revealed.contains(player) ? 0 : 9)
+            .opacity(revealed.contains(player) ? 1 : 0)
             .accessibilityIdentifier("score.\(player.rawValue)")
           }
         }
@@ -168,7 +210,8 @@ private struct ScoreRow: View {
   let rank: Place
   let score: Int
   let compact: Bool
-
+  let counted: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
@@ -185,6 +228,10 @@ private struct ScoreRow: View {
           bonuses(state.inventory, alignment: .trailing)
         }
         Text(score, format: .number.sign(strategy: .always()))
+          .hidden()
+          .overlay(alignment: .trailing) {
+            CountingPoints(points: counted || reduceMotion ? Double(score) : 0)
+          }
           .font(.headline.monospacedDigit().bold())
           .frame(minWidth: 38, alignment: .trailing)
           .accessibilityLabel(Words.points(score))
