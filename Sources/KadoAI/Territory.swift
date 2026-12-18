@@ -18,33 +18,26 @@ private struct Reach {
 
 private struct Rival {
   let blocked: CellSet
-  let corners: CellSet
-  let four: CellSet
-  let nearCount: Int
-  let farCount: Int
+  let reach: Reach
 
-  init(_ reach: Reach, blocked: CellSet) {
-    self.blocked = blocked
-    corners = reach.corners
-    four = reach.four
-    nearCount = reach.one.count
-    farCount = reach.four.count
+  init(_ state: PlayerState, occupied: CellSet) {
+    blocked = occupied | state.edges
+    reach = Reach(corners: state.openCorners, blocked: blocked)
   }
 
   func loss(covering cells: CellSet) -> Double {
-    guard cells.intersects(four) else { return 0 }
-    let next = Reach(corners: corners - cells, blocked: blocked | cells)
-    return 0.22 * Double((corners & cells).count)
-      + 0.22 * Double(nearCount - next.one.count)
-      + 0.14 * Double(farCount - next.four.count)
+    guard cells.intersects(reach.four) else { return 0 }
+    let next = Reach(corners: reach.corners - cells, blocked: blocked | cells)
+    return 0.22 * Double(reach.corners.count - next.corners.count)
+      + 0.22 * Double(reach.one.count - next.one.count)
+      + 0.14 * Double(reach.four.count - next.four.count)
   }
 }
 
 struct Territory {
   private let corners: CellSet
   private let blocked: CellSet
-  private var rivals = InlineArray<3, Rival?>(repeating: nil)
-  private var count = 0
+  private var rivals: [Rival] = []
   private var edges = CellSet()
   private var immediate = CellSet()
   private var contested = CellSet()
@@ -53,23 +46,21 @@ struct Territory {
   init(_ position: Position, for player: Player) {
     corners = position[player].openCorners
     blocked = position.occupied | position[player].edges
+    rivals.reserveCapacity(3)
     for other in Player.allCases where other != player && !position[other].isOut {
-      let forbidden = position.occupied | position[other].edges
-      let reach = Reach(corners: position[other].openCorners, blocked: forbidden)
-      rivals[count] = Rival(reach, blocked: forbidden)
-      count += 1
+      let rival = Rival(position[other], occupied: position.occupied)
+      rivals.append(rival)
       edges = edges | position[other].edges
-      immediate = immediate | reach.one
-      contested = contested | reach.two
-      distant = distant | reach.four
+      immediate = immediate | rival.reach.one
+      contested = contested | rival.reach.two
+      distant = distant | rival.reach.four
     }
   }
 
   func value(of placement: Placement) -> Double {
-    let footprint = placement.footprint
-    let cells = footprint.cells
-    let unavailable = blocked | cells | footprint.edges
-    let next = Reach(corners: (corners | footprint.diagonals) - unavailable, blocked: unavailable)
+    let cells = placement.cells
+    let unavailable = blocked | cells | cells.edges
+    let next = Reach(corners: (corners | cells.diagonals) - unavailable, blocked: unavailable)
     let piece = placement.orientation.piece
     let space =
       0.30 * Double(next.one.count) + 0.24 * Double(next.two.count)
@@ -81,16 +72,10 @@ struct Territory {
     let access =
       0.24 * Double((next.three & edges).count)
       + 0.28 * Double((next.four & immediate).count)
-    let covered = (cells & distant).count
     let invasion =
-      0.94 * Double(covered) - 0.25 * Double((cells & contested).count)
+      0.94 * Double((cells & distant).count) - 0.25 * Double((cells & contested).count)
       + 0.45 * Double((cells & edges).count)
-    var denial = 0.0
-    if covered > 0 {
-      for index in 0..<count {
-        denial += rivals[index]!.loss(covering: cells)
-      }
-    }
+    let denial = rivals.reduce(0.0) { $0 + $1.loss(covering: cells) }
     return 2.65 * Double(piece.size) + piece.urgency + space - exposure + access + invasion + denial
   }
 }

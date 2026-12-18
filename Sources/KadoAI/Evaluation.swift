@@ -55,13 +55,12 @@ struct Evaluation {
 
   func value(of placement: Placement, skill: Double) -> Double {
     let piece = placement.orientation.piece
-    let footprint = placement.footprint
-    let cells = footprint.cells
+    let cells = placement.cells
     if piecesLeft == 1 {
       return Double(piece.size) + (piece == .monomino ? 20 : 15)
     }
-    let unavailable = blocked | cells | footprint.edges
-    let corners = (owned.corners | footprint.diagonals) - unavailable
+    let unavailable = blocked | cells | cells.edges
+    let corners = (owned.corners | cells.diagonals) - unavailable
     let future = Influence(corners: corners, blocked: unavailable)
     let expansion = future.potential - previousPotential
     let frontier = Double((corners - owned.near).count)

@@ -97,10 +97,9 @@ package struct PolicyEncoding: Sendable {
 
   @inline(__always)
   func forEachIndex(of placement: Placement, _ visit: (Int) -> Void) {
-    let footprint = placement.footprint
-    let cells = footprint.cells
-    let edges = footprint.edges - (forbidden | cells)
-    let newCorners = footprint.diagonals - (forbidden | corners | cells | edges)
+    let cells = placement.cells
+    let edges = cells.edges - (forbidden | cells)
+    let newCorners = cells.diagonals - (forbidden | corners | cells | edges)
     cells.forEachBit { visit(screen[$0]) }
     edges.forEachBit { visit(400 + screen[$0]) }
     newCorners.forEachBit { visit(800 + screen[$0]) }
