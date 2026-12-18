@@ -1,6 +1,6 @@
 # Offline training engine
 
-**The new engine reproduced all moves in the matched games.** Median throughput improved 2.14× for the 23/24 teachers and 1.63× for the 27/28 teachers. The optimized Swift paths matched 50,400 seeded decisions and both analysers. The ladder stays at 28. No GPU was rented.
+**The new engine reproduced all moves in the matched games.** Median throughput improved 2.14× for the 23/24 teachers and 1.63× for the 27/28 teachers. The optimized Swift paths matched 50,400 seeded decisions and both analysers. The ladder stays at 28. No GPU was rented. See the [commit inventory](Engine/commits.md).
 
 The expanded check covered 1,267,756 distinct active inputs. Of the historical games, 20,484 were verified and 2,044 were unavailable. See [archive coverage](#reproduce-historical-records) for the missing checkpoint and the two failed restoration attempts. The offline pipeline itself is ready for a separate launch decision. The [ledger](Engine/runpod-ledger.md) is empty and the [cost model](#cost-per-approved-generation) is a projection.
 
