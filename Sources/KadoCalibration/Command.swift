@@ -86,7 +86,7 @@ enum Command {
         switch options.action {
         case .rate, .calibrate, .duel, .benchmark,
           .fitSkill, .validateSkill, .validateMeasuring, .benchmarkSkill:
-          let model = try await KadoNetwork.prewarm()
+          let model = try await KadoNetwork.prewarm(cpuOnly: false, parallelism: SkillWorkers.limit)
           try await model.withOpponents(parallelism: SkillWorkers.limit) { try await run(options) }
         case .tune, .validate:
           try await run(options)

@@ -111,9 +111,9 @@ struct NeuralExperiment {
     if mode == .benchmark {
       try await benchmark()
     } else {
-      let network = try await KadoNetwork.prewarm()
       let tables = schedule()
       let workers = min(4, SelfPlay.workerLimit, tables.count)
+      let network = try await KadoNetwork.prewarm(cpuOnly: false, parallelism: workers)
       print("warmup", start.duration(to: .now), "games", tables.count, "workers", workers)
       let results = try await InferenceSession.withSession(using: network, parallelism: workers) {
         service in
