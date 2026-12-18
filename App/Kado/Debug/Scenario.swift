@@ -7,7 +7,7 @@
   struct RecordedGame: Decodable {
     let seed: UInt64
     let record: GameRecord
-    let seating: Seating?
+    let table: ComputerTable?
     let analyses: [MoveAnalysis]?
 
     static func library() throws -> [Self] {
@@ -87,13 +87,13 @@
         guard let scores = try sample.record.replay().finalScores else {
           throw CocoaError(.fileReadCorruptFile)
         }
-        guard let seating = sample.seating, seating.human == sample.record.human,
+        guard let playedTable = sample.table, playedTable.human == sample.record.human,
           let analyses = sample.analyses
         else {
           throw CocoaError(.fileReadCorruptFile)
         }
         data.profile.finish(
-          scores, against: data.profile.nextTable.assigning(seating), analyses: analyses)
+          scores, against: playedTable, analyses: analyses)
       }
       if [.midgame, .preview, .precise, .resume, .thinking, .win, .finalBoard].contains(self) {
         guard let showcase = games.last(where: { $0.seed == Self.showcaseSeed(for: human) }) else {

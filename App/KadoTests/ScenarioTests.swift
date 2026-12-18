@@ -125,7 +125,7 @@
       }
       for game in games {
         let player = game.record.human
-        #expect(game.seating?.human == player)
+        #expect(game.table?.human == player)
         let decisions = try #require(game.analyses)
         #expect(decisions.allSatisfy { $0.player == player })
         var position = Position()
