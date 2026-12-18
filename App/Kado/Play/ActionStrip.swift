@@ -34,6 +34,9 @@ struct ActionStrip: View {
         VStack(spacing: 2) {
           if draft.needsReveal(side: layout.side) {
             Text(Words.offscreen).font(.caption.bold())
+          } else if let help = Words.instruction(for: match.options.fit(of: facing)) {
+            Text(help).font(.caption.bold()).foregroundStyle(Palette.warning)
+              .accessibilityIdentifier("piece.reason")
           } else if let preview = draft.preview,
             let violation = match.position.violation(for: preview)
           {

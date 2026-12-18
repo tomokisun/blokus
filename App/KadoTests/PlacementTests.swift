@@ -6,6 +6,21 @@ import Testing
 
 @MainActor
 struct PlacementTests {
+  @Test func openingAdviceSeparatesTheImpossibleCrossFromShapesThatJustNeedTurning() {
+    let options = PlayOptions(Position())
+    #expect(options.fit(of: Piece.x5.initialOrientation) == .cannotStart)
+    #expect(options.fit(of: Piece.t4.initialOrientation) == .turn)
+    #expect(options.fit(of: Piece.monomino.initialOrientation) == .ready)
+    #expect(Piece.allCases.count(where: options.contains) == 20)
+    #expect(Piece.allCases.reduce(0) { $0 + options[$1].count } == 58)
+    for piece in Piece.allCases {
+      for facing in piece.orientations {
+        let usable = options[piece].contains { $0.orientation == facing }
+        #expect((options.fit(of: facing) == .ready) == usable)
+      }
+    }
+  }
+
   @Test func tappingRotatingAndNudgingKeepTheGhostUntilExplicitConfirmation() throws {
     let model = GameModel(store: .temporary)
     let draft = PlacementModel()

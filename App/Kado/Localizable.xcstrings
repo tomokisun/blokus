@@ -2412,6 +2412,53 @@
         }
       }
     },
+    "Flip this piece, then rotate if needed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flip this piece, then rotate if needed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "反転し、必要なら回転してください"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retournez la pièce puis pivotez si besoin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltea la pieza y gírala si hace falta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请翻转拼块，必要时再旋转"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "뒤집은 다음 필요하면 회전하세요"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टुकड़ा पलटें और ज़रूरत हो तो घुमाएँ"
+          }
+        }
+      }
+    },
     "Fourth place": {
       "extractionState": "manual",
       "localizations": {
@@ -4950,6 +4997,53 @@
         }
       }
     },
+    "Rotate this piece to make it fit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate this piece to make it fit"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回転すると置けます"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites pivoter la pièce"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gira la pieza para colocarla"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旋转后即可放置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "회전하면 놓을 수 있어요"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रखने के लिए टुकड़ा घुमाएँ"
+          }
+        }
+      }
+    },
     "Row %lld, column %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -5886,6 +5980,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "तीसरा स्थान"
+          }
+        }
+      }
+    },
+    "This piece can’t start the game": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This piece can’t start the game"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この駒は初手に使えません"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette pièce ne peut pas commencer la partie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedes empezar con esta pieza"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一步不能用这块拼块"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첫 수에는 이 조각을 놓을 수 없어요"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहली चाल में यह टुकड़ा नहीं रख सकते"
           }
         }
       }

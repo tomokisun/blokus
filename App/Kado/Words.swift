@@ -2,6 +2,9 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let flipToFit = String(localized: "Flip this piece, then rotate if needed")
+  static let turnToFit = String(localized: "Rotate this piece to make it fit")
+  static let firstUnavailable = String(localized: "This piece can’t start the game")
   static func candidateNumber(_ index: Int, _ count: Int) -> String {
     String(localized: "Position \(index) of \(count)")
   }
@@ -175,6 +178,16 @@ enum Words {
   static func piecesLeft(_ number: Int) -> String { String(localized: "\(number) pieces left") }
   static func games(_ number: Int) -> String { String(localized: "\(number) games") }
   static func times(_ number: Int) -> String { String(localized: "\(number) times") }
+
+  static func instruction(for fit: PlayOptions.Fit) -> String? {
+    switch fit {
+    case .ready: nil
+    case .turn: turnToFit
+    case .reflect: flipToFit
+    case .cannotStart: firstUnavailable
+    case .unavailable: unavailable
+    }
+  }
 
   static func reason(_ violation: RuleViolation) -> String {
     switch violation {
