@@ -8121,19 +8121,19 @@
         }
       }
     },
-    "Too few moves to count toward measuring.": {
+    "Not measured. Fewer than 8 eligible moves were analyzed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Too few moves to count toward measuring."
+            "value": "Not measured. Fewer than 8 eligible moves were analyzed."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "着手が少ないため、計測対象外です。"
+            "value": "解析できた有効な手が8手未満のため、計測には含めません。"
           }
         },
         "fr": {

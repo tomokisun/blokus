@@ -149,7 +149,9 @@ final class PlayTests: XCTestCase {
       if action == "Cancel" { XCTAssertTrue(element("piece.7", in: app).exists) }
     }
     XCTAssertTrue(element("result.again", in: app).waitForExistence(timeout: 15))
-    XCTAssertTrue(element("result.notMeasured", in: app).exists)
+    let reason = element("result.notMeasured", in: app)
+    XCTAssertTrue(reason.exists)
+    XCTAssertTrue(reason.label.contains("8 eligible moves"), reason.label)
     XCTAssertFalse(element("score.1", in: app).exists)
     captureScreen("evidence-resigned")
     tap("result.home", in: app)

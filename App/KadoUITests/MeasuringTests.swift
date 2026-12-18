@@ -27,7 +27,9 @@ final class MeasuringTests: XCTestCase {
       let rating = app.descendants(matching: .any).matching(identifier: "result.rating").firstMatch
       XCTAssertEqual(rating.label, "計測中")
       XCTAssertEqual(rating.value as? String, "0/5")
-      XCTAssertTrue(app.staticTexts["result.notMeasured"].exists)
+      let reason = app.staticTexts["result.notMeasured"]
+      XCTAssertTrue(reason.exists)
+      XCTAssertTrue(reason.label.contains("8手未満"), reason.label)
       if index < 4 { again.tap() }
     }
     captureScreen("evidence-ja-five-resignations")
