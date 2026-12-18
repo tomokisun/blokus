@@ -30,15 +30,16 @@ private struct Node {
     total = estimate
   }
 
-  mutating func expand(for mover: Player) {
+  mutating func expand(for mover: Player, tier: DeepLevel) {
     guard let policy else { return }
     let priors = PolicyCandidate.ranked(in: position, for: mover).prefix(32)
     let encoding = PolicyEncoding(position, for: mover)
     let ply = Player.allCases.reduce(84) { $0 - position[$1].inventory.piecesLeft }
-    let scale = NeuralSearch.priorScale(ply: ply)
+    let scale = tier.priorScale(ply: ply)
     let options = priors.map { move in
       let keys = encoding.indices(for: move.placement)
-      let adjustment = policy.priorityAdjustment(for: keys, level: .reply16, scale: scale)
+      let adjustment = policy.priorityAdjustment(
+        for: keys, level: .reply16, scale: scale, fullPolicy: tier == .guidedTree)
       return Choice(placement: move.placement, priority: Double(move.prior) + adjustment)
     }.sorted { $0.priority > $1.priority }.prefix(10)
     let first = options[0].priority
@@ -55,14 +56,14 @@ private struct Tree {
   var path = [Int]()
   var pending: Int?
 
-  mutating func descend() -> Position {
+  mutating func descend(_ tier: DeepLevel) -> Position {
     path.removeAll(keepingCapacity: true)
     pending = nil
     var index = 0
     while true {
       path.append(index)
       guard let mover = nodes[index].position.turn else { return nodes[index].position }
-      nodes[index].expand(for: mover)
+      nodes[index].expand(for: mover, tier: tier)
       let count = Double(nodes[index].visits)
       let exploration = 4.0 * sqrt(count)
       let unvisited = nodes[index].total[mover.rawValue] / count - 0.25
@@ -114,11 +115,15 @@ private struct Tree {
 
 struct PolicyTree {
   private let search: NeuralSearch
+  private let tier: DeepLevel
   private let stages: [(width: Int, visits: Int)]
 
   init(search: NeuralSearch, width: Int, tier: DeepLevel) {
     self.search = search
+    self.tier = tier
     switch tier {
+    case .guidedTree:
+      stages = [(width, 10), (min(width, 8), 20), (min(width, 4), 40)]
     case .compactTree:
       stages = [(width, 6), (min(width, 8), 10), (min(width, 4), 18)]
     case .deepTree:
@@ -150,7 +155,7 @@ struct PolicyTree {
         try search.limit.check()
         let leaves = try order.map { index in
           try search.limit.check()
-          return forest[index].descend()
+          return forest[index].descend(tier)
         }
         let nodes = try await evaluate(leaves)
         for (index, node) in zip(order, nodes) { forest[index].backUp(node) }

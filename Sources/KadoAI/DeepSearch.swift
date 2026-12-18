@@ -4,6 +4,7 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   case compactTree
   case tree
   case deepTree
+  case guidedTree
 
   package static let moveBudget = Duration.seconds(10)
 
@@ -37,6 +38,19 @@ package enum DeepLevel: String, CaseIterable, Sendable {
     let move = try await search.deepen(self, seed: seed)
     try Task.checkCancellation()
     return move
+  }
+
+  func priorScale(ply: Int) -> Double {
+    guard self == .guidedTree else { return NeuralSearch.priorScale(ply: ply) }
+    switch ply {
+    case ..<8: return 8.64
+    case ..<16: return 0.94
+    case ..<28: return 0.70
+    case ..<40: return 0.77
+    case ..<48: return 0.85
+    case ..<64: return 0.64
+    default: return 1.14
+    }
   }
 
   func usesTree(pieces: Int) -> Bool { pieces > (self == .deepTree ? 6 : 8) }
@@ -80,7 +94,7 @@ extension NeuralSearch {
         work: 1)
     }
     do {
-      let priors = try await ordered(candidates, seed: seed)
+      let priors = try await ordered(candidates, seed: seed, tier: tier)
       selected = priors[0].placement.move
       reports?.rank(priors, work: 1)
       if remaining > 19 { return selected }

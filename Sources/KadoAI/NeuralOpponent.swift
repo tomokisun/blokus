@@ -137,7 +137,9 @@ struct NeuralSearch {
     }
   }
 
-  func ordered(_ candidates: [PolicyCandidate], seed: UInt64) async throws -> [Choice] {
+  func ordered(_ candidates: [PolicyCandidate], seed: UInt64, tier: DeepLevel? = nil) async throws
+    -> [Choice]
+  {
     try limit.check()
     let input = PositionFeatures(position, perspective: BoardPerspective(player))
     let prediction = try await infer([input])
@@ -145,10 +147,11 @@ struct NeuralSearch {
     let encoding = PolicyEncoding(position, for: player)
     var random = RandomStream(seed: seed)
     let ply = Player.allCases.reduce(84) { $0 - position[$1].inventory.piecesLeft }
-    let scale = Self.priorScale(ply: ply)
+    let scale = tier?.priorScale(ply: ply) ?? Self.priorScale(ply: ply)
     return candidates.prefix(PolicyEncoding.candidates).map { candidate in
       let indices = encoding.indices(for: candidate.placement)
-      let adjustment = root.priorityAdjustment(for: indices, level: level, scale: scale)
+      let adjustment = root.priorityAdjustment(
+        for: indices, level: level, scale: scale, fullPolicy: tier == .guidedTree)
       let value = Double(candidate.prior) + adjustment + 0.11 * random.gumbel()
       return Choice(placement: candidate.placement, priority: value)
     }.sorted { $0.priority > $1.priority }
