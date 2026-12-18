@@ -10,6 +10,8 @@ struct PlayBoard: View {
   let animatedFrom: Int
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+  @Environment(\.colorSchemeContrast) private var contrast
+
   private var step: CGFloat { draft.viewport.unit(side) }
   private var border: RoundedRectangle { RoundedRectangle(cornerRadius: side / 40) }
 
@@ -55,7 +57,10 @@ struct PlayBoard: View {
     if let move = draft.preview {
       let cells = move.cells.map { Words.rowColumn($0.row + 1, $0.column + 1) }
       return
-        ([Words.label(move.piece), match.position.isLegal(move) ? Words.valid : Words.invalid]
+        ([
+          Words.label(move.piece),
+          match.position.violation(for: move).map(Words.reason) ?? Words.valid,
+        ]
         + cells)
         .joined(separator: ", ")
     }
@@ -68,7 +73,7 @@ struct PlayBoard: View {
 
   private var boardSurface: some View {
     ZStack(alignment: .topLeading) {
-      GridPaper()
+      GridPaper(increased: contrast == .increased)
       ForEach(Player.allCases, id: \.self) { player in
         if match.position[player].cells.isEmpty {
           StartSquare(player: player, size: step)
@@ -77,7 +82,8 @@ struct PlayBoard: View {
       }
       if enabled && hints && !match.position[.blue].cells.isEmpty {
         ForEach(Array(match.position[.blue].openCorners), id: \.self) { corner in
-          Circle().fill(Player.blue.pigment.opacity(0.52))
+          Circle().fill(Palette.primaryText.opacity(contrast == .increased ? 1 : 0.70))
+            .scaleEffect(contrast == .increased ? 1.4 : 1)
             .frame(width: step * 0.26, height: step * 0.26)
             .offset(
               x: (CGFloat(corner.column) + 0.37) * step, y: (CGFloat(corner.row) + 0.37) * step)
@@ -100,6 +106,7 @@ struct PlayBoard: View {
 }
 
 private struct GridPaper: View {
+  let increased: Bool
   var body: some View {
     Canvas { context, size in
       let step = size.width / CGFloat(Cell.boardSize)
@@ -111,7 +118,8 @@ private struct GridPaper: View {
         lines.move(to: CGPoint(x: 0, y: origin))
         lines.addLine(to: CGPoint(x: size.width, y: origin))
         context.stroke(
-          lines, with: .color(Palette.grid), lineWidth: index.isMultiple(of: 5) ? 1 : 0.6)
+          lines, with: .color(increased ? Palette.muted : Palette.grid),
+          lineWidth: index.isMultiple(of: 5) ? 1.1 : (increased ? 0.9 : 0.6))
       }
     }
     .background(Palette.board.shadow(.inner(color: .black.opacity(0.08), radius: 3, y: 1.5)))

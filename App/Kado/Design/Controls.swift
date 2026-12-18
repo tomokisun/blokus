@@ -5,6 +5,7 @@ import SwiftUI
 struct GlassControl: View {
   let title: String
   let symbol: String
+  @Environment(\.isEnabled) private var enabled
   var prominent = false
   let action: () -> Void
 
@@ -22,6 +23,7 @@ struct GlassControl: View {
         .font(.system(size: 17, weight: .semibold, design: .rounded))
         .frame(minWidth: 22, minHeight: 22)
         .foregroundStyle(prominent ? Color.white : Palette.ink)
+        .opacity(enabled ? 1 : 0.38)
     }
     .buttonBorderShape(.circle)
     .controlSize(.regular)

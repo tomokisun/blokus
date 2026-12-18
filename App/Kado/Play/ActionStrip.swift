@@ -33,7 +33,10 @@ struct ActionStrip: View {
         thinking(thinker)
       } else if let facing = draft.selected {
         VStack(spacing: 2) {
-          if let lesson = model.lesson, layout.controls >= 61 {
+          if let preview = draft.preview, let violation = match.position.violation(for: preview) {
+            Text(Words.reason(violation)).font(.caption.bold()).foregroundStyle(Palette.warning)
+              .accessibilityIdentifier("piece.reason")
+          } else if let lesson = model.lesson, layout.controls >= 61 {
             Text(lesson.title).font(.caption.bold()).foregroundStyle(Palette.primaryText)
               .compactLine()
           }

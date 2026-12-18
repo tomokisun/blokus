@@ -2,6 +2,12 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let offscreen = String(localized: "Bring the piece back before placing")
+  static let returnToPreview = String(localized: "Show the whole piece")
+  static let needsCorner = String(localized: "Connect to a blue corner")
+  static let blockedEdge = String(localized: "Blue edges can’t touch")
+  static let outside = String(localized: "Keep the piece on the board")
+  static let overlap = String(localized: "Overlaps another piece")
   static let supportAddress = "developertomokisun@gmail.com"
   static let contact = String(localized: "Contact")
   static let deletionBody = String(
@@ -162,6 +168,17 @@ enum Words {
   static func piecesLeft(_ number: Int) -> String { String(localized: "\(number) pieces left") }
   static func games(_ number: Int) -> String { String(localized: "\(number) games") }
   static func times(_ number: Int) -> String { String(localized: "\(number) times") }
+
+  static func reason(_ violation: RuleViolation) -> String {
+    switch violation {
+    case .overlap: overlap
+    case .outOfBounds: outside
+    case .sharesEdge: blockedEdge
+    case .missingCorner: needsCorner
+    case .mustCoverStart: startHint
+    case .gameOver, .pieceAlreadyUsed: unavailable
+    }
+  }
 
   static func rank(_ place: Place) -> String {
     switch place {

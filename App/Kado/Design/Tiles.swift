@@ -70,6 +70,8 @@ struct PieceTile: View {
   var outlined = false
   var mark = true
   var ghost: Bool?
+  var showBadge = true
+  @Environment(\.colorSchemeContrast) private var contrast
 
   private var shape: TileShape {
     TileShape(
@@ -84,22 +86,32 @@ struct PieceTile: View {
     ZStack(alignment: .topLeading) {
       if let ghost {
         let color = ghost ? Palette.primaryText : Palette.warning
-        tile.fill(color.opacity(0.28))
+        tile.fill(color.opacity(ghost ? 0.38 : 0.55))
+          .overlay { tile.stroke(.black.opacity(0.85), lineWidth: 3.5) }
+          .overlay { tile.stroke(.white, lineWidth: 2.5) }
           .overlay {
             tile.stroke(
               color,
-              style: StrokeStyle(lineWidth: 1.7, lineJoin: .round, dash: ghost ? [] : [3, 2]))
+              style: StrokeStyle(lineWidth: 1.6, lineJoin: .round, dash: ghost ? [] : [3, 2]))
           }
-        Image(systemName: ghost ? "checkmark" : "xmark")
-          .font(.system(size: unit * 0.56, weight: .heavy))
-          .foregroundStyle(color)
-          .position(x: (CGFloat(center.column) + 0.5) * unit, y: (CGFloat(center.row) + 0.5) * unit)
+        if showBadge {
+          PlacementBadge(valid: ghost, size: max(16, min(30, unit * 0.87)))
+            .position(
+              x: (CGFloat(center.column) + 0.5) * unit, y: (CGFloat(center.row) + 0.5) * unit)
+        }
       } else {
         TileFinish(silhouette: tile, player: player, outlined: outlined)
         if mark {
+          let strong = contrast == .increased
+          let size = min(unit * 0.65, max(strong ? 10 : 8, unit * (strong ? 0.5 : 0.43)))
           Image(systemName: player.symbol)
-            .font(.system(size: unit * 0.34, weight: .bold))
-            .foregroundStyle(.white.opacity(player == .yellow ? 0.83 : 0.62))
+            .font(.system(size: size, weight: .bold))
+            .foregroundStyle(Color(rgb: 0x09192b))
+            .background {
+              Image(systemName: player.symbol)
+                .font(.system(size: size + (strong ? 3 : 1.6), weight: .bold))
+                .foregroundStyle(.white.opacity(strong ? 1 : 0.80))
+            }
             .position(
               x: (CGFloat(center.column) + 0.5) * unit, y: (CGFloat(center.row) + 0.5) * unit)
         }
@@ -107,6 +119,22 @@ struct PieceTile: View {
     }
     .frame(width: unit * CGFloat(orientation.width), height: unit * CGFloat(orientation.height))
     .accessibilityHidden(true)
+  }
+}
+
+struct PlacementBadge: View {
+  let valid: Bool
+  let size: CGFloat
+
+  var body: some View {
+    Image(systemName: valid ? "checkmark" : "xmark")
+      .font(.system(size: size * 0.55, weight: .heavy))
+      .foregroundStyle(.white)
+      .frame(width: size, height: size)
+      .background(valid ? Color(rgb: 0x144aaa) : Color(rgb: 0x481120), in: Circle())
+      .overlay { Circle().strokeBorder(.white, lineWidth: 1.5) }
+      .overlay { Circle().stroke(.black, lineWidth: 0.8) }
+      .accessibilityHidden(true)
   }
 }
 

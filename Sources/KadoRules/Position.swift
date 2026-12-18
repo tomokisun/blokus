@@ -33,6 +33,13 @@ public struct Position: Equatable, Sendable {
     (try? validated(move)) != nil
   }
 
+  public func violation(for move: Move) -> RuleViolation? {
+    do {
+      _ = try validated(move)
+      return nil
+    } catch { return error }
+  }
+
   private func validated(_ move: Move) throws(RuleViolation) -> Placement {
     guard let turn else { throw .gameOver }
     guard move.isOnBoard else { throw .outOfBounds }
