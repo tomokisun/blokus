@@ -22,7 +22,7 @@ def replace(file, old, new):
     file.write_text(text.replace(old, new))
 
 
-unpack(destination, "HEAD", "Package.swift", "Sources", "Training/Export", "Tests")
+unpack(destination, "8a96d9ba6a68ef7d28741c4121e887dd66553b06", "Package.swift", "Sources", "Training/Export", "Tests")
 unpack(client, "74ab3a0876d443dd5a5730f7a9a213f3451efcdf:App")
 table = destination / "Sources/KadoMatchmaking/ComputerTable.swift"
 if "static let neuralTable" not in table.read_text():
