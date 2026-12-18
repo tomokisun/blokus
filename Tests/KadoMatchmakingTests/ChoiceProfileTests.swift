@@ -43,14 +43,42 @@ struct ChoiceProfileTests {
     #expect(GameQuality(try decisions(alternative: 58, forecast: nil))?.choices == nil)
   }
 
+  @Test func briefRecordsStillUseOnlyTheTwoGeneralCurves() throws {
+    let incomplete = try #require(GameQuality(Array(try decisions(alternative: 60).prefix(3))))
+    let model = PerformanceModel.calibrated
+    let general = PerformanceModel(
+      development: model.development, territory: model.territory, style: model.style)
+    #expect(model.rating(for: incomplete) == general.rating(for: incomplete))
+  }
+
+  @Test func aBestImmediateOrForecastChoiceContributesNoJointLoss() throws {
+    let best = try #require(GameQuality(try decisions(alternative: 63))?.choices)
+    let preferred = try #require(GameQuality(try decisions(alternative: 43, forecast: 1))?.choices)
+    for i in 4...5 {
+      #expect(best[i] == 0)
+      #expect(preferred[i] == 0)
+    }
+    #expect(preferred[6] > 0)
+  }
+
+  @Test func bothPrecisionAndAlternativesMustSupportTheUpperEstimate() {
+    let strong = StyleClassifier(weights: .zero, intercept: 20)
+    let weak = StyleClassifier(weights: .zero, intercept: -20)
+    #expect(strong.weight(.zero, supportedBy: strong) > 0.99)
+    #expect(strong.weight(.zero, supportedBy: weak) < 0.01)
+    #expect(weak.weight(.zero, supportedBy: strong) < 0.01)
+  }
+
   @Test func onlyCompetitiveAlternativesContributeToWiderSearchEvidence() throws {
     let inside = try decisions(alternative: 32)
     let outside = try decisions(alternative: 31)
     let signatures = try #require(GameQuality(inside)?.choices)
     let unlikely = try #require(GameQuality(outside)?.choices)
     #expect(signatures[3] == 1)
-    #expect(signatures[4] == 1)
-    #expect(signatures[5] == 1)
+    #expect(signatures[4] > 0 && signatures[4] < 1)
+    #expect(signatures[5] > 0 && signatures[5] < 1)
+    #expect(abs(signatures[6] * signatures[6] - signatures[4]) < 1e-12)
+    #expect(abs(signatures[7] * signatures[7] - signatures[5]) < 1e-12)
     for i in 3..<8 { #expect(unlikely[i] == 0) }
     #expect(GameQuality(inside + inside)?.choices == signatures)
     #expect(GameQuality(inside.reversed())?.choices == signatures)

@@ -49,6 +49,7 @@ struct PerformanceFitTests {
     let fit = try PerformanceFit.fit(samples)
     let branch = try #require(fit.model.wideSearch)
     #expect(branch.classifier.weights.indices.allSatisfy { branch.classifier.weights[$0] >= 0 })
+    #expect(branch.support.weights.indices.allSatisfy { branch.support.weights[$0] >= 0 })
     #expect(branch.elo.isFinite)
     #expect(fit.validationErrors.count == samples.count)
     #expect(fit.validationErrors.allSatisfy { $0.isFinite })

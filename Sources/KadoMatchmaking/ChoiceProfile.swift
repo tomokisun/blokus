@@ -32,16 +32,19 @@ struct ChoiceProfile {
     guard firstPair.count > 0, opening.count >= 2, topShortlist.count >= 4 else { return nil }
     return GameQuality.Features(
       opening.value, firstPair.value, topFour.value, topShortlist.value,
-      middle.forecast.value, late.forecast.value, middle.precision.value, late.precision.value)
+      middle.forecastLoss.value, late.forecastLoss.value, middle.squareRootLoss.value,
+      late.squareRootLoss.value
+    )
   }
 
   private struct Alternatives {
-    var forecast = Average()
-    var precision = Average()
+    var forecastLoss = Average()
+    var squareRootLoss = Average()
 
     mutating func include(candidate: Bool, forecast: Double, precision: Double) {
-      self.forecast.include(candidate ? 1 - forecast : 0)
-      self.precision.include(candidate ? 1 - precision : 0)
+      let loss = candidate ? 1 - precision : 0
+      forecastLoss.include(loss * (1 - forecast))
+      squareRootLoss.include(loss.squareRoot())
     }
   }
 

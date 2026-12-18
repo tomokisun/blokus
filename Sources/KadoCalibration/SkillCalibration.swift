@@ -75,6 +75,7 @@ enum SkillCalibration {
         ,
             wideSearch: WideSearch(
               classifier: \(classifier(branch.classifier, indent: "  ")),
+              support: \(classifier(branch.support, indent: "  ")),
               elo: \(number(branch.elo)))
         """
       } ?? ""

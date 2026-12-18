@@ -152,7 +152,7 @@ package struct PerformanceModel: Sendable {
     }
     var upper = territory.rating(for: game.territory)
     if let wideSearch, let features = game.choices {
-      let probability = wideSearch.classifier.probability(features)
+      let probability = wideSearch.classifier.weight(features, supportedBy: wideSearch.support)
       upper += probability * (wideSearch.elo - upper)
     }
     return base + weight * (upper - base)
@@ -170,9 +170,12 @@ package struct PerformanceModel: Sendable {
 
   package struct WideSearch: Sendable {
     package let classifier: StyleClassifier
+    package let support: StyleClassifier
     package let elo: Double
-    package init(classifier: StyleClassifier, elo: Double) {
+
+    package init(classifier: StyleClassifier, support: StyleClassifier, elo: Double) {
       self.classifier = classifier
+      self.support = support
       self.elo = elo
     }
   }
@@ -185,6 +188,10 @@ package struct StyleClassifier: Sendable {
   package init(weights: GameQuality.Features, intercept: Double) {
     self.weights = weights
     self.intercept = intercept
+  }
+
+  package func weight(_ features: GameQuality.Features, supportedBy support: Self) -> Double {
+    probability(features) * support.probability(features)
   }
 
   package func probability(_ features: GameQuality.Features) -> Double {
