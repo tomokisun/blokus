@@ -40,6 +40,7 @@ struct PerformanceFitTests {
     #expect(SelfPlay.anchors.count == 24)
     let fit = try PerformanceFit.fit(samples)
     #expect(fit.model.wideSearch == nil)
+    #expect(fit.model.replySearch == nil)
     #expect(fit.model.development.knots.last?.elo == 2020)
   }
 
@@ -54,6 +55,17 @@ struct PerformanceFitTests {
     #expect(SkillCalibration.source(fit).contains("wideSearch: WideSearch("))
   }
 
+  @Test func sustainedReplyChoicesRefineTheUpperDevelopmentRange() throws {
+    let samples = try trainingGames(forecasts: true, replies: true)
+    let fit = try PerformanceFit.fit(samples)
+    let reply = try #require(fit.model.replySearch)
+    let levels = Set(samples.filter(\.searchesReplies).map(\.level.rawValue))
+    #expect(levels == Set(17...20))
+    #expect(reply.curve.knots.first?.elo == 1713.5)
+    #expect(reply.curve.knots.last?.elo == fit.model.territory.knots.first?.elo)
+    #expect(SkillCalibration.source(fit).contains("replySearch: ReplySearch("))
+  }
+
   @Test func trainingWithoutIndependentValidationOrLadderCoverageIsRejected() throws {
     let samples = try trainingGames()
     #expect(throws: CalibrationError.insufficientResults) {
@@ -64,7 +76,9 @@ struct PerformanceFitTests {
     }
   }
 
-  private func trainingGames(forecasts: Bool = false) throws -> [PerformanceSample] {
+  private func trainingGames(forecasts: Bool = false, replies: Bool = false) throws
+    -> [PerformanceSample]
+  {
     let move = try #require(Position().legalMoves().first)
     let values = (0...(Level.allCases.count * 2)).map(Double.init)
     var samples = [PerformanceSample]()
@@ -75,6 +89,8 @@ struct PerformanceFitTests {
           MoveAnalysis(
             player: .blue, move: move, piecesPlaced: turn, values: values,
             chosen: inverted * 2 + fold,
+            matchesReplySearch: replies && turn < 8 ? turn < index - 14 + fold : nil,
+            development: replies ? .init(values: values, chosen: inverted * 2 + fold) : nil,
             forecastPercentile: forecasts ? Double(index + 1) / Double(Level.allCases.count) : nil)
         }
         let game = try #require(GameQuality(analyses))

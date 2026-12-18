@@ -9,6 +9,7 @@ struct PerformanceSample: Sendable {
 
   var elo: Double { Double(level.elo) }
   var usesTerritory: Bool { level.usesTerritory }
+  var searchesReplies: Bool { !usesTerritory && level.rawValue >= 17 }
 }
 
 struct PerformanceFit {
@@ -56,7 +57,23 @@ struct PerformanceFit {
       territory: territory,
       style: NonnegativeRegression.classifier(
         samples.map(\.game.style), positive: samples.map(\.usesTerritory)),
-      wideSearch: usable ? fitWideSearch(examples, curve: territory) : nil)
+      wideSearch: usable ? fitWideSearch(examples, curve: territory) : nil,
+      replySearch: fitReplies(older, ceiling: midpoint))
+  }
+
+  private static func fitReplies(_ samples: [PerformanceSample], ceiling: Double) throws
+    -> PerformanceModel.ReplySearch?
+  {
+    let observed = samples.filter { $0.game.hasReplyEvidence }
+    let searched = observed.filter(\.searchesReplies)
+    guard let low = observed.filter({ !$0.searchesReplies }).map(\.elo).max(),
+      let high = searched.map(\.elo).min(), Set(searched.map(\.level)).count >= 2
+    else { return nil }
+    let classifier = try NonnegativeRegression.classifier(
+      observed.map(\.game.replies), positive: observed.map(\.searchesReplies))
+    let specialised = try curve(
+      searched, features: \.replies, floor: (low + high) / 2, ceiling: ceiling)
+    return .init(classifier: classifier, curve: specialised)
   }
 
   private static func fitWideSearch(_ samples: [PerformanceSample], curve: PerformanceCurve) throws

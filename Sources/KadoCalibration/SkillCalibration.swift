@@ -41,24 +41,40 @@ enum SkillCalibration {
                 \(indent)\(values.dropFirst(4).joined(separator: ", ")))
         """
     }
-    func curve(_ model: PerformanceCurve) -> String {
-      let knots = model.knots.map { "        .init(\(number($0.quality)), \(number($0.elo)))," }
+    func curve(_ model: PerformanceCurve, indent: String = "") -> String {
+      let knots = model.knots.map {
+        "\(indent)        .init(\(number($0.quality)), \(number($0.elo))),"
+      }
       return """
         PerformanceCurve(
-              weights: \(vector(model.weights)),
-              knots: [
+        \(indent)      weights: \(vector(model.weights, indent: indent)),
+        \(indent)      knots: [
         \(knots.joined(separator: "\n"))
-              ])
+        \(indent)      ])
         """
     }
+    func classifier(_ model: StyleClassifier, indent: String = "") -> String {
+      """
+      StyleClassifier(
+      \(indent)      weights: \(vector(model.weights, indent: indent)),
+      \(indent)      intercept: \(number(model.intercept)))
+      """
+    }
+    let replySearch =
+      fit.model.replySearch.map { branch in
+        """
+        ,
+            replySearch: ReplySearch(
+              classifier: \(classifier(branch.classifier, indent: "  ")),
+              curve: \(curve(branch.curve, indent: "  ")))
+        """
+      } ?? ""
     let wideSearch =
       fit.model.wideSearch.map { branch in
         """
         ,
             wideSearch: WideSearch(
-              classifier: StyleClassifier(
-                weights: \(vector(branch.classifier.weights, indent: "  ")),
-                intercept: \(number(branch.classifier.intercept))),
+              classifier: \(classifier(branch.classifier, indent: "  ")),
               elo: \(number(branch.elo)))
         """
       } ?? ""
@@ -71,9 +87,7 @@ enum SkillCalibration {
         static let calibrated = PerformanceModel(
           development: \(curve(fit.model.development)),
           territory: \(curve(fit.model.territory)),
-          style: StyleClassifier(
-            weights: \(vector(fit.model.style.weights)),
-            intercept: \(number(fit.model.style.intercept)))\(wideSearch))
+          style: \(classifier(fit.model.style))\(wideSearch)\(replySearch))
         static let singleDecisionVariance = \(number(fit.singleDecisionVariance))
       }
 
