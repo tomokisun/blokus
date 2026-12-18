@@ -133,6 +133,22 @@ package struct GameQuality: Sendable {
   }
 }
 
+package struct PerformanceEstimate: Equatable, Sendable {
+  package private(set) var rating: Double
+  package private(set) var betweenCurveVariance = 0.0
+
+  package init(_ rating: Double) {
+    self.rating = rating
+  }
+
+  package mutating func blend(_ other: Self, weight: Double) {
+    let gap = other.rating - rating
+    let within = (1 - weight) * betweenCurveVariance + weight * other.betweenCurveVariance
+    betweenCurveVariance = within + weight * (1 - weight) * gap * gap
+    rating += weight * gap
+  }
+}
+
 package struct PerformanceModel: Sendable {
   package let development: PerformanceCurve
   package let territory: PerformanceCurve
@@ -151,20 +167,20 @@ package struct PerformanceModel: Sendable {
     self.replySearch = replySearch
   }
 
-  package func rating(for game: GameQuality) -> Double {
-    let weight = style.probability(game.style)
-    var base = development.rating(for: game.development)
+  package func estimate(for game: GameQuality) -> PerformanceEstimate {
+    var base = PerformanceEstimate(development.rating(for: game.development))
     if let replySearch, game.hasReplyEvidence {
       let probability = replySearch.classifier.probability(game.replies)
-      base += probability * (replySearch.curve.rating(for: game.replies) - base)
+      base.blend(.init(replySearch.curve.rating(for: game.replies)), weight: probability)
     }
-    var upper = territory.rating(for: game.territory)
+    var upper = PerformanceEstimate(territory.rating(for: game.territory))
     if let wideSearch, let features = game.choices {
       let probability = wideSearch.classifier.weight(features, supportedBy: wideSearch.support)
       let estimate = game.hasDepthEvidence ? wideSearch.depth?.rating(for: game.depth) : nil
-      upper += probability * ((estimate ?? wideSearch.elo) - upper)
+      upper.blend(.init(estimate ?? wideSearch.elo), weight: probability)
     }
-    return base + weight * (upper - base)
+    base.blend(upper, weight: style.probability(game.style))
+    return base
   }
 
   package struct ReplySearch: Sendable {

@@ -25,7 +25,7 @@ struct PerformanceFit {
     for fold in folds {
       let model = try fitModel(samples.filter { $0.fold != fold })
       for (index, sample) in samples.enumerated() where sample.fold == fold {
-        errors[index] = model.rating(for: sample.game) - sample.elo
+        errors[index] = model.estimate(for: sample.game).rating - sample.elo
       }
     }
     let variance =

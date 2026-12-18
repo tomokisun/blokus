@@ -67,7 +67,21 @@ struct ChoiceProfileTests {
     let model = PerformanceModel.calibrated
     let general = PerformanceModel(
       development: model.development, territory: model.territory, style: model.style)
-    #expect(model.rating(for: incomplete) == general.rating(for: incomplete))
+    #expect(model.estimate(for: incomplete) == general.estimate(for: incomplete))
+  }
+
+  @Test func ambiguityIncludesDisagreementWithinEachSearchStyle() {
+    var estimate = PerformanceEstimate(1000)
+    estimate.blend(.init(1200), weight: 0.25)
+    #expect(estimate.rating == 1050)
+    #expect(estimate.betweenCurveVariance == 7500)
+    estimate.blend(.init(1050), weight: 0.5)
+    #expect(estimate.rating == 1050)
+    #expect(estimate.betweenCurveVariance == 3750)
+    estimate.blend(.init(2400), weight: 0)
+    #expect(estimate.betweenCurveVariance == 3750)
+    estimate.blend(.init(1800), weight: 1)
+    #expect(estimate == PerformanceEstimate(1800))
   }
 
   @Test func aBestImmediateOrForecastChoiceContributesNoJointLoss() throws {
