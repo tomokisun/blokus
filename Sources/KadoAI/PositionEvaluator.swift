@@ -1,6 +1,6 @@
 import KadoRules
 
-package enum PolicyWeights: Sendable {
+package enum PolicyWeights: CaseIterable, Sendable {
   case original
   case refined
 }

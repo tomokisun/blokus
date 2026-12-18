@@ -17,7 +17,7 @@ let package = Package(
     .target(name: "KadoAI", dependencies: ["KadoRules"]),
     .target(
       name: "KadoNeural", dependencies: ["KadoAI", "KadoRules"],
-      resources: [.copy("Kado.aimodel")]),
+      resources: [.copy("Kado.aimodel"), .copy("KadoTree.aimodel")]),
     .target(name: "KadoMatchmaking", dependencies: ["KadoRules", "KadoAI"]),
     .executableTarget(
       name: "KadoTraining", dependencies: ["KadoRules", "KadoAI", "KadoNeural"],
@@ -32,7 +32,7 @@ let package = Package(
       dependencies: ["KadoCalibration", "KadoAI", "KadoRules", "KadoMatchmaking"]),
     .testTarget(
       name: "KadoNeuralTests", dependencies: ["KadoNeural", "KadoAI", "KadoRules"],
-      resources: [.copy("Reference.json")]),
+      resources: [.copy("Reference.json"), .copy("Refined.json")]),
     .testTarget(name: "KadoAITests", dependencies: ["KadoAI", "KadoRules"]),
     .testTarget(name: "KadoRulesTests", dependencies: ["KadoRules"]),
   ],

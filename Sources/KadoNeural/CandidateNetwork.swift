@@ -1,10 +1,22 @@
 import Foundation
 import KadoAI
-import KadoRules
 
 #if canImport(CoreAI)
   extension CoreAIInference: PositionEvaluator {
     nonisolated var batchSize: Int { 4 }
+  }
+
+  extension KadoNetwork {
+    static func load(_ url: URL, cpuOnly: Bool, parallelism: Int) async throws -> CoreAIInference {
+      var models = [CoreAIFunctions]()
+      for _ in 0..<max(1, min(4, parallelism)) {
+        try Task.checkCancellation()
+        let pair = try await CoreAIFunctions(url: url, cpuOnly: cpuOnly)
+        try await warm(pair)
+        models.append(pair)
+      }
+      return CoreAIInference(models)
+    }
   }
 #endif
 
@@ -15,16 +27,7 @@ extension KadoNetwork {
   {
     guard let asset else { return try await prewarm(cpuOnly: cpuOnly, parallelism: parallelism) }
     #if canImport(CoreAI)
-      var models = [CoreAIFunctions]()
-      let input = PositionFeatures(Position(), perspective: BoardPerspective(.blue))
-      for _ in 0..<max(1, min(4, parallelism)) {
-        try Task.checkCancellation()
-        let pair = try await CoreAIFunctions(url: asset, cpuOnly: cpuOnly)
-        _ = try await pair.evaluate([input])
-        _ = try await pair.evaluate(Array(repeating: input, count: pair.batchSize))
-        models.append(pair)
-      }
-      return CoreAIInference(models)
+      return try await load(asset, cpuOnly: cpuOnly, parallelism: parallelism)
     #else
       throw NetworkError.assetMissing
     #endif
