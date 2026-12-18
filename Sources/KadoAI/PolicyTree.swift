@@ -116,12 +116,16 @@ struct PolicyTree {
   private let search: NeuralSearch
   private let stages: [(width: Int, visits: Int)]
 
-  init(search: NeuralSearch, width: Int, larger: Bool) {
+  init(search: NeuralSearch, width: Int, tier: DeepLevel) {
     self.search = search
-    stages =
-      larger
-      ? [(width, 8), (min(width, 12), 16), (min(width, 8), 24), (min(width, 4), 48)]
-      : [(width, 8), (min(width, 8), 16), (min(width, 4), 32)]
+    switch tier {
+    case .compactTree:
+      stages = [(width, 6), (min(width, 8), 10), (min(width, 4), 18)]
+    case .deepTree:
+      stages = [(width, 8), (min(width, 12), 16), (min(width, 8), 24), (min(width, 4), 48)]
+    default:
+      stages = [(width, 8), (min(width, 8), 16), (min(width, 4), 32)]
+    }
   }
 
   var work: Int { stages[0].width + stages.reduce(0) { $0 + $1.width * $1.visits } }
@@ -144,7 +148,10 @@ struct PolicyTree {
       order.removeLast(order.count - stage.width)
       for _ in 0..<stage.visits {
         try search.limit.check()
-        let leaves = order.map { forest[$0].descend() }
+        let leaves = try order.map { index in
+          try search.limit.check()
+          return forest[index].descend()
+        }
         let nodes = try await evaluate(leaves)
         for (index, node) in zip(order, nodes) { forest[index].backUp(node) }
         let ranked = order.map { ($0, forest[$0].choice(for: search.player, weight: weight)) }

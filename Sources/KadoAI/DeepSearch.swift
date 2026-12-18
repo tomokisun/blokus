@@ -8,6 +8,7 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   case principal
   case horizon
   case tree
+  case compactTree
   case deepTree
   case trajectory
   case opening
@@ -58,9 +59,9 @@ package enum DeepLevel: String, CaseIterable, Sendable {
       return SearchPlan(
         width: 4, trials: pieces > 12 ? 4 : pieces > 9 ? 8 : 16,
         prior: pieces > 13 ? 1 : pieces > 9 ? 0.45 : 0.2)
-    case .tree where pieces > 8:
+    case .tree where pieces > 8, .compactTree where pieces > 8:
       return SearchPlan(width: 4, trials: pieces > 12 ? 3 : 7, prior: pieces > 13 ? 1 : 0.45)
-    case .principal, .horizon, .tree, .deepTree, .trajectory:
+    case .principal, .horizon, .tree, .compactTree, .deepTree, .trajectory:
       return SearchPlan(
         width: pieces > 13 ? 6 : pieces > 8 ? 8 : 16,
         trials: pieces > 13 ? 2 : pieces > 9 ? 3 : 6,
@@ -91,8 +92,8 @@ extension NeuralSearch {
     let larger = tier == .deepTree && remaining > 6
     let proposals = min(candidates.count, larger ? 24 : tier == .breadth ? 32 : extended ? 12 : 16)
     let tree =
-      larger || (tier == .tree && remaining > 8)
-      ? PolicyTree(search: self, width: proposals, larger: larger) : nil
+      larger || ((tier == .tree || tier == .compactTree) && remaining > 8)
+      ? PolicyTree(search: self, width: proposals, tier: tier) : nil
     let lines = tier == .trajectory && remaining > 8 ? PolicyLines(search: self) : nil
     if let reports {
       let games = plan.playoutCount(startingWith: width)
@@ -134,7 +135,7 @@ extension NeuralSearch {
       let tournament = TournamentSearch(
         position: position, player: player, plan: plan, limit: limit, reports: reports)
       return try tournament.select(from: Array(ranked.prefix(width)), seed: seed)
-    } catch is SearchLimit.Expired {
+    } catch is SearchLimit.Expired where !Opponent.offlineSkillCalibration {
       return selected
     }
   }
