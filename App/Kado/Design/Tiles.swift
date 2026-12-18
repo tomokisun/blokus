@@ -71,6 +71,7 @@ struct PieceTile: View {
   var mark = true
   var ghost: Bool?
   var showBadge = true
+  var planned = false
   @Environment(\.colorSchemeContrast) private var contrast
 
   private var shape: TileShape {
@@ -86,18 +87,21 @@ struct PieceTile: View {
     ZStack(alignment: .topLeading) {
       if let ghost {
         let color = ghost ? player.accent : Palette.warning
-        tile.fill((ghost ? player.pigment : color).opacity(ghost ? 0.50 : 0.55))
+        tile.fill((ghost ? player.pigment : color).opacity(ghost ? (planned ? 0.30 : 0.50) : 0.55))
           .overlay { tile.stroke(.black.opacity(0.85), lineWidth: 3.5) }
           .overlay { tile.stroke(.white, lineWidth: 2.5) }
           .overlay {
             tile.stroke(
               color,
-              style: StrokeStyle(lineWidth: 1.6, lineJoin: .round, dash: ghost ? [] : [3, 2]))
+              style: StrokeStyle(
+                lineWidth: 1.6, lineJoin: .round, dash: ghost ? (planned ? [6, 3] : []) : [3, 2]))
           }
         if showBadge {
-          PlacementBadge(player: player, valid: ghost, size: max(16, min(30, unit * 0.87)))
-            .position(
-              x: (CGFloat(center.column) + 0.5) * unit, y: (CGFloat(center.row) + 0.5) * unit)
+          PlacementBadge(
+            player: player, valid: ghost, size: max(16, min(30, unit * 0.87)), planned: planned
+          )
+          .position(
+            x: (CGFloat(center.column) + 0.5) * unit, y: (CGFloat(center.row) + 0.5) * unit)
         }
       } else {
         TileFinish(silhouette: tile, player: player, outlined: outlined)
@@ -126,9 +130,10 @@ struct PlacementBadge: View {
   let player: Player
   let valid: Bool
   let size: CGFloat
+  var planned = false
 
   var body: some View {
-    Image(systemName: valid ? "checkmark" : "xmark")
+    Image(systemName: valid ? (planned ? "clock" : "checkmark") : "xmark")
       .font(.system(size: size * 0.55, weight: .heavy))
       .foregroundStyle(.white)
       .frame(width: size, height: size)

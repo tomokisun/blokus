@@ -16,7 +16,7 @@ struct GameView: View {
   init(model: GameModel, match: Match) {
     self.model = model
     self.match = match
-    _draft = State(initialValue: PlacementModel(human: match.human))
+    _draft = State(initialValue: model.draft)
     _animatedFrom = State(initialValue: match.history.count)
   }
 
@@ -35,9 +35,9 @@ struct GameView: View {
           .frame(height: layout.header)
         }
         PlayBoard(
-          match: match, draft: draft, side: layout.side, enabled: model.humanTurn,
+          match: match, draft: draft, side: layout.side, enabled: model.canPrepare,
           hints: model.preferences.hints, animatedFrom: animatedFrom,
-          speed: model.preferences.speed, explore: { details = .squares })
+          speed: model.preferences.speed, explore: { details = .squares }, model: model)
         if !boardOnly {
           if let reason = match.humanExit, typeSize >= .xxLarge {
             PlayoutNotice(model: model, reason: reason, stacked: true)
@@ -47,7 +47,7 @@ struct GameView: View {
               details = match.latestSoloMove.map { .move($0.id) } ?? .moves
             }
             Group {
-              if draft.adjusting, draft.preview != nil, model.humanTurn {
+              if draft.adjusting, draft.preview != nil, model.canPrepare {
                 NudgePad(draft: draft)
               } else {
                 PieceTray(match: match, model: model, draft: draft, layout: layout)
@@ -83,8 +83,19 @@ struct GameView: View {
     .sensoryFeedback(.success, trigger: match.humanState.inventory.piecesLeft) { old, new in
       new < old && model.preferences.haptics
     }
-    .onChange(of: model.humanTurn) { _, allowed in
+    .onChange(of: model.canPrepare) { _, allowed in
       if !allowed && draft.followingTouch { draft.cancel() }
+    }
+    .onChange(of: match.isHumanTurn) { _, ready in
+      if ready, let plan = draft.preview, match.board.isLegal(plan) {
+        AccessibilityNotification.Announcement(Words.planReady).post()
+      }
+    }
+    .task(id: draft.blocked) {
+      guard draft.blocked != nil else { return }
+      AccessibilityNotification.Announcement(Words.planBlocked).post()
+      do { try await Task.sleep(for: .milliseconds(1600)) } catch { return }
+      draft.clearBlockedMove()
     }
     .onChange(of: match.history.count) { _, _ in
       if match.history.last?.player == match.human {
@@ -111,15 +122,17 @@ struct GameView: View {
 
   private func followEdges(layout: PlayLayout) async {
     guard draft.followingTouch, draft.viewport.scale > 1 else { return }
-    while !Task.isCancelled, draft.followingTouch, model.humanTurn {
-      draft.followEdge(board: layout.board, position: match.board)
+    while !Task.isCancelled, draft.followingTouch, model.canPrepare, let live = model.match {
+      draft.followEdge(board: layout.board, position: live.board)
       do { try await Task.sleep(for: .milliseconds(16)) } catch { break }
     }
   }
 
   private func preparePreview(_ layout: PlayLayout) {
     #if DEBUG
-      guard let move = model.previewMove, match.board.isLegal(move) else { return }
+      guard let move = model.previewMove, match.board.canPlace(move, for: match.human) else {
+        return
+      }
       defer { model.previewMove = nil }
       guard model.previewLifted else {
         draft.show(move, in: match.board)

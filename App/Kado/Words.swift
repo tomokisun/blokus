@@ -2,6 +2,16 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let planPrompt = String(localized: "Plan your next move")
+  static let planning = String(localized: "Planned")
+  static let planRelease = String(localized: "Release to plan")
+  static let planBlocked = String(localized: "That space was taken")
+  static let planReady = String(localized: "Your turn. Place or adjust your plan.")
+  static let planHint = String(
+    localized: "Choose a piece to plan a move. You can place it on your turn.")
+  static let planCycle = String(localized: "Swipe up or down to plan a move. Confirm on your turn.")
+  static let hurry = String(localized: "Hurry this round")
+  static let hurryHint = String(localized: "Tap the board to speed up the other turns.")
   static let otherMoves = String(localized: "Other moves")
   static let zeroDelta = String(localized: "±0")
   static let unchanged = String(localized: "No change")

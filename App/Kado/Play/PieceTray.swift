@@ -19,7 +19,7 @@ struct PieceTray: View {
             let facing =
               chosen ? draft.selected ?? piece.initialOrientation : piece.initialOrientation
             PieceSource(
-              facing: facing, model: model, draft: draft, position: match.board,
+              facing: facing, model: model, draft: draft,
               layout: layout, selectedArea: false, available: playable.contains(piece)
             )
             .opacity(model.preferences.hints && !playable.contains(piece) ? 0.32 : 1)
@@ -41,8 +41,8 @@ struct PieceTray: View {
         .frame(height: layout.slotHeight)
       }
     }
-    .disabled(!model.humanTurn)
-    .allowsHitTesting(model.humanTurn)
+    .disabled(!model.canPrepare)
+    .allowsHitTesting(model.canPrepare)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Words.tray)
   }
@@ -52,7 +52,6 @@ struct PieceSource: View {
   let facing: Orientation
   let model: GameModel
   let draft: PlacementModel
-  let position: Position
   let layout: PlayLayout
   let selectedArea: Bool
   let available: Bool
@@ -90,20 +89,20 @@ struct PieceSource: View {
   }
 
   private func choose() {
-    guard model.humanTurn else { return }
-    withAnimation(reduceMotion ? nil : .settle) { draft.select(facing.piece, in: position) }
+    guard model.canPrepare, let live = model.match else { return }
+    withAnimation(reduceMotion ? nil : .settle) { draft.select(facing.piece, in: live.board) }
   }
 
   private func drag(in source: CGRect) -> some Gesture {
     DragGesture(minimumDistance: 5, coordinateSpace: .named("playfield"))
       .onChanged { event in
-        guard model.humanTurn else { return }
+        guard model.canPrepare, let live = model.match else { return }
         draft.drag(
           facing: facing, source: .init(x: source.midX, y: source.midY),
-          finger: event.location, board: layout.board, position: position)
+          finger: event.location, board: layout.board, position: live.board)
       }
       .onEnded { event in
-        guard model.humanTurn, draft.isDragging else { return }
+        guard model.canPrepare, draft.isDragging else { return }
         draft.drop(at: event.location, board: layout.board, to: model)
       }
   }

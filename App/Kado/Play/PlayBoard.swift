@@ -10,6 +10,8 @@ struct PlayBoard: View {
   let animatedFrom: Int
   let speed: ComputerSpeed
   let explore: () -> Void
+  var model: GameModel?
+  private var planning: Bool { model?.planning == true }
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   @Environment(\.colorSchemeContrast) private var contrast
@@ -17,9 +19,15 @@ struct PlayBoard: View {
   private var step: CGFloat { draft.viewport.unit(side) }
   private var border: RoundedRectangle { RoundedRectangle(cornerRadius: side / 40) }
 
-  var body: some View {
+  private var hurry: (() -> Void)? {
+    guard let model, planning else { return nil }
+    return { model.hurry() }
+  }
+
+  private var board: some View {
     BoardTouches(
-      draft: draft, position: match.board, enabled: enabled, reduceMotion: reduceMotion
+      draft: draft, position: match.board, enabled: enabled, reduceMotion: reduceMotion,
+      hurry: hurry
     )
     .frame(width: side, height: side)
     .background(alignment: .topLeading) {
@@ -34,7 +42,8 @@ struct PlayBoard: View {
         DragBadge(
           human: match.human,
           geometry: DragGeometry(viewport: draft.viewport, side: side),
-          move: move, legal: match.board.isLegal(move), trace: draft.trace)
+          move: move, legal: match.board.canPlace(move, for: match.human), planning: planning,
+          trace: draft.trace)
       }
     }
     .overlay {
@@ -42,39 +51,51 @@ struct PlayBoard: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
-    .contentShape([.interaction, .accessibility], Rectangle())
-    .accessibilityElement(children: .ignore)
-    .accessibilityIdentifier("board")
-    .accessibilityLabel(Words.board)
-    .accessibilityValue(spokenPosition)
-    .accessibilityHint(
-      match.isOver ? Words.explore : (draft.selected == nil ? Words.boardHint : Words.cycleHint)
-    )
-    .accessibilityAction(named: Text(Words.explore), explore)
-    .accessibilityAdjustableAction { direction in
-      guard enabled else { return }
-      draft.cycle(match.options, side: side, forward: direction == .increment)
-    }
-    .accessibilityAction(named: Text(Words.cycle)) {
-      if enabled { draft.cycle(match.options, side: side) }
-    }
-    .accessibilityAction(named: Text(Words.zoom)) {
-      let focus = draft.preview.map { draft.viewport.frame(of: $0, side: side) }
-      let anchor = CGPoint(x: focus?.midX ?? side / 2, y: focus?.midY ?? side / 2)
-      draft.viewport = draft.viewport.zoomed(to: 2.5, around: anchor, now: anchor, side: side)
-      draft.reveal(side: side)
-    }
-    .accessibilityAction(named: Text(Words.zoomReset)) { draft.viewport = BoardViewport() }
-    .onChange(of: draft.preview) { _, preview in
-      if let preview, !draft.followingTouch {
-        draft.viewport = draft.viewport.revealing(preview, side: side)
+  }
+
+  var body: some View {
+    board
+      .contentShape([.interaction, .accessibility], Rectangle())
+      .accessibilityElement(children: .ignore)
+      .accessibilityIdentifier("board")
+      .accessibilityLabel(Words.board)
+      .accessibilityValue(spokenPosition)
+      .accessibilityHint(boardHint)
+      .accessibilityAction(named: Text(Words.explore), explore)
+      .accessibilityActions {
+        if planning { Button(Words.hurry) { model?.hurry() } }
       }
-    }
+      .accessibilityAdjustableAction { direction in
+        guard enabled else { return }
+        draft.cycle(match.options, side: side, forward: direction == .increment)
+      }
+      .accessibilityAction(named: Text(Words.cycle)) {
+        if enabled { draft.cycle(match.options, side: side) }
+      }
+      .accessibilityAction(named: Text(Words.zoom)) {
+        let focus = draft.preview.map { draft.viewport.frame(of: $0, side: side) }
+        let anchor = CGPoint(x: focus?.midX ?? side / 2, y: focus?.midY ?? side / 2)
+        draft.viewport = draft.viewport.zoomed(to: 2.5, around: anchor, now: anchor, side: side)
+        draft.reveal(side: side)
+      }
+      .accessibilityAction(named: Text(Words.zoomReset)) { draft.viewport = BoardViewport() }
+      .onChange(of: draft.preview) { _, preview in
+        if let preview, !draft.followingTouch {
+          draft.viewport = draft.viewport.revealing(preview, side: side)
+        }
+      }
+  }
+
+  private var boardHint: String {
+    if match.isOver { return Words.explore }
+    if planning { return draft.selected == nil ? Words.hurryHint : Words.planCycle }
+    return draft.selected == nil ? Words.boardHint : Words.cycleHint
   }
 
   private var spokenPosition: String {
     if let move = draft.preview {
-      return match.describe(move, candidate: draft.candidate)
+      let state = match.describe(move, candidate: draft.candidate)
+      return planning ? [Words.planning, state].joined(separator: ", ") : state
     }
     if let facing = draft.selected {
       return [
@@ -115,7 +136,8 @@ struct PlayBoard: View {
       if enabled, let move = draft.preview {
         PieceTile(
           orientation: move.orientation, player: match.human, unit: step,
-          ghost: match.board.isLegal(move), showBadge: !draft.followingTouch
+          ghost: match.board.canPlace(move, for: match.human), showBadge: !draft.followingTouch,
+          planned: planning
         )
         .offset(x: CGFloat(move.origin.column) * step, y: CGFloat(move.origin.row) * step)
       }
@@ -129,6 +151,7 @@ private struct DragBadge: View {
   let geometry: DragGeometry
   let move: Move
   let legal: Bool
+  let planning: Bool
   let trace: TouchTrace
 
   var body: some View {
@@ -136,7 +159,7 @@ private struct DragBadge: View {
       if let loupe = geometry.loupe(for: move, avoiding: trace.point) {
         HStack(spacing: 7) {
           PieceTile(orientation: move.orientation, player: human, unit: loupe.unit, mark: false)
-          PlacementBadge(player: human, valid: legal, size: 24)
+          PlacementBadge(player: human, valid: legal, size: 24, planned: planning)
         }
         .frame(width: loupe.frame.width, height: loupe.frame.height)
         .background(Palette.paper.opacity(0.94), in: RoundedRectangle(cornerRadius: 16))
@@ -144,7 +167,7 @@ private struct DragBadge: View {
         .shadow(color: .black.opacity(0.16), radius: 6, y: 3)
         .position(loupe.center)
       } else {
-        PlacementBadge(player: human, valid: legal, size: 26)
+        PlacementBadge(player: human, valid: legal, size: 26, planned: planning)
           .position(geometry.badge(for: move, avoiding: trace.point))
       }
     }

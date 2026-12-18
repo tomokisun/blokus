@@ -7,6 +7,7 @@ struct BoardTouches: UIViewRepresentable {
   let position: Position
   let enabled: Bool
   let reduceMotion: Bool
+  let hurry: (() -> Void)?
 
   func makeUIView(context: Context) -> UIView {
     let view = UIView()
@@ -27,7 +28,7 @@ struct BoardTouches: UIViewRepresentable {
   func updateUIView(_ uiView: UIView, context: Context) {
     let driver = context.coordinator
     driver.board = self
-    driver.placement?.isEnabled = draft.selected != nil
+    driver.placement?.isEnabled = draft.selected != nil || hurry != nil
     driver.zoom?.isEnabled = draft.selected == nil
     uiView.isUserInteractionEnabled = enabled && !draft.isDragging
   }
@@ -45,6 +46,10 @@ struct BoardTouches: UIViewRepresentable {
 
     @objc func tap(_ sender: UITapGestureRecognizer) {
       guard let view = sender.view else { return }
+      if board.draft.selected == nil {
+        board.hurry?()
+        return
+      }
       let cell = board.draft.viewport.cell(at: sender.location(in: view), side: view.bounds.width)
       board.draft.target(cell, in: board.position)
     }

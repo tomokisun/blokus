@@ -21,7 +21,7 @@ struct CellInspector: View {
         Text(ply.move.cells.map(\.spoken).joined(separator: ", "))
           .foregroundStyle(Palette.muted)
       }
-      if draft.selected != nil, !explorer.match.isOver, explorer.match.isHumanTurn {
+      if draft.selected != nil, !explorer.match.isOver, !explorer.match.humanState.isOut {
         let fits = draft.anchoredMove(covering: focus) != nil
         Button(Words.tryHere) {
           if draft.inspect(focus, in: explorer.match.board) { dismiss() }

@@ -16,8 +16,10 @@ struct ActionStrip: View {
         Text(Words.results).font(.headline)
       } else if let reason = match.humanExit {
         PlayoutNotice(model: model, reason: reason, stacked: false)
-      } else if let thinker = model.thinking {
-        thinking(thinker)
+      } else if draft.blocked != nil {
+        Label(Words.planBlocked, systemImage: "clock.badge.xmark")
+          .foregroundStyle(Palette.muted).font(.subheadline.weight(.medium))
+          .lineLimit(2).minimumScaleFactor(0.8).accessibilityIdentifier("plan.blocked")
       } else if let facing = draft.selected {
         VStack(spacing: 2) {
           if draft.needsReveal(side: layout.side) {
@@ -26,10 +28,18 @@ struct ActionStrip: View {
             Text(help).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.reason")
           } else if let preview = draft.preview,
-            let violation = match.board.violation(for: preview)
+            let violation = match.board.violation(for: preview, as: match.human)
           {
             Text(Words.reason(violation)).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.reason")
+          } else if model.planning {
+            Label(
+              draft.preview == nil
+                ? Words.planPrompt : draft.isDragging ? Words.planRelease : Words.planning,
+              systemImage: "clock"
+            )
+            .font(.caption.bold()).foregroundStyle(match.human.accent)
+            .accessibilityIdentifier("plan.status")
           } else if draft.isDragging && draft.preview == nil {
             Text(model.lesson?.title ?? Words.dragPrompt)
               .font(.caption.bold()).foregroundStyle(match.human.accent)
@@ -70,6 +80,8 @@ struct ActionStrip: View {
         .lineLimit(2)
         .multilineTextAlignment(.center)
         .minimumScaleFactor(0.75)
+      } else if let thinker = model.thinking {
+        thinking(thinker)
       } else {
         let solo = match.latestSoloMove
         let inline = solo != nil && layout.controls < 90
@@ -102,17 +114,21 @@ struct ActionStrip: View {
   }
 
   private func thinking(_ player: Player) -> some View {
-    HStack(spacing: 12) {
-      if textSize >= .xxLarge {
-        ColorMark(player: player, size: 24)
-      } else {
-        SeatName(player: player, table: match.table)
+    Button(action: model.hurry) {
+      HStack(spacing: 10) {
+        ColorMark(player: player)
+        Text(Words.thinking).font(.subheadline.weight(.medium))
+        Image(systemName: "forward.fill").font(.caption.bold())
       }
-      Text(Words.thinking).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
-      if !reduceMotion { ProgressView().tint(player.pigment).controlSize(.small) }
+      .foregroundStyle(Palette.muted)
+      .padding(.horizontal, 14).frame(minHeight: 44)
+      .contentShape(Capsule())
     }
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel([match.table.name(for: player), Words.thinking].joined(separator: ", "))
+    .buttonStyle(.plain)
+    .accessibilityLabel(
+      [match.table.name(for: player), Words.thinking, Words.hurry].joined(separator: ", ")
+    )
+    .accessibilityHint(Words.planHint)
     .accessibilityIdentifier("game.thinking")
   }
 
@@ -128,7 +144,7 @@ struct ActionStrip: View {
       .accessibilityIdentifier("piece.rotate")
       PieceSource(
         facing: facing, model: model, draft: draft,
-        position: match.board, layout: layout, selectedArea: true,
+        layout: layout, selectedArea: true,
         available: match.options.contains(facing.piece)
       )
       .frame(maxWidth: 110, maxHeight: 92)
@@ -156,6 +172,9 @@ struct ActionStrip: View {
             withAnimation(reduceMotion ? nil : .slide) { draft.reveal(side: layout.side) }
           }
           .accessibilityIdentifier("piece.reveal")
+        } else if model.planning {
+          GlassControl(title: Words.hurry, symbol: "forward.fill", action: model.hurry)
+            .accessibilityIdentifier("plan.hurry")
         } else {
           let legal = draft.preview.map(match.board.isLegal) == true
           GlassControl(title: Words.place, symbol: "checkmark", prominent: legal) {
@@ -166,7 +185,7 @@ struct ActionStrip: View {
         }
       }
     }
-    .disabled(!model.humanTurn)
+    .disabled(!model.canPrepare)
   }
 }
 
