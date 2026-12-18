@@ -20,6 +20,7 @@ struct Match: Sendable {
   private(set) var options = PlayOptions(Position())
   private(set) var history: [Ply] = []
   private(set) var finish: Finish?
+  private(set) var blueStoppedEarly = false
   private(set) var decisions = DecisionHistory()
 
   init(table: ComputerTable, seed: UInt64) {
@@ -30,11 +31,16 @@ struct Match: Sendable {
   var position: Position { game.position }
   var moveSeed: UInt64 { seed &+ UInt64(history.count) }
   var isOver: Bool { finish != nil }
+  var blueExit: String? {
+    if position[.blue].inventory.piecesLeft == 0 { return Words.usedAll }
+    return blueStoppedEarly ? Words.noMoves : nil
+  }
 
   mutating func play(_ move: Move) throws(RuleViolation) {
     guard !isOver, let player = position.turn else { throw .gameOver }
     let before = position
     try game.play(move)
+    if !position.isFinished && position[.blue].isOut { blueStoppedEarly = true }
     options = PlayOptions(position)
     if player == .blue { decisions.remember(move, before: before) }
     history.append(Ply(id: history.count, player: player, move: move))

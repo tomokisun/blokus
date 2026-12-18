@@ -54,6 +54,32 @@
       #expect(out.profile.gamesPlayed == priorGames + 1)
     }
 
+    @Test func aSingleOpponentReplyLeavesAReadableExitUntilThePlayerSkipsTheFinalBeat() async throws
+    {
+      for sample in try RecordedGame.library() {
+        var game = Match(table: PlayerProfile().nextTable, seed: sample.seed)
+        for move in sample.record.moves.dropLast() { try game.play(move) }
+        guard game.position[.blue].hasPassed else { continue }
+        let model = GameModel(store: .temporary, archive: Archive(match: game)) { _, _, _ in
+          sample.record.moves.last
+        }
+        model.play()
+        for _ in 0..<60 where model.match?.position.isFinished != true {
+          try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(model.match?.position.isFinished == true)
+        #expect(model.page == .game)
+        #expect(model.match?.blueExit == Words.noMoves)
+        model.skipToResult()
+        await model.waitForTurns()
+        #expect(model.page == .result)
+        #expect(model.match?.blueExit == Words.noMoves)
+        #expect(model.profile.gamesPlayed == 1)
+        return
+      }
+      Issue.record("Missing final opponent turn after blue has passed")
+    }
+
     @Test func automaticPassesAndSkipReachTheSameSettledResult() async throws {
       let games = try RecordedGame.library()
       for sample in games {

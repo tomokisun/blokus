@@ -37,17 +37,22 @@ struct GameView: View {
           hints: model.preferences.hints, animatedFrom: animatedFrom,
           speed: model.preferences.speed, explore: { details = .squares })
         if !boardOnly {
-          ActionStrip(model: model, match: match, draft: draft, layout: layout) {
-            details = .moves
-          }
-          Group {
-            if draft.adjusting, draft.preview != nil, model.humanTurn {
-              NudgePad(draft: draft)
-            } else {
-              PieceTray(match: match, model: model, draft: draft, layout: layout)
+          if let reason = match.blueExit, typeSize >= .xxLarge {
+            PlayoutNotice(model: model, reason: reason, stacked: true)
+              .frame(height: layout.controls + layout.gap + layout.tray)
+          } else {
+            ActionStrip(model: model, match: match, draft: draft, layout: layout) {
+              details = .moves
             }
+            Group {
+              if draft.adjusting, draft.preview != nil, model.humanTurn {
+                NudgePad(draft: draft)
+              } else {
+                PieceTray(match: match, model: model, draft: draft, layout: layout)
+              }
+            }
+            .frame(height: layout.tray)
           }
-          .frame(height: layout.tray)
         }
       }
       .frame(width: layout.side)
@@ -90,7 +95,9 @@ struct GameView: View {
     }
     .confirmationDialog(Words.menu, isPresented: $menu) {
       Button(Words.home) { model.home() }
-      Button(Words.resign, role: .destructive) { confirming = true }
+      if !match.position.isFinished {
+        Button(Words.resign, role: .destructive) { confirming = true }
+      }
       Button(Words.cancel, role: .cancel) {}
     }
     .alert(Words.resignTitle, isPresented: $confirming) {

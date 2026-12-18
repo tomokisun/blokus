@@ -298,10 +298,13 @@ final class GameModel {
   }
 
   private func advance() async throws {
+    var exitNotice: ContinuousClock.Instant?
     while let current = match, page == .game, active, !menuPresented, failure == nil {
       try Task.checkCancellation()
+      if current.blueExit != nil, exitNotice == nil { exitNotice = .now }
       if current.position.isFinished {
-        try await wait(.milliseconds(800))
+        let elapsed = exitNotice.map { ContinuousClock.now - $0 } ?? .seconds(2)
+        try await wait(max(.milliseconds(800), .seconds(2) - elapsed))
         try Task.checkCancellation()
         stopAnalysis()
         guard var latest = match, latest.finish == nil else { return }

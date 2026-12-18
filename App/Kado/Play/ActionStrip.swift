@@ -12,24 +12,10 @@ struct ActionStrip: View {
 
   var body: some View {
     Group {
-      if match.isOver {
+      if match.isOver || (match.position.isFinished && match.blueExit == nil) {
         Text(Words.results).font(.headline)
-      } else if model.humanOut {
-        HStack(spacing: 10) {
-          Text(Words.noMoves).font(.subheadline.bold()).compactLine()
-          Spacer(minLength: 0)
-          Button {
-            model.skipToResult()
-          } label: {
-            Text(Words.skip).foregroundStyle(.white)
-          }
-          .buttonStyle(.glassProminent).tint(Palette.tint)
-          .disabled(model.skipping).accessibilityIdentifier("game.skip")
-        }
-        .padding(.leading, 16)
-        .padding(.trailing, 5)
-        .padding(.vertical, 4)
-        .glassEffect(.regular, in: .capsule)
+      } else if let reason = match.blueExit {
+        PlayoutNotice(model: model, reason: reason, stacked: false)
       } else if let thinker = model.thinking {
         thinking(thinker)
       } else if let facing = draft.selected {
@@ -154,6 +140,38 @@ struct ActionStrip: View {
       }
     }
     .disabled(!model.humanTurn)
+  }
+}
+
+struct PlayoutNotice: View {
+  let model: GameModel
+  let reason: String
+  let stacked: Bool
+
+  var body: some View {
+    let layout =
+      stacked ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 8))
+    layout {
+      Text(reason)
+        .font(.subheadline.bold())
+        .fixedSize(horizontal: false, vertical: true)
+        .multilineTextAlignment(stacked ? .center : .leading)
+        .accessibilityIdentifier("game.exit")
+      if !stacked { Spacer(minLength: 0) }
+      Button {
+        model.skipToResult()
+      } label: {
+        Text(Words.skip).font(.subheadline.bold()).foregroundStyle(.white)
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(minHeight: 28)
+      }
+      .buttonStyle(.glassProminent).tint(Palette.tint)
+      .disabled(model.skipping).accessibilityIdentifier("game.skip")
+    }
+    .padding(.leading, 16)
+    .padding(.trailing, stacked ? 16 : 5)
+    .padding(.vertical, stacked ? 12 : 4)
+    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24))
   }
 }
 

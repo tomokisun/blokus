@@ -77,6 +77,11 @@ struct ResultView: View {
         if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
         ratingView
       }
+      if let reason = match.blueExit, !finish.resigned {
+        Text(reason).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityIdentifier("result.exit")
+      }
       VStack(spacing: 3) {
         ForEach(match.standings, id: \.self) { player in
           ScoreRow(match: match, player: player, compact: compact)
