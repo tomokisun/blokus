@@ -48,6 +48,7 @@ struct Export {
     KadoTraining selfplay <games> <seed> <games.jsonl>
     KadoTraining neural <games> <seed> <games.jsonl>
     KadoTraining trees <games> <seed> <games.jsonl> <checkpoint.aimodel>
+    KadoTraining differential <games.jsonl> <positions.kadx>
     KadoTraining encode <games.jsonl> <positions.bin>
     KadoTraining ownership <games.jsonl> <owners.bin>
     """
@@ -64,6 +65,10 @@ struct Export {
   private static func run(_ args: [String]) async throws {
     if args == ["--help"] {
       print(usage)
+      return
+    }
+    if args.count == 3, args[0] == "differential" {
+      try Differential.write(from: URL(fileURLWithPath: args[1]), to: URL(fileURLWithPath: args[2]))
       return
     }
     if args.count == 3, args[0] == "encode" || args[0] == "ownership" {
