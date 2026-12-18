@@ -450,7 +450,7 @@
 			buildConfigurationList = 5D7731714D3E69D68AA8D7ED;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
-			knownRegions = (en, ja, fr, es, "zh-Hans", ko, hi, Base);
+			knownRegions = (en, ja, Base);
 			mainGroup = E96857C58F716104CAEAD648;
 			packageReferences = (7431E3DF243C5BE33CFFA0B2);
 			preferredProjectObjectVersion = 77;

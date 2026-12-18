@@ -55,6 +55,12 @@ struct CatalogTests {
     let keys = Set(
       coverage.extractions.flatMap { $0.tables["Localizable", default: []].map(\.key) })
     try #require(keys.isEmpty == false)
+    let languages = Set(
+      coverage.catalog.strings.values.flatMap { entry in
+        Array((entry.localizations ?? [:]).keys)
+      })
+    #expect(languages == ["en", "ja"])
+    #expect(Set(Bundle.main.localizations).subtracting(["Base"]) == languages)
     let translations = coverage.catalog.strings.compactMapValues { $0.localizations?[language] }
     let translated = Set(translations.filter { $0.value.isComplete(in: language) }.keys)
     #expect(keys.subtracting(translated).isEmpty)
