@@ -25,6 +25,7 @@ For a verified replacement, install the asset and the corresponding reference to
 
 ```sh
 cp -R runs/Kado.aimodel/ ../Sources/KadoNeural/Kado.aimodel/
+uv run --frozen python simulator.py runs/kado.pt ../Sources/KadoNeural/Kado.aimodel ../Sources/KadoNeural/SimulatorParameters.swift
 cp runs/Reference.json ../Tests/KadoNeuralTests/Reference.json
 cd ..
 swift build
@@ -51,6 +52,8 @@ Values predict each player's final score minus the four-seat mean in units of 12
 Conversion follows Apple's [installation guide](https://apple.github.io/coreai-torch/main/getting-started/installation.html) and [quickstart](https://apple.github.io/coreai-torch/main/getting-started/quickstart.html). The converter folds batch normalization into convolution weights and exports two static entry points, `main` for one board and `batch` for four. Both take Float32 `board` and `context` arrays and return 2,025 scalars per position, comprising three 20×20 policy maps, 21 piece logits, four scaled margins and two maps of final mover occupancy and vacancy probabilities. Partial batches repeat inputs and discard the extra rows.
 
 `verify.py` compares the OS Core AI runtime with CPU PyTorch on 512 evenly spaced test positions and additionally checks the single-position function on 32. Swift Testing independently replays four held-out games and checks 16 recorded vectors under both default and CPU-only specialization, including a partial batch. The reference stores the original little-endian Float32 bytes as base64. The absolute tolerance in Swift is 0.0001.
+
+Simulator SDKs without Core AI run an equivalent Accelerate BNNS graph. `simulator.py` locates each fused Float32 weight and bias by exact byte match against `main.mlirb`. It writes their offsets, shapes and the program SHA-256 to Swift. Regenerate this file together with the model and the test vectors after conversion. A mismatch prevents graph loading. The macOS tests run this graph alongside the two Core AI specializations. The iPhone archive contains one model and excludes the simulator graph and its index.
 
 ## Strength and cost
 

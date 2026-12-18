@@ -18,7 +18,7 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 
 ## iPhone integration
 
-The main-actor `GameModel` owns navigation and settlement. The computer driver asks `ComputerEngine.choose(in:level:seed:)` for every seat. Use this single dispatch point to route future model-backed levels. The launch task calls `ComputerEngine.prepare()` at utility priority. Add any model specialization there and keep the reference analyser independent.
+The main-actor `GameModel` owns navigation and settlement. The computer driver calls `ComputerEngine.choose(in:level:seed:)` for every seat. `Opponent` selects the policy from `Level`, keeping the app and calibration on the same ladder. The live opponent and the human move analyser have separate budgets.
 
 `Match` stores each successful blue decision with its pre-move position in memory. A separate utility task resolves that queue. The atomic save includes the verified move record, evaluator identifier, completed evaluations and expired decision indices. Replay reconstructs pending decisions without serializing board caches. Home and backgrounding cancel the worker. Receipt settlement reads the completed evidence once, including after interruption during the final pause.
 
@@ -50,22 +50,15 @@ Both curves use nonnegative ridge coefficients and pool adjacent calibration poi
 
 Measuring starts at level four with a broad prior. Performance variance includes a 40 Elo model mismatch term in quadrature. The update uses the average pairwise likelihood to account for the three results sharing one game. The existing `finish(_:against:)` remains available. Without any move evidence the initial update uses K = 64. From game six, K = 32 applies to the mean pairwise residual. The quality adjustment is capped at four Elo and half the size of that change. Shared first places have a floor of zero change.
 
-## Enable the neural opponents on iPhone
+## Neural opponents on iPhone
 
-Link the local Swift package product `KadoNeural` in the iOS 27 app target alongside `KadoAI`. SwiftPM copies `Sources/KadoNeural/Kado.aimodel` into `Kado_KadoNeural.bundle`. Keep this generated resource bundle in the target. No additional model copy step, Python runtime or network connection is needed.
+The iOS 27 target links the local `KadoNeural` product. SwiftPM copies `Sources/KadoNeural/Kado.aimodel` into `Kado_KadoNeural.bundle`. The entire model runs locally. The training executable, Python environment and test vectors stay outside the application.
 
-Import `KadoNeural` in the SwiftUI root view. Attach this task once to the view that remains mounted across Home, Game and Result.
+The persistent `RootView` runs `ComputerEngine.prepare()` once in `.task(priority: .utility)` across Home, Game and Result. `KadoNetwork.prewarm()` uses the system's default Core AI specialization and runs both function shapes off the main actor. Blue can play immediately. `serveUntilCancelled()` registers the ready model, serves decisions at user-initiated priority and unregisters when the root task ends. Leaving a game cancels its pending moves independently.
 
-```swift
-.task(priority: .utility) {
-  guard let network = try? await KadoNetwork.prewarm() else { return }
-  try? await network.serveUntilCancelled()
-}
-```
+On iOS simulator SDKs without Core AI, Accelerate executes the same graph with the bundled model’s fused weights. The [conversion workflow](Training/README.md#core-ai) includes a hash-checked parameter index. The macOS tests compare both paths against the same held-out predictions. Device builds use Core AI and omit the simulator implementation.
 
-Prewarming specialises through the system cache using Core AI's default compute selection and runs both function shapes off the main actor. The second call registers the model for the lifetime of the task. Keep this task separate from navigation and turn handling. Cancelling it unregisters the model.
-
-Keep calling `Opponent(level:)` and `chooseMove(in:seed:)` as before. Until the model is ready, or after a model failure, levels 25 and 26 can play a level-24 fallback. `Level.strongest` is 26. Use `Level.strongestSearch` for the framework-independent reference player.
+While prewarming or after a model failure, levels 25 and 26 can play a level-24 fallback. `Level.strongest` is 26. Use `Level.strongestSearch` for the framework-independent reference player.
 
 | Level | Elo | Search |
 | --- | ---: | --- |
@@ -129,8 +122,11 @@ The scheme includes Swift Testing application tests and XCUITests for input, res
 | `-reset-state` | Clear local games, profile, coaching progress, recovery copies and preferences |
 | `-skip-coach` | Hide introductory prompts |
 | `-fast` | Use the fast computer pace |
+| `-neural-table` | Start new games with yellow 25, red 26 and green 25. Retain saved seats on resume. |
 | `-seed 7039` | Fix the seed of the next new game |
 | `-scenario NAME` | Replay an isolated capture without altering the player’s save |
+
+Use `-reset-state -neural-table -skip-coach -seed 7039` for a fresh test. Add `-scenario opening` for an isolated cold start directly on the board. Filter the unified log by subsystem `Kado` and category `Neural` to see readiness, accepted prediction counts, fallback, decision time and the time from turn start to save. A forced placement or unopposed finish can need zero predictions. A decision can also run out of time for a new batch. Only Debug builds include this trace.
 
 Available scenarios are `opening`, `second-turn`, `midgame`, `dragging-preview`, `precise`, `thinking`, `out-of-moves`, `first-result`, `result-win`, `final-board`, `home-progress`, `resume`, `instructions`, `settings`, `privacy` and `damaged-save`. The last scenario removes the record from a temporary copy of the resume example. Computer turns pause for capture in `thinking` and `out-of-moves`. Use Home and Resume to continue, or Skip after blue passes. The capture library is excluded from Release.
 
