@@ -26,8 +26,14 @@ final class DragPerformanceTests: XCTestCase {
       start.press(forDuration: 0.10, thenDragTo: end, withVelocity: 150, thenHoldForDuration: 0.40)
     }
     XCTAssertTrue(single.waitForExistence(timeout: 10))
-    let corner = board.coordinate(withNormalizedOffset: .init(dx: 0.025, dy: 1))
+    let outside = board.coordinate(withNormalizedOffset: .init(dx: 0.025, dy: 1))
       .withOffset(.init(dx: 0, dy: 28))
+    start.press(
+      forDuration: 0.10, thenDragTo: outside, withVelocity: 250, thenHoldForDuration: 0.60)
+    let prompt = app.descendants(matching: .any).matching(identifier: "game.prompt").firstMatch
+    XCTAssertTrue(prompt.waitForExistence(timeout: 5))
+    XCTAssertTrue(single.exists)
+    let corner = board.coordinate(withNormalizedOffset: .init(dx: 0.025, dy: 0.975))
     start.press(forDuration: 0.10, thenDragTo: corner, withVelocity: 250, thenHoldForDuration: 0.60)
     XCTAssertTrue(single.waitForNonExistence(timeout: 10))
   }
