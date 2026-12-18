@@ -58,7 +58,7 @@ struct HomeView: View {
         Spacer(minLength: 0)
         if large {
           HStack(spacing: Spacing.small) {
-            Emblem(side: 42, assembling: true)
+            Emblem(side: 42, entrance: .home)
             Text(Words.name).font(.title3.weight(.heavy)).compactLine().tracking(-2)
               .accessibilityAddTraits(.isHeader)
           }
@@ -75,7 +75,7 @@ struct HomeView: View {
       if !large {
         Spacer(minLength: Spacing.medium)
         VStack(spacing: compact ? 14 : 21) {
-          Emblem(side: iconSize, assembling: true)
+          Emblem(side: iconSize, entrance: .home)
           Text(Words.name)
             .font(.system(size: compact ? 58 : 72, weight: .heavy, design: .rounded))
             .compactLine()

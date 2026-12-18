@@ -12,6 +12,7 @@ struct ResultView: View {
   @State private var counted = Set<Player>()
   @State private var rolled = 0
   @State private var accented = false
+  @State private var headingPending = true
 
   private var won: Bool { match.rank(of: match.human) == .first }
 
@@ -69,6 +70,7 @@ struct ResultView: View {
     guard model.beginReveal(for: match.id) else {
       revealed = Set(rows)
       counted = Set(rows)
+      headingPending = false
       rolled = rating.change ?? 0
       return
     }
@@ -84,11 +86,15 @@ struct ResultView: View {
       model.haptics.play(beat.cue)
       switch beat.moment {
       case .reveal(let player):
+        if player == match.human { headingPending = false }
         #if DEBUG
           MotionTrace.current?.mark("row", .lift, detail: String(describing: player))
         #endif
         withAnimation(Motion.lift.animation(reduced: reduceMotion)) { _ = revealed.insert(player) }
       case .count(let player):
+        if let index = rows.firstIndex(of: player), index > 0, rows[index - 1] == match.human {
+          withAnimation(Motion.dissolve.animation) { headingPending = false }
+        }
         withAnimation(Motion.touch.animation(reduced: reduceMotion)) { _ = counted.insert(player) }
       case .rating(let change):
         withAnimation(Motion.touch.animation(reduced: reduceMotion)) { rolled = change }
@@ -128,6 +134,7 @@ struct ResultView: View {
           Text(RatingDisplay.formattedChange(rolled))
             .font(.subheadline.bold())
             .foregroundStyle(Palette.delta(delta))
+            .opacity(delta == 0 || rolled != 0 ? 1 : 0)
             .contentTransition(reduceMotion ? .opacity : .numericText(countsDown: delta < 0))
         } else {
           Text(rating.value).font(.headline.bold())
@@ -158,6 +165,11 @@ struct ResultView: View {
             .accessibilityIdentifier("result.placement")
         }
         .opacity(finish.resigned || revealed.contains(match.human) ? 1 : 0)
+        .overlay(alignment: typeSize.isAccessibilitySize ? .center : .leading) {
+          if !finish.resigned && headingPending {
+            Text(Words.results).transition(.opacity)
+          }
+        }
         .font(typeSize.isAccessibilitySize ? .title3.bold() : .title2.bold())
         .fixedSize(horizontal: false, vertical: true)
         .multilineTextAlignment(.center)
@@ -167,6 +179,7 @@ struct ResultView: View {
       if let reason = match.humanExit, !finish.resigned {
         Text(reason).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
           .fixedSize(horizontal: false, vertical: true)
+          .opacity(revealed.contains(match.human) ? 1 : 0)
           .accessibilityIdentifier("result.exit")
       }
       if let scores = match.position.finalScores {
