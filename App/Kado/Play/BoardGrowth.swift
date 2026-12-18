@@ -20,6 +20,7 @@ struct BoardGrowth: ViewModifier {
           height: collapsed ? origin.height : board.height,
           radius: collapsed ? origin.height / 2 : board.width / 40)
       )
+      .animation(Motion.lift.animation(reduced: reduced), value: open)
       .offset(collapsed ? shift : .zero)
       .opacity(reduced && !open ? 0 : 1)
       .animation(Motion.travel.animation(reduced: reduced), value: open)

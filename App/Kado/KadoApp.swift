@@ -32,7 +32,8 @@ private struct RootView: View {
       if let failure = model.failure {
         RecoveryView(model: model, failure: failure)
       } else if model.page == .home {
-        HomeView(model: model, shortcuts: shortcuts).transition(.opacity)
+        HomeView(model: model, shortcuts: shortcuts)
+          .transition(.opacity.animation(Motion.dissolve.animation))
       } else if let match = model.match, model.page == .finalBoard {
         FinalBoardView(match: match, haptics: model.haptics, finish: model.returnToResult)
           .transition(.opacity)
