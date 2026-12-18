@@ -1,6 +1,7 @@
 import KadoAI
 import KadoMatchmaking
 import KadoRules
+import Synchronization
 import Testing
 
 @testable import Kado
@@ -31,6 +32,35 @@ struct ThinkingFlowTests {
       }
     }
   }
+
+  #if DEBUG
+    @Test func skippingPresentationDoesNotRestartTheDecisionAlreadyInFlight() async throws {
+      let saved = try Scenario.out.state()
+      let current = try #require(saved.match)
+      let startSeed = current.moveSeed
+      let began = AsyncStream<Void>.makeStream()
+      let finish = AsyncStream<Void>.makeStream()
+      let attempts = Mutex(0)
+      let model = GameModel(store: .temporary, archive: saved) { position, _, seed in
+        if seed == startSeed {
+          attempts.withLock { $0 += 1 }
+          began.continuation.yield(())
+          for await _ in finish.stream { break }
+          try Task.checkCancellation()
+        }
+        return position.legalMoves().first
+      }
+      model.play()
+      try #require(model.humanOut && model.thinking != nil)
+      var starts = began.stream.makeAsyncIterator()
+      await starts.next()
+      model.skipToResult()
+      finish.continuation.finish()
+      await model.waitForTurns()
+      #expect(model.page == .result)
+      #expect(attempts.withLock { $0 } == 1)
+    }
+  #endif
 
   @Test func reportsAreRotatedToThePlayersViewAndCancelWhenTheGameCloses() async throws {
     let table = PlayerProfile().nextTable.assigning(Seating(human: .green))

@@ -44,6 +44,7 @@ final class GameModel {
   @ObservationIgnored private let analyser: MoveAnalyser
   @ObservationIgnored private var analysisWorker: Task<Void, Never>?
   @ObservationIgnored private var driver: Task<Void, Never>?
+  @ObservationIgnored private var presentationDelay: Task<Void, Never>?
   @ObservationIgnored private var nextSeed: UInt64?
   private var active = true
   private var menuPresented = false
@@ -276,7 +277,8 @@ final class GameModel {
   func skipToResult() {
     guard page == .game, humanOut else { return }
     skipping = true
-    restartDriver()
+    presentationDelay?.cancel()
+    if driver == nil { restartDriver() }
   }
 
   func waitForTurns() async { await driver?.value }
@@ -336,6 +338,8 @@ final class GameModel {
 
   private func stopDriver() {
     driver?.cancel()
+    presentationDelay?.cancel()
+    presentationDelay = nil
     driver = nil
     thinkingSnapshot = nil
   }
@@ -431,7 +435,16 @@ final class GameModel {
   }
 
   private func wait(_ duration: Duration) async throws {
-    if paced && !skipping { try await Task.sleep(for: duration) }
+    guard paced && !skipping else { return }
+    let delay = Task<Void, Never> { try? await Task.sleep(for: duration) }
+    presentationDelay = delay
+    await withTaskCancellationHandler {
+      await delay.value
+    } onCancel: {
+      delay.cancel()
+    }
+    try Task.checkCancellation()
+    presentationDelay = nil
   }
 
   private struct InvalidReply: Error {}
