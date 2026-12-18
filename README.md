@@ -6,7 +6,7 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 - **KadoAI** provides seeded opponents, [live thinking reports](THINKING.md) and move analysis. Levels 1–24 use search alone. Levels 25 and above use the prewarmed network when available. `try await Opponent(level: level).chooseMove(in: position, seed: seed)` runs off the main actor, throws on cancellation and returns `nil` at game end.
 - **KadoMatchmaking** supplies `PlayerProfile`, its `nextTable`, calibrated Elo values and `GamePerformance`. Red is the rival. The first five eligible games measure skill.
 - **KadoCalibration** fits the upper levels and move-quality mapping by four-player self-play on macOS. Tuning the three tables is a separate command.
-- **KadoNeural** bundles a local Core AI model and runs its single-position and four-position functions off the main actor. The search only depends on a Swift evaluator protocol in **KadoAI**.
+- **KadoNeural** bundles two local Core AI models and runs their single-position and four-position functions off the main actor. The search only depends on a Swift evaluator protocol in **KadoAI**.
 - **KadoTraining** exports seeded teacher games, validates replays and generates board features and ownership labels. See the [training and conversion instructions](Training/README.md).
 
 ## Game lifecycle
@@ -52,7 +52,7 @@ Measuring starts at level four with a broad prior. Performance variance includes
 
 ## Enable the neural opponents on iPhone
 
-Link the local Swift package product `KadoNeural` in the iOS 27 app target alongside `KadoAI`. SwiftPM copies `Sources/KadoNeural/Kado.aimodel` into `Kado_KadoNeural.bundle`. Keep this generated resource bundle in the target. No additional model copy step, Python runtime or network connection is needed.
+Link the local Swift package product `KadoNeural` in the iOS 27 app target alongside `KadoAI`. SwiftPM copies `Kado.aimodel` and `KadoTree.aimodel` from `Sources/KadoNeural` into `Kado_KadoNeural.bundle`. Keep this generated resource bundle in the target. No additional model copy step, Python runtime or network connection is needed.
 
 Import `KadoNeural` in the SwiftUI root view. Attach this task once to the view that remains mounted across Home, Game and Result.
 
@@ -63,7 +63,7 @@ Import `KadoNeural` in the SwiftUI root view. Attach this task once to the view 
 }
 ```
 
-Prewarming specialises through the system cache using Core AI's default compute selection and runs both function shapes off the main actor. The second call registers the model for the lifetime of the task. Keep this task separate from navigation and turn handling. Cancelling it unregisters the model.
+Prewarming specialises through the system cache using Core AI's default compute selection and runs both function shapes off the main actor. The second call registers both models for the lifetime of the task. Keep this task separate from navigation and turn handling. Cancelling it unregisters the model.
 
 While prewarming or after a model failure, levels 25 and above use a level-24 fallback. Use `Level.strongest` for the top of the ladder and `Level.strongestSearch` for the framework-independent reference player.
 
@@ -72,8 +72,9 @@ While prewarming or after a model failure, levels 25 and above use a level-24 fa
 | 25 | 2,307 | Score up to 16 immediate positions before short rollouts |
 | 26 | 2,357 | Combine immediate values with values after opponents reply |
 | 27 | 2,421 | Back up four seats' predicted scores in a policy tree with up to 265 network inputs |
+| 28 | 2,508 | Use the tree-trained checkpoint, calibrated priors and up to 497 network inputs |
 
-Level 26 scored 65.69% of pairwise points against level 24 in 2,048 independent challenge games, a +112.8 Elo advantage. The [adoption measurements](Training/Results/README.md) include the mixed fit, timing, phone estimate and size probe. All 24 search ratings and all three sets of table offsets remain fixed.
+Level 26 scored 65.69% of pairwise points against level 24 in 2,048 independent challenge games, a +112.8 Elo advantage. The [adoption measurements](Training/Results/README.md) include the mixed fit, timing, phone estimate and size probe. All ratings through level 26 and the base table offsets are fixed. Levels 25–27 use the original weights. Only level 28 uses the new checkpoint.
 
 ### Live decisions and long searches
 
@@ -157,7 +158,8 @@ The original neural ratings came from the seven-candidate experiment in the [tra
 | `rate 8 42` | Fit eight rounds and print adjacent comparisons without writing files |
 | `duel 64 71399` | Rotate the top player against three level-26 players for 256 games |
 | `neural gate 256 271121 compactTree 26` | Run the 1,024-game adoption test with levels 1–26 fixed |
-| `neural benchmark 6 260403 27` | Measure wall time, process CPU time and inference work on 411 boards |
+| `neural --model Sources/KadoNeural/KadoTree.aimodel gate 256 91852027 guidedTree 27` | Run the 1,024-game test of level 28 with levels 1–27 fixed |
+| `neural benchmark 6 260403 27 28` | Measure wall time, process CPU time and inference work on 411 boards |
 | `neural seats 192 271124 27 27 27 27` | Measure the blue seat against three equally strong rivals |
 | `benchmark 12 42` | Time all levels on the same positions, alternating mixed games with levels 17–20 |
 | `validate 4096 42` | Check the current tables with 4,096 games per proxy and mode |

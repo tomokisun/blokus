@@ -2,6 +2,25 @@
 
 The [thinking interface](../../THINKING.md) was released independently at `cc84c90070341f01367360d831bd27b04cb243dd` on `renewal/v2-thinking`. The app forwards one `Opponent(level:).thinking(in:seed:)` sequence from its computer-turn driver. It consumes ranked legal placements and work progress from each snapshot, then applies the single decision. Launch-time model registration stays in the existing cancellable session.
 
+## Level 28
+
+**Adopt at 2,508 Elo.** The tree-trained checkpoint passed the same test that the preceding network failed. Its [1,024 games](LongThink/28.txt) gave 466 first-place finishes, including ties. The challenger won 1,348 comparisons against level 27, drew 166 and lost 790 for 62.11% of the points and +85.85 Elo (95% CI +68.34 to +103.36). In the 512 games with three copies of level 27 the gap was +84.89 (CI +62.30 to +107.48). Holding all 27 ratings fixed gave [2,507.60 Elo](LongThink/28.json), a gap of +86.60 (CI +70.45 to +102.75). The whole-rotation bootstrap gives +70.73 to +102.80.
+
+The original 976,070-byte graph serves 25–27. Level 28 uses the 976,072-byte `KadoTree.aimodel`. The combined assets total 1,952,142 bytes. The intermediate network trained on 25–26 remains outside the app. SwiftPM copies both published assets into the existing resource bundle. The public launch task still calls `KadoNetwork.prewarm()` once and awaits `serveUntilCancelled()`. Both networks share the session's request limit and cancellation behavior. Each specialization has its own function pairs. The simulator reads the two parameter tables at identical byte offsets after checking the file digests.
+
+[Matched level-28 measurements](LongThink/tree-teacher-timing.txt) in milliseconds are shown below. The timing screen used the exact candidate weights before activation. The maximum over 19,442 turns at three simultaneous tables was 1,376.62 ms, implying **5.51 seconds** with the fourfold allowance. No search reached its safety timer.
+
+| Level 28 | Median | p95 | Max |
+| --- | ---: | ---: | ---: |
+| Default, wall | 142.55 | 203.28 | 259.05 |
+| Default, process CPU | 110.56 | 150.31 | 192.02 |
+| Default, inference wall | 106.13 | 159.40 | 193.25 |
+| CPU only, wall | 141.06 | 196.36 | 229.09 |
+| CPU only, process CPU | 143.04 | 199.04 | 223.13 |
+| Three simultaneous games, wall | 145.42 | 219.11 | 1,376.62 |
+| Phone estimate, slower serial path at each percentile | 570.18 | 813.13 | 1,036.22 |
+| Phone estimate including concurrent game load | 581.67 | 876.42 | 5,506.49 |
+
 ## Level 27
 
 **Adopt at 2,421 Elo.** The published policy uses the original checkpoint. The first two turns take a legal policy ranking. With 9–19 pieces left, the search estimates up to 16 root children and performs 6, 10 and 18 additional visits per surviving root in successive groups of up to 16, 8 and 4. The maximum is 264 tree positions plus the root. At each interior node, the mover selects the edge maximizing its own backed-up margin plus a policy-weighted exploration term. Each evaluation backs up a four-seat vector. Terminal leaves use the actual scores with the completion bonus capped for search utility. Seeded playouts resolve the short list in the middle game. Late turns use a broader terminal tournament and the existing solo solver.
@@ -129,6 +148,8 @@ The [probe](../Simulator/prepare.py) exports the committed package and the app s
 On the iPhone 17 Pro Max simulator running iOS 27.2, the level-27 Debug turns took 2.10, 1.92 and 1.75 seconds, including the trip through the app's computer driver. The three searches each evaluated 265 positions with no fallback. The 17, 15 and 14 snapshots were at least 100 ms apart. The live menu test opened the game menu at 58% work, cancelled the active turn and returned Home without committing that move. Both UI tests passed.
 
 The [recordings](LongThink/27-simulator.json) show an instrumentation effect. Repeated accessibility queries from the test runner coincided with 199–297 ms display-link gaps. In two runs without polling during play, all six turns had a p95 below 17 ms and a longest callback gap below 34 ms. The UI test observes the main run loop, not physical screen refresh or power. The first test deliberately keeps the **test runner** quiet while the app plays. A slow observer originally received queued snapshots together after a long frame. Delivery now coalesces on the consuming actor as well as at the producer. This follow-up is on the deep branch, leaving the handoff branch fixed.
+
+We repeated both UI tests with level 28 and its own graph. The [three decisions](LongThink/28-simulator.json) took 3.03, 2.71 and 2.57 seconds on the simulator in Debug, each reaching 497 inputs. The HUD received 25, 23 and 21 snapshots with at least 100 ms between deliveries. Every turn had a display-link p95 under 17 ms and a longest interval under 31 ms. The [live capture](LongThink/28-live.png) shows the red turn with three candidates. The app recorded the menu opening at 34% work, then returned Home before applying a move. No physical phone was available.
 
 To repeat the probe, run `python3 Training/Simulator/prepare.py` from the repository. In the printed temporary directory, use the `Client/Kado.xcodeproj` project and `Kado` scheme. Lease an iPhone 17 Pro Max through Simlock, follow its device-set instructions, and run these two Debug UI tests serially on the granted destination. Release the lease afterwards.
 
