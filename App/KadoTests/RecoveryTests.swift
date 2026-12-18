@@ -19,7 +19,7 @@ struct RecoveryTests {
     try current.play(try #require(current.position.legalMoves().first))
     try store.save(
       Archive(
-        profile: profile, preferences: Preferences(speed: .fast, haptics: false, hints: false),
+        profile: profile, preferences: Preferences(speed: .fast, haptics: .off, hints: false),
         match: current))
     return try #require(
       try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])

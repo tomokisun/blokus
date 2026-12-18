@@ -78,10 +78,12 @@ struct GameView: View {
         if !Task.isCancelled { preparePreview(layout) }
       }
     }
-    .sensoryFeedback(.selection, trigger: draft.snaps) { _, _ in model.preferences.haptics }
-    .sensoryFeedback(.warning, trigger: draft.rejections) { _, _ in model.preferences.haptics }
+    .sensoryFeedback(.selection, trigger: draft.snaps) { _, _ in model.preferences.haptics != .off }
+    .sensoryFeedback(.warning, trigger: draft.rejections) { _, _ in
+      model.preferences.haptics != .off
+    }
     .sensoryFeedback(.success, trigger: match.humanState.inventory.piecesLeft) { old, new in
-      new < old && model.preferences.haptics
+      new < old && model.preferences.haptics != .off
     }
     .onChange(of: model.canPrepare) { _, allowed in
       if !allowed && draft.followingTouch { draft.cancel() }

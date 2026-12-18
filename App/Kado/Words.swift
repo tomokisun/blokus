@@ -2,6 +2,9 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let fullHaptics = String(localized: "Full")
+  static let subtleHaptics = String(localized: "Subtle")
+  static let off = String(localized: "Off")
   static let planPrompt = String(localized: "Plan your next move")
   static let planning = String(localized: "Planned")
   static let planRelease = String(localized: "Release to plan")

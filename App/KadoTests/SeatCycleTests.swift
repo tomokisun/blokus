@@ -57,7 +57,7 @@ struct SeatCycleTests {
     profile.resign(against: table)
     var match = Match(table: table, seed: 789)
     try match.play(try #require(Position().legalMoves().first))
-    let prefs = Preferences(speed: .fast, haptics: false)
+    let prefs = Preferences(speed: .fast, haptics: .off)
     try store.save(Archive(profile: profile, preferences: prefs, match: match))
     let file = try #require(store.file)
     var json = try #require(

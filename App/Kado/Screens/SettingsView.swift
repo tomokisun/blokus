@@ -51,10 +51,13 @@ private struct SettingsView: View {
           Label(Words.speed, systemImage: "speedometer")
         }
         .accessibilityIdentifier("settings.speed")
-        Toggle(isOn: $model.preferences.haptics) {
+        Picker(selection: $model.preferences.haptics) {
+          Text(Words.fullHaptics).tag(HapticMode.full)
+          Text(Words.subtleHaptics).tag(HapticMode.subtle)
+          Text(Words.off).tag(HapticMode.off)
+        } label: {
           Label(Words.haptics, systemImage: "waveform")
         }
-        .tint(Palette.tint)
         .accessibilityIdentifier("settings.haptics")
         Toggle(isOn: $model.preferences.hints) {
           Label(Words.hints, systemImage: "lightbulb")

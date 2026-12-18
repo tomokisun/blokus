@@ -9,9 +9,32 @@ enum ComputerSpeed: String, Codable, CaseIterable, Sendable {
   }
 }
 
+enum HapticMode: String, CaseIterable, Codable, Sendable {
+  case full, subtle, off
+
+  init(from decoder: any Decoder) throws {
+    let value = try decoder.singleValueContainer()
+    if let wasEnabled = try? value.decode(Bool.self) {
+      self = wasEnabled ? .full : .off
+    } else if let mode = try Self(rawValue: value.decode(String.self)) {
+      self = mode
+    } else {
+      throw DecodingError.dataCorruptedError(in: value, debugDescription: "Unknown haptic mode")
+    }
+  }
+
+  var gain: Float {
+    switch self {
+    case .full: 1
+    case .subtle: 0.52
+    case .off: 0
+    }
+  }
+}
+
 struct Preferences: Equatable, Codable, Sendable {
   var speed: ComputerSpeed = .normal
-  var haptics = true
+  var haptics: HapticMode = .full
   var hints = true
 }
 

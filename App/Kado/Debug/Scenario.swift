@@ -125,7 +125,7 @@
   extension Scenario {
     fileprivate static func damagedSample() throws -> ArchiveStore {
       var archive = try Scenario.resume.state()
-      archive.preferences = Preferences(speed: .fast, haptics: false, hints: false)
+      archive.preferences = Preferences(speed: .fast, haptics: .off, hints: false)
       let directory = URL.temporaryDirectory.appending(path: "RecoverySample")
       let file = directory.appending(path: "session.json")
       let store = ArchiveStore(file: file)

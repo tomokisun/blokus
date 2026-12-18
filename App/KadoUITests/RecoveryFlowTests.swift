@@ -44,7 +44,9 @@ final class RecoveryFlowTests: XCTestCase {
     let hints = app.switches["settings.hints"]
     XCTAssertTrue(hints.waitForExistence(timeout: 8))
     XCTAssertEqual(hints.value as? String, "0")
-    XCTAssertEqual(app.switches["settings.haptics"].value as? String, "0")
+    let haptics = app.buttons["settings.haptics"]
+    XCTAssertTrue(
+      haptics.label.contains("Off") || haptics.value as? String == "Off", haptics.debugDescription)
     app.buttons["panel.done"].tap()
     play.tap()
     XCTAssertTrue(app.buttons["piece.0"].waitForExistence(timeout: 10))

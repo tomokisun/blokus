@@ -169,7 +169,7 @@ struct SessionTests {
 
   @Test func resigningDuringAComputerTurnSettlesOnceAndResetKeepsPreferences() async throws {
     let model = GameModel(store: .temporary)
-    model.preferences.haptics = false
+    model.preferences.haptics = .off
     model.play()
     #expect(model.place(start))
     model.setMenu(true)
@@ -189,7 +189,7 @@ struct SessionTests {
     model.resetProgress()
     #expect(model.profile == PlayerProfile())
     #expect(model.match == nil)
-    #expect(model.preferences.haptics == false)
+    #expect(model.preferences.haptics == .off)
   }
 
   @Test func pausingForTheMenuOrBackgroundNeverCommitsAStaleReply() async throws {
