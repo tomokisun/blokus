@@ -3,6 +3,8 @@ import KadoRules
 package enum DeepLevel: String, CaseIterable, Sendable {
   case breadth
   case finish
+  case anticipate
+  case followup
 
   package static let moveBudget = Duration.seconds(10)
 
@@ -31,7 +33,7 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   func plan(pieces: Int) -> SearchPlan {
     if pieces > 17 { return SearchPlan(width: 1, trials: 0, prior: 1) }
     switch self {
-    case .breadth:
+    case .breadth, .anticipate, .followup:
       return SearchPlan(
         width: pieces > 13 ? 6 : 12, trials: pieces > 12 ? 1 : pieces > 9 ? 2 : 4,
         prior: pieces > 13 ? 1 : pieces > 9 ? 0.5 : 0.15)
@@ -56,10 +58,12 @@ extension NeuralSearch {
     }
     let plan = tier.plan(pieces: remaining)
     let width = min(candidates.count, plan.width)
-    let proposals = min(candidates.count, tier == .breadth ? 32 : 16)
+    let extended = (tier == .anticipate || tier == .followup) && remaining > 8
+    let proposals = min(candidates.count, tier == .breadth ? 32 : extended ? 12 : 16)
     if let reports {
       let games = plan.playoutCount(startingWith: width)
-      reports.budget(2 + (remaining > 19 ? 0 : proposals * 2 + games))
+      let work = extended ? (tier == .anticipate ? 14 : 13) : 2
+      reports.budget(2 + (remaining > 19 ? 0 : proposals * work + games))
       reports.rank(
         candidates.prefix(3).map { Choice(placement: $0.placement, priority: Double($0.prior)) },
         work: 1)
@@ -70,13 +74,19 @@ extension NeuralSearch {
       reports?.rank(priors, work: 1)
       if remaining > 19 { return selected }
       let shortlist = Array(priors.prefix(proposals))
-      let estimates = try await values(of: shortlist, seed: seed)
-      let weight = level.valueWeight(remaining: remaining)
-      let ranked = zip(shortlist, estimates).map { candidate, margin in
-        Choice(placement: candidate.placement, priority: candidate.priority + weight * margin)
-      }.sorted { $0.priority > $1.priority }
-      selected = ranked[0].placement.move
-      reports?.rank(ranked)
+      let ranked: [Choice]
+      if extended {
+        ranked = try await scenarios(
+          shortlist, seed: seed, anticipate: tier == .anticipate, best: &selected)
+      } else {
+        let estimates = try await values(of: shortlist, seed: seed)
+        let weight = level.valueWeight(remaining: remaining)
+        ranked = zip(shortlist, estimates).map { candidate, margin in
+          Choice(placement: candidate.placement, priority: candidate.priority + weight * margin)
+        }.sorted { $0.priority > $1.priority }
+        selected = ranked[0].placement.move
+        reports?.rank(ranked)
+      }
       if width == 1 { return selected }
       let tournament = TournamentSearch(
         position: position, player: player, plan: plan, limit: limit, reports: reports)

@@ -176,7 +176,9 @@ struct NeuralSearch {
     }
   }
 
-  private func reply(in node: inout Position, mover: Player, random: inout RandomStream) throws {
+  func reply(
+    in node: inout Position, mover: Player, random: inout RandomStream, temperature: Double = 0.11
+  ) throws {
     try limit.check()
     let field = Territory(node, for: mover)
     let moves = node.placements()
@@ -184,7 +186,7 @@ struct NeuralSearch {
     var score = -Double.infinity
     for (index, move) in moves.enumerated() {
       if index.isMultiple(of: 128) { try limit.check() }
-      let value = field.value(of: move) + 0.11 * random.gumbel()
+      let value = field.value(of: move) + temperature * random.gumbel()
       if value > score {
         best = move
         score = value
