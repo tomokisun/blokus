@@ -1,0 +1,43 @@
+{
+  "search": {
+    "games": 16384,
+    "positions": 1223641,
+    "moves": 1207257,
+    "endgames": 161024,
+    "after_pass": 78468,
+    "legal_moves": 1159249916
+  },
+  "neural": {
+    "games": 4096,
+    "positions": 305843,
+    "moves": 301747,
+    "endgames": 40253,
+    "after_pass": 19739,
+    "legal_moves": 305882821
+  },
+  "tree_fixtures": {
+    "games": 4,
+    "positions": 301,
+    "moves": 297,
+    "endgames": 41,
+    "after_pass": 15,
+    "legal_moves": 308030
+  },
+  "published_trees": {
+    "games": 32,
+    "positions": 2382,
+    "moves": 2350,
+    "endgames": 306,
+    "after_pass": 158,
+    "legal_moves": 2493407
+  },
+  "total": {
+    "games": 20516,
+    "positions": 1532167,
+    "moves": 1511651,
+    "endgames": 201624,
+    "after_pass": 98380,
+    "legal_moves": 1467934174
+  },
+  "distinct_active": 1267756
+}

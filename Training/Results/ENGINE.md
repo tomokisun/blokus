@@ -94,7 +94,11 @@ Preparation and the initial legal lists are outside the timer. Each pair has ide
 
 The [Rust workspace](../Engine/README.md) uses compact corner buckets with per-piece ranges and three-lane overlap masks. One process drives many independent searches through a synchronous PyTorch callback. The callback gets packed cells and context, then returns policy and margin values. A separate model-specific queue preserves game and leaf order. Optional double buffering overlaps an independent group of games with inference. The full ownership head remains part of the network and contributes to margins.
 
-The mixed corpus contains **202,783 nonterminal positions** plus 2,752 terminal positions. It includes 27,062 decisions with at most five pieces left and 13,175 after a pass. For each board the independent Swift exporter supplies the next player, pass mask, all four scores, every seat's ordered legal list and every byte of the mover's 24 planes and 208 context floats. Terminal features use blue. All 194,663,048 listed moves, scores and features matched. Both legacy binary files were identical under `cmp` and the existing Python checker passed.
+The [full differential check](Engine/coverage.json) passed **1,532,167 boards across 20,516 games**, including 1,511,651 decisions and 20,516 terminal boards. It includes every available historical teacher game and 32 new games alternating the published 27 and 28. There were 201,624 decisions with at most five pieces left and 98,380 after a pass. The number of distinct nonterminal inputs was **1,267,756** even after removing repeated openings. This count hashes the turn, pass mask, scores, packed cells and context. It excludes the selected move and legal lists.
+
+For each board Swift supplies the next player, pass mask, all four scores, every seat's ordered legal list and every byte of the mover's 24 planes and 208 context floats. Terminal features use blue. Rust independently generated and compared **1,467,934,174 legal moves** in their original order. No mismatch occurred. The full check uses temporary groups of 1,024 games, renumbering only the per-file ordinal.
+
+On the fixed 2,752-game subset the optimized Swift exporter also exactly reproduced the pinned oracle's SHA-256. Both legacy training files covering its 202,783 nonterminal positions were byte-identical under `cmp` and the existing Python checker passed. This subset is included in the totals.
 
 [Historical replay](Engine/legacy-replay.json) regenerated all 16,384 games and 1,207,257 placements in the original search campaign. The JSONL, policy/value rows and ownership labels all reproduced the three SHA-256 digests archived in [training.json](training.json). The independent replay command checks legality, completion and each seat's official score. The two checked-in reference files also contain eight complete games, 587 actions, 595 boards and 595,056 legal list entries. They passed the same differential check. Four of those games belong to the search campaign.
 
@@ -284,6 +288,7 @@ BASE="$X/profiling/original/.build/release/KadoTraining"
 "$BASE" neural 4096 271111 "$H/neural.jsonl"
 "$P" Training/replay.py neural "$H/neural.jsonl" --engine "$E" --encode
 "$E" replay "$X/legacy.jsonl" "$H/neural.jsonl"
+"$P" Training/Profiling/corpus.py "$X" "$S" "$E" "$X/blocks/scale-mixed-4-rust/teachers.jsonl"
 ```
 
 The final archive originally contained 2,048 games with the intermediate network. Only the four games at indices 1920–1923 were available in the checked-in refined reference. They account for 297 distinct moves and passed the differential test including official terminal scores. In total the two complete campaigns and these four more games cover **20,484 games / 1,509,301 moves**. The other 2,044 tree games could not be verified. The first four search fixtures are duplicates and are counted only once.
