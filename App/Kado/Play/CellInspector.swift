@@ -62,6 +62,7 @@ struct CellInspector: View {
 
 struct MoveList: View {
   let explorer: BoardExplorer
+  @Environment(\.dynamicTypeSize) private var typeSize
   let focus: AccessibilityFocusState<DetailDestination?>.Binding
 
   var body: some View {
@@ -100,15 +101,22 @@ struct MoveList: View {
         PieceTile(orientation: ply.move.orientation, player: ply.player, unit: 11)
           .frame(width: 56, height: 56)
         VStack(alignment: .leading, spacing: 5) {
-          Text(Words.moveNumber(ply.id + 1)).bold()
-          Text(
-            [Words.label(ply.player), Words.label(ply.move.piece)].joined(
-              separator: Words.listSeparator))
-          Text(ply.move.cells.map(\.spoken).joined(separator: Words.listSeparator)).font(.footnote)
-            .foregroundStyle(Palette.muted)
+          let header =
+            typeSize >= .xxLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 5))
+            : AnyLayout(HStackLayout(spacing: 12))
+          header {
+            Text(Words.moveNumber(ply.id + 1)).bold().monospacedDigit()
+            SeatName(player: ply.player, table: explorer.match.table)
+              .accessibilityHidden(true)
+          }
+          Text(Words.label(ply.move.piece)).foregroundStyle(Palette.muted)
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+        Image(systemName: "chevron.right")
+          .font(.footnote.bold()).foregroundStyle(Palette.muted)
+          .accessibilityHidden(true)
       }
       .padding(12)
       .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18))
