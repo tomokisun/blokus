@@ -76,6 +76,20 @@ struct SkillGamesTests {
     #expect(game.analyses.allSatisfy { $0.forecastPercentile == nil })
   }
 
+  @Test func trainingUsesEverySeatInTheSameGameWithoutMixingPlayers() async throws {
+    let match = Match(
+      levels: Seats(blue: .weakest, yellow: .weakest, red: .weakest, green: .weakest), seed: 672)
+    let game = try await match.skillGame(analysis: .training)
+    for player in Player.allCases {
+      let sample = try await match.skillGame(seat: player)
+      #expect(sample.scores == game.scores)
+      #expect(sample.analyses == game.analyses.filter { $0.player == player })
+      #expect(
+        GamePerformance(analyses: game.analyses, for: player)
+          == GamePerformance(analyses: sample.analyses, for: player))
+    }
+  }
+
   @Test func everyRoundCoversTheEntireLadderAndRotatesEachQuartetThroughBlue() {
     let games = SkillGames.schedule(rounds: 1, seed: 7)
     #expect(Set(games.map(\.levels.blue)) == Set(Level.allCases))

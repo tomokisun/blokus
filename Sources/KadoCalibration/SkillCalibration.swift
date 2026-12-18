@@ -1,25 +1,39 @@
 import Foundation
 import KadoAI
 import KadoMatchmaking
+import KadoRules
 
 enum SkillCalibration {
   static func run(rounds: Int, seed: UInt64, analyser: MoveAnalyser = .reference) async throws {
     guard rounds >= 2 else { throw CalibrationError.insufficientResults }
     let games = try await SkillGames.collect(rounds: rounds, seed: seed, analyser: analyser)
-    let roundSize = games.count / rounds
+    let seats = Player.allCases.count
+    let roundSize = ((Level.allCases.count + seats - 1) / seats) * seats * seats
+    guard games.count == rounds * roundSize else { throw CalibrationError.insufficientResults }
+    if let file = ProcessInfo.processInfo.environment["KADO_FIT_EXPORT"] {
+      let encoder = JSONEncoder()
+      encoder.outputFormatting = [.sortedKeys]
+      try encoder.encode(games).write(to: URL(filePath: file), options: .atomic)
+    }
+    for seat in Player.allCases {
+      let observed = games.filter { $0.seat == seat }
+      print(
+        "seat", seat, "games", observed.count, "decisions",
+        observed.reduce(0) { $0 + $1.analyses.count })
+    }
     let samples = games.enumerated().compactMap { index, result -> PerformanceSample? in
-      guard let game = GameQuality(result.game.analyses) else { return nil }
+      guard let game = GameQuality(result.analyses, for: result.seat) else { return nil }
       return PerformanceSample(level: result.level, game: game, fold: (index / roundSize) % 5)
     }
     let fit = try PerformanceFit.fit(samples)
     let errors = fit.validationErrors
     let rmse = sqrt(errors.reduce(0.0) { $0 + $1 * $1 } / Double(errors.count))
-    print("out-of-fold games", samples.count, "RMSE", rmse)
+    print("out-of-fold seat observations", samples.count, "RMSE", rmse)
     let groups = Dictionary(grouping: samples.indices) { samples[$0].level }
     for level in groups.keys.sorted() {
       let residuals = groups[level]!.map { errors[$0] }
       print(
-        "level", level.rawValue, "out-of-fold games", residuals.count,
+        "level", level.rawValue, "out-of-fold samples", residuals.count,
         String(format: "bias %+.1f SD %.1f", residuals.mean, residuals.standardDeviation))
     }
     for count in [4, 8, 12, 16, 20] {

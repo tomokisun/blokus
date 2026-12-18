@@ -5,7 +5,7 @@ import KadoRules
 
 struct SkillGame: Sendable {
   enum Analysis: Sendable {
-    case disabled, offline, interactive, live
+    case disabled, offline, training, interactive, live
 
     func evaluate(_ move: Move, in position: Position, using analyser: MoveAnalyser) async throws
       -> MoveAnalysis?
@@ -13,7 +13,7 @@ struct SkillGame: Sendable {
       switch self {
       case .disabled, .live:
         return nil
-      case .offline:
+      case .offline, .training:
         return try await analyser.analyze(move, in: position, until: nil)
       case .interactive:
         do {
@@ -56,7 +56,7 @@ extension Match {
       let policy: ProxyStyle = player == seat ? style : .ladder
       let move = try await policy.move(
         in: position, seat: player, level: levels[player], gameSeed: seed, seed: random.next())
-      if analysis != .disabled, player == seat {
+      if analysis == .training || (analysis != .disabled && player == seat) {
         let start = ContinuousClock.now
         if analysis == .live {
           let request = history.remember(move, before: position)
@@ -117,16 +117,31 @@ enum SkillGames {
     return matches
   }
 
+  struct Observation: Codable, Sendable {
+    let level: Level
+    let seat: Player
+    let analyses: [MoveAnalysis]
+  }
+
   static func collect(
     rounds: Int, seed: UInt64, analyser: MoveAnalyser = .reference, benchmark: Bool = false
   )
-    async throws -> [(level: Level, game: SkillGame)]
+    async throws -> [Observation]
   {
     let matches = schedule(rounds: rounds, seed: seed)
     print("analyser", analyser.identifier)
     let workers = benchmark ? 1 : SkillWorkers.limit
-    let games = try await SkillWorkers.map(matches, workers: workers) {
-      try await $0.skillGame(analysis: benchmark ? .interactive : .offline, analyser: analyser)
+    let games = try await SkillWorkers.map(
+      Array(matches.enumerated()), workers: workers,
+      progress: { done, total in
+        if done.isMultiple(of: max(1, total / 16)) {
+          print("completed", done, "of", total, "games")
+        }
+      }
+    ) { index, match in
+      try await match.skillGame(
+        seat: Player.allCases[index % Player.allCases.count],
+        analysis: benchmark ? .interactive : .training, analyser: analyser)
     }
     let times = games.flatMap(\.milliseconds).sorted()
     print("games", games.count, "workers", workers)
@@ -140,6 +155,12 @@ enum SkillGames {
         times[times.count / 2], times[times.count * 95 / 100],
         times[times.count * 99 / 100], times.last!,
       ].map { String(format: "%.4f", $0) })
-    return zip(matches, games).map { ($0.levels.blue, $1) }
+    return zip(matches, games).flatMap { match, game in
+      Player.allCases.compactMap { seat -> Observation? in
+        let decisions = game.analyses.filter { $0.player == seat }
+        guard !decisions.isEmpty else { return nil }
+        return Observation(level: match.levels[seat], seat: seat, analyses: decisions)
+      }
+    }
   }
 }
