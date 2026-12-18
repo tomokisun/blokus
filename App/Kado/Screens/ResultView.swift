@@ -22,11 +22,22 @@ struct ResultView: View {
         if !match.history.isEmpty && !typeSize.isAccessibilitySize {
           review
         }
-        ViewThatFits(in: .vertical) {
-          summary(compact: compact)
-          ScrollView { summary(compact: compact) }
+        Group {
+          if typeSize.isAccessibilitySize {
+            VStack(spacing: 0) {
+              ScrollView { summary(compact: compact) }
+              Divider()
+              again.padding(.horizontal, 18).padding(.vertical, 12)
+            }
+          } else {
+            ViewThatFits(in: .vertical) {
+              summary(compact: compact)
+              ScrollView { summary(compact: compact) }
+            }
+          }
         }
         .background(Palette.paper, in: RoundedRectangle(cornerRadius: 32))
+        .clipShape(RoundedRectangle(cornerRadius: 32))
         .shadow(color: .black.opacity(0.16), radius: 18, y: 4)
         .padding(.horizontal, 10)
         .padding(.bottom, compact ? 10 : 0)
@@ -38,6 +49,11 @@ struct ResultView: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("result")
+  }
+
+  private var again: some View {
+    PrimaryButton(title: Words.again, symbol: "arrow.clockwise") { model.play() }
+      .accessibilityIdentifier("result.again")
   }
 
   private var review: some View {
@@ -70,7 +86,10 @@ struct ResultView: View {
       }
       .monospacedDigit()
     }
-    .accessibilityElement(children: .combine)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(rating.caption)
+    .accessibilityValue(rating.measuring ? rating.value : rating.spokenValue)
+    .accessibilityAddTraits(.isStaticText)
     .accessibilityIdentifier("result.rating")
   }
 
@@ -81,14 +100,17 @@ struct ResultView: View {
         ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
       layout {
         HStack(spacing: 8) {
-          if match.rank(of: .blue) == .first {
-            Image(systemName: "trophy.fill").foregroundStyle(Palette.medal)
+          if match.rank(of: .blue) == .first && !typeSize.isAccessibilitySize {
+            Image(systemName: "trophy.fill").foregroundStyle(Palette.medal).accessibilityHidden(
+              true)
           }
           Text(match.resultHeading)
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("result.placement")
         }
-        .font(.title2.bold()).compactLine()
+        .font(typeSize.isAccessibilitySize ? .title3.bold() : .title2.bold())
+        .fixedSize(horizontal: false, vertical: true)
+        .multilineTextAlignment(.center)
         if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
         ratingView
       }
@@ -117,14 +139,17 @@ struct ResultView: View {
         Text(Words.nextTable).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
         TableLine(table: model.profile.nextTable)
       }
-      if !match.history.isEmpty && typeSize.isAccessibilitySize {
-        review
-      }
-      HStack(spacing: 12) {
-        GlassControl(title: Words.home, symbol: "house") { model.home() }
+      if typeSize.isAccessibilitySize {
+        if !match.history.isEmpty { review }
+        Button(Words.home) { model.home() }
+          .font(.headline).buttonStyle(.glass)
           .accessibilityIdentifier("result.home")
-        PrimaryButton(title: Words.again, symbol: "arrow.clockwise") { model.play() }
-          .accessibilityIdentifier("result.again")
+      } else {
+        HStack(spacing: 12) {
+          GlassControl(title: Words.home, symbol: "house") { model.home() }
+            .accessibilityIdentifier("result.home")
+          again
+        }
       }
     }
     .padding(.horizontal, 18)
@@ -149,7 +174,7 @@ private struct ScoreRow: View {
       HStack(spacing: Spacing.small) {
         Text(Words.rank(rank)).font(.caption.bold())
           .foregroundStyle(Palette.muted).frame(width: stacked ? nil : 36)
-        SeatName(player: player, table: match.table)
+        if !typeSize.isAccessibilitySize { SeatName(player: player, table: match.table) }
         Spacer(minLength: 0)
         if bonus && !stacked {
           bonuses(state.inventory, alignment: .trailing)
@@ -159,14 +184,18 @@ private struct ScoreRow: View {
           .frame(minWidth: 38, alignment: .trailing)
           .accessibilityLabel(Words.points(score))
       }
-      .compactLine()
+      .fixedSize(horizontal: false, vertical: true)
+      if typeSize.isAccessibilitySize {
+        SeatName(player: player, table: match.table)
+          .frame(maxWidth: .infinity)
+      }
       if bonus && stacked {
         bonuses(state.inventory, alignment: .leading)
           .fixedSize(horizontal: false, vertical: true)
       }
     }
     .padding(.horizontal, 10)
-    .padding(.vertical, stacked ? 4 : 0)
+    .padding(.vertical, typeSize.isAccessibilitySize ? 12 : (stacked ? 4 : 0))
     .frame(minHeight: compact ? 36 : 42)
     .background(
       Player.blue.pigment.opacity(player == .blue ? 0.10 : 0),

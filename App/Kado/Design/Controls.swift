@@ -35,15 +35,21 @@ struct GlassControl: View {
 struct PrimaryButton: View {
   let title: String
   var symbol: String = "play.fill"
+  @Environment(\.dynamicTypeSize) private var size
   let action: () -> Void
 
   var body: some View {
     Button(action: action) {
       HStack(spacing: 10) {
-        Image(systemName: symbol).imageScale(.small)
-        Text(title).compactLine()
+        if !size.isAccessibilitySize {
+          Image(systemName: symbol).imageScale(.small).accessibilityHidden(true)
+        }
+        Text(title)
+          .lineLimit(nil)
+          .fixedSize(horizontal: false, vertical: true)
+          .multilineTextAlignment(.center)
       }
-      .font(.title3.bold())
+      .font(size.isAccessibilitySize ? .headline.bold() : .title3.bold())
       .foregroundStyle(.white)
       .frame(maxWidth: .infinity, minHeight: 36)
     }
@@ -59,25 +65,39 @@ struct SeatName: View {
   let player: Player
   let table: ComputerTable
   var compact = false
+  @Environment(\.dynamicTypeSize) private var size
   @ScaledMetric(relativeTo: .caption) private var compactSize: CGFloat = 12
 
   var body: some View {
-    HStack(spacing: compact ? 4 : 7) {
-      ColorMark(player: player, size: compact ? 10 : 15)
-      Text(table[player].map { Words.level($0.rawValue) } ?? Words.you)
-        .font(
-          compact
-            ? .system(size: min(compactSize, 15), weight: .bold, design: .rounded)
-            : .subheadline.bold()
-        )
-        .compactLine()
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 1)
-        .layoutPriority(1)
+    let stacked = !compact && size.isAccessibilitySize
+    let layout =
+      stacked
+      ? AnyLayout(VStackLayout(spacing: 3))
+      : AnyLayout(HStackLayout(spacing: compact ? 4 : 7))
+    layout {
+      HStack(spacing: compact ? 4 : 7) {
+        ColorMark(player: player, size: compact ? 10 : (stacked ? 24 : 15))
+        Text(table[player].map { Words.level($0.rawValue) } ?? Words.you)
+          .font(
+            compact
+              ? .system(size: min(compactSize, 15), weight: .bold, design: .rounded)
+              : .subheadline.bold()
+          )
+          .lineLimit(stacked ? nil : 1).minimumScaleFactor(stacked ? 1 : 0.70)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.horizontal, 1)
+          .layoutPriority(1)
+      }
       if player == ComputerTable.rivalSeat {
-        Image(systemName: "star.fill")
-          .font(.system(size: compact ? 9 : 11, weight: .bold))
-          .foregroundStyle(Palette.medal)
+        if stacked {
+          Label(Words.rival, systemImage: "star.fill")
+            .font(.footnote.bold()).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+          Image(systemName: "star.fill")
+            .font(.system(size: compact ? 9 : 11, weight: .bold))
+            .foregroundStyle(Palette.medal)
+        }
       }
     }
     .accessibilityElement(children: .ignore)
@@ -98,9 +118,13 @@ extension ComputerTable {
 
 struct TableLine: View {
   let table: ComputerTable
+  @Environment(\.dynamicTypeSize) private var size
 
   var body: some View {
-    HStack(spacing: 0) {
+    let stacked = size >= .xxLarge
+    let layout =
+      stacked ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(spacing: 0))
+    layout {
       ForEach([Player.yellow, .red, .green], id: \.self) { player in
         SeatName(player: player, table: table)
           .frame(maxWidth: .infinity, minHeight: 44)

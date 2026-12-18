@@ -27,5 +27,11 @@ struct RatingDisplay: Equatable {
     return overflow ? nil : difference
   }
 
-  var spokenValue: String { [caption, value].joined(separator: ", ") }
+  var spokenValue: String {
+    guard let change else { return [caption, value].joined(separator: ", ") }
+    return [
+      value, Words.ratingChange,
+      change.formatted(.number.sign(strategy: .always(includingZero: false))),
+    ].joined(separator: ", ")
+  }
 }

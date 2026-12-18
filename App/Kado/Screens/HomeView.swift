@@ -8,11 +8,26 @@ struct HomeView: View {
 
   var body: some View {
     GeometryReader { proxy in
-      ViewThatFits(in: .vertical) {
-        page(size: proxy.size)
+      if typeSize.isAccessibilitySize {
         ScrollView { page(size: proxy.size) }
+          .safeAreaInset(edge: .bottom, spacing: 0) {
+            playButton
+              .padding(.horizontal, Spacing.large)
+              .padding(.vertical, 12)
+              .background(Palette.paper)
+          }
+      } else {
+        ViewThatFits(in: .vertical) {
+          page(size: proxy.size)
+          ScrollView { page(size: proxy.size) }
+        }
       }
     }
+  }
+
+  private var playButton: some View {
+    PrimaryButton(title: model.match == nil ? Words.play : Words.resume) { model.play() }
+      .accessibilityIdentifier(model.match == nil ? "home.play" : "home.resume")
   }
 
   private func page(size: CGSize) -> some View {
@@ -60,9 +75,7 @@ struct HomeView: View {
         TableLine(table: model.homeTable)
       }
       .padding(.bottom, compact ? Spacing.large : Spacing.roomy)
-      PrimaryButton(title: model.match == nil ? Words.play : Words.resume) { model.play() }
-        .accessibilityIdentifier(model.match == nil ? "home.play" : "home.resume")
-        .padding(.bottom, compact ? 18 : 12)
+      if !large { playButton.padding(.bottom, compact ? 18 : 12) }
     }
     .padding(.horizontal, Spacing.large)
     .frame(maxWidth: .infinity, minHeight: size.height)
@@ -84,19 +97,31 @@ private struct RecordLine: View {
           .font(.title.bold()).monospacedDigit()
           .foregroundStyle(Palette.primaryText)
           .contentTransition(.numericText())
-        Text(rating.caption).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
+        HStack(spacing: 4) {
+          Text(rating.caption).foregroundStyle(Palette.muted)
+          if let change = rating.change {
+            Text(change, format: .number.sign(strategy: .always(includingZero: false)))
+              .bold().foregroundStyle(change < 0 ? Palette.warning : Palette.gain)
+          }
+        }
+        .font(.caption.weight(.medium))
+        .fixedSize(horizontal: false, vertical: true)
       }
-      .compactLine()
+      .lineLimit(size.isAccessibilitySize ? nil : 1)
+      .minimumScaleFactor(size.isAccessibilitySize ? 1 : 0.75)
       .frame(minWidth: 75)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Words.rating)
-      .accessibilityValue(rating.measuring ? rating.spokenValue : rating.value)
+      .accessibilityValue(rating.spokenValue)
       .accessibilityAddTraits(.isStaticText)
       .accessibilityIdentifier("home.rating")
       if !size.isAccessibilitySize {
         Rectangle().fill(Palette.line).frame(width: 1, height: 38)
       }
-      HStack(spacing: 0) {
+      let columns = Array(
+        repeating: GridItem(.flexible(), spacing: 0),
+        count: size.isAccessibilitySize ? 2 : 4)
+      LazyVGrid(columns: columns, spacing: 12) {
         count(.first, profile.placements.first)
         count(.second, profile.placements.second)
         count(.third, profile.placements.third)
