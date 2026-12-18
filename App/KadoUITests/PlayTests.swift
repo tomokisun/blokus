@@ -2,13 +2,17 @@ import XCTest
 
 @MainActor
 final class PlayTests: XCTestCase {
-  private func launch(reset: Bool, coaching: Bool = false) -> XCUIApplication {
+  private func launch(reset: Bool, coaching: Bool = false, fast: Bool = true, neural: Bool = false)
+    -> XCUIApplication
+  {
     continueAfterFailure = false
     let app = XCUIApplication()
     app.launchArguments = [
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-      "-fast", "-seed", "7039",
+      "-seed", "7039",
     ]
+    if fast { app.launchArguments.append("-fast") }
+    if neural { app.launchArguments.append("-neural-table") }
     if !coaching { app.launchArguments.append("-skip-coach") }
     if reset { app.launchArguments.append("-reset-state") }
     app.launch()
@@ -189,6 +193,34 @@ final class PlayTests: XCTestCase {
     tap("panel.done", in: restored)
     XCTAssertTrue(element("home.play", in: restored).waitForExistence(timeout: 10))
   }
+
+  #if DEBUG
+    func testANeuralTableKeepsItsSeatsAcrossHomeAndCompletesAtNormalSpeed() {
+      playNeuralGame(fast: false)
+    }
+
+    func testANeuralTableKeepsItsSeatsAcrossHomeAndCompletesAtFastSpeed() {
+      playNeuralGame(fast: true)
+    }
+
+    private func playNeuralGame(fast: Bool) {
+      let app = launch(reset: true, fast: fast, neural: true)
+      XCTAssertTrue(app.buttons["home.play"].waitForExistence(timeout: 15))
+      openAndPlace(app)
+      for (index, level) in [(1, 25), (2, 26), (3, 25)] {
+        XCTAssertTrue(app.buttons["seat.\(index)"].label.contains("Lv \(level)"))
+      }
+      captureScreen("neural-opening")
+      tap("game.menu", in: app)
+      app.buttons["Home"].tap()
+      tap("home.resume", in: app)
+      XCTAssertFalse(app.buttons["piece.0"].exists)
+      finishGame(app, from: 1)
+      let rating = element("result.rating", in: app)
+      XCTAssertEqual(rating.value as? String, "1/5")
+      captureScreen("neural-result")
+    }
+  #endif
 
   func testFiveCompletedGamesRevealTheRatingAndKeepItAfterRelaunch() {
     var app = launch(reset: true, coaching: true)
