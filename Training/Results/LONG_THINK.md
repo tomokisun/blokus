@@ -41,3 +41,36 @@ Run the Release executable from the package root. Each self-play process uses up
 | `37b17ca` | `compare 40 271107 principal horizon 26 26` |
 | `275155b` | `compare 64 271109 tree 26 26 26` |
 | `16187d0` | `--cpu compare 48 271113 trajectory 26 26 26` |
+| `a0458a3` | `--cpu compare 128 271116 opening 26 26 26` |
+| `712f53b` | `--cpu gate 256 271114 tree 26` |
+
+## New teachers and training
+
+The original checkpoint has a 48-channel tower, four residual blocks and 238,545 parameters. It emits spatial policy features, piece logits, relative seat margins and ownership probabilities. We also fitted a candidate with the same architecture on 4,096 new games and 301,747 decisions. CPU-only specialization and four game workers produced 171,882 level-26 decisions, 66,405 from level 25 and 63,460 from levels 22–24. All replays, legal targets, inventories and final cell labels passed the consistency checks.
+
+The split used 3,584 training games, 256 validation games and 256 test games. The candidate starts from the first checkpoint and learns from the two strongest teachers. Training transforms legal-move indices, ownership labels and board planes together. The priors use phase scales estimated on the first 1,024 training games. On the validation split, top-choice agreement with level 26 increased from 50.00% to 56.61%. Epoch 12 was selected. The test split gave 56.35% agreement, 88.23% top-four recall and a margin MAE of 3.649. See [metrics and checksums](refinement.json).
+
+The converted research asset occupies 976,065 bytes. The maximum absolute errors relative to PyTorch were 7.93e−6 over 32 individual positions and 6.02e−6 over 512 batched positions. The experiments load a separate model only for named challengers, leaving the numeric anchors on the shipped checkpoint.
+
+A second experiment ranked frequent opening continuations by seat from the same training split. It required 128 observed games per line and shrank the empirical point rate towards the seat average. The opening book on its own gained +8.4 Elo in 512 independent games with a 95% interval of −13.5 to +30.3. That improvement is inconclusive.
+
+The following commands use a fresh output directory and the [original training checkpoint](../README.md). Run from the repository root with the training tools at revision `a0458a3`.
+
+```sh
+swift build -c release -j 4
+mkdir -p Training/runs/deep
+.build/release/KadoTraining neural 4096 271111 Training/runs/deep/teachers.jsonl
+.build/release/KadoTraining encode Training/runs/deep/teachers.jsonl Training/runs/deep/positions.bin
+.build/release/KadoTraining ownership Training/runs/deep/teachers.jsonl Training/runs/deep/owners.bin
+cd Training
+export OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
+uv run --frozen python check.py runs/deep/positions.bin runs/deep/owners.bin
+uv run --frozen python openings.py runs/deep/teachers.jsonl
+uv run --frozen python -u refine.py runs/verified/kado.pt runs/deep/positions.bin runs/deep/owners.bin runs/deep/kado.pt
+uv run --frozen python convert.py runs/deep/kado.pt runs/deep/positions.bin runs/deep/teachers.jsonl runs/deep/Refined.aimodel runs/deep/Reference.json
+uv run --frozen python verify.py runs/deep/kado.pt runs/deep/positions.bin runs/deep/Refined.aimodel
+cd ..
+.build/release/KadoCalibration neural --model Training/runs/deep/Refined.aimodel compare 56 271117 tree 26 26 26
+```
+
+The previous pipeline's checkpoint can be placed at `Training/runs/verified/kado.pt` or passed by its actual path. The logged hashes identify this run. Retraining on MPS can introduce floating-point differences.
