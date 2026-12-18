@@ -104,7 +104,10 @@ private struct PrivacyView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: Spacing.large) {
         section(Words.local, Words.localBody)
+        section(Words.retention, Words.deletionBody)
         section(Words.offline, Words.offlineBody)
+        section(Words.contact, Words.supportAddress)
+          .textSelection(.enabled)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(Spacing.large)

@@ -1472,6 +1472,53 @@
         }
       }
     },
+    "Contact": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お問い合わせ"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacto"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联系我们"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문의"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संपर्क"
+          }
+        }
+      }
+    },
     "Couldn’t complete recovery. Try reading the original again.": {
       "extractionState": "manual",
       "localizations": {
@@ -1750,6 +1797,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "मौजूदा बारी"
+          }
+        }
+      }
+    },
+    "Delete your rating, history, games and recovery copies? Settings will be kept. This cannot be undone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete your rating, history, games and recovery copies? Settings will be kept. This cannot be undone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レーティング、戦績、対局データ、復旧時の退避ファイルを削除します。設定は残ります。元に戻せません。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cote, l’historique, les parties et les copies de récupération seront effacés. Les réglages seront conservés. Cette action est définitive."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borrarán la valoración, el historial, las partidas y las copias de recuperación. Se conservarán los ajustes. No se puede deshacer."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将删除等级分、战绩、对局和恢复备份，保留设置。此操作无法撤销。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "레이팅, 전적, 게임, 복구 사본을 삭제합니다. 설정은 유지됩니다. 되돌릴 수 없습니다."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रेटिंग, इतिहास, बाज़ी और रिकवरी कॉपी मिट जाएँगी। सेटिंग्स बनी रहेंगी। इसे वापस नहीं लिया जा सकता।"
           }
         }
       }
@@ -2506,49 +2600,49 @@
         }
       }
     },
-    "Kado saves your game, rating, placement history and settings on this device. You can erase your game and results in Settings.": {
+    "Kado keeps your game record, move evaluations, rating, placements, streak, tips and settings on this device. No account is needed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kado saves your game, rating, placement history and settings on this device. You can erase your game and results in Settings."
+            "value": "Kado keeps your game record, move evaluations, rating, placements, streak, tips and settings on this device. No account is needed."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "対局データ、レーティング、順位の記録、設定をこの端末に保存します。対局データと戦績は設定から消去できます。"
+            "value": "棋譜、着手の評価、レーティング、順位と連続4位の記録、ガイドの進み具合、設定をこの端末に保存します。アカウントは不要です。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kado enregistre la partie, le classement, l’historique et les réglages sur cet appareil. Vous pouvez effacer la partie et les résultats dans Réglages."
+            "value": "Kado conserve sur cet appareil la partie, les évaluations des coups, la cote, les places, les séries, les conseils vus et les réglages. Aucun compte requis."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kado guarda la partida, la puntuación, el historial y los ajustes en este dispositivo. Puedes borrar la partida y los resultados en Ajustes."
+            "value": "Kado guarda en este dispositivo la partida, la valoración de las jugadas, el Elo, los puestos, la racha, las pistas vistas y los ajustes. No necesitas cuenta."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kado 将对局、等级分、名次记录和设置保存在本机。你可以在设置中清除对局和战绩。"
+            "value": "Kado 在本机保存棋谱、落子评价、等级分、名次、连续末位记录、引导进度和设置。无需账号。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kado는 게임, 레이팅, 순위 기록, 설정을 이 기기에 저장합니다. 설정에서 게임과 전적을 삭제할 수 있습니다."
+            "value": "기보, 수 평가, 레이팅, 순위, 연속 4위 기록, 안내 진행 상황, 설정은 이 기기에 저장됩니다. 계정이 필요하지 않습니다."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kado आपकी बाज़ी, रेटिंग, स्थानों का इतिहास और सेटिंग्स इसी डिवाइस पर रखता है। सेटिंग्स में बाज़ी और नतीजे मिटा सकते हैं।"
+            "value": "Kado इसी डिवाइस पर बाज़ी, चालों का मूल्यांकन, रेटिंग, स्थान, लगातार चौथे स्थान का रिकॉर्ड, सुझावों की प्रगति और सेटिंग्स रखता है। खाता ज़रूरी नहीं है।"
           }
         }
       }
@@ -2643,6 +2737,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "नीले किनारे अलग रखें"
+          }
+        }
+      }
+    },
+    "Keeping and deleting data": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeping and deleting data"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存期間と削除方法"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservation et suppression"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservación y eliminación"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存期限与删除方式"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 기간과 삭제 방법"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डेटा रखना और मिटाना"
           }
         }
       }
@@ -3583,6 +3724,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "निजता नीति"
+          }
+        }
+      }
+    },
+    "Progress is kept until reset. In Settings, Reset progress deletes games, move evaluations, history and recovery copies, but keeps speed, haptics and hints. Delete the app to remove all its local data, including settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress is kept until reset. In Settings, Reset progress deletes games, move evaluations, history and recovery copies, but keeps speed, haptics and hints. Delete the app to remove all its local data, including settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戦績はリセットするまで保存されます。設定の「戦績をリセット」で、対局、着手の評価、戦績、復旧時の退避ファイルを削除できます。速度・触覚・ヒントの設定は残ります。設定を含む全データを端末から消すには、アプリを削除してください。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données restent sur l’appareil jusqu’à la réinitialisation. Dans Réglages, réinitialiser la progression efface les parties, les évaluations, l’historique et les copies de récupération. La vitesse, les vibrations et les aides sont conservées. Supprimez l’app pour effacer toutes ses données locales."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos se conservan hasta restablecerlos. En Ajustes, restablecer el progreso elimina las partidas, evaluaciones, historial y copias de recuperación, pero mantiene velocidad, vibración y pistas. Elimina la app para borrar todos los datos locales."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录保留至重置。在设置中选择“重置进度”会删除对局、落子评价、战绩和恢复备份，保留速度、触感和提示设置。删除应用可清除包括设置在内的全部本机数据。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록은 초기화할 때까지 저장됩니다. 설정의 진행 기록 초기화로 게임, 수 평가, 전적, 복구 사본을 지울 수 있습니다. 속도, 햅틱, 힌트 설정은 유지됩니다. 설정까지 모두 지우려면 앱을 삭제하세요."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रगति रीसेट करने तक रहती है। सेटिंग्स में प्रगति रीसेट करने पर बाज़ी, मूल्यांकन, इतिहास और रिकवरी कॉपी मिट जाती हैं। गति, हैप्टिक और संकेत बने रहते हैं। सेटिंग्स सहित पूरा स्थानीय डेटा मिटाने के लिए ऐप हटा दें।"
           }
         }
       }
@@ -5275,53 +5463,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "तीसरा स्थान"
-          }
-        }
-      }
-    },
-    "This erases your rating, placement history and any game in progress. It can’t be undone.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This erases your rating, placement history and any game in progress. It can’t be undone."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "レーティング、順位の記録、対局中のデータを消去します。元に戻せません。"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre classement, votre historique et la partie en cours seront définitivement effacés."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se borrarán tu puntuación, tu historial y la partida en curso. No se puede deshacer."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "等级分、名次记录和进行中的对局将被清除。此操作无法撤销。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "레이팅, 순위 기록, 진행 중인 게임이 모두 삭제됩니다. 되돌릴 수 없습니다."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आपकी रेटिंग, स्थानों का इतिहास और अधूरी बाज़ी मिट जाएँगे। इसे वापस नहीं लिया जा सकता।"
           }
         }
       }

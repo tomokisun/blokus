@@ -2,6 +2,13 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let supportAddress = "developertomokisun@gmail.com"
+  static let contact = String(localized: "Contact")
+  static let deletionBody = String(
+    localized:
+      "Progress is kept until reset. In Settings, Reset progress deletes games, move evaluations, history and recovery copies, but keeps speed, haptics and hints. Delete the app to remove all its local data, including settings."
+  )
+  static let retention = String(localized: "Keeping and deleting data")
   static let repairFailed = String(
     localized: "Couldn’t complete recovery. Try reading the original again.")
   static let retryFailed = String(
@@ -98,13 +105,14 @@ enum Words {
   static let resetTitle = String(localized: "Reset progress?")
   static let resetBody = String(
     localized:
-      "This erases your rating, placement history and any game in progress. It can’t be undone.")
+      "Delete your rating, history, games and recovery copies? Settings will be kept. This cannot be undone."
+  )
   static let privacy = String(localized: "Privacy policy")
   static let version = String(localized: "Version")
   static let local = String(localized: "On this device")
   static let localBody = String(
     localized:
-      "Kado saves your game, rating, placement history and settings on this device. You can erase your game and results in Settings."
+      "Kado keeps your game record, move evaluations, rating, placements, streak, tips and settings on this device. No account is needed."
   )
   static let offline = String(localized: "Offline play")
   static let offlineBody = String(
