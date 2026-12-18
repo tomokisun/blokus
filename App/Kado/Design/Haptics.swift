@@ -159,19 +159,38 @@ final class Haptics {
   private var mixer = HapticMixer()
   private var mode = HapticMode.off
   private var active = false
+  private var queued = [HapticCue: Task<Void, Never>]()
 
   init(output: any HapticOutput = DeviceHaptics()) {
     self.output = output
   }
 
   func configure(_ mode: HapticMode, active: Bool, inGame: Bool) {
-    if self.mode != mode || self.active != active { mixer = HapticMixer() }
+    if self.mode != mode || self.active != active {
+      cancelPending()
+      mixer = HapticMixer()
+    }
     self.mode = mode
     self.active = active
     if active && mode != .off {
       output.prepare(mode: mode, inGame: inGame)
     } else {
       output.stop()
+    }
+  }
+
+  func cancelPending() {
+    for task in queued.values { task.cancel() }
+    queued.removeAll()
+  }
+
+  func schedule(_ cue: HapticCue, after milliseconds: Int) {
+    guard active else { return }
+    queued[cue]?.cancel()
+    queued[cue] = Task { [weak self] in
+      do { try await Task.sleep(for: .milliseconds(milliseconds)) } catch { return }
+      self?.queued[cue] = nil
+      self?.play(cue)
     }
   }
 

@@ -48,7 +48,7 @@ struct GameView: View {
             }
             Group {
               if draft.adjusting, draft.preview != nil, model.canPrepare {
-                NudgePad(draft: draft)
+                NudgePad(draft: draft, position: match.board)
               } else {
                 PieceTray(match: match, model: model, draft: draft, layout: layout)
               }
@@ -77,13 +77,6 @@ struct GameView: View {
         await Task.yield()
         if !Task.isCancelled { preparePreview(layout) }
       }
-    }
-    .sensoryFeedback(.selection, trigger: draft.snaps) { _, _ in model.preferences.haptics != .off }
-    .sensoryFeedback(.warning, trigger: draft.rejections) { _, _ in
-      model.preferences.haptics != .off
-    }
-    .sensoryFeedback(.success, trigger: match.humanState.inventory.piecesLeft) { old, new in
-      new < old && model.preferences.haptics != .off
     }
     .onChange(of: model.canPrepare) { _, allowed in
       if !allowed && draft.followingTouch { draft.cancel() }

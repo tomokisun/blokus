@@ -264,6 +264,7 @@ private struct RecentReplies: View {
 
 struct NudgePad: View {
   let draft: PlacementModel
+  let position: Position
 
   var body: some View {
     VStack(spacing: 0) {
@@ -282,7 +283,7 @@ struct NudgePad: View {
 
   private func button(_ direction: Step, _ symbol: String) -> some View {
     GlassControl(title: Words.label(direction), symbol: symbol) {
-      draft.step(direction)
+      draft.step(direction, in: position)
     }
   }
 }

@@ -31,8 +31,11 @@ final class PlacementModel {
   let human: Player
   let trace = TouchTrace()
 
-  init(human: Player = .blue) {
+  let haptics: Haptics?
+
+  init(human: Player = .blue, haptics: Haptics? = nil) {
     self.human = human
+    self.haptics = haptics
   }
   @ObservationIgnored private var lastDragProposal: Move?
   @ObservationIgnored private var lastContact: ContinuousClock.Instant?
@@ -58,6 +61,7 @@ final class PlacementModel {
     } else if displaced != nil && !followingTouch {
       cancel()
       blocked = displaced
+      haptics?.play(.blockedPlan)
     }
   }
 
@@ -107,17 +111,20 @@ final class PlacementModel {
       rotate(in: position)
     } else {
       cancel()
+      haptics?.play(.lift)
       selected = piece.initialOrientation
     }
   }
 
   func rotate(in position: Position) {
     guard let selected else { return }
+    haptics?.play(.rotate)
     orient(selected.rotatedClockwise(), in: position)
   }
 
   func flip(in position: Position) {
     guard let selected else { return }
+    haptics?.play(.flip)
     orient(selected.flippedHorizontally(), in: position)
   }
 
@@ -163,31 +170,53 @@ final class PlacementModel {
 
   func show(_ proposal: Move, in position: Position, assist: Bool = true) {
     if followingTouch && lastDragProposal == proposal { return }
+    if followingTouch {
+      if let previous = lastDragProposal, previous.origin != proposal.origin {
+        haptics?.play(.cell)
+      }
+      if atEdge(proposal), lastDragProposal.map(atEdge) != true {
+        haptics?.play(.edge)
+      }
+    }
     endTour()
     lastDragProposal = followingTouch ? proposal : nil
     let result = assist ? position.assistedMove(near: proposal, for: human) ?? proposal : proposal
     guard preview != result else { return }
+    let wasLegal = preview.map { position.canPlace($0, for: human) }
     if position.canPlace(result, for: human) {
       if !followingTouch {
-        snaps += 1
-      } else if preview.map({ position.canPlace($0, for: human) }) != true {
+        snap()
+      } else if wasLegal != true {
         registerSnap(last: &lastContact)
       } else if result != proposal {
         registerSnap(last: &lastMagnet)
       }
+    } else if wasLegal != false {
+      haptics?.play(.illegal)
     }
     selected = result.orientation
     preview = result
+  }
+
+  private func atEdge(_ move: Move) -> Bool {
+    move.origin.row == 0 || move.origin.column == 0
+      || move.origin.row + move.orientation.height == Cell.boardSize
+      || move.origin.column + move.orientation.width == Cell.boardSize
+  }
+
+  private func snap() {
+    snaps += 1
+    haptics?.play(.snap)
   }
 
   private func registerSnap(last: inout ContinuousClock.Instant?) {
     let now = ContinuousClock.now
     guard last.map({ now - $0 >= .milliseconds(85) }) ?? true else { return }
     last = now
-    snaps += 1
+    snap()
   }
 
-  func step(_ direction: Step) {
+  func step(_ direction: Step, in position: Position? = nil) {
     guard let preview else { return }
     let next = Cell(
       row: preview.origin.row + direction.delta.row,
@@ -196,7 +225,13 @@ final class PlacementModel {
     if move.isOnBoard {
       endTour()
       self.preview = move
-      snaps += 1
+      if let position, !position.canPlace(move, for: human) {
+        haptics?.play(.illegal)
+      } else {
+        snap()
+      }
+    } else {
+      haptics?.play(.edge)
     }
   }
 
@@ -219,7 +254,7 @@ final class PlacementModel {
     method = .locator
     candidate = Candidate(number: next + 1, count: count, turned: selected != move.orientation)
     self.selected = move.orientation
-    if preview != move { snaps += 1 }
+    if preview != move { snap() }
     preview = move
     reveal(side: side)
   }
@@ -280,6 +315,7 @@ final class PlacementModel {
       preview = nil
       lastDragProposal = nil
       blocked = nil
+      haptics?.play(.lift)
       lift = Lift(facing: facing, source: source, beganWhilePlanning: position.turn != human)
       selected = facing
     }
@@ -303,6 +339,7 @@ final class PlacementModel {
         reject()
         return
       }
+      haptics?.play(.plan)
       method = .drag
       lift = nil
       lastDragProposal = nil
@@ -321,6 +358,7 @@ final class PlacementModel {
     }
     let geometry = DragGeometry(viewport: viewport, side: side)
     guard let move = geometry.proposal(at: point, facing: lift.facing) else {
+      if lastDragProposal != nil { haptics?.play(.edge) }
       lastDragProposal = nil
       preview = nil
       return
@@ -331,6 +369,7 @@ final class PlacementModel {
 
   func reject() {
     rejections += 1
+    haptics?.play(.springBack)
     if isDragging {
       lift?.returning = true
       preview = nil

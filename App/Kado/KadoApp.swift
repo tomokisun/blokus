@@ -59,6 +59,7 @@ private struct RootView: View {
         NeuralTrace.record("screen=\(page) humanTurn=\(model.humanTurn)")
       }
     #endif
+    .onAppear { model.syncHaptics() }
     .task(priority: .utility) { await ComputerEngine.prepare() }
     .fontDesign(.rounded)
     .foregroundStyle(Palette.ink)

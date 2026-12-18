@@ -18,10 +18,16 @@ enum SessionFailure: Int, Identifiable {
 final class GameModel {
   typealias Decision = @Sendable (Position, Level, UInt64) async throws -> Move?
 
+  let haptics: Haptics
   private(set) var profile: PlayerProfile
   private(set) var match: Match?
   private(set) var draft: PlacementModel
-  private(set) var page: Page
+  private(set) var page: Page {
+    didSet {
+      haptics.cancelPending()
+      syncHaptics()
+    }
+  }
   private(set) var thinkingSnapshot: ThinkingSnapshot?
   private(set) var chosenReply: Move?
   private(set) var hurrying = false
@@ -52,7 +58,11 @@ final class GameModel {
     }
   #endif
   var preferences: Preferences {
-    didSet { persist() }
+    didSet {
+      if preferences.haptics != oldValue.haptics { syncHaptics() }
+      if preferences != oldValue { haptics.play(.setting) }
+      persist()
+    }
   }
 
   @ObservationIgnored private let store: ArchiveStore
@@ -72,9 +82,10 @@ final class GameModel {
   init(
     store: ArchiveStore = .live, archive: Archive? = nil, seed: UInt64? = nil,
     paced: Bool = true, skipLessons: Bool = false,
-    analyser: MoveAnalyser = .reference, decide: Decision? = nil
+    analyser: MoveAnalyser = .reference, haptics: Haptics = Haptics(), decide: Decision? = nil
   ) {
     self.store = store
+    self.haptics = haptics
     self.decide = decide
     self.analyser = analyser
     self.paced = paced
@@ -95,9 +106,14 @@ final class GameModel {
     coaching = Coaching(restoring: loaded)
     profile = loaded.profile
     match = loaded.match
-    draft = PlacementModel(human: loaded.match?.human ?? loaded.seatCycle.next.human)
+    draft = PlacementModel(
+      human: loaded.match?.human ?? loaded.seatCycle.next.human, haptics: haptics)
     preferences = loaded.preferences
     page = loaded.match?.isOver == true ? .result : .home
+  }
+
+  func syncHaptics() {
+    haptics.configure(preferences.haptics, active: active, inGame: page == .game)
   }
 
   var nextTable: ComputerTable {
@@ -143,7 +159,7 @@ final class GameModel {
       return
     }
     if match == nil || match?.isOver == true {
-      draft = PlacementModel(human: nextTable.human)
+      draft = PlacementModel(human: nextTable.human, haptics: haptics)
       match = Match(table: nextTable, seed: nextSeed ?? UInt64.random(in: 0...UInt64.max))
       nextSeed = nil
       var random = SystemRandomNumberGenerator()
@@ -187,6 +203,7 @@ final class GameModel {
   func setActive(_ value: Bool) {
     guard active != value else { return }
     active = value
+    syncHaptics()
     if !active {
       if draft.followingTouch { draft.cancel() }
       stopAnalysis()
@@ -196,6 +213,7 @@ final class GameModel {
 
   func setMenu(_ presented: Bool) {
     guard menuPresented != presented else { return }
+    if presented { haptics.cancelPending() }
     menuPresented = presented
     restartDriver()
   }
@@ -211,7 +229,7 @@ final class GameModel {
     }
     profile = PlayerProfile()
     seatCycle = SeatCycle()
-    draft = PlacementModel(human: seatCycle.next.human)
+    draft = PlacementModel(human: seatCycle.next.human, haptics: haptics)
     coaching = Coaching()
     match = nil
     page = .home
@@ -246,7 +264,8 @@ final class GameModel {
         coaching = Coaching(restoring: restored)
         profile = restored.profile
         match = restored.match
-        draft = PlacementModel(human: restored.match?.human ?? seatCycle.next.human)
+        draft = PlacementModel(
+          human: restored.match?.human ?? seatCycle.next.human, haptics: haptics)
         page = match?.isOver == true ? .result : .home
         preferences = restored.preferences
         recovery = nil
@@ -305,6 +324,7 @@ final class GameModel {
   func hurry() {
     guard thinking != nil, !hurrying, !humanOut else { return }
     hurrying = true
+    haptics.play(.hurry)
     #if DEBUG
       releaseCapture()
     #endif
@@ -314,6 +334,8 @@ final class GameModel {
   func skipToResult() {
     guard page == .game, humanOut else { return }
     skipping = true
+    haptics.cancelPending()
+    haptics.play(.hurry)
     #if DEBUG
       releaseCapture()
     #endif
@@ -339,6 +361,7 @@ final class GameModel {
   private func apply(_ move: Move, using method: PlacementMethod? = nil) -> Bool {
     guard var current = match else { return false }
     let previous = current.board
+    let lessonCompleted = method.map { lesson != nil || teaches($0) } ?? false
     do { try current.play(move) } catch { return false }
     if let method {
       coaching.placed(remaining: current.humanState.inventory.piecesLeft, using: method)
@@ -347,8 +370,27 @@ final class GameModel {
       draft.reconcile(from: previous, to: current.board)
     }
     match = current
+    if !skipping {
+      respond(to: current, before: previous, lessonCompleted: lessonCompleted)
+    }
     persist()
     return true
+  }
+
+  private func respond(to current: Match, before: Position, lessonCompleted: Bool) {
+    guard let ply = current.history.last else { return }
+    let human = ply.player == current.human
+    let retired = Player.allCases.contains { !before[$0].isOut && current.board[$0].isOut }
+    if human {
+      haptics.play(.place, cells: ply.move.piece.size)
+      if lessonCompleted { haptics.schedule(.lesson, after: Rhythm.lesson) }
+    } else {
+      haptics.play(ply.player == current.table.rivalSeat ? .rival : .computer)
+    }
+    if retired { haptics.schedule(.pass, after: human ? Rhythm.lesson : Rhythm.handover) }
+    if current.isHumanTurn && !human {
+      haptics.schedule(.yourTurn, after: retired ? 300 : Rhythm.handover)
+    }
   }
 
   private func stopAnalysis() {
@@ -420,7 +462,13 @@ final class GameModel {
       guard !Task.isCancelled, let self, self.match?.id == current.id,
         self.match?.moveSeed == current.moveSeed, self.thinking != nil
       else { return }
-      self.thinkingSnapshot = snapshot.viewed(from: current.perspective)
+      let projected = snapshot.viewed(from: current.perspective)
+      if let leader = self.thinkingSnapshot?.candidates.first?.move,
+        leader != projected.candidates.first?.move, !self.skipping, !self.humanOut
+      {
+        self.haptics.play(.candidate)
+      }
+      self.thinkingSnapshot = projected
       #if DEBUG
         NeuralTrace.record(
           "snapshot seed=\(current.moveSeed) level=\(level.rawValue) progress=\(snapshot.progress) candidates=\(snapshot.candidates.count)"
