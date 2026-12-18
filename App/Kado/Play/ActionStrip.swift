@@ -11,7 +11,7 @@ struct ActionStrip: View {
   @Environment(\.reduceGameMotion) private var reduceMotion
 
   var body: some View {
-    Group {
+    ZStack {
       if let reason = match.skippableExit {
         PlayoutNotice(model: model, reason: reason, stacked: false)
       } else if match.isOver || match.board.isFinished {
@@ -111,6 +111,11 @@ struct ActionStrip: View {
     }
     .frame(maxWidth: .infinity)
     .frame(height: layout.controls)
+    .animation(Motion.dissolve.animation, value: draft.selected != nil)
+    .animation(Motion.dissolve.animation, value: draft.lift?.returning ?? false)
+    .animation(Motion.dissolve.animation, value: draft.blocked)
+    .animation(Motion.dissolve.animation, value: model.thinking)
+    .animation(Motion.dissolve.animation, value: match.skippableExit)
   }
 
   private func thinking(_ player: Player) -> some View {

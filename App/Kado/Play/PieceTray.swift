@@ -69,6 +69,7 @@ struct PieceSource: View {
       .opacity(draft.lift?.facing.piece == facing.piece ? 0.28 : 1)
       .animation(Motion.dissolve.animation, value: draft.lift?.facing.piece)
       .scaleEffect(touching && !reduceMotion ? 0.94 : 1)
+      .opacity(touching && reduceMotion ? 0.72 : 1)
       .animation(Motion.touch.animation(reduced: reduceMotion), value: touching)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .contentShape(Rectangle())

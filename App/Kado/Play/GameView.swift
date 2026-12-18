@@ -77,7 +77,7 @@ struct GameView: View {
             }
             .opacity(entered && !model.clearing ? 1 : 0)
             .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
-            Group {
+            ZStack {
               if draft.adjusting, draft.preview != nil, model.canPrepare {
                 NudgePad(draft: draft, position: match.board)
               } else {
@@ -85,6 +85,7 @@ struct GameView: View {
               }
             }
             .frame(height: layout.tray)
+            .animation(Motion.dissolve.animation, value: draft.adjusting)
             .offset(y: !entered && !reduceMotion ? 16 : 0)
             .opacity(entered && !model.clearing ? 1 : 0)
             .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
