@@ -86,7 +86,7 @@ struct NeuralResults {
     func index(of opponent: Entrant) -> Int {
       switch opponent {
       case .search(let level): level.rawValue - 1
-      case .neural, .deep: anchors.count + entrants.firstIndex(of: opponent)!
+      case .neural, .deep, .baseline: anchors.count + entrants.firstIndex(of: opponent)!
       }
     }
     let pairs = games.map { game in

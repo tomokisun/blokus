@@ -15,6 +15,13 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   package static let moveBudget = Duration.seconds(10)
 
   @concurrent
+  package func chooseUsingRegisteredModel(in position: Position, seed: UInt64) async throws -> Move?
+  {
+    guard let evaluator = await LiveOpponents.shared.current else { throw SearchLimit.Expired() }
+    return try await chooseMove(in: position, seed: seed, evaluator: evaluator)
+  }
+
+  @concurrent
   package func chooseMove(
     in position: Position, seed: UInt64, evaluator: any PositionEvaluator
   ) async throws -> Move? {

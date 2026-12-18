@@ -9,6 +9,7 @@ enum Entrant: Hashable, Sendable {
   case search(Level)
   case neural(NeuralLevel)
   case deep(DeepLevel)
+  case baseline(DeepLevel)
 
   static let champion = Entrant.search(Level(rawValue: 24)!)
 
@@ -19,6 +20,10 @@ enum Entrant: Hashable, Sendable {
       self = .neural(level)
     } else if let level = DeepLevel(rawValue: argument) {
       self = .deep(level)
+    } else if argument.hasPrefix("base-"),
+      let level = DeepLevel(rawValue: String(argument.dropFirst(5)))
+    {
+      self = .baseline(level)
     } else {
       return nil
     }
@@ -31,6 +36,7 @@ enum Entrant: Hashable, Sendable {
 
   var budget: Duration {
     if case .deep = self { return DeepLevel.moveBudget }
+    if case .baseline = self { return DeepLevel.moveBudget }
     return SearchLimit.moveBudget
   }
 
@@ -39,6 +45,7 @@ enum Entrant: Hashable, Sendable {
     case .search(let level): String(level.rawValue)
     case .neural(let level): level.rawValue
     case .deep(let level): level.rawValue
+    case .baseline(let level): "base-" + level.rawValue
     }
   }
 
@@ -48,6 +55,8 @@ enum Entrant: Hashable, Sendable {
     switch self {
     case .search(let level):
       try await Opponent(level: level).chooseMove(in: position, seed: seed, parallelReplies: false)
+    case .baseline(let tier):
+      try await tier.chooseUsingRegisteredModel(in: position, seed: seed)
     case .deep(let tier):
       try await tier.chooseMove(in: position, seed: seed, evaluator: network)
     case .neural(let level):
@@ -71,6 +80,7 @@ struct NeuralExperiment {
     KadoCalibration neural table <rounds> <seed> <blue> <yellow> <red> <green>
     KadoCalibration neural compare <rounds> <seed> <blue> <yellow> <red> <green>
     KadoCalibration neural seats <games> <seed> <blue> <yellow> <red> <green>
+    Prefix a deep search with base- to evaluate it using the bundled checkpoint.
     Deep search: \(DeepLevel.allCases.map(\.rawValue).joined(separator: ", "))
     KadoCalibration neural benchmark <games> <seed> [candidates...]
     Candidates: \(NeuralLevel.allCases.map(\.rawValue).joined(separator: ", "))
