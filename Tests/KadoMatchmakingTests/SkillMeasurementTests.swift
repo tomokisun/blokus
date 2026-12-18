@@ -129,8 +129,44 @@ struct SkillMeasurementTests {
     let table = profile.nextTable
     profile.finish(fourth, against: table, analyses: [])
     resumed.resign(against: table)
-    #expect(resumed == profile)
+    #expect(resumed.ratingEstimate == profile.ratingEstimate)
+    #expect(resumed.measuringProgress == 1)
+    #expect(profile.measuringProgress == 2)
     #expect(resumed.nextTable == profile.nextTable)
+  }
+
+  @Test func earlyResignationsRecordFourthsButNeverUnlockTheRating() throws {
+    var profile = PlayerProfile()
+    for _ in 0..<5 { profile.resign(against: profile.nextTable) }
+    #expect(profile.gamesPlayed == 5)
+    #expect(profile.placements.fourth == 5)
+    #expect(profile.consecutiveFourths == 5)
+    #expect(profile.measuringProgress == 0)
+    #expect(profile.shownRating == nil)
+    #expect(profile.tableMode == .relief)
+    let data = try JSONEncoder().encode(profile)
+    let resumed = try JSONDecoder().decode(PlayerProfile.self, from: data)
+    #expect(resumed == profile)
+    for _ in 0..<5 { profile.finish(first, against: profile.nextTable) }
+    #expect(profile.shownRating == profile.ratingEstimate)
+    #expect(profile.gamesPlayed == 10)
+  }
+
+  @Test func resigningNeedsEightDistinctInformativeBlueDecisions() throws {
+    let analyses = try evidence(strong: true)
+    var profile = PlayerProfile()
+    let forced = MoveAnalysis(
+      player: .blue, move: analyses[0].move, piecesPlaced: 12,
+      values: [0, 1], chosen: 1)
+    let few = Array(analyses.prefix(7)) + [analyses[0], forced]
+    profile.resign(against: profile.nextTable, analyses: few)
+    #expect(profile.measuringProgress == 0)
+    profile.resign(against: profile.nextTable, analyses: Array(analyses.prefix(8)))
+    #expect(profile.measuringProgress == 1)
+    #expect(profile.placements.fourth == 2)
+    #expect(profile.shownRating == nil)
+    let saved = try JSONEncoder().encode(profile)
+    #expect(try JSONDecoder().decode(PlayerProfile.self, from: saved) == profile)
   }
 
   private func evidence(strong: Bool) throws -> [MoveAnalysis] {

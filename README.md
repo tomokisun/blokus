@@ -4,7 +4,7 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 
 - **KadoRules** owns piece geometry, legal moves, forced passes, scoring and replay. Rows run down from zero. Blue opens at (19, 0), followed by yellow, red and green.
 - **KadoAI** provides 24 seeded levels and move analysis. `try await Opponent(level: level).chooseMove(in: position, seed: seed)` runs off the main actor, throws on cancellation and returns `nil` at game end.
-- **KadoMatchmaking** supplies `PlayerProfile`, its `nextTable`, calibrated Elo values and `GamePerformance`. Red is the rival. The first five games measure skill.
+- **KadoMatchmaking** supplies `PlayerProfile`, its `nextTable`, calibrated Elo values and `GamePerformance`. Red is the rival. The first five eligible games measure skill.
 - **KadoCalibration** fits the upper levels and move-quality mapping by four-player self-play on macOS. Tuning the three tables is a separate command.
 
 ## Game lifecycle
@@ -12,7 +12,7 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 1. Start with `Game()` and keep `profile.nextTable` for the whole game. Use `position.turn`, `position[player]` and `position.playablePieces(for:)` for the board and tray.
 2. A move's origin is the top-left of its oriented bounding box. Preview with `position.assistedMove(near:)` and commit with `try game.play(move)`. Passes happen automatically.
 3. Save `game.record`, the table, the profile and the game seed. Restore with `try Game(record: record)`. Use the game seed plus the move count for each decision. Keep display delays in the app.
-4. When `position.finalScores` is available, call `profile.finish(scores, against: table, analyses: completed)` once. A resignation uses `profile.resign(against: table)`.
+4. When `position.finalScores` is available, call `profile.finish(scores, against: table, analyses: completed)` once. A resignation uses `profile.resign(against: table, analyses: completed)`.
 
 ## Measuring skill
 
@@ -28,7 +28,7 @@ let task = Task(priority: .utility) {
 
 Collect successful results for this game as they arrive. Never await pending analyses on the play or result path. Cancel outstanding tasks when leaving the game and ignore late completions from a different game. The analyser runs off the main actor and checks cancellation and a 250 ms deadline. A deadline miss throws `MoveAnalysis.AnalysisError.deadlineExceeded`. Save completed analyses with the in-progress record or replay the record to reanalyse missing decisions. Each blue turn counts at most once, regardless of completion order.
 
-Display `profile.measuringProgress` out of `PlayerProfile.measuringGames` while `profile.shownRating` is nil. After game five, display `shownRating` and `profile.lastChange?.delta`. The returned `RatingChange` contains the placement, previous estimate and current estimate. Use `profile.nextTable` for the next game. It uses `ratingEstimate` even while the number is hidden. Old JSON retains its rating, history and streak. Games already played count towards measuring.
+Display `profile.measuringProgress` out of `PlayerProfile.measuringGames` while `profile.shownRating` is nil. Every completed game advances measurement. A resignation always records fourth place but advances measurement only with at least eight distinct, non-forced blue analyses. After the fifth eligible game, display `shownRating` and `profile.lastChange?.delta`. The returned `RatingChange` contains the placement, previous estimate and current estimate. Use `profile.nextTable` for the next game. It uses `ratingEstimate` even while the number is hidden. Old JSON retains its rating, history and streak. Legacy profiles without a separate progress count retain their completed progress.
 
 The default `MoveAnalyser.reference` scores every legal move with level 24's territory evaluation. It reports the fraction of alternatives no better than the choice, the gap to the best in population standard deviations, legal count and phase. It uses the strongest search plan's shortlist and prior weight. When the chosen move makes the shortlist, the analyser plays one deterministic principal line to the end for each contender and ranks the resulting utilities. Each continuation runs once, so it can skip the tournament's reply cache. An excluded move already has a forecast percentile of zero. The opening uses a single candidate. Decisions with at most three choices or a standard deviation below 0.1 are forced. `GamePerformance(analyses:)` excludes them and returns nil without usable evidence.
 

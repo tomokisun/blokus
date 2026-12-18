@@ -84,7 +84,9 @@ struct PlayerProfileTests {
     let table = resigned.nextTable
     let change = resigned.resign(against: table)
     #expect(change == played.finish(loss, against: table))
-    #expect(resigned == played)
+    #expect(resigned.placements == played.placements)
+    #expect(resigned.measuringProgress == 0)
+    #expect(played.measuringProgress == 1)
     let third = Scores(blue: -11, yellow: -1, red: -11, green: -8)
     resigned.finish(third, against: resigned.nextTable)
     resigned.finish(loss, against: resigned.nextTable)

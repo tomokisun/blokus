@@ -33,10 +33,12 @@ public struct RatingChange: Equatable, Codable, Sendable {
 public struct PlayerProfile: Equatable, Codable, Sendable {
   public static let startingLevel = Level(rawValue: 4)!
   public static let measuringGames = 5
+  public static let minimumResignationDecisions = 8
 
   public private(set) var rating: Double
   public private(set) var placements = PlacementCounts()
   public private(set) var consecutiveFourths = 0
+  public private(set) var measuringProgress = 0
   public private(set) var lastChange: RatingChange?
   private var measurement: SkillMeasurement?
 
@@ -74,8 +76,15 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
       throw DecodingError.dataCorruptedError(
         forKey: .lastChange, in: values, debugDescription: "Inconsistent rating change")
     }
+    let legacyProgress = min(total, Self.measuringGames)
+    measuringProgress =
+      try values.decodeIfPresent(Int.self, forKey: .measuringProgress) ?? legacyProgress
+    guard (0...legacyProgress).contains(measuringProgress) else {
+      throw DecodingError.dataCorruptedError(
+        forKey: .measuringProgress, in: values, debugDescription: "Invalid measuring progress")
+    }
     if let measurement,
-      !(1..<Self.measuringGames).contains(total)
+      !(1..<Self.measuringGames).contains(measuringProgress)
         || !(0...SkillMeasurement().variance).contains(measurement.variance)
         || measurement.variance == 0
     {
@@ -88,8 +97,7 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
     placements.first + placements.second + placements.third + placements.fourth
   }
 
-  public var measuringProgress: Int { min(gamesPlayed, Self.measuringGames) }
-  public var isMeasuring: Bool { gamesPlayed < Self.measuringGames }
+  public var isMeasuring: Bool { measuringProgress < Self.measuringGames }
   public var shownRating: Double? { isMeasuring ? nil : rating }
   public var ratingEstimate: Double { rating }
 
@@ -118,13 +126,20 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
   }
 
   @discardableResult
-  public mutating func resign(against table: ComputerTable) -> RatingChange {
-    update(placement: .fourth, against: table, performance: nil) { _ in 0 }
+  public mutating func resign(
+    against table: ComputerTable, analyses: [MoveAnalysis] = []
+  ) -> RatingChange {
+    let performance = GamePerformance(analyses: analyses)
+    let qualifies = (performance?.decisionCount ?? 0) >= Self.minimumResignationDecisions
+    return update(
+      placement: .fourth, against: table, performance: qualifies ? performance : nil,
+      countsForMeasuring: qualifies
+    ) { _ in 0 }
   }
 
   private mutating func update(
     placement: Place, against table: ComputerTable, performance: GamePerformance?,
-    points: (Player) -> Double
+    countsForMeasuring: Bool = true, points: (Player) -> Double
   ) -> RatingChange {
     let previous = rating
     if isMeasuring, performance != nil || measurement != nil {
@@ -139,6 +154,7 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
         ? 64 * evidence.residual
         : evidence.measuredChange(at: previous, placement: placement, performance: performance)
     }
+    if isMeasuring && countsForMeasuring { measuringProgress += 1 }
     placements.record(placement)
     if !isMeasuring { measurement = nil }
     consecutiveFourths = placement == .fourth ? consecutiveFourths + 1 : 0
