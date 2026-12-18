@@ -30,8 +30,14 @@ struct NetworkTests {
       }
     }
     try #require(inputs.count == 16)
-    for cpu in [false, true] {
-      let network = try await KadoNetwork.prewarm(cpuOnly: cpu)
+    var backends: [(String, any PositionEvaluator)] = [
+      ("default", try await KadoNetwork.prewarm()),
+      ("CPU", try await KadoNetwork.prewarm(cpuOnly: true)),
+    ]
+    #if os(macOS)
+      backends.append(("Simulator", try SimulatorInference()))
+    #endif
+    for (name, network) in backends {
       let boards = inputs
       async let full = network.evaluate(boards)
       async let single = network.evaluate([boards[0]])
@@ -46,7 +52,7 @@ struct NetworkTests {
         }
         let maximum = try #require(pairs.max())
         print(
-          "cpuOnly", cpu, "examples", actual.count, "max abs", maximum, "MAE",
+          name, "examples", actual.count, "max abs", maximum, "MAE",
           pairs.reduce(0, +) / Float(pairs.count))
         #expect(maximum < 0.0001)
       }
