@@ -55,5 +55,39 @@ Use `swift run -c release KadoCalibration validate-ceiling 512 20270103` for the
 
 The normal first-place rate exceeds the 30% target by 4.18 percentage points at the cap, where the rival has the same rating. Over 512 games per mode, relief raised first place by 5.66 points. With just 128 games per colour and mode, the smaller changes within one colour have substantial sampling error. For example, the observed first-place rate for green fell by three wins even though its top-two rate increased.
 
+## Full ladder
 
-The screen above selects settings. Use `swift run -c release KadoCalibration validate-ladder 256 20270111` for fresh games at every anchor with those settings. [Skill validation](../../SKILL_VALIDATION.md) reports the separate paired study with ratings updated after each game.
+`swift run -c release KadoCalibration validate-ladder 256 20270111` checks every level against the selected opponents at its published Elo. [All lineups and results](Seating/ladder.csv) include 256 fresh games per level and mode. The percentages below give every level the same weight. Each row for a single colour covers 1,792 games per mode.
+
+| Seat | Normal first | Normal top two | Against rival | Relief first | Relief top two |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Blue | 40.57% | 71.48% | 51.06% | 51.06% | 78.57% |
+| Yellow | 33.65% | 65.18% | 42.97% | 41.96% | 72.77% |
+| Red | 24.94% | 56.03% | 34.93% | 35.99% | 64.73% |
+| Green | 21.48% | 49.05% | 30.22% | 30.25% | 56.31% |
+| All | **30.16%** | **60.44%** | **39.79%** | **39.82%** | **68.09%** |
+
+Blue's lead over green is 19.09 percentage points for first place. Every complete four-game cycle gives the player exactly one game in each seat. The targets apply over those cycles. At the lower limit the level-1 proxy wins 21.48% of normal games and 26.17% of relief games. All three relief opponents are already at the lowest level.
+
+Applying the welcome offsets hypothetically at every rating with blue moving first yielded 61.86% first and 84.42% top two. At level 28 that hypothetical rate reached 74.61% first. New profiles always start at level 4, where the larger independent check above measured 60.28% first.
+
+| Level | Elo | Normal opponents | First | Top two | Against rival | Relief opponents | Relief first |
+| ---: | ---: | --- | ---: | ---: | ---: | --- | ---: |
+| 25 | 2,307 | 27, 25, 21 | 32.03% | 59.38% | 38.67% | 25, 23, 22 | 44.53% |
+| 26 | 2,357 | 27, 25, 22 | 29.69% | 62.50% | 38.28% | 26, 24, 23 | 44.53% |
+| 27 | 2,421 | 28, 27, 23 | 32.03% | 57.42% | 41.41% | 27, 25, 24 | 40.23% |
+| 28 | 2,508 | 28, 28, 27 | 32.81% | 60.16% | 46.88% | 28, 26, 26 | 40.23% |
+
+### Combined ceiling checks
+
+Combining the 256 level-28 games in each mode above with the 512 independent ceiling games gives 192 games per colour and mode. The initial screening games are excluded. The normal table produced 259 first places and 466 top-two finishes in 768 games. Relief produced 307 first places. The highest available rival scored exactly 376 points against the proxy, leaving the proxy 392 of 768.
+
+| Level-28 seat | Normal first | Normal top two | Against rival | Relief first | Relief top two |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Blue | 52.08% | 80.21% | 70.05% | 63.54% | 84.90% |
+| Yellow | 36.98% | 77.08% | 60.16% | 43.23% | 77.60% |
+| Red | 25.00% | 46.88% | 38.02% | 32.81% | 59.90% |
+| Green | 20.83% | 38.54% | 35.94% | 20.31% | 45.31% |
+| All | **33.72%** | **60.68%** | **51.04%** | **39.97%** | **66.93%** |
+
+[Skill validation](../../SKILL_VALIDATION.md) reports the separate paired study with ratings updated after each game.
