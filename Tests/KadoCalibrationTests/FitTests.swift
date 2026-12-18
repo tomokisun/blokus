@@ -1,4 +1,5 @@
 import KadoAI
+import KadoMatchmaking
 import KadoRules
 import Testing
 
@@ -46,6 +47,19 @@ struct FitTests {
     #expect(clear.supportsExtension(after: 2))
   }
 
+  @Test func aLongThinkRatingNeedsFiftyEloAndALowerLimitOfTwentyFiveWithoutRounding() {
+    let original = Level.allCases.prefix(26).map { Double($0.elo) }
+    func passes(_ gap: Double, _ standardError: Double) -> Bool {
+      let fit = RatingFit(
+        ratings: original + [2357 + gap],
+        gapErrors: Array(repeating: 0, count: 25) + [standardError])
+      return fit.supportsExtension(after: 26)
+    }
+    #expect(!passes(49.9, 1))
+    #expect(!passes(50, 13))
+    #expect(passes(50, 12))
+  }
+
   @Test func disconnectedLevelsCannotYieldAConfidentFit() {
     let games = [[Comparison(first: 0, second: 2, result: 0.5)]]
     #expect(throws: CalibrationError.insufficientResults) {
@@ -63,18 +77,18 @@ struct FitTests {
           games.contains { game in
             let seats = Player.allCases.map { game.levels[$0].rawValue }
             return game.levels[player] == level && seats.contains(level.rawValue - 1)
-              && seats.contains(Level.strongestSearch.rawValue)
+              && seats.contains(SelfPlay.anchors.last!.rawValue)
           })
       }
     }
   }
 
-  @Test func theChallengeRotatesOneTopSeatAgainstThreeSearchChampions() {
+  @Test func theChallengeRotatesOneTopSeatAgainstThreeCopiesOfTheFixedAnchor() {
     let matches = SelfPlay.challenge(rounds: 3, seed: 33)
     #expect(matches.count == 12)
     for player in Player.allCases {
       #expect(matches.count { $0.levels[player] == .strongest } == 3)
-      #expect(matches.count { $0.levels[player] == .strongestSearch } == 9)
+      #expect(matches.count { $0.levels[player] == SelfPlay.anchors.last } == 9)
     }
   }
 

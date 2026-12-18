@@ -22,8 +22,14 @@ struct RatingFit {
     guard (1..<ratings.count).contains(fixedCount), gapErrors.count == ratings.count - 1 else {
       return false
     }
-    return zip(gaps, gapErrors).dropFirst(fixedCount - 1).allSatisfy { gap, error in
-      gap >= 40 && Double(gap) > 1.96 * error
+    return (fixedCount..<ratings.count).allSatisfy { index in
+      let error = gapErrors[index - 1]
+      if index >= 26 {
+        let gap = ratings[index] - ratings[index - 1]
+        return gap >= 50 && gap - 1.96 * error >= 25
+      }
+      let gap = gaps[index - 1]
+      return gap >= 40 && Double(gap) > 1.96 * error
     }
   }
 }
