@@ -11,7 +11,7 @@ project = tools.parents[1]
 baseline = "38ebda0601edb4fff5ee35b1d75334348a62dde7"
 
 
-def build(output, revision, measured):
+def build(output, revision, measured, stages=False):
     output.mkdir(parents=True)
     archive = subprocess.check_output(
         ["git", "archive", revision, "Package.swift", "Sources", "Tests", "Training/Export"], cwd=project
@@ -36,6 +36,18 @@ def build(output, revision, measured):
       return
     }
 """
+    if stages:
+        shutil.copy(tools / "Stages.swift", output / "Sources/KadoAI")
+        dispatch += """    if args.count == 3, args[0] == "stages", let seed = UInt64(args[2]) {
+      let bytes = try Data(contentsOf: URL(fileURLWithPath: args[1]))
+      let records = try bytes.split(separator: 10).map {
+        try JSONDecoder().decode(TrainingGame.self, from: $0).record
+      }
+      let stages = try Stages.run(records, seed: seed)
+      try FileHandle.standardOutput.write(contentsOf: JSONEncoder().encode(stages))
+      return
+    }
+"""
     source = entry.read_text()
     if source.count(hook) != 1:
         raise ValueError("unsupported exporter")
@@ -54,8 +66,11 @@ def build(output, revision, measured):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
-    parser.add_argument("stem", choices=["original", "optimized"])
+    parser.add_argument("stem", choices=["original", "optimized", "stages"])
     args = parser.parse_args()
+    if args.stem == "stages":
+        build(args.root.resolve() / args.stem, baseline, False, True)
+        raise SystemExit(0)
     revision = baseline if args.stem == "original" else "HEAD"
     for measured in [False, True]:
         build(args.root.resolve() / (args.stem + ("-meter" if measured else "")), revision, measured)

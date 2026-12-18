@@ -346,3 +346,7 @@ pub fn search(board: &Position, table: &Catalog, level: u8, seed: u64) -> MoveId
     }
     race(board, table, &choices, trials, prior, seed)
 }
+
+pub fn sample(board: &Position, id: MoveId, table: &Catalog, seed: u64) -> f64 {
+    Replies::default().rollout(board, id, table, seed, false)
+}

@@ -156,7 +156,7 @@ async fn game(index: u32, seed: u64, seats: [Seat; 4], channel: Channel) -> Game
     }
 }
 
-fn process_microseconds() -> u64 {
+pub fn process_microseconds() -> u64 {
     unsafe extern "C" {
         fn clock() -> std::ffi::c_long;
     }
