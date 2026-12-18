@@ -21,6 +21,15 @@ struct SkillSimulationTests {
     }
   }
 
+  @Test(arguments: ["validate-live", "measure-live"])
+  func timedValidationCommandsTakeTheSameSampleCountAndSeed(_ name: String) throws {
+    let options = try RunOptions([name, "10", "60148623"])
+    #expect(options.action.rawValue == name)
+    #expect(options.count == 10)
+    #expect(options.seed == 60_148_623)
+    #expect(RunOptions.usage.contains(name))
+  }
+
   @Test func aMismatchedValidationRunStopsBeforePlayingAnyGames() async {
     let analyser = MoveAnalyser(identifier: "unknown") { _ in
       Issue.record("An uncalibrated evaluator ran")

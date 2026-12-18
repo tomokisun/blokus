@@ -5,13 +5,13 @@ import KadoRules
 
 struct SkillGame: Sendable {
   enum Analysis: Sendable {
-    case disabled, offline, interactive
+    case disabled, offline, interactive, live
 
     func evaluate(_ move: Move, in position: Position, using analyser: MoveAnalyser) async throws
       -> MoveAnalysis?
     {
       switch self {
-      case .disabled:
+      case .disabled, .live:
         return nil
       case .offline:
         return try await analyser.analyze(move, in: position, until: nil)
@@ -25,6 +25,16 @@ struct SkillGame: Sendable {
     }
   }
 
+  struct DeadlineReport: Sendable {
+    let decisions: Int
+    let timeouts: Int
+    let recovered: Int
+    let errors: Int
+    let mismatches: Int
+    let retryMilliseconds: Double
+  }
+
+  let report: DeadlineReport?
   let scores: Scores
   let analyses: [MoveAnalysis]
   let milliseconds: [Double]
@@ -41,20 +51,41 @@ extension Match {
     var position = Position()
     var analyses = [MoveAnalysis]()
     var times = [Double]()
+    var history = DecisionHistory()
     while let player = position.turn {
       let policy: ProxyStyle = player == seat ? style : .ladder
       let move = try await policy.move(
         in: position, seat: player, level: levels[player], gameSeed: seed, seed: random.next())
       if analysis != .disabled, player == .blue {
         let start = ContinuousClock.now
-        if let decision = try await analysis.evaluate(move, in: position, using: analyser) {
+        if analysis == .live {
+          let request = history.remember(move, before: position)
+          let result = try await request.evaluate(using: analyser)
+          history.resolve(request.index, result: result)
+        } else if let decision = try await analysis.evaluate(move, in: position, using: analyser) {
           analyses.append(decision)
         }
         times.append(start.duration(to: .now).milliseconds)
       }
       try position.play(move)
     }
-    return SkillGame(scores: position.finalScores!, analyses: analyses, milliseconds: times)
+    var report: SkillGame.DeadlineReport?
+    if analysis == .live {
+      let timeouts = history.failures.values.count { $0 == .timeout }
+      let start = ContinuousClock.now
+      if history.hasTimeouts {
+        history = try await history.settling(
+          using: analyser, budget: DecisionHistory.settlementBudget / 4)
+      }
+      report = .init(
+        decisions: times.count, timeouts: timeouts, recovered: history.recoveredTimeouts.count,
+        errors: history.failures.values.count { $0 == .analysisError },
+        mismatches: history.failures.values.count { $0 == .verificationMismatch },
+        retryMilliseconds: timeouts == 0 ? 0 : start.duration(to: .now).milliseconds)
+      analyses = history.completed
+    }
+    return SkillGame(
+      report: report, scores: position.finalScores!, analyses: analyses, milliseconds: times)
   }
 }
 

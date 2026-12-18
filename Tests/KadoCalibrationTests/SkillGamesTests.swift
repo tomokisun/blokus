@@ -1,5 +1,7 @@
 import KadoAI
+import KadoMatchmaking
 import KadoRules
+import Synchronization
 import Testing
 
 @testable import KadoCalibration
@@ -18,6 +20,33 @@ struct SkillGamesTests {
     #expect(timed.analyses.allSatisfy(offline.analyses.contains))
     #expect(scoresOnly.analyses.isEmpty)
     #expect(scoresOnly.milliseconds.isEmpty)
+  }
+
+  @Test func aLiveGameReportsTimeoutRecoverySeparatelyFromAnalysisFailures() async throws {
+    let calls = Mutex([Int: Int]())
+    let analyser = MoveAnalyser(identifier: GamePerformance.analyserID) { decision in
+      let index = decision.piecesPlaced
+      let count = calls.withLock { values in
+        values[index, default: 0] += 1
+        return values[index]
+      }
+      #expect(decision.deadline != nil)
+      if index == 0 && count == 1 { throw MoveAnalysis.AnalysisError.deadlineExceeded }
+      if index == 1 { throw MoveAnalysis.AnalysisError.invalidEvaluation }
+      return MoveEvaluation(values: decision.legalMoves.indices.map(Double.init))
+    }
+    let match = Match(
+      levels: Seats(blue: .weakest, yellow: .weakest, red: .weakest, green: .weakest),
+      seed: 622)
+    let game = try await match.skillGame(analysis: .live, analyser: analyser)
+    let report = try #require(game.report)
+    #expect(report.timeouts == 1)
+    #expect(report.recovered == 1)
+    #expect(report.errors == 1)
+    #expect(report.mismatches == 0)
+    #expect(report.decisions == game.analyses.count + 1)
+    #expect(calls.withLock { $0[0] } == 2)
+    #expect(calls.withLock { $0[1] } == 1)
   }
 
   @Test func aDifferentEvaluatorScoresTheSameBlueDecisionsWithoutChangingPlay() async throws {

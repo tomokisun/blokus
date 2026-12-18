@@ -10,11 +10,13 @@ struct SkillSimulation: Sendable {
   let proxy: ProxyRating
   let seed: UInt64
   let analyser: MoveAnalyser
+  let live: Bool
 
-  init(proxy: ProxyRating, seed: UInt64, analyser: MoveAnalyser = .reference) {
+  init(proxy: ProxyRating, seed: UInt64, analyser: MoveAnalyser = .reference, live: Bool = false) {
     self.proxy = proxy
     self.seed = seed
     self.analyser = analyser
+    self.live = live
   }
 
   struct Step: Sendable {
@@ -25,6 +27,7 @@ struct SkillSimulation: Sendable {
     let rivalDifference: Int
     let normalScores: Scores?
     let baselineNormalScores: Scores?
+    let report: SkillGame.DeadlineReport?
   }
 
   struct Run: Sendable {
@@ -61,7 +64,7 @@ struct SkillSimulation: Sendable {
           performanceError: performance.map { $0.rating - proxy.elo }, change: change.delta,
           rivalDifference: adaptive.nextTable.rival.rawValue - ideal.rival.rawValue,
           normalScores: normal ? game.scores : nil,
-          baselineNormalScores: baselineNormal ? scores : nil))
+          baselineNormalScores: baselineNormal ? scores : nil, report: game.report))
     }
     return Run(proxy: proxy, steps: steps)
   }
@@ -69,16 +72,23 @@ struct SkillSimulation: Sendable {
   private func play(_ table: ComputerTable, seed: UInt64, analyze: Bool) async throws -> SkillGame {
     let levels = Fixture(proxy: proxy.level, table: table).levels
     return try await Match(levels: levels, seed: seed).skillGame(
-      style: proxy.style, analysis: analyze ? .offline : .disabled, analyser: analyser)
+      style: proxy.style, analysis: analyze ? (live ? .live : .offline) : .disabled,
+      analyser: analyser)
   }
 
   static func validate(
-    repetitions: Int, seed: UInt64, analyser: MoveAnalyser, games: Int = Self.games
+    repetitions: Int, seed: UInt64, analyser: MoveAnalyser, games: Int = Self.games,
+    live: Bool = false
   ) async throws {
     guard analyser.identifier == GamePerformance.analyserID else {
       throw CalibrationError.unfittedAnalyser
     }
     print("analyser", analyser.identifier)
+    if live {
+      print(
+        "analysis deadline ms 250, shared retry budget ms",
+        Int((DecisionHistory.settlementBudget / 4).milliseconds.rounded()))
+    }
     var stream = RandomStream(seed: seed)
     var simulations = [Self]()
     let referenceRounds = max(32, 16 * repetitions)
@@ -88,7 +98,8 @@ struct SkillSimulation: Sendable {
         style: style, rounds: referenceRounds, seed: stream.next())
       for proxy in ratings {
         for _ in 0..<repetitions {
-          simulations.append(Self(proxy: proxy, seed: stream.next(), analyser: analyser))
+          simulations.append(
+            Self(proxy: proxy, seed: stream.next(), analyser: analyser, live: live))
         }
       }
     }

@@ -31,12 +31,14 @@ struct RunOptions {
     case fitSkill = "fit-skill"
     case validateSkill = "validate-skill"
     case validateMeasuring = "validate-measuring"
+    case validateLive = "validate-live"
+    case measureLive = "measure-live"
   }
 
   static let analysers = [MoveAnalyser.reference, .territory]
   static let usage = """
     Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|validate <count> <seed>]
-           KadoCalibration fit-skill|validate-skill|validate-measuring|benchmark-skill <count> <seed> [analyser-id]
+           KadoCalibration fit-skill|validate-skill|validate-measuring|validate-live|measure-live|benchmark-skill <count> <seed> [analyser-id]
     Analysers: \(analysers.map(\.identifier).joined(separator: ", "))
     """
   let action: Action
@@ -85,7 +87,8 @@ enum Command {
         let options = try RunOptions(arguments)
         switch options.action {
         case .rate, .calibrate, .duel, .benchmark,
-          .fitSkill, .validateSkill, .validateMeasuring, .benchmarkSkill:
+          .fitSkill, .validateSkill, .validateMeasuring, .validateLive, .measureLive,
+          .benchmarkSkill:
           let model = try await KadoNetwork.prewarm(cpuOnly: false, parallelism: SkillWorkers.limit)
           try await model.withOpponents(parallelism: SkillWorkers.limit) { try await run(options) }
         case .tune, .validate:
@@ -104,11 +107,12 @@ enum Command {
     let seed = options.seed
     let count = options.count
     switch options.action {
-    case .validateSkill, .validateMeasuring:
-      let games =
-        options.action == .validateMeasuring ? PlayerProfile.measuringGames : SkillSimulation.games
+    case .validateSkill, .validateMeasuring, .validateLive, .measureLive:
+      let short = [.validateMeasuring, .measureLive].contains(options.action)
+      let live = [.validateLive, .measureLive].contains(options.action)
       try await SkillSimulation.validate(
-        repetitions: count, seed: seed, analyser: options.analyser, games: games)
+        repetitions: count, seed: seed, analyser: options.analyser,
+        games: short ? PlayerProfile.measuringGames : SkillSimulation.games, live: live)
     case .fitSkill:
       try await SkillCalibration.run(rounds: count, seed: seed, analyser: options.analyser)
     case .benchmarkSkill:

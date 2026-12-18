@@ -34,6 +34,16 @@ struct SkillReport {
 
   func printResults() {
     guard let games = runs.first?.steps.count, games >= PlayerProfile.measuringGames else { return }
+    let timing = runs.flatMap { $0.steps.compactMap(\.report) }
+    if !timing.isEmpty {
+      print(
+        "timed games", timing.count, "decisions", timing.reduce(0) { $0 + $1.decisions },
+        "timeouts", timing.reduce(0) { $0 + $1.timeouts },
+        "recovered", timing.reduce(0) { $0 + $1.recovered },
+        "analysis errors", timing.reduce(0) { $0 + $1.errors },
+        "verification mismatches", timing.reduce(0) { $0 + $1.mismatches },
+        "max retry ms", timing.map(\.retryMilliseconds).max() ?? 0)
+    }
     for style in ProxyStyle.allCases {
       summarize(style.rawValue, runs.filter { $0.proxy.style == style })
     }
