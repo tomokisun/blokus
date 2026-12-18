@@ -12,6 +12,7 @@ enum Driver {
   }
 
   struct Result: Codable {
+    let start: UInt64
     let wall: UInt64
     let cpu: UInt64
     let decisions: Int
@@ -19,19 +20,14 @@ enum Driver {
   }
 
   static func run(_ args: [String]) async throws {
+    guard args.count == 4, ["search", "cpu", "default"].contains(args[0]),
+          let threads = Int(args[1]), (1...12).contains(threads),
+          let games = Int(args[2]), games >= threads, let seed = UInt64(args[3])
+    else { throw ExportError.invalidArguments }
     let kind = args[0]
-    let threads = Int(args[1])!
-    let games = Int(args[2])!
-    let seed = UInt64(args[3])!
-    let step = Int(args[4])!
-    let resume = URL(fileURLWithPath: args[5])
-    let offsets = (0..<games).map {
-      Progress(index: $0, recorded: GameRecord(), work: Array(repeating: 0, count: 7))
-    }
-    let inputs = FileManager.default.fileExists(atPath: resume.path)
-      ? try JSONDecoder().decode([Progress].self, from: Data(contentsOf: resume)) : offsets
     _ = Position().legalMoves()
     @Sendable func race() async throws -> Result {
+      let epoch = clock_gettime_nsec_np(CLOCK_REALTIME)
       let clock = ContinuousClock.now
       let cpu = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
       let updated = try await withThrowingTaskGroup(of: [Progress].self) { group in
@@ -39,16 +35,18 @@ enum Driver {
           group.addTask {
             var part: [Progress] = []
             for i in stride(from: worker, to: games, by: threads) {
-              var current = inputs[i]
+              #if X1_METERS
+                var work = Array(repeating: UInt64(0), count: 7)
+              #else
+                let work = Array(repeating: UInt64(0), count: 7)
+              #endif
               var random = RandomStream(seed: seed &+ UInt64(i))
-              for _ in current.recorded.moves { _ = random.next() }
-              var game = try Game(record: current.recorded)
+              var game = Game()
               let first = kind == "search" ? 23 : 27
-              let limit = current.recorded.moves.count + step
               #if X1_METERS
                 let meter = PhaseMeter()
               #endif
-              while let mover = game.position.turn, game.record.moves.count < limit {
+              while let mover = game.position.turn {
                 let level = Level(rawValue: first + ((i + mover.rawValue) % 2))!
                 let opponent = Opponent(level: level)
                 let ticket = random.next()
@@ -58,7 +56,7 @@ enum Driver {
                   let answer = try await PhaseMeter.$current.withValue(meter) {
                     try await opponent.teachingMove(in: board, seed: ticket)
                   }
-                  current.work[6] += clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - start
+                  work[6] += clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - start
                 #else
                   let answer = try await opponent.teachingMove(in: game.position, seed: ticket)
                 #endif
@@ -67,10 +65,9 @@ enum Driver {
               }
               #if X1_METERS
                 let deltas = meter.read()
-                for index in deltas.indices { current.work[index] += deltas[index] }
+                for index in deltas.indices { work[index] += deltas[index] }
               #endif
-              current.recorded = game.record
-              part.append(current)
+              part.append(Progress(index: i, recorded: game.record, work: work))
             }
             return part
           }
@@ -81,10 +78,9 @@ enum Driver {
       }
       let elapsed = clock.duration(to: .now).components
       let cpuUsed = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - cpu
-      let decisions = zip(inputs, updated).reduce(0) {
-        $0 + $1.1.recorded.moves.count - $1.0.recorded.moves.count
-      }
+      let decisions = updated.reduce(0) { $0 + $1.recorded.moves.count }
       return Result(
+        start: epoch,
         wall: UInt64(elapsed.seconds) * 1_000_000_000 + UInt64(elapsed.attoseconds / 1_000_000_000),
         cpu: cpuUsed, decisions: decisions, stream: updated)
     }

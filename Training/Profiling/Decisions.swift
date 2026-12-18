@@ -72,7 +72,7 @@ enum Decisions {
     defer { try? results.close() }
     let timings = try file(settings.directory.appending(path: "times.csv"))
     defer { try? timings.close() }
-    try timings.write(contentsOf: Data("index,level,ply,move_ns,reference_ns,territory_ns\n".utf8))
+    try timings.write(contentsOf: Data("index,level,ply,move_ns,reference_ns,territory_ns,move_cpu,reference_cpu,territory_cpu\n".utf8))
     #if X1_METERS
       let phases = try file(settings.directory.appending(path: "phases.csv"))
       defer { try? phases.close() }
@@ -92,6 +92,7 @@ enum Decisions {
           let level = Level(rawValue: index % 28 + 1)!
           let player = Opponent(level: level)
           let position = board
+          let startCPU = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
           let start = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
           #if X1_METERS
             let choice = try await profile(phases, index: index, stage: "move") {
@@ -105,7 +106,9 @@ enum Decisions {
             }
           #endif
           let decided = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+          let decidedCPU = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
           guard let move = choice, position.isLegal(move) else { throw ExportError.missingDecision }
+          let beforeCPU = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
           let before = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
           #if X1_METERS
             let reference = try await profile(phases, index: index, stage: "reference") {
@@ -115,6 +118,8 @@ enum Decisions {
             let reference = try await MoveAnalyser.reference.analyze(move, in: position, until: nil)
           #endif
           let middle = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+          let middleCPU = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
+          let last = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
           #if X1_METERS
             let territory = try await profile(phases, index: index, stage: "territory") {
               try await MoveAnalyser.territory.analyze(move, in: position, until: nil)
@@ -123,13 +128,17 @@ enum Decisions {
             let territory = try await MoveAnalyser.territory.analyze(move, in: position, until: nil)
           #endif
           let end = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+          let endCPU = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
           let output = Output(
             game: game.index, ply: ply, level: level.rawValue, seed: seed, move: move,
             reference: reference, territory: territory)
           var data = try encoder.encode(output)
           data.append(10)
           try results.write(contentsOf: data)
-          let row = "\(index),\(level.rawValue),\(ply),\(decided - start),\(middle - before),\(end - middle)\n"
+          let wall = [decided - start, middle - before, end - last]
+          let cpu = [decidedCPU - startCPU, middleCPU - beforeCPU, endCPU - middleCPU]
+          let fields = (wall + cpu).map(String.init).joined(separator: ",")
+          let row = "\(index),\(level.rawValue),\(ply),\(fields)\n"
           try timings.write(contentsOf: Data(row.utf8))
         }
         try board.play(recorded)
