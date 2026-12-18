@@ -97,7 +97,7 @@ private struct NeuralSearch {
       let tournament = TournamentSearch(
         position: position, player: player, plan: plan, limit: rolloutLimit)
       return try tournament.select(from: Array(ranked.prefix(width)), seed: seed)
-    } catch is SearchLimit.Expired {
+    } catch is SearchLimit.Expired where limit.deadline != nil {
       return selected
     }
   }
@@ -154,7 +154,7 @@ private struct NeuralSearch {
       let continuation = try await margins(positions)
       let first = level == .forecast ? 0.35 : 0.55
       return zip(immediate, continuation).map { first * $0 + (1 - first) * $1 }
-    } catch is SearchLimit.Expired {
+    } catch is SearchLimit.Expired where limit.deadline != nil {
       guard !immediate.isEmpty else { throw SearchLimit.Expired() }
       return immediate
     }
