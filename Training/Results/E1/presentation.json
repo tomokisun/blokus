@@ -1,0 +1,845 @@
+{
+  "application": {
+    "appBytes": 4781701,
+    "debugSwitches": false,
+    "keys": 193,
+    "localizations": [
+      "en",
+      "ja"
+    ],
+    "models": {
+      "Kado.aimodel": 976070,
+      "KadoTree.aimodel": 976072
+    },
+    "plist": {
+      "CADisableMinimumFrameDurationOnPhone": true,
+      "CFBundleDisplayName": "Kado",
+      "CFBundleShortVersionString": "2.0.0",
+      "CFBundleVersion": "2",
+      "ITSAppUsesNonExemptEncryption": false,
+      "MinimumOSVersion": "27.0"
+    },
+    "state": "Release, unsigned, generic iOS",
+    "trainingArtifacts": false
+  },
+  "display": {
+    "experiments": {
+      "glass-a": {
+        "fiveCells": {
+          "count": 107,
+          "max": 39.5618,
+          "over25ms": 16,
+          "p50": 16.6667,
+          "p95": 35.8996
+        },
+        "successiveCells": {
+          "count": 85,
+          "max": 39.5618,
+          "over25ms": 14,
+          "p50": 16.6667,
+          "p95": 35.9471
+        }
+      },
+      "glass-f": {
+        "fiveCells": {
+          "count": 116,
+          "max": 39.0822,
+          "over25ms": 10,
+          "p50": 16.6667,
+          "p95": 30.124
+        },
+        "successiveCells": {
+          "count": 93,
+          "max": 39.0822,
+          "over25ms": 4,
+          "p50": 16.6667,
+          "p95": 16.6667
+        }
+      },
+      "off-a": {
+        "fiveCells": {
+          "count": 112,
+          "max": 39.8474,
+          "over25ms": 16,
+          "p50": 16.6667,
+          "p95": 36.6866
+        },
+        "successiveCells": {
+          "count": 87,
+          "max": 39.2404,
+          "over25ms": 10,
+          "p50": 16.6667,
+          "p95": 35.5909
+        }
+      },
+      "off-e": {
+        "fiveCells": {
+          "count": 111,
+          "max": 40.4683,
+          "over25ms": 12,
+          "p50": 16.6667,
+          "p95": 33.455
+        },
+        "successiveCells": {
+          "count": 89,
+          "max": 39.3729,
+          "over25ms": 9,
+          "p50": 16.6667,
+          "p95": 33.4793
+        }
+      },
+      "pair-a": {
+        "fiveCells": {
+          "count": 109,
+          "max": 39.5872,
+          "over25ms": 16,
+          "p50": 16.6667,
+          "p95": 34.9109
+        },
+        "successiveCells": {
+          "count": 86,
+          "max": 38.86,
+          "over25ms": 12,
+          "p50": 16.6667,
+          "p95": 34.9977
+        }
+      },
+      "pair-c": {
+        "fiveCells": {
+          "count": 113,
+          "max": 41.9933,
+          "over25ms": 12,
+          "p50": 16.6667,
+          "p95": 33.8782
+        },
+        "successiveCells": {
+          "count": 91,
+          "max": 36.4625,
+          "over25ms": 8,
+          "p50": 16.6667,
+          "p95": 33.3333
+        }
+      },
+      "plain": {
+        "computers": {
+          "count": 188,
+          "max": 16.6667,
+          "over25ms": 0,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "fiveCells": {
+          "count": 15,
+          "max": 39.0895,
+          "over25ms": 6,
+          "p50": 16.6667,
+          "p95": 37.5581
+        },
+        "lastSquare": {
+          "count": 9,
+          "max": 79.8136,
+          "over25ms": 4,
+          "p50": 24.6276,
+          "p95": 78.0371
+        },
+        "real": {
+          "count": 173,
+          "max": 44.5108,
+          "over25ms": 15,
+          "p50": 16.6667,
+          "p95": 34.51
+        },
+        "result": {
+          "count": 106,
+          "max": 71.8296,
+          "over25ms": 22,
+          "p50": 16.6667,
+          "p95": 53.7034
+        },
+        "successiveCells": {
+          "count": 12,
+          "max": 36.9018,
+          "over25ms": 4,
+          "p50": 16.6667,
+          "p95": 36.8418
+        },
+        "think": {
+          "count": 349,
+          "max": 55.8578,
+          "over25ms": 55,
+          "p50": 16.6667,
+          "p95": 39.5222
+        }
+      },
+      "stamp": {
+        "fiveCells": {
+          "count": 20,
+          "max": 35.7847,
+          "over25ms": 2,
+          "p50": 16.6667,
+          "p95": 33.4559
+        },
+        "lastSquare": {
+          "count": 19,
+          "max": 38.2984,
+          "over25ms": 2,
+          "p50": 16.6667,
+          "p95": 29.3613
+        },
+        "real": {
+          "count": 186,
+          "max": 35.7847,
+          "over25ms": 2,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "result": {
+          "count": 137,
+          "max": 68.9219,
+          "over25ms": 1,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "successiveCells": {
+          "count": 15,
+          "max": 33.3333,
+          "over25ms": 1,
+          "p50": 16.6667,
+          "p95": 21.6667
+        },
+        "think": {
+          "count": 397,
+          "max": 16.6667,
+          "over25ms": 0,
+          "p50": 16.6667,
+          "p95": 16.6667
+        }
+      }
+    },
+    "maximumHz": [
+      60
+    ],
+    "recorded": {
+      "pro-max": {
+        "computers": {
+          "count": 370,
+          "max": 41.9184,
+          "over25ms": 5,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "drag": {
+          "count": 854,
+          "max": 37.1513,
+          "over25ms": 3,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "fast": {
+          "count": 116,
+          "max": 41.0724,
+          "over25ms": 6,
+          "p50": 16.6667,
+          "p95": 18.8986
+        },
+        "fiveCells": {
+          "count": 58,
+          "max": 41.3223,
+          "over25ms": 4,
+          "p50": 16.6667,
+          "p95": 26.5427
+        },
+        "lastSquare": {
+          "count": 33,
+          "max": 47.738,
+          "over25ms": 6,
+          "p50": 16.6667,
+          "p95": 45.7508
+        },
+        "real": {
+          "count": 558,
+          "max": 41.3223,
+          "over25ms": 12,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "result": {
+          "count": 299,
+          "max": 63.8423,
+          "over25ms": 9,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "softThink": {
+          "count": 812,
+          "max": 39.9371,
+          "over25ms": 6,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "successiveCells": {
+          "count": 47,
+          "max": 33.5854,
+          "over25ms": 2,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "think": {
+          "count": 826,
+          "max": 39.3176,
+          "over25ms": 4,
+          "p50": 16.6667,
+          "p95": 16.6667
+        }
+      },
+      "se": {
+        "computers": {
+          "count": 375,
+          "max": 16.6667,
+          "over25ms": 0,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "drag": {
+          "count": 533,
+          "max": 41.2347,
+          "over25ms": 5,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "fast": {
+          "count": 121,
+          "max": 16.6667,
+          "over25ms": 0,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "fiveCells": {
+          "count": 39,
+          "max": 37.5453,
+          "over25ms": 3,
+          "p50": 16.6667,
+          "p95": 29.5426
+        },
+        "lastSquare": {
+          "count": 34,
+          "max": 52.5562,
+          "over25ms": 4,
+          "p50": 16.6667,
+          "p95": 47.2231
+        },
+        "real": {
+          "count": 375,
+          "max": 37.5453,
+          "over25ms": 7,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "result": {
+          "count": 299,
+          "max": 61.2973,
+          "over25ms": 9,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "softThink": {
+          "count": 799,
+          "max": 16.6667,
+          "over25ms": 0,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "successiveCells": {
+          "count": 32,
+          "max": 33.3333,
+          "over25ms": 1,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "think": {
+          "count": 805,
+          "max": 33.7462,
+          "over25ms": 3,
+          "p50": 16.6667,
+          "p95": 16.6667
+        }
+      }
+    },
+    "withoutCapture": {
+      "pro-max": {
+        "computers": {
+          "count": 185,
+          "max": 36.7667,
+          "over25ms": 2,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "fast": {
+          "count": 55,
+          "max": 42.093,
+          "over25ms": 4,
+          "p50": 16.6667,
+          "p95": 34.5633
+        },
+        "fiveCells": {
+          "count": 59,
+          "max": 46.7075,
+          "over25ms": 5,
+          "p50": 16.6667,
+          "p95": 34.1668
+        },
+        "lastSquare": {
+          "count": 16,
+          "max": 50.4294,
+          "over25ms": 3,
+          "p50": 16.6667,
+          "p95": 43.8774
+        },
+        "real": {
+          "count": 549,
+          "max": 46.7075,
+          "over25ms": 15,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "result": {
+          "count": 150,
+          "max": 63.5695,
+          "over25ms": 4,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "successiveCells": {
+          "count": 46,
+          "max": 34.441,
+          "over25ms": 2,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "think": {
+          "count": 185,
+          "max": 40.5715,
+          "over25ms": 2,
+          "p50": 16.6667,
+          "p95": 16.6667
+        }
+      },
+      "se": {
+        "computers": {
+          "count": 187,
+          "max": 16.6667,
+          "over25ms": 0,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "fast": {
+          "count": 59,
+          "max": 33.7779,
+          "over25ms": 2,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "fiveCells": {
+          "count": 59,
+          "max": 37.8436,
+          "over25ms": 3,
+          "p50": 16.6667,
+          "p95": 17.8823
+        },
+        "lastSquare": {
+          "count": 16,
+          "max": 47.0316,
+          "over25ms": 4,
+          "p50": 16.6667,
+          "p95": 36.7579
+        },
+        "real": {
+          "count": 561,
+          "max": 36.9732,
+          "over25ms": 10,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "result": {
+          "count": 151,
+          "max": 67.57,
+          "over25ms": 3,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "successiveCells": {
+          "count": 49,
+          "max": 33.3333,
+          "over25ms": 1,
+          "p50": 16.6667,
+          "p95": 16.6667
+        },
+        "think": {
+          "count": 403,
+          "max": 33.4099,
+          "over25ms": 1,
+          "p50": 16.6667,
+          "p95": 16.6667
+        }
+      }
+    }
+  },
+  "feedback": {
+    "byCue": {
+      "blockedPlan": {
+        "requested": 2,
+        "startedOrReplaced": 2
+      },
+      "board": {
+        "requested": 14,
+        "startedOrReplaced": 14
+      },
+      "candidate": {
+        "requested": 21,
+        "startedOrReplaced": 18
+      },
+      "cell": {
+        "requested": 137,
+        "startedOrReplaced": 106
+      },
+      "computer": {
+        "requested": 102,
+        "startedOrReplaced": 100
+      },
+      "edge": {
+        "requested": 26,
+        "startedOrReplaced": 26
+      },
+      "finish": {
+        "requested": 10,
+        "startedOrReplaced": 10
+      },
+      "flip": {
+        "requested": 4,
+        "startedOrReplaced": 4
+      },
+      "hurry": {
+        "requested": 10,
+        "startedOrReplaced": 10
+      },
+      "illegal": {
+        "requested": 12,
+        "startedOrReplaced": 12
+      },
+      "lesson": {
+        "requested": 29,
+        "startedOrReplaced": 29
+      },
+      "lift": {
+        "requested": 28,
+        "startedOrReplaced": 28
+      },
+      "panel": {
+        "requested": 10,
+        "startedOrReplaced": 10
+      },
+      "pass": {
+        "requested": 29,
+        "startedOrReplaced": 25
+      },
+      "place": {
+        "requested": 48,
+        "startedOrReplaced": 48
+      },
+      "plan": {
+        "requested": 2,
+        "startedOrReplaced": 2
+      },
+      "play": {
+        "requested": 12,
+        "startedOrReplaced": 12
+      },
+      "playAgain": {
+        "requested": 4,
+        "startedOrReplaced": 4
+      },
+      "rank": {
+        "requested": 96,
+        "startedOrReplaced": 96
+      },
+      "rating": {
+        "requested": 102,
+        "startedOrReplaced": 100
+      },
+      "rival": {
+        "requested": 62,
+        "startedOrReplaced": 61
+      },
+      "rotate": {
+        "requested": 4,
+        "startedOrReplaced": 4
+      },
+      "score": {
+        "requested": 96,
+        "startedOrReplaced": 96
+      },
+      "setting": {
+        "requested": 18,
+        "startedOrReplaced": 10
+      },
+      "snap": {
+        "requested": 56,
+        "startedOrReplaced": 52
+      },
+      "springBack": {
+        "requested": 6,
+        "startedOrReplaced": 6
+      },
+      "touchDown": {
+        "requested": 36,
+        "startedOrReplaced": 28
+      },
+      "win": {
+        "requested": 13,
+        "startedOrReplaced": 13
+      },
+      "yourTurn": {
+        "requested": 60,
+        "startedOrReplaced": 60
+      },
+      "zoomLimit": {
+        "requested": 4,
+        "startedOrReplaced": 4
+      }
+    },
+    "captures": 73,
+    "cornerOffsetErrorMS": {
+      "count": 56,
+      "max": 12.2934,
+      "p50": 2.2264,
+      "p95": 9.5675
+    },
+    "cues": 30,
+    "dispatchMS": {
+      "count": 1053,
+      "max": 1.332,
+      "p50": 0.0125,
+      "p95": 0.3825
+    },
+    "marker": {
+      "accent-line": {
+        "observations": 10,
+        "same": 10
+      },
+      "clear": {
+        "observations": 4,
+        "same": 4
+      },
+      "crown": {
+        "observations": 13,
+        "same": 13
+      },
+      "row": {
+        "observations": 96,
+        "same": 96
+      },
+      "settle": {
+        "observations": 212,
+        "same": 212
+      },
+      "unfold": {
+        "observations": 14,
+        "same": 14
+      }
+    },
+    "matchedEmissions": {
+      "board": 14,
+      "candidate": 18,
+      "computer": 100,
+      "finish": 10,
+      "place": 48,
+      "playAgain": 4,
+      "rank": 96,
+      "rival": 61,
+      "win": 13
+    },
+    "outcome": {
+      "merged": 11,
+      "muted": 8,
+      "replace": 45,
+      "start": 945,
+      "throttled": 44
+    },
+    "repeatLimitViolations": 0,
+    "requests": 1053
+  },
+  "media": {
+    "edits": {
+      "en": {
+        "sha256": "12c8296306f9a600d1f4005fa71264fecaed1dfe34856a42e73ce36e5d3cd3b2",
+        "trace": "previews/review-en.trace.json",
+        "video": {
+          "avg_frame_rate": "30/1",
+          "codec_name": "hevc",
+          "codec_type": "video",
+          "duration": "23.966667",
+          "height": 2868,
+          "nb_frames": "719",
+          "width": 1320
+        }
+      },
+      "ja": {
+        "sha256": "ed8cd2eb6f7978d130cfd93b4111fe430dba82d99ec51890a569eb34ae4579fb",
+        "trace": "previews/review-ja.trace.json",
+        "video": {
+          "avg_frame_rate": "30/1",
+          "codec_name": "hevc",
+          "codec_type": "video",
+          "duration": "23.833333",
+          "height": 2868,
+          "nb_frames": "715",
+          "width": 1320
+        }
+      }
+    },
+    "proofSHA256": {
+      "dispatchReport": "2e3d49b1e2676b3811f40aa543fafc3b8ddeed195919cd66fb071500d7e21f31",
+      "motionManifest": "d1bca915dfdafdde3790d5e36f9b3083b12c237c84b7661520e8b2e2a0269dfa",
+      "screenshotManifest": "92dc870a70b93df070e2f679ad756743e6f8e47cea15be5e21f3713e74330452"
+    },
+    "rawCaptures": 73,
+    "sampledFrames": 2584,
+    "sheets": 185,
+    "stills": 424
+  },
+  "replay": "final.json",
+  "source": "891d8b70e9106a91f921a5e8bb9da77e02900416",
+  "timing": {
+    "computers": {
+      "levels": [
+        1,
+        2,
+        1
+      ],
+      "normalSeatsMS": {
+        "high": 965.1,
+        "low": 944.5,
+        "mean": 955.214,
+        "n": 8
+      },
+      "resolutionMS": {
+        "high": 155.91,
+        "low": 145.59,
+        "mean": 150.762,
+        "n": 12
+      },
+      "rivalMS": {
+        "high": 1080.81,
+        "low": 1065.12,
+        "mean": 1076.29,
+        "n": 4
+      },
+      "roundMS": {
+        "high": 2999.28,
+        "low": 2970.79,
+        "mean": 2986.717,
+        "n": 4
+      },
+      "turnMS": {
+        "high": 1080.81,
+        "low": 944.5,
+        "mean": 995.572,
+        "n": 12
+      }
+    },
+    "fast": {
+      "levels": [
+        1,
+        2,
+        1
+      ],
+      "resolutionMS": {
+        "high": 87.03,
+        "low": 81.14,
+        "mean": 83.638,
+        "n": 12
+      },
+      "roundMS": {
+        "high": 868.75,
+        "low": 858.44,
+        "mean": 865.763,
+        "n": 4
+      },
+      "turnMS": {
+        "high": 299.24,
+        "low": 282.16,
+        "mean": 288.587,
+        "n": 12
+      }
+    },
+    "hurriedFollowingMovesMS": {
+      "high": 160.0,
+      "low": 150.9,
+      "mean": 155.55,
+      "n": 4
+    },
+    "real": {
+      "levels": [
+        8,
+        10,
+        4
+      ],
+      "resolutionMS": {
+        "high": 155.15,
+        "low": 146.48,
+        "mean": 150.385,
+        "n": 12
+      },
+      "roundMS": {
+        "high": 3045.7,
+        "low": 2994.98,
+        "mean": 3019.102,
+        "n": 4
+      },
+      "turnMS": {
+        "high": 1125.4,
+        "low": 946.12,
+        "mean": 1006.368,
+        "n": 12
+      }
+    },
+    "search": {
+      "levels": [
+        27,
+        28,
+        27
+      ],
+      "resolutionMS": {
+        "high": 60.52,
+        "low": 56.27,
+        "mean": 58.096,
+        "n": 12
+      }
+    },
+    "think": {
+      "levels": [
+        27,
+        28,
+        27
+      ],
+      "resolutionMS": {
+        "high": 155.9,
+        "low": 146.29,
+        "mean": 151.608,
+        "n": 12
+      },
+      "roundMS": {
+        "high": 6990.02,
+        "low": 6559.31,
+        "mean": 6681.69,
+        "n": 4
+      },
+      "turnMS": {
+        "high": 2862.69,
+        "low": 1759.36,
+        "mean": 2227.23,
+        "n": 12
+      }
+    }
+  }
+}
