@@ -68,6 +68,39 @@ class Targets(unittest.TestCase):
             engine.execute(None, dtype=torch.bfloat16)
 
 
+class PredictionContract(unittest.TestCase):
+    def test_selfplay_scores_keep_the_ownership_contribution_without_copying_the_maps(self):
+        torch.manual_seed(48)
+        model = KadoNet(width=8, blocks=1, ownership=True).eval()
+        board = torch.zeros(4, 24, 20, 20)
+        board[0, 0, :, 3] = 1
+        context = torch.randn(4, 208)
+        with torch.inference_mode():
+            complete = model(board, context)
+            scores, ownership, projected = model.predictions(board, context, project=False)
+        self.assertEqual(complete.shape, (4, 2025))
+        self.assertEqual(ownership.shape, (4, 5, 20, 20))
+        self.assertIsNone(projected)
+        torch.testing.assert_close(scores, complete[:, :1225], atol=0, rtol=0)
+
+    def test_a_smaller_batch_cannot_see_prior_rows_in_the_shared_input_buffer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "example.pt"
+            settings = dict(width=8, blocks=1, ownership=True)
+            model = KadoNet(**settings)
+            torch.save(dict(architecture=settings, weights=model.state_dict()), path)
+            inference = engine.Models([path], torch.device("cpu"), 32, torch.float32)
+            words = np.zeros((17, 608), np.int32)
+            words[:9, 12] = 1
+            words[9:, 400:] = np.float32(.5).view(np.int32)
+            a = inference.evaluate(0, words[:9])
+            inference.evaluate(0, words)
+            b = inference.evaluate(0, words[:9])
+            np.testing.assert_array_equal(a, b)
+            self.assertEqual(inference.batch_size(9), 16)
+            self.assertEqual(inference.batch_size(17), 24)
+
+
 class Arena(unittest.TestCase):
     def test_smoke_results_never_select_a_winner_or_allow_short_production_gates(self):
         with tempfile.TemporaryDirectory() as directory:
