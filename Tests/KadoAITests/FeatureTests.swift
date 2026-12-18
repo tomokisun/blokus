@@ -4,6 +4,21 @@ import Testing
 @testable import KadoAI
 
 struct FeatureTests {
+  @Test func boundedPriorsMatchTheStableFullRankingThroughAnEntireGame() throws {
+    var board = Position()
+    var ply = 0
+    while let player = board.turn {
+      let all = PolicyCandidate.ranked(in: board, for: player)
+      for width in [1, 16, 32] {
+        let top = PolicyCandidate.ranked(in: board, for: player, limit: width)
+        #expect(top.map(\.placement.move) == all.prefix(width).map(\.placement.move))
+        #expect(top.map(\.prior) == all.prefix(width).map(\.prior))
+      }
+      try board.play(all[(ply * 133 + 5) % all.count].placement.move)
+      ply += 1
+    }
+  }
+
   @Test(arguments: Player.allCases)
   func theMoverAlwaysStartsAtBottomLeftWithClockwiseRelativeSeats(_ player: Player) {
     let perspective = BoardPerspective(player)

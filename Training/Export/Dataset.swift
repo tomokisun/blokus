@@ -42,8 +42,8 @@ struct Dataset {
       let perspective = BoardPerspective(player)
       let board = PositionFeatures(position, perspective: perspective)
       let policy = PolicyEncoding(position, for: player)
-      let candidates = PolicyCandidate.ranked(in: position, for: player).prefix(
-        PolicyEncoding.candidates)
+      let candidates = PolicyCandidate.ranked(
+        in: position, for: player, limit: PolicyEncoding.candidates)
       guard let best = candidates.first else { throw ExportError.invalidRecord }
       let target = candidates.firstIndex { $0.placement.move == move }
       let level = game.levels[player]
