@@ -27,7 +27,7 @@ struct NeuralTable: Sendable {
       else {
         throw CalibrationError.missingMove
       }
-      if start.duration(to: .now) >= SearchLimit.moveBudget { nearDeadline[index] += 1 }
+      if start.duration(to: .now) >= seats[index].budget { nearDeadline[index] += 1 }
       moves[index] += 1
       try position.play(move)
     }

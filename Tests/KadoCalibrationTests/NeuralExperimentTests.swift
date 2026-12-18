@@ -20,6 +20,24 @@ struct NeuralExperimentTests {
     }
   }
 
+  @Test func longSearchComparisonsRotateAllSeatsAndHoldThePriorLadderFixed() throws {
+    let experiment = try NeuralExperiment(["compare", "1", "8317", "breadth", "26", "26", "26"])
+    let games = experiment.schedule()
+    let challenger = Entrant.deep(.breadth)
+    #expect(games.count == 4)
+    for seat in Player.allCases {
+      #expect(games.count { $0.seats[seat.rawValue] == challenger } == 1)
+    }
+    let results = games.map {
+      PlayedTable(
+        seats: $0.seats, scores: Scores(blue: 3, yellow: 2, red: 1, green: 0),
+        moves: [19, 19, 19, 19], nearDeadline: [0, 0, 0, 0])
+    }
+    let fit = try NeuralResults(games: results).ratings(entrants: [challenger], fixed: 26)
+    #expect(fit.rounded == Level.allCases.prefix(26).map(\.elo) + [2357])
+    #expect(try #require(fit.gapErrors.last) > 0)
+  }
+
   @Test func aDrawnComparisonKeepsAllTwentyFourRatingsFixed() throws {
     let candidate = Entrant.neural(.immediate8)
     let scores = Scores(blue: -3, yellow: -3, red: -2, green: -5)

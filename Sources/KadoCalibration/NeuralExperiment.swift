@@ -7,23 +7,37 @@ import KadoRules
 enum Entrant: Hashable, Sendable {
   case search(Level)
   case neural(NeuralLevel)
+  case deep(DeepLevel)
 
   static let champion = Entrant.search(Level(rawValue: 24)!)
 
   init?(_ argument: String) {
-    if let value = Int(argument), let level = Level(rawValue: value), value <= 24 {
+    if let value = Int(argument), let level = Level(rawValue: value) {
       self = .search(level)
     } else if let level = NeuralLevel(rawValue: argument) {
       self = .neural(level)
+    } else if let level = DeepLevel(rawValue: argument) {
+      self = .deep(level)
     } else {
       return nil
     }
+  }
+
+  var isExperiment: Bool {
+    if case .search = self { return false }
+    return true
+  }
+
+  var budget: Duration {
+    if case .deep = self { return DeepLevel.moveBudget }
+    return SearchLimit.moveBudget
   }
 
   var name: String {
     switch self {
     case .search(let level): String(level.rawValue)
     case .neural(let level): level.rawValue
+    case .deep(let level): level.rawValue
     }
   }
 
@@ -33,6 +47,8 @@ enum Entrant: Hashable, Sendable {
     switch self {
     case .search(let level):
       try await Opponent(level: level).chooseMove(in: position, seed: seed, parallelReplies: false)
+    case .deep(let tier):
+      try await tier.chooseMove(in: position, seed: seed, evaluator: network)
     case .neural(let level):
       try await NeuralOpponent(level: level, evaluator: network).chooseMove(
         in: position, seed: seed)
@@ -42,13 +58,15 @@ enum Entrant: Hashable, Sendable {
 
 struct NeuralExperiment {
   enum Mode: String {
-    case rate, duel, table, benchmark
+    case rate, duel, table, benchmark, compare
   }
 
   static let usage = """
     KadoCalibration neural rate <rounds> <seed>
     KadoCalibration neural duel <rounds> <seed> <candidate>
     KadoCalibration neural table <rounds> <seed> <blue> <yellow> <red> <green>
+    KadoCalibration neural compare <rounds> <seed> <blue> <yellow> <red> <green>
+    Deep search: \(DeepLevel.allCases.map(\.rawValue).joined(separator: ", "))
     KadoCalibration neural benchmark <games> <seed> [candidates...]
     Candidates: \(NeuralLevel.allCases.map(\.rawValue).joined(separator: ", "))
     """
@@ -64,7 +82,8 @@ struct NeuralExperiment {
     let chosen = arguments.dropFirst(3).compactMap(Entrant.init)
     guard chosen.count == arguments.count - 3 else { throw CalibrationError.invalidArguments }
     switch mode {
-    case .rate where !chosen.isEmpty, .duel where chosen.count != 1, .table where chosen.count != 4:
+    case .rate where !chosen.isEmpty, .duel where chosen.count != 1, .table where chosen.count != 4,
+      .compare where chosen.count != 4:
       throw CalibrationError.invalidArguments
     default: break
     }
@@ -82,7 +101,7 @@ struct NeuralExperiment {
       var groups: [[Entrant]] = []
       switch mode {
       case .benchmark: break
-      case .table: groups = [entrants]
+      case .compare, .table: groups = [entrants]
       case .duel: groups = [[entrants[0], .champion, .champion, .champion]]
       case .rate:
         for index in entrants.indices {
@@ -117,7 +136,11 @@ struct NeuralExperiment {
       print("warmup", start.duration(to: .now), "games", tables.count, "workers", workers)
       let results = try await InferenceSession.withSession(using: network, parallelism: workers) {
         service in
-        try await NeuralTable.play(tables, network: service, workers: workers)
+        try await LiveOpponents.shared.withSession(service) {
+          try await Opponent.$offlineSkillCalibration.withValue(mode == .compare) {
+            try await NeuralTable.play(tables, network: service, workers: workers)
+          }
+        }
       }
       try NeuralResults(games: results).report(mode: mode, entrants: entrants)
     }
@@ -144,7 +167,9 @@ struct NeuralExperiment {
         reportTimes("inference-\(size)", times: times)
       }
       try await InferenceSession.withSession(using: network, parallelism: 1) { service in
-        try await benchmarkMoves(using: service, positions: positions, seeds: seeds)
+        try await LiveOpponents.shared.withSession(service) {
+          try await benchmarkMoves(using: service, positions: positions, seeds: seeds)
+        }
       }
     }
   }
