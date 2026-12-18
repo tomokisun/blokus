@@ -2,6 +2,24 @@ import KadoRules
 import Testing
 
 struct PlacementAssistTests {
+  @Test(arguments: Player.allCases)
+  func aFutureSeatCanCheckItsOwnCornerWithoutChangingTheTurn(_ human: Player) throws {
+    var position = Position()
+    if human == .blue { try position.play(move(.monomino, 19, 0)) }
+    var board = position.viewed(from: BoardPerspective(human))
+    let previous = board
+    let plan = try #require(board.legalMoves(for: human).first)
+    let offset = Move(
+      orientation: plan.orientation,
+      origin: Cell(row: plan.origin.row - 1, column: plan.origin.column))
+    #expect(board.canPlace(plan, for: human))
+    #expect(board.violation(for: plan, as: human) == nil)
+    #expect(board.assistedMove(near: offset, for: human) == plan)
+    #expect(!board.isLegal(plan))
+    #expect(throws: RuleViolation.self) { try board.play(plan) }
+    #expect(board == previous)
+  }
+
   @Test func assistNeverRotatesOrReachesBeyondTheEightNeighboringOrigins() {
     let position = Position()
     let opening = move(.i3, 19, 0)
