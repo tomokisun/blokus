@@ -138,12 +138,12 @@ struct TableTuner {
     return (0..<games).map { _ in mode == .welcome ? welcome : cycle.deal(using: &random) }
   }
 
-  private func evaluate(_ candidates: [Candidate], mode: TableMode, games: Int, seed: UInt64)
+  private func evaluate(_ input: [Fixture], mode: TableMode, games: Int, seed: UInt64)
     async throws
     -> [Fixture: TableResults]
   {
     var seen = Set<Fixture>()
-    let fixtures = candidates.flatMap(\.fixtures).filter { seen.insert($0).inserted }
+    let fixtures = input.filter { seen.insert($0).inserted }
     var stream = RandomStream(seed: seed)
     let schedule = Self.seating(mode, games: games, seed: stream.next())
     var matches: [Match] = []
@@ -194,7 +194,8 @@ struct TableTuner {
       Candidate(offsets: $0.offsets, fixtures: [$0.fixtures[0]])
     }
     let games = 16_384
-    let records = try await evaluate(openingTables, mode: .welcome, games: games, seed: seed)
+    let records = try await evaluate(
+      openingTables.flatMap(\.fixtures), mode: .welcome, games: games, seed: seed)
     let bestLoss = records.values.map { $0.aggregate.loss(for: .welcome) }.min()!
     let tolerance = sqrt(bestLoss) + 0.5 / sqrt(Double(games))
     print("welcome opening games", records.count * games)
@@ -228,17 +229,19 @@ struct TableTuner {
     }
     let pilotGames = 160
     let refinementGames = 1536
-    let coarse = try await evaluate(candidates, mode: mode, games: pilotGames, seed: random.next())
+    let coarse = try await evaluate(
+      candidates.flatMap(\.fixtures), mode: mode, games: pilotGames, seed: random.next())
     print(mode.rawValue, "pilot fixtures", coarse.count, "games", coarse.count * pilotGames)
     let finalists = shortlist(candidates, mode: mode, counts: coarse, limit: 48)
     let refined = try await evaluate(
-      finalists, mode: mode, games: refinementGames, seed: random.next())
+      finalists.flatMap(\.fixtures), mode: mode, games: refinementGames, seed: random.next())
     var winner = shortlist(finalists, mode: mode, counts: refined, limit: 1)[0]
     var total = coarse.count * pilotGames + refined.count * refinementGames
     if mode == .normal {
       let nearby = neighborhood(of: winner.offsets)
       let games = 3072
-      let results = try await evaluate(nearby, mode: mode, games: games, seed: random.next())
+      let results = try await evaluate(
+        nearby.flatMap(\.fixtures), mode: mode, games: games, seed: random.next())
       winner = shortlist(nearby, mode: mode, counts: results, limit: 1)[0]
       total += results.count * games
     }
@@ -252,15 +255,48 @@ struct TableTuner {
   func validate(_ mode: TableMode, offsets: TableOffsets, games: Int, seed: UInt64) async throws
     -> Placements
   {
-    try await verify(candidate(offsets), mode: mode, games: games, seed: seed).aggregate
+    let results = try await sample(
+      candidate(offsets).fixtures, mode: mode, games: games, seed: seed)
+    results.report("\(mode.rawValue) held-out")
+    return results.aggregate
   }
 
-  func verify(_ selected: Candidate, mode: TableMode, games: Int, seed: UInt64) async throws
+  func screenCeiling(games: Int, seed: UInt64) async throws {
+    var random = RandomStream(seed: seed)
+    for first in Level.allCases.suffix(3).reversed() {
+      for second in Level.allCases.suffix(4).reversed() where second <= first {
+        let table = ComputerTable(firstOther: first, rival: .strongest, secondOther: second)
+        let fixture = Fixture(proxy: .strongest, table: table)
+        let result = try await sample([fixture], mode: .normal, games: games, seed: random.next())
+        print(
+          "ceiling", first.rawValue, second.rawValue, "normal loss",
+          result.aggregate.loss(for: .normal),
+          "relief loss", result.aggregate.loss(for: .relief))
+      }
+    }
+  }
+
+  func validateLadder(games: Int, seed: UInt64) async throws {
+    var random = RandomStream(seed: seed)
+    for mode in TableMode.allCases {
+      var total = TableResults()
+      for level in Level.allCases {
+        let rating = Double(scale[level])
+        let fixture = Fixture(
+          proxy: level, table: scale.table(at: rating, offsets: mode.offsets(at: rating)))
+        let result = try await sample([fixture], mode: mode, games: games, seed: random.next())
+        total.combine(result)
+      }
+      total.report(mode.rawValue + " ladder")
+    }
+  }
+
+  private func sample(_ fixtures: [Fixture], mode: TableMode, games: Int, seed: UInt64) async throws
     -> TableResults
   {
-    let validation = try await evaluate([selected], mode: mode, games: games, seed: seed)
+    let validation = try await evaluate(fixtures, mode: mode, games: games, seed: seed)
     var aggregate = TableResults()
-    for fixture in selected.fixtures {
+    for fixture in fixtures {
       let outcome = validation[fixture]!
       aggregate.combine(outcome)
       let levels = [fixture.table.rival, fixture.table.firstOther, fixture.table.secondOther].map(
@@ -268,7 +304,6 @@ struct TableTuner {
       let label = "\(mode.rawValue) level \(fixture.proxy.rawValue) opponents \(levels)"
       outcome.report(label)
     }
-    aggregate.report("\(mode.rawValue) held-out")
     return aggregate
   }
 }

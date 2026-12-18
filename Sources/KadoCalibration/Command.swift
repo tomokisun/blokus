@@ -27,6 +27,8 @@ enum CalibrationError: Error, CustomStringConvertible {
 struct RunOptions {
   enum Action: String {
     case calibrate, rate, tune, validate, benchmark, duel
+    case ceiling
+    case validateLadder = "validate-ladder"
     case benchmarkSkill = "benchmark-skill"
     case fitSkill = "fit-skill"
     case validateSkill = "validate-skill"
@@ -37,7 +39,7 @@ struct RunOptions {
 
   static let analysers = [MoveAnalyser.reference, .territory]
   static let usage = """
-    Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|validate <count> <seed>]
+    Usage: KadoCalibration [calibrate|rate|duel|benchmark|tune|validate|ceiling|validate-ladder <count> <seed>]
            KadoCalibration fit-skill|validate-skill|validate-measuring|validate-live|measure-live|benchmark-skill <count> <seed> [analyser-id]
     Analysers: \(analysers.map(\.identifier).joined(separator: ", "))
     """
@@ -86,7 +88,7 @@ enum Command {
       } else {
         let options = try RunOptions(arguments)
         switch options.action {
-        case .rate, .calibrate, .duel, .benchmark,
+        case .rate, .calibrate, .duel, .benchmark, .ceiling, .validateLadder,
           .fitSkill, .validateSkill, .validateMeasuring, .validateLive, .measureLive,
           .benchmarkSkill:
           let model = try await KadoNetwork.prewarm(cpuOnly: false, parallelism: SkillWorkers.limit)
@@ -106,6 +108,7 @@ enum Command {
     let start = ContinuousClock.now
     let seed = options.seed
     let count = options.count
+    let scale = LevelScale(ratings: Level.allCases.map(\.elo))!
     switch options.action {
     case .validateSkill, .validateMeasuring, .validateLive, .measureLive:
       let short = [.validateMeasuring, .measureLive].contains(options.action)
@@ -136,11 +139,14 @@ enum Command {
         let offsets = Dictionary(uniqueKeysWithValues: TableMode.allCases.map { ($0, $0.offsets) })
         try write(scale: scale, offsets: offsets)
       }
+    case .ceiling:
+      try await TableTuner(scale: scale, workers: workers).screenCeiling(games: count, seed: seed)
+    case .validateLadder:
+      try await TableTuner(scale: scale, workers: workers).validateLadder(games: count, seed: seed)
     case .tune:
       try await generate(
         ratings: Level.allCases.map(\.elo), seed: seed, workers: workers, validationGames: count)
     case .validate:
-      let scale = LevelScale(ratings: Level.allCases.map(\.elo))!
       let tuner = TableTuner(scale: scale, workers: workers)
       var stream = RandomStream(seed: seed)
       for mode in TableMode.allCases {
