@@ -2,6 +2,24 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let repairFailed = String(
+    localized: "Couldn’t complete recovery. Try reading the original again.")
+  static let retryFailed = String(
+    localized: "Still unable to read the save. The original is unchanged.")
+  static let recordData = String(localized: "Rating and placement history")
+  static let gameData = String(localized: "Saved game")
+  static let repair = String(localized: "Reset affected items")
+  static let discardMatch = String(localized: "Discard this game")
+  static let backupNotice = String(
+    localized:
+      "The original file will be backed up on this device. The following data will be removed from play."
+  )
+  static let recoverQuestion = String(localized: "Reset these items?")
+  static let recoverBody = String(
+    localized:
+      "These items could not be read. Retry or reset only these items. Everything else will be kept."
+  )
+  static let recoverTitle = String(localized: "Recover your save")
   static let name = String(localized: "Kado")
   static let play = String(localized: "Play")
   static let resume = String(localized: "Resume")

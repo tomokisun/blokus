@@ -150,8 +150,16 @@ struct SessionTests {
     #expect(model.failure == .load)
     model.play()
     #expect(try Data(contentsOf: file) == broken)
+    model.retry()
+    model.retry()
     model.resetProgress()
+    #expect(model.failure == .load)
+    #expect(model.recovery?.damaged == [.match])
+    #expect(try Data(contentsOf: file) == broken)
+    model.repairSave()
     #expect(try store.load().match == nil)
     #expect(model.failure == nil)
+    model.play()
+    #expect(model.humanTurn)
   }
 }

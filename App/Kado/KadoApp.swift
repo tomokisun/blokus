@@ -25,7 +25,9 @@ private struct RootView: View {
   var body: some View {
     ZStack {
       Palette.paper.ignoresSafeArea()
-      if model.page == .home {
+      if let failure = model.failure {
+        RecoveryView(model: model, failure: failure)
+      } else if model.page == .home {
         HomeView(model: model).transition(.opacity)
       } else if let match = model.match {
         GameView(model: model, match: match)
@@ -44,20 +46,5 @@ private struct RootView: View {
     .animation(reduceMotion ? nil : .slide, value: model.page)
     .sheet(item: $model.panel) { panel in PanelView(panel: panel, model: model) }
     .onChange(of: scenePhase, initial: true) { _, phase in model.setActive(phase == .active) }
-    .alert(failureMessage, isPresented: Binding(get: { model.failure != nil }, set: { _ in })) {
-      Button(Words.retry) { model.retry() }
-      if model.failure == .load {
-        Button(Words.reset, role: .destructive) { model.resetProgress() }
-      }
-    }
-  }
-
-  private var failureMessage: String {
-    switch model.failure {
-    case .load: Words.loadError
-    case .save: Words.saveError
-    case .computer: Words.moveError
-    case nil: ""
-    }
   }
 }

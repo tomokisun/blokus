@@ -11,7 +11,7 @@ enum Panel: String, Identifiable {
 }
 enum Lesson { case start, corner, edge }
 enum SessionFailure: Int, Identifiable {
-  case load, save, computer
+  case load, save, reset, computer
   var id: Int { rawValue }
 }
 
@@ -24,6 +24,8 @@ final class GameModel {
   private(set) var page: Page
   private(set) var skipping = false
   private(set) var failure: SessionFailure?
+  private(set) var recovery: Recovery?
+  private(set) var recoveryNote: String?
   var panel: Panel?
   #if DEBUG
     var previewMove: Move?
@@ -56,9 +58,13 @@ final class GameModel {
     self.skipLessons = skipLessons
     nextSeed = seed
     let loaded: Archive
-    do {
-      loaded = try archive ?? store.load()
-    } catch {
+    switch archive.map(ArchiveStore.Reading.ready) ?? store.inspect() {
+    case .ready(let available): loaded = available
+    case .damaged(let issue):
+      loaded = issue.readable
+      recovery = issue
+      failure = .load
+    case .inaccessible:
       loaded = Archive()
       failure = .load
     }
@@ -128,7 +134,13 @@ final class GameModel {
   }
 
   func resetProgress() {
+    guard failure != .load else { return }
     stopDriver()
+    do { try store.removeBackups() } catch {
+      panel = nil
+      failure = .reset
+      return
+    }
     profile = PlayerProfile()
     match = nil
     page = .home
@@ -138,22 +150,47 @@ final class GameModel {
     persist()
   }
 
-  func retry() {
-    let operation = failure
+  func repairSave() {
+    guard let recovery, failure == .load else { return }
+    do {
+      try store.repair(recovery)
+      retry()
+    } catch {
+      recoveryNote = Words.repairFailed
+    }
+  }
+
+  func leaveAfterComputerError() {
+    guard failure == .computer else { return }
     failure = nil
-    switch operation {
+    home()
+  }
+
+  func retry() {
+    switch failure {
     case .load:
-      do {
-        let restored = try store.load()
+      switch store.inspect() {
+      case .ready(let restored):
         profile = restored.profile
         match = restored.match
         page = match?.isOver == true ? .result : .home
         preferences = restored.preferences
-      } catch {
-        failure = .load
+        recovery = nil
+        recoveryNote = nil
+        failure = nil
+      case .damaged(let issue):
+        recovery = issue
+        recoveryNote = Words.retryFailed
+      case .inaccessible:
+        recovery = nil
+        recoveryNote = Words.retryFailed
       }
-    case .save: persist()
-    case .computer, nil: break
+    case .save:
+      failure = nil
+      persist()
+    case .reset: resetProgress()
+    case .computer: failure = nil
+    case nil: return
     }
     restartDriver()
   }
@@ -184,10 +221,11 @@ final class GameModel {
   func waitForTurns() async { await driver?.value }
 
   private func persist() {
-    guard failure != .load else { return }
+    guard failure != .load, failure != .reset else { return }
     do {
       try store.save(Archive(profile: profile, preferences: preferences, match: match))
     } catch {
+      panel = nil
       failure = .save
     }
   }

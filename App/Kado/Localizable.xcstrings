@@ -1472,6 +1472,53 @@
         }
       }
     },
+    "Couldn’t complete recovery. Try reading the original again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t complete recovery. Try reading the original again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧できませんでした。元のデータの読み込みを再試行してください。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de la récupération. Réessayez de lire le fichier d’origine."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo recuperar. Intenta leer el original de nuevo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复失败。请重新读取原文件。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구하지 못했습니다. 원본을 다시 읽어 주세요."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिकवरी पूरी नहीं हुई। मूल फ़ाइल फिर से पढ़ें।"
+          }
+        }
+      }
+    },
     "Couldn’t open the saved game.": {
       "extractionState": "manual",
       "localizations": {
@@ -1750,6 +1797,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "अलग-अलग रंगों के किनारे या कोने मिल सकते हैं। टुकड़े एक-दूसरे पर या बोर्ड के बाहर न रखें।"
+          }
+        }
+      }
+    },
+    "Discard this game": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard this game"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この対局だけを削除"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette partie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar esta partida"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除本局"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 게임만 삭제"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह बाज़ी हटाएँ"
           }
         }
       }
@@ -3540,6 +3634,53 @@
         }
       }
     },
+    "Rating and placement history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rating and placement history"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レーティングと順位の記録"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cote et historique"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valoración e historial"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等级分和名次记录"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "레이팅 및 순위 기록"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रेटिंग और स्थानों का इतिहास"
+          }
+        }
+      }
+    },
     "Rating change": {
       "extractionState": "manual",
       "localizations": {
@@ -3587,6 +3728,53 @@
         }
       }
     },
+    "Recover your save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover your save"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存データの復旧"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupérer la sauvegarde"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar datos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复存档"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 데이터 복구"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेव डेटा वापस पाएँ"
+          }
+        }
+      }
+    },
     "Red triangle": {
       "extractionState": "manual",
       "localizations": {
@@ -3630,6 +3818,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "लाल त्रिकोण"
+          }
+        }
+      }
+    },
+    "Reset affected items": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset affected items"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み込めない項目を初期化"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser ces éléments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer estos datos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置受损数据"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손상된 항목 초기화"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खराब डेटा रीसेट करें"
           }
         }
       }
@@ -3724,6 +3959,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "प्रगति रीसेट करें?"
+          }
+        }
+      }
+    },
+    "Reset these items?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset these items?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のデータを初期化しますか？"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser ces éléments ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restablecer estos datos?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置以下项目？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 항목을 초기화할까요?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इनको रीसेट करें?"
           }
         }
       }
@@ -4147,6 +4429,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "पंक्ति %lld, स्तंभ %lld"
+          }
+        }
+      }
+    },
+    "Saved game": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved game"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存した対局"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partie enregistrée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partida guardada"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存的对局"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장한 게임"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सहेजी गई बाज़ी"
           }
         }
       }
@@ -4621,6 +4950,53 @@
         }
       }
     },
+    "Still unable to read the save. The original is unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still unable to read the save. The original is unchanged."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再度読み込めませんでした。元のデータは変更していません。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sauvegarde reste illisible. Le fichier d’origine est intact."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos siguen sin poder leerse. El original no se ha modificado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍无法读取存档。原文件未被更改。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여전히 읽을 수 없습니다. 원본은 그대로입니다."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिर से पढ़ा नहीं जा सका। मूल फ़ाइल नहीं बदली है।"
+          }
+        }
+      }
+    },
     "Swipe up or down to browse legal positions. Confirm with Place piece.": {
       "extractionState": "manual",
       "localizations": {
@@ -4711,6 +5087,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "कंप्यूटर अपनी चाल पूरी नहीं कर सका।"
+          }
+        }
+      }
+    },
+    "The original file will be backed up on this device. The following data will be removed from play.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original file will be backed up on this device. The following data will be removed from play."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元のファイルは端末に退避します。次のデータはゲーム内から削除されます。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une copie du fichier d’origine sera conservée sur cet appareil. Ces données seront retirées du jeu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se guardará una copia del archivo original en este dispositivo. Se eliminarán del juego los siguientes datos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文件会在本机备份，游戏中将移除以下数据。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원본 파일은 이 기기에 백업됩니다. 다음 데이터는 게임에서 삭제됩니다."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर मूल फ़ाइल की बैकअप कॉपी रहेगी। गेम से यह डेटा हटेगा।"
+          }
+        }
+      }
+    },
+    "These items could not be read. Retry or reset only these items. Everything else will be kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These items could not be read. Retry or reset only these items. Everything else will be kept."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のデータを読み込めません。再試行するか、この項目だけを初期化できます。他のデータは残ります。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire ces éléments. Réessayez ou réinitialisez uniquement ces éléments. Le reste sera conservé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer estos datos. Reintenta o restablece solo estos elementos. Se conservará el resto."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以下数据无法读取。可重试或仅重置这些项目，其他数据会保留。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래 항목을 읽을 수 없습니다. 다시 시도하거나 이 항목만 초기화하세요. 다른 데이터는 유지됩니다."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ये जानकारी पढ़ी नहीं जा सकी। फिर कोशिश करें या सिर्फ़ इन्हें रीसेट करें। बाकी डेटा सुरक्षित रहेगा।"
           }
         }
       }
