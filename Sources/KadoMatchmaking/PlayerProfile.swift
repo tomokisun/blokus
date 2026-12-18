@@ -120,7 +120,10 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
     _ scores: Scores, against table: ComputerTable, analyses: [MoveAnalysis]
   ) -> RatingChange {
     let performance = GamePerformance(analyses: analyses)
-    return update(placement: scores.place(of: .blue), against: table, performance: performance) {
+    return update(
+      placement: scores.place(of: .blue), against: table, performance: performance,
+      isLast: scores.isLast(.blue)
+    ) {
       scores.pairwisePoints(for: .blue, against: $0)
     }
   }
@@ -133,13 +136,13 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
     let qualifies = (performance?.decisionCount ?? 0) >= Self.minimumResignationDecisions
     return update(
       placement: .fourth, against: table, performance: qualifies ? performance : nil,
-      countsForMeasuring: qualifies
+      isLast: true, countsForMeasuring: qualifies
     ) { _ in 0 }
   }
 
   private mutating func update(
     placement: Place, against table: ComputerTable, performance: GamePerformance?,
-    countsForMeasuring: Bool = true, points: (Player) -> Double
+    isLast: Bool, countsForMeasuring: Bool = true, points: (Player) -> Double
   ) -> RatingChange {
     let previous = rating
     if isMeasuring, performance != nil || measurement != nil {
@@ -152,7 +155,8 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
       rating +=
         isMeasuring
         ? 64 * evidence.residual
-        : evidence.measuredChange(at: previous, placement: placement, performance: performance)
+        : evidence.measuredChange(
+          at: previous, placement: placement, isLast: isLast, performance: performance)
     }
     if isMeasuring && countsForMeasuring { measuringProgress += 1 }
     placements.record(placement)

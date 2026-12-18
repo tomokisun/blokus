@@ -169,6 +169,30 @@ struct SkillMeasurementTests {
     #expect(try JSONDecoder().decode(PlayerProfile.self, from: saved) == profile)
   }
 
+  @Test func sharedFirstCannotLoseAndSharedLastCannotGainAfterMeasuring() throws {
+    var established = PlayerProfile()
+    for _ in 0..<5 { established.finish(first, against: established.nextTable) }
+    let low = ComputerTable(yellow: .weakest, red: .weakest, green: .weakest)
+    let high = ComputerTable(yellow: .strongest, red: .strongest, green: .strongest)
+    let jointFirst = Scores(blue: -8, yellow: -8, red: -12, green: -15)
+    let jointLast = Scores(blue: -20, yellow: -11, red: -20, green: -9)
+    let draw = Scores(blue: -30, yellow: -30, red: -30, green: -30)
+    #expect(jointFirst.sharesPlace(.blue))
+    #expect(jointLast.isLast(.blue))
+    #expect(jointLast.place(of: .blue) == .third)
+    for table in [low, high] {
+      var profile = established
+      let poor = try evidence(strong: false)
+      let good = try evidence(strong: true)
+      #expect(profile.finish(jointFirst, against: table, analyses: poor).delta >= 0)
+      #expect(profile.finish(jointLast, against: table, analyses: good).delta <= 0)
+      #expect(profile.finish(draw, against: table, analyses: good).delta == 0)
+      #expect(profile.finish(first, against: table, analyses: poor).delta >= 0)
+      #expect(profile.finish(fourth, against: table, analyses: good).delta <= 0)
+      #expect(profile.resign(against: table, analyses: good).delta <= 0)
+    }
+  }
+
   private func evidence(strong: Bool) throws -> [MoveAnalysis] {
     let move = try #require(Position().legalMoves().first)
     let values = (0..<128).map(Double.init)

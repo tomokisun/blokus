@@ -16,6 +16,14 @@ extension Scores {
     return Place(rawValue: better + 1)!
   }
 
+  public func sharesPlace(_ player: Player) -> Bool {
+    Player.allCases.contains { $0 != player && self[$0] == self[player] }
+  }
+
+  public func isLast(_ player: Player) -> Bool {
+    Player.allCases.allSatisfy { self[$0] >= self[player] }
+  }
+
   public var standings: [Player] {
     Player.allCases.sorted { self[$0] > self[$1] }
   }
