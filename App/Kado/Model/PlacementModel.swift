@@ -42,6 +42,7 @@ final class PlacementModel {
   private(set) var lift: Lift?
   @ObservationIgnored private var itinerary: [Move] = []
   private(set) var candidate: Candidate?
+  private(set) var method: PlacementMethod = .tap
 
   struct Candidate: Equatable {
     let number: Int
@@ -65,6 +66,7 @@ final class PlacementModel {
 
   func cancel() {
     adjusting = false
+    method = .tap
     endTour()
     ghostDrag = nil
     selected = nil
@@ -102,11 +104,12 @@ final class PlacementModel {
     let center = Cell(
       row: preview.origin.row + preview.orientation.height / 2,
       column: preview.origin.column + preview.orientation.width / 2)
-    target(center, in: position)
+    target(center, in: position, using: method)
   }
 
-  func target(_ cell: Cell, in position: Position) {
+  func target(_ cell: Cell, in position: Position, using method: PlacementMethod = .tap) {
     guard let selected, cell.isOnBoard else { return }
+    self.method = method
     let origin = Cell(
       row: min(Cell.boardSize - selected.height, max(0, cell.row - selected.height / 2)),
       column: min(Cell.boardSize - selected.width, max(0, cell.column - selected.width / 2)))
@@ -128,6 +131,7 @@ final class PlacementModel {
   func inspect(_ cell: Cell, in position: Position) -> Bool {
     guard let proposed = anchoredMove(covering: cell) else { return false }
     if proposed != preview {
+      method = .locator
       show(proposed, in: position, assist: false)
     }
     return true
@@ -188,6 +192,7 @@ final class PlacementModel {
     let index = preview.flatMap { itinerary.firstIndex(of: $0) } ?? (forward ? -1 : 0)
     let next = (index + (forward ? 1 : -1) + count) % count
     let move = itinerary[next]
+    method = .locator
     candidate = Candidate(number: next + 1, count: count, turned: selected != move.orientation)
     self.selected = move.orientation
     if preview != move { snaps += 1 }
@@ -311,8 +316,7 @@ final class PlacementModel {
       if isDragging { reject() } else { reveal(side: side) }
       return
     }
-    let method: PlacementMethod = isDragging ? .drag : (candidate == nil ? .tap : .locator)
-    guard let preview, model.place(preview, using: method) else {
+    guard let preview, model.place(preview, using: isDragging ? .drag : method) else {
       reject()
       return
     }

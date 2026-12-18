@@ -40,7 +40,7 @@ struct ActionStrip: View {
             HStack {
               if candidate.turned {
                 Text(Words.turnedForFit)
-              } else if model.teaches(.tap) {
+              } else if model.teaches(draft.method) {
                 Text(Words.confirmPrompt)
               }
               Text(
@@ -50,7 +50,7 @@ struct ActionStrip: View {
               ).monospacedDigit()
             }.font(.caption.bold()).accessibilityElement(children: .combine)
           } else if draft.preview != nil {
-            Text(model.teaches(.tap) ? Words.confirmPrompt : Words.valid)
+            Text(model.teaches(draft.method) ? Words.confirmPrompt : Words.valid)
               .font(.caption.bold()).foregroundStyle(Palette.primaryText)
           } else if model.teaches(.tap) {
             Text(Words.tapPrompt).font(.caption.bold()).foregroundStyle(Palette.primaryText)
@@ -59,6 +59,10 @@ struct ActionStrip: View {
               .foregroundStyle(Palette.primaryText)
           } else if let lesson = model.lesson {
             Text(lesson.title).font(.caption.bold()).foregroundStyle(Palette.primaryText)
+          } else if model.teaches(.drag) {
+            Text(Words.dragPrompt).font(.caption.bold()).foregroundStyle(Palette.primaryText)
+          } else {
+            Text(Words.label(facing.piece)).font(.caption.bold()).foregroundStyle(Palette.muted)
           }
           controls(for: facing)
             .frame(minHeight: 44, maxHeight: textSize.isAccessibilitySize ? 54 : layout.controls)

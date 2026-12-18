@@ -19,7 +19,6 @@ struct Coaching: Codable, Sendable {
       self = saved
     } else if archive.profile.measuringProgress > 0 {
       lessons = Set(Lesson.allCases)
-      methods = Set(PlacementMethod.allCases)
     } else if let match = archive.match {
       lessons = Set(Lesson.allCases.prefix(match.history.count { $0.player == .blue }))
     }
@@ -33,12 +32,11 @@ struct Coaching: Codable, Sendable {
   }
 
   func teaches(_ method: PlacementMethod) -> Bool {
-    lessons.count < Lesson.allCases.count && !methods.contains(method)
+    !methods.contains(method)
   }
 
   mutating func placed(remaining: Int, using method: PlacementMethod) {
     if let rule = lesson(for: remaining + 1) { lessons.insert(rule) }
     methods.insert(method)
-    if method == .locator { methods.insert(.tap) }
   }
 }
