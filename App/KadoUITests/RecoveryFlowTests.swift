@@ -1,0 +1,44 @@
+import XCTest
+
+@MainActor
+final class RecoveryFlowTests: XCTestCase {
+  func testRetryAndCancelKeepRecoveryAvailableAndRepairOnlyDiscardsTheDamagedMatch() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-scenario", "damaged-save", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let retry = app.buttons["recovery.retry"]
+    let repair = app.buttons["recovery.repair"]
+    XCTAssertTrue(retry.waitForExistence(timeout: 15))
+    XCTAssertEqual(repair.label, "Discard this game")
+    retry.tap()
+    XCTAssertTrue(app.staticTexts["recovery.notice"].waitForExistence(timeout: 5))
+    retry.tap()
+    XCTAssertFalse(app.buttons["home.play"].exists)
+    repair.tap()
+    let accept = app.buttons["confirmation.accept"]
+    XCTAssertTrue(accept.waitForExistence(timeout: 6))
+    XCTAssertTrue(app.staticTexts["confirmation.body"].label.contains("backed up"))
+    app.buttons["confirmation.cancel"].tap()
+    XCTAssertTrue(accept.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(retry.exists)
+    repair.tap()
+    XCTAssertTrue(accept.waitForExistence(timeout: 6))
+    accept.tap()
+    let play = app.buttons["home.play"]
+    XCTAssertTrue(play.waitForExistence(timeout: 12))
+    XCTAssertFalse(app.buttons["home.resume"].exists)
+    let rating = app.descendants(matching: .any)["home.rating"]
+    XCTAssertTrue((rating.value as? String)?.contains("1,239") == true)
+    app.buttons["home.settings"].tap()
+    let hints = app.switches["settings.hints"]
+    XCTAssertTrue(hints.waitForExistence(timeout: 8))
+    XCTAssertEqual(hints.value as? String, "0")
+    XCTAssertEqual(app.switches["settings.haptics"].value as? String, "0")
+    app.buttons["panel.done"].tap()
+    play.tap()
+    XCTAssertTrue(app.buttons["piece.0"].waitForExistence(timeout: 10))
+  }
+}

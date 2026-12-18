@@ -20,6 +20,18 @@
       #expect(SeatStatus(.blue, in: win).progress == 1)
     }
 
+    @Test func measuringAndReviewScenariosAreDifferentViewsOfVerifiedRecords() throws {
+      let second = try Scenario.second.state()
+      let first = try Scenario.initialResult.state()
+      let match = try #require(first.match)
+      #expect(second.match?.history == Array(match.history.prefix(4)))
+      #expect(first.profile.measuringProgress == 1)
+      #expect(first.profile.shownRating == nil)
+      let board = GameModel.launch(arguments: ["-scenario", "final-board"])
+      #expect(board.page == .finalBoard)
+      #expect(try board.match?.position == Scenario.win.state().match?.position)
+    }
+
     @Test func aWinAndItsPreviewShareTheSameVerifiedOpening() throws {
       let history = try Scenario.progress.state()
       #expect(history.profile.gamesPlayed == 30)
