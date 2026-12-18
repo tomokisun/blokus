@@ -133,6 +133,17 @@ class Arena(unittest.TestCase):
 
 
 class PodLifecycle(unittest.TestCase):
+    def test_local_arguments_cannot_be_silently_ignored_by_a_pod_entry_point(self):
+        with patch.object(job, "job") as dispatch, patch("sys.stderr"):
+            with self.assertRaises(SystemExit):
+                job.main(["--pod", "--dry-run", "--output", "temporary"])
+            dispatch.assert_not_called()
+            job.main(["--dry-run", "--output", "temporary"])
+            self.assertEqual(dispatch.call_args.args[:2], (False, Path("temporary")))
+            job.main(["--pod"])
+            self.assertEqual(dispatch.call_args.args[:2], (True, Path("/workspace/kado")))
+
+
     def test_dry_run_never_sends_a_request_even_if_the_job_fails(self):
         with patch.object(job, "terminate") as terminate, patch.object(job, "execute", side_effect=RuntimeError), \
                 patch.object(job.signal, "signal"):

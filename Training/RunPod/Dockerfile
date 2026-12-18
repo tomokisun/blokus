@@ -11,5 +11,5 @@ RUN python -m pip install --no-cache-dir --only-binary=:all: numpy==2.2.6
 COPY Training/ ./
 COPY --from=engine /build/target/release/kado-engine /build/target/release/libkado_pipeline.so Engine/target/release/
 RUN python -c "import ctypes, torch, numpy; assert torch.__version__.split('+')[0] == '2.8.0'; assert torch.version.cuda == '12.8'; ctypes.CDLL('Engine/target/release/libkado_pipeline.so')"
-ENTRYPOINT ["python", "-u", "RunPod/job.py", "--pod"]
-CMD []
+ENTRYPOINT ["python", "-u", "RunPod/job.py"]
+CMD ["--pod"]

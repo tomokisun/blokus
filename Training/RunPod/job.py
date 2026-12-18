@@ -83,13 +83,18 @@ def job(pod, output, initial):
             terminate(pod_id, token)
 
 
-if __name__ == "__main__":
-    if sys.argv[1:2] == ["--pod"]:
-        job(True, Path("/workspace/kado"), directory.parent / "input/level28.pt")
-        raise SystemExit(0)
+def main(arguments):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dry-run", action="store_true", required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--pod", action="store_true")
+    modes.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--initial", type=Path, default=directory.parent / "input/level28.pt")
-    args = parser.parse_args()
-    job(False, args.output, args.initial)
+    args = parser.parse_args(arguments)
+    if args.dry_run and args.output is None:
+        parser.error("Provide a local output directory for the smoke test")
+    job(args.pod, args.output or Path("/workspace/kado"), args.initial)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
