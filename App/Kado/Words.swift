@@ -93,27 +93,27 @@ enum Words {
   static let contact = String(localized: "Contact")
   static let deletionBody = String(
     localized:
-      "In Settings, Reset progress clears games, move evaluations, history, upcoming colors and recovery copies. Speed, haptics and hints stay as set. Delete the app to remove all local data."
+      "Choose Reset progress in Settings to clear all game data and recovery copies. Your speed, haptics and hint settings stay the same. Deleting the app removes all local data."
   )
-  static let retention = String(localized: "Keeping and deleting data")
+  static let retention = String(localized: "Deleting your data")
   static let repairFailed = String(
-    localized: "Couldn’t complete recovery. Try reading the original again.")
+    localized: "Recovery failed. Try opening the original save again.")
   static let retryFailed = String(
-    localized: "Still unable to read the save. The original is unchanged.")
-  static let recordData = String(localized: "Rating and placement history")
+    localized: "Still can’t open the save. The original is unchanged.")
+  static let recordData = String(localized: "Rating and results")
   static let gameData = String(localized: "Saved game")
   static let repair = String(localized: "Reset affected items")
   static let discardMatch = String(localized: "Discard this game")
   static let backupNotice = String(
     localized:
-      "The original file will be backed up on this device. The following data will be removed from play."
+      "Your original save will be backed up on this iPhone before these items are removed."
   )
   static let recoverQuestion = String(localized: "Reset these items?")
   static let recoverBody = String(
     localized:
-      "These items could not be read. Retry or reset only these items. Everything else will be kept."
+      "Try again or reset the items below. The rest of your data is safe."
   )
-  static let recoverTitle = String(localized: "Recover your save")
+  static let recoverTitle = String(localized: "Recover saved data")
   static let name = String(localized: "Kado")
   static let play = String(localized: "Play")
   static let resume = String(localized: "Resume")
@@ -126,7 +126,7 @@ enum Words {
   static let menu = String(localized: "Game menu")
   static let resign = String(localized: "Resign")
   static let resignTitle = String(localized: "Resign this game?")
-  static let resignBody = String(localized: "You’ll finish in fourth place.")
+  static let resignBody = String(localized: "This game will count as fourth place.")
   static let you = String(localized: "You")
   static let yourTurn = String(localized: "Your turn")
   static let thinking = String(localized: "Thinking")
@@ -189,19 +189,19 @@ enum Words {
   static let resetTitle = String(localized: "Reset progress?")
   static let resetBody = String(
     localized:
-      "Delete your rating, history, games and recovery copies? Settings will be kept. This cannot be undone."
+      "This will delete your games, rating, results and recovery copies. Your settings will stay the same. You can’t undo this."
   )
   static let privacy = String(localized: "Privacy policy")
   static let version = String(localized: "Version")
-  static let local = String(localized: "On this device")
+  static let local = String(localized: "Stored on this iPhone")
   static let localBody = String(
     localized:
-      "Kado stores games, move evaluations, ratings, placements, streaks, upcoming colors, tips and settings on this device. No account is needed."
+      "Kado saves your games, move analysis, rating, results, fourth-place streak, upcoming colors, tips and settings on this iPhone. No account is needed."
   )
   static let offline = String(localized: "Offline play")
   static let offlineBody = String(
     localized:
-      "Kado works offline. It collects no personal data, sends no game data to a server and uses no tracking, ads or analytics."
+      "Kado works offline. It collects no personal data and never sends your games to a server. There’s no tracking, advertising or analytics."
   )
   static let lessonStart = String(localized: "Start in your corner")
   static let startBody = String(

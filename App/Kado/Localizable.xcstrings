@@ -516,19 +516,19 @@
         }
       }
     },
-    "Couldn’t complete recovery. Try reading the original again.": {
+    "Recovery failed. Try opening the original save again.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t complete recovery. Try reading the original again."
+            "value": "Recovery failed. Try opening the original save again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "復旧できませんでした。元のデータの読み込みを再試行してください。"
+            "value": "復旧できませんでした。元のデータをもう一度読み込んでください。"
           }
         }
       }
@@ -601,19 +601,19 @@
         }
       }
     },
-    "Delete your rating, history, games and recovery copies? Settings will be kept. This cannot be undone.": {
+    "This will delete your games, rating, results and recovery copies. Your settings will stay the same. You can’t undo this.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete your rating, history, games and recovery copies? Settings will be kept. This cannot be undone."
+            "value": "This will delete your games, rating, results and recovery copies. Your settings will stay the same. You can’t undo this."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "レーティング、戦績、対局データ、復旧時の退避ファイルを削除します。設定は残ります。元に戻せません。"
+            "value": "対局データ、レーティング、戦績、復旧用のコピーを削除します。設定は残ります。この操作は取り消せません。"
           }
         }
       }
@@ -1043,19 +1043,19 @@
         }
       }
     },
-    "Kado works offline. It collects no personal data, sends no game data to a server and uses no tracking, ads or analytics.": {
+    "Kado works offline. It collects no personal data and never sends your games to a server. There’s no tracking, advertising or analytics.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kado works offline. It collects no personal data, sends no game data to a server and uses no tracking, ads or analytics."
+            "value": "Kado works offline. It collects no personal data and never sends your games to a server. There’s no tracking, advertising or analytics."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kadoはオフラインで動作します。個人情報の収集、対局データの外部送信、トラッキング、広告配信、利用状況の解析は行いません。"
+            "value": "Kadoはオフラインで遊べます。個人情報の収集や対局データの外部送信はしません。広告やトラッキング、利用状況の解析もありません。"
           }
         }
       }
@@ -1077,19 +1077,19 @@
         }
       }
     },
-    "Keeping and deleting data": {
+    "Deleting your data": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keeping and deleting data"
+            "value": "Deleting your data"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存期間と削除方法"
+            "value": "データの削除"
           }
         }
       }
@@ -1429,24 +1429,24 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "オフラインでの動作"
+            "value": "通信について"
           }
         }
       }
     },
-    "On this device": {
+    "Stored on this iPhone": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On this device"
+            "value": "Stored on this iPhone"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この端末に保存されるもの"
+            "value": "このiPhoneに保存するもの"
           }
         }
       }
@@ -1740,19 +1740,19 @@
         }
       }
     },
-    "Rating and placement history": {
+    "Rating and results": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rating and placement history"
+            "value": "Rating and results"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "レーティングと順位の記録"
+            "value": "レーティングと戦績"
           }
         }
       }
@@ -1791,13 +1791,13 @@
         }
       }
     },
-    "Recover your save": {
+    "Recover saved data": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recover your save"
+            "value": "Recover saved data"
           }
         },
         "ja": {
@@ -2092,7 +2092,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存した対局"
+            "value": "対局データ"
           }
         }
       }
@@ -2318,19 +2318,19 @@
         }
       }
     },
-    "Still unable to read the save. The original is unchanged.": {
+    "Still can’t open the save. The original is unchanged.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Still unable to read the save. The original is unchanged."
+            "value": "Still can’t open the save. The original is unchanged."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "再度読み込めませんでした。元のデータは変更していません。"
+            "value": "読み込めませんでした。元のデータはそのままです。"
           }
         }
       }
@@ -2449,24 +2449,24 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "コンピュータが手を選べませんでした。"
+            "value": "相手の手を決められませんでした。"
           }
         }
       }
     },
-    "The original file will be backed up on this device. The following data will be removed from play.": {
+    "Your original save will be backed up on this iPhone before these items are removed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The original file will be backed up on this device. The following data will be removed from play."
+            "value": "Your original save will be backed up on this iPhone before these items are removed."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "元のファイルは端末に退避します。次のデータはゲーム内から削除されます。"
+            "value": "元のデータのコピーをこのiPhoneに残してから、次の項目を削除します。"
           }
         }
       }
@@ -2505,19 +2505,19 @@
         }
       }
     },
-    "These items could not be read. Retry or reset only these items. Everything else will be kept.": {
+    "Try again or reset the items below. The rest of your data is safe.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "These items could not be read. Retry or reset only these items. Everything else will be kept."
+            "value": "Try again or reset the items below. The rest of your data is safe."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次のデータを読み込めません。再試行するか、この項目だけを初期化できます。他のデータは残ります。"
+            "value": "次のデータを読み込めません。もう一度試すか、表示されている項目だけを初期化できます。"
           }
         }
       }
@@ -2794,19 +2794,19 @@
         }
       }
     },
-    "You’ll finish in fourth place.": {
+    "This game will count as fourth place.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You’ll finish in fourth place."
+            "value": "This game will count as fourth place."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この対局は4位になります。"
+            "value": "この対局は4位として記録されます。"
           }
         }
       }
@@ -3032,36 +3032,36 @@
         }
       }
     },
-    "Kado stores games, move evaluations, ratings, placements, streaks, upcoming colors, tips and settings on this device. No account is needed.": {
+    "Kado saves your games, move analysis, rating, results, fourth-place streak, upcoming colors, tips and settings on this iPhone. No account is needed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kado stores games, move evaluations, ratings, placements, streaks, upcoming colors, tips and settings on this device. No account is needed."
+            "value": "Kado saves your games, move analysis, rating, results, fourth-place streak, upcoming colors, tips and settings on this iPhone. No account is needed."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "棋譜、着手の解析結果、レーティング、順位、連続4位の回数、次の対局の色順、ヒントの表示状況、設定をこの端末に保存します。アカウントは不要です。"
+            "value": "棋譜、着手の解析結果、レーティング、戦績、連続4位の回数、次回以降の担当色、ヒントの表示状況、設定をこのiPhoneに保存します。アカウントは不要です。"
           }
         }
       }
     },
-    "In Settings, Reset progress clears games, move evaluations, history, upcoming colors and recovery copies. Speed, haptics and hints stay as set. Delete the app to remove all local data.": {
+    "Choose Reset progress in Settings to clear all game data and recovery copies. Your speed, haptics and hint settings stay the same. Deleting the app removes all local data.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Settings, Reset progress clears games, move evaluations, history, upcoming colors and recovery copies. Speed, haptics and hints stay as set. Delete the app to remove all local data."
+            "value": "Choose Reset progress in Settings to clear all game data and recovery copies. Your speed, haptics and hint settings stay the same. Deleting the app removes all local data."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定の「戦績をリセット」で、棋譜、解析結果、戦績、色順、復旧用のコピーを削除できます。速度、触覚、ヒントの設定は残ります。アプリを削除するとすべてのデータが消えます。"
+            "value": "設定の「戦績をリセット」で、棋譜や戦績などの対局データと復旧用のコピーを削除できます。テンポ、振動、ヒントの設定は残ります。アプリを削除するとすべてのデータが消えます。"
           }
         }
       }
@@ -3078,7 +3078,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次の対局の色順"
+            "value": "次回以降の担当色"
           }
         }
       }
