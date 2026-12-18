@@ -185,7 +185,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "残り%lld個"
+            "value": "残り%lld"
           }
         },
         "fr": {
