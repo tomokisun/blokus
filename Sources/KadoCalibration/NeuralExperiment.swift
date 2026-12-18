@@ -176,42 +176,59 @@ struct NeuralExperiment {
   @concurrent
   func run() async throws {
     let start = ContinuousClock.now
+    if mode == .gate || mode == .compare || mode == .seats {
+      try await fixedWork(start: start)
+      print("elapsed", start.duration(to: .now))
+      return
+    }
     if mode == .benchmark {
       try await benchmark()
     } else {
       let tables = schedule()
       let workers = min(4, SelfPlay.workerLimit, tables.count)
-      let network = try await KadoNetwork.prewarm(cpuOnly: cpuOnly, parallelism: workers)
-      let candidate: any PositionEvaluator
-      if let asset {
-        candidate = try await KadoNetwork.prewarm(
-          cpuOnly: cpuOnly, asset: asset, parallelism: workers)
-      } else {
-        candidate = network
-      }
-      print(
-        "warmup", start.duration(to: .now), "games", tables.count, "workers", workers, "cpuOnly",
-        cpuOnly)
-      let results = try await network.withOpponents(parallelism: workers) {
-        try await InferenceSession.withSession(using: candidate, parallelism: workers) { service in
-          try await Opponent.$offlineSkillCalibration.withValue(
-            mode == .compare || mode == .seats || mode == .gate
-          ) {
-            try await NeuralTable.play(tables, network: service, workers: workers)
-          }
+      let network = try await KadoNetwork.prewarm(cpuOnly: false, parallelism: workers)
+      print("warmup", start.duration(to: .now), "games", tables.count, "workers", workers)
+      let results = try await InferenceSession.withSession(using: network, parallelism: workers) {
+        service in
+        try await LiveOpponents.shared.withSession(service) {
+          try await NeuralTable.play(tables, network: service, workers: workers)
         }
       }
-      let measured = NeuralResults(games: results)
-      try measured.report(mode: mode, entrants: entrants)
-      if mode == .gate {
-        for (game, table) in zip(results, tables) {
-          let levels = game.seats.map(\.name).joined(separator: ",")
-          let scores = Player.allCases.map { String(game.scores[$0]) }.joined(separator: ",")
-          print("game", table.seed, levels, scores)
+      try NeuralResults(games: results).report(mode: mode, entrants: entrants)
+    }
+    print("elapsed", start.duration(to: .now))
+  }
+
+  private func fixedWork(start: ContinuousClock.Instant) async throws {
+    let tables = schedule()
+    let workers = min(SkillWorkers.limit, tables.count)
+    let network = try await KadoNetwork.prewarm(cpuOnly: cpuOnly, parallelism: workers)
+    let candidate: any PositionEvaluator
+    if let asset {
+      candidate = try await KadoNetwork.prewarm(
+        cpuOnly: cpuOnly, asset: asset, parallelism: workers)
+    } else {
+      candidate = network
+    }
+    print(
+      "warmup", start.duration(to: .now), "games", tables.count, "workers", workers, "cpuOnly",
+      cpuOnly)
+    let results = try await network.withOpponents(parallelism: workers) {
+      try await InferenceSession.withSession(using: candidate, parallelism: workers) { service in
+        try await Opponent.$offlineSkillCalibration.withValue(true) {
+          try await NeuralTable.play(tables, network: service, workers: workers)
         }
       }
     }
-    print("elapsed", start.duration(to: .now))
+    let measured = NeuralResults(games: results)
+    try measured.report(mode: mode, entrants: entrants)
+    if mode == .gate {
+      for (game, table) in zip(results, tables) {
+        let levels = game.seats.map(\.name).joined(separator: ",")
+        let scores = Player.allCases.map { String(game.scores[$0]) }.joined(separator: ",")
+        print("game", table.seed, levels, scores)
+      }
+    }
   }
 
   private func benchmark() async throws {
