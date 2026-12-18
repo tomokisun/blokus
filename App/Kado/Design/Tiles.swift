@@ -146,18 +146,41 @@ struct PlacementBadge: View {
 
 struct Emblem: View {
   let side: CGFloat
+  var assembling = false
+  @State private var assembled = false
+  @Environment(\.accessibilityReduceMotion) private var reduced
 
   var body: some View {
     ZStack {
       ForEach(Array([Player.yellow, .red, .green, .blue].enumerated()), id: \.offset) {
         index, player in
+        let apart = assembling && !assembled
+        let shift = apart && !reduced ? side * 0.23 : 0
         TileFinish(
           silhouette: TileShape(
             contour: TileContour(TilePoint.emblem[index]),
-            unit: side / 5, gap: side / 300, radius: side / 20), player: player)
+            unit: side / 5, gap: side / 300, radius: side / 20), player: player
+        )
+        .scaleEffect(apart && !reduced ? 0.88 : 1)
+        .rotationEffect(.degrees(apart && !reduced ? -9 : 0))
+        .offset(
+          x: index == 0 || index == 3 ? -shift : shift,
+          y: index < 2 ? -shift : shift
+        )
+        .opacity(apart ? 0 : 1)
+        .animation(
+          Motion.travel.animation(reduced: reduced).delay(Double(player.rawValue) * 0.052),
+          value: assembled)
       }
     }
     .frame(width: side, height: side)
+    .onAppear {
+      guard assembling else { return }
+      #if DEBUG
+        MotionTrace.current?.mark("assemble", .travel)
+      #endif
+      assembled = true
+    }
     .accessibilityHidden(true)
   }
 }
