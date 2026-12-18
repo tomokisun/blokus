@@ -83,12 +83,18 @@ struct OpponentTests {
   }
 
   @Test func theStrongestLevelWinsMostGamesAgainstThreeNovicesFromEverySeat() async throws {
-    let wins = try await withThrowingTaskGroup(of: Bool.self) { group in
-      for game in 0..<8 {
-        group.addTask { try await Self.expertWins(game: game) }
+    let wins = try await withThrowingTaskGroup(of: Int.self) { group in
+      for seat in Player.allCases {
+        group.addTask {
+          var count = 0
+          for game in [seat.rawValue, seat.rawValue + 4] {
+            if try await Self.expertWins(game: game) { count += 1 }
+          }
+          return count
+        }
       }
       var wins = 0
-      for try await won in group where won { wins += 1 }
+      for try await count in group { wins += count }
       return wins
     }
     #expect(wins >= 7)

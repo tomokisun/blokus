@@ -27,6 +27,10 @@ A release stress position with over 800 legal moves took 181 ms directly and 178
 
 A separate five-second Instruments Core AI trace of the numeric level 27 benchmark recorded 2,166 four-input and 141 single-input MPSGraph executions, including warm-up probes. The ANE hardware interval table was empty. No per-move ANE duration, wattage, heat or battery life is inferred from that absence. The CPU clock is process CPU time, not joules. These measurements do not identify the backend a phone will select.
 
+### Determinism and interruption
+
+On a 51-ply unoptimized replay, the pre-existing 185 ms guard sometimes interrupted successive **unobserved** level-24 fallback searches in different rounds. Finishing a complete search took 285–421 ms in that diagnostic. The Debug build now uses the long safety guard, including on the fallback path. The original Release limits, seeded ordering, number of simulations and ratings of levels 1–26 are unchanged. On the same board, 12 direct, 12 observed and four complete-budget controls agreed after the change. The regression checks the full-work move as well as agreement between the public APIs. Comparing different interruptions or changing which model is available between calls is not a fixed-work comparison.
+
 ## Evaluation protocol
 
 A four-seat rotation uses four different game seeds. Ties count as half a point against each opponent. The challenger plays equally often from every seat. The standard error treats the entire game as a cluster, since finishing first against three rivals does not give three independent observations. The 95% interval uses the estimate plus or minus 1.96 game standard errors. A separate Python implementation resamples complete four-seat groups 5,000 times.
