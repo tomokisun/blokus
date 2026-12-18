@@ -44,6 +44,16 @@ struct UpperTableTests {
     #expect(previous.green == .strongest)
   }
 
+  @Test func theLastStepUsesTheStrongerGreenSeatWithoutModifyingRelief() throws {
+    let previous = try #require(Level.allCases.dropLast().last)
+    let rating = Double(previous.elo)
+    let table = try profile(at: rating).nextTable
+    #expect(table.green == table.yellow)
+    #expect(table.rival == .strongest)
+    #expect(TableMode.normal.offsets(at: rating).green == 50)
+    #expect(TableMode.relief.offsets(at: rating) == TableMode.relief.offsets)
+  }
+
   @Test func aStrongPlayersRivalReachesTheNewCeilingBeforeTheyDo() throws {
     let top = Double(Level.strongest.elo)
     let below = try profile(at: top - 1).nextTable
