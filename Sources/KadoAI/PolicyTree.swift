@@ -123,7 +123,7 @@ struct PolicyTree {
       stages = [(width, 6), (min(width, 8), 10), (min(width, 4), 18)]
     case .deepTree:
       stages = [(width, 8), (min(width, 12), 16), (min(width, 8), 24), (min(width, 4), 48)]
-    default:
+    case .tree:
       stages = [(width, 8), (min(width, 8), 16), (min(width, 4), 32)]
     }
   }

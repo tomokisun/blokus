@@ -56,41 +56,45 @@ struct PolicyTreeTests {
     #expect(start.duration(to: .now) < .seconds(1))
   }
 
-  @Test func theOpeningBookOnlyRecommendsPlayableMovesFromTheObservedOpening() throws {
+  @Test func aCompletedGameDoesNotConsultTheNetwork() async throws {
     var position = Position()
-    #expect(OpeningBook.select(in: position, for: .blue, reports: nil) == nil)
-    for _ in 0..<4 {
-      try position.play(try #require(position.legalMoves().first { $0.piece == .w5 }))
+    while let move = position.legalMoves().first { try position.play(move) }
+    let evaluator = EvaluationCounter()
+    for tier in DeepLevel.allCases {
+      let move = try await tier.chooseMove(in: position, seed: 32, evaluator: evaluator)
+      #expect(move == nil)
     }
-    for _ in 0..<8 {
-      let mover = try #require(position.turn)
-      let move = try #require(OpeningBook.select(in: position, for: mover, reports: nil))
-      try position.play(move)
-    }
-    #expect(OpeningBook.select(in: position, for: .blue, reports: nil) == nil)
+    #expect(evaluator.positions == 0)
   }
 
   #if !DEBUG
-    @Test func observingTheTreePreservesEveryEvaluationAndTheBestMove() async throws {
+    @Test(arguments: [DeepLevel.compactTree, .tree, .deepTree])
+    func observingTheTreePreservesEveryEvaluationAndTheBestMove(_ tier: DeepLevel) async throws {
       var position = Position()
       for ply in 0..<8 {
         let moves = position.legalMoves()
         try position.play(moves[(ply * 29 + 7) % moves.count])
       }
-      try #require(position.legalMoves().count >= 16)
+      try #require(position.legalMoves().count >= 24)
+      let count: Int =
+        switch tier {
+        case .compactTree: 265
+        case .tree: 401
+        case .deepTree: 793
+        }
       let network = EvaluationCounter()
       let limit = SearchLimit(deadline: nil)
-      let baseline = try await DeepLevel.tree.select(
+      let baseline = try await tier.select(
         in: position, seed: 889, evaluator: network, limit: limit)
-      #expect(network.positions == 401)
+      #expect(network.positions == count)
       let observed = Mutex([ThinkingEvent]())
       let reports = ThinkingReports(start: .now - .seconds(1)) { event in
         observed.withLock { $0.append(event) }
       }
-      let choice = try await DeepLevel.tree.select(
+      let choice = try await tier.select(
         in: position, seed: 889, evaluator: network, limit: limit, reports: reports)
       reports.finish(choice)
-      #expect(network.positions == 802)
+      #expect(network.positions == count * 2)
       #expect(choice == baseline)
       #expect(position.isLegal(try #require(choice)))
       let events = observed.withLock { $0 }

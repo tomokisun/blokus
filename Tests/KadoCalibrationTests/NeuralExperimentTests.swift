@@ -21,9 +21,9 @@ struct NeuralExperimentTests {
   }
 
   @Test func longSearchComparisonsRotateAllSeatsAndHoldThePriorLadderFixed() throws {
-    let experiment = try NeuralExperiment(["compare", "1", "8317", "breadth", "26", "26", "26"])
+    let experiment = try NeuralExperiment(["compare", "1", "8317", "compactTree", "26", "26", "26"])
     let games = experiment.schedule()
-    let challenger = Entrant.deep(.breadth)
+    let challenger = Entrant.deep(.compactTree)
     #expect(games.count == 4)
     for seat in Player.allCases {
       #expect(games.count { $0.seats[seat.rawValue] == challenger } == 1)
