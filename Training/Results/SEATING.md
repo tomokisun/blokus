@@ -43,4 +43,17 @@ The [ceiling rule](../../Sources/KadoMatchmaking/UpperTables.swift) linearly int
 
 ## Independent checks
 
+Use `swift run -c release KadoCalibration validate-ceiling 512 20270103` for the independent ceiling check. The endpoint lineups depend only on the final targets. Changing the underlying normal offsets leaves these level-28 tests unchanged.
+
+| Level-28 seat | Normal first | Normal top two | Against rival | Relief first | Relief top two |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Blue | 52.34% | 80.47% | 71.09% | 64.84% | 85.94% |
+| Yellow | 35.16% | 78.12% | 60.55% | 45.31% | 78.91% |
+| Red | 26.56% | 46.09% | 41.80% | 28.91% | 55.47% |
+| Green | 22.66% | 39.06% | 39.06% | 20.31% | 45.31% |
+| All | 34.18% | 60.94% | 53.12% | 39.84% | 66.41% |
+
+The normal first-place rate exceeds the 30% target by 4.18 percentage points at the cap, where the rival has the same rating. Over 512 games per mode, relief raised first place by 5.66 points. With just 128 games per colour and mode, the smaller changes within one colour have substantial sampling error. For example, the observed first-place rate for green fell by three wins even though its top-two rate increased.
+
+
 The screen above selects settings. Use `swift run -c release KadoCalibration validate-ladder 256 20270111` for fresh games at every anchor with those settings. [Skill validation](../../SKILL_VALIDATION.md) reports the separate paired study with ratings updated after each game.

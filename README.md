@@ -185,6 +185,7 @@ The original neural ratings came from the seven-candidate experiment in the [tra
 | `refine-normal 1024 20270105` | Complete the normal fit at and between anchors, preserving the two other modes |
 | `validate 8192 20270106` | Verify all three modes against the six calibration levels |
 | `ceiling 192 20261230` | Compare nine capped lineups with a level-28 proxy and rival |
+| `validate-ceiling 512 20270103` | Check both selected ceiling tables with 128 games per human colour |
 | `validate-ladder 256 20270111` | Check all 28 anchors and all modes with the final ceiling choices |
 
 ### Refit and validate skill after a ladder change
