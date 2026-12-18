@@ -18,6 +18,16 @@ public struct Opponent: Sendable {
     guard let player = position.turn else { return nil }
     if level.rawValue > 20 {
       let limit = SearchLimit.live
+      if let tier = level.neuralLevel, let service = await LiveOpponents.shared.current {
+        do {
+          return try await NeuralOpponent(level: tier, evaluator: service).chooseMove(
+            in: position, seed: seed, limit: limit)
+        } catch is CancellationError {
+          throw CancellationError()
+        } catch {
+          try Task.checkCancellation()
+        }
+      }
       let move = try tournamentMove(in: position, player: player, seed: seed, limit: limit)
       try Task.checkCancellation()
       return move
@@ -50,7 +60,8 @@ public struct Opponent: Sendable {
   private func tournamentMove(
     in position: Position, player: Player, seed: UInt64, limit: SearchLimit
   ) throws -> Move {
-    let plan = SearchPlan(level: level.rawValue, pieces: position[player].inventory.piecesLeft)
+    let plan = SearchPlan(
+      level: min(level, .strongestSearch).rawValue, pieces: position[player].inventory.piecesLeft)
     let search = TournamentSearch(position: position, player: player, plan: plan, limit: limit)
     return try search.select(seed: seed)
   }

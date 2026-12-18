@@ -1,0 +1,72 @@
+import KadoNeural
+import KadoRules
+import Testing
+
+@testable import KadoAI
+
+private actor OpeningProbe: PositionEvaluator {
+  let batchSize = 4
+  let piece: Piece
+  private(set) var calls = 0
+
+  init(preferring piece: Piece) {
+    self.piece = piece
+  }
+
+  func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
+    calls += 1
+    var signal = [Float](repeating: 0, count: PositionEstimate.width)
+    signal[PolicyEncoding.pieceOffset + Int(piece.rawValue)] = 1_000
+    return Array(repeating: PositionEstimate(components: signal)!, count: inputs.count)
+  }
+}
+
+@Suite(.serialized)
+struct ActivationTests {
+  @Test func theLaunchTaskServesBothLevelsAndUnregistersOnCancellation() async throws {
+    let network = try await KadoNetwork.prewarm()
+    try await withThrowingTaskGroup(of: Void.self) { group in
+      group.addTask { try await network.serveUntilCancelled() }
+      defer { group.cancelAll() }
+      let deadline = ContinuousClock.now + .seconds(3)
+      while await LiveOpponents.shared.current == nil, ContinuousClock.now < deadline {
+        try await Task.sleep(for: .milliseconds(1))
+      }
+      try #require(await LiveOpponents.shared.current != nil)
+      let opening = Position()
+      for level in Level.allCases where level > .strongestSearch {
+        let move = try await Opponent(level: level).chooseMove(in: opening, seed: 361)
+        #expect(opening.isLegal(try #require(move)))
+      }
+    }
+    #expect(await LiveOpponents.shared.current == nil)
+  }
+
+  @Test func onlyThePromotedLevelsUseTheLiveModelAndRevertWhenItStops() async throws {
+    let levels = Level.allCases.filter { $0 > .strongestSearch }
+    try #require(levels.count == 2)
+    let position = Position()
+    let fallback = Opponent(level: .strongestSearch)
+    let before = try #require(try await fallback.chooseMove(in: position, seed: 204))
+    let alternative = try #require(
+      PolicyCandidate.ranked(in: position, for: .blue).prefix(32).first {
+        $0.placement.orientation.piece != before.piece
+      })
+    let piece = alternative.placement.orientation.piece
+    let probe = OpeningProbe(preferring: piece)
+    try await InferenceSession.withSession(using: probe, parallelism: 1) { service in
+      try await LiveOpponents.shared.withSession(service) {
+        for level in levels {
+          let selected = try await Opponent(level: level).chooseMove(in: position, seed: 204)
+          #expect(selected?.piece == piece)
+        }
+        #expect(try await fallback.chooseMove(in: position, seed: 204) == before)
+      }
+    }
+    #expect(await probe.calls == 2)
+    for level in levels {
+      let after = try await Opponent(level: level).chooseMove(in: position, seed: 204)
+      #expect(after == before)
+    }
+  }
+}
