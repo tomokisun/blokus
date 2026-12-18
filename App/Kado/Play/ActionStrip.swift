@@ -139,7 +139,7 @@ struct ActionStrip: View {
         .accessibilityIdentifier("piece.cancel")
       Spacer(minLength: 0)
       GlassControl(title: Words.rotate, symbol: "rotate.right") {
-        withAnimation(reduceMotion ? nil : .settle) { draft.rotate(in: match.board) }
+        withAnimation(reduceMotion ? nil : Motion.turn.animation) { draft.rotate(in: match.board) }
       }
       .accessibilityIdentifier("piece.rotate")
       PieceSource(
@@ -152,7 +152,7 @@ struct ActionStrip: View {
       GlassControl(
         title: Words.flip, symbol: "arrow.left.and.right.righttriangle.left.righttriangle.right"
       ) {
-        withAnimation(reduceMotion ? nil : .settle) { draft.flip(in: match.board) }
+        withAnimation(reduceMotion ? nil : Motion.turn.animation) { draft.flip(in: match.board) }
       }
       .accessibilityIdentifier("piece.flip")
       Spacer(minLength: 0)
@@ -169,7 +169,9 @@ struct ActionStrip: View {
         .accessibilityIdentifier("piece.adjust")
         if draft.needsReveal(side: layout.side) {
           GlassControl(title: Words.returnToPreview, symbol: "viewfinder", prominent: true) {
-            withAnimation(reduceMotion ? nil : .slide) { draft.reveal(side: layout.side) }
+            withAnimation(reduceMotion ? nil : Motion.travel.animation) {
+              draft.reveal(side: layout.side)
+            }
           }
           .accessibilityIdentifier("piece.reveal")
         } else if model.planning {

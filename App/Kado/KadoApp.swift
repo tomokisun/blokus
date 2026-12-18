@@ -40,7 +40,7 @@ private struct RootView: View {
           .allowsHitTesting(model.page == .game)
         if model.page == .result, let finish = match.finish {
           ResultView(model: model, match: match, finish: finish)
-            .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+            .appear(reduced: reduceMotion)
         }
       }
     }
@@ -58,7 +58,7 @@ private struct RootView: View {
     .fontDesign(.rounded)
     .foregroundStyle(Palette.ink)
     .tint(Palette.primaryText)
-    .animation(reduceMotion ? nil : .slide, value: model.page)
+    .animation(Motion.travel.animation(reduced: reduceMotion), value: model.page)
     .sheet(item: $model.panel) { panel in PanelView(panel: panel, model: model) }
     .onChange(of: scenePhase, initial: true) { _, phase in model.setActive(phase == .active) }
   }

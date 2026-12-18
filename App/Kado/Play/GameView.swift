@@ -68,7 +68,7 @@ struct GameView: View {
       .task(id: draft.lift?.returning) {
         guard draft.lift?.returning == true else { return }
         if !reduceMotion {
-          do { try await Task.sleep(for: .milliseconds(290)) } catch { return }
+          do { try await Task.sleep(for: Motion.settle.duration) } catch { return }
         }
         draft.returned()
       }
@@ -96,12 +96,14 @@ struct GameView: View {
     .task(id: draft.blocked) {
       guard draft.blocked != nil else { return }
       AccessibilityNotification.Announcement(Words.planBlocked).post()
-      do { try await Task.sleep(for: .milliseconds(1600)) } catch { return }
+      do { try await Task.sleep(for: .milliseconds(Rhythm.planNotice)) } catch { return }
       draft.clearBlockedMove()
     }
     .onChange(of: match.history.count) { _, _ in
       if match.history.last?.player == match.human {
-        withAnimation(reduceMotion ? nil : .slide) { draft.viewport = BoardViewport() }
+        withAnimation(reduceMotion ? nil : Motion.travel.animation) {
+          draft.viewport = BoardViewport()
+        }
       }
     }
     .onChange(of: menu || confirming || details != nil) { _, presented in model.setMenu(presented) }
@@ -169,7 +171,7 @@ private struct DragLayer: View {
         .scaleEffect(lift.returning ? 0.53 : 1)
         .position(lift.returning ? lift.source : location)
         .opacity(draft.preview == nil ? 1 : 0)
-        .animation(reduced ? nil : .settle, value: lift.returning)
+        .animation(reduced ? nil : Motion.settle.animation, value: lift.returning)
         .allowsHitTesting(false)
     }
   }

@@ -440,7 +440,7 @@ final class GameModel {
           using: analyser, includePending: !current.resignationRequested)
         if !current.resignationRequested {
           let elapsed = exitNotice.map { ContinuousClock.now - $0 } ?? .seconds(2)
-          try await wait(max(.milliseconds(800), .seconds(2) - elapsed))
+          try await wait(max(Rhythm.review, .seconds(2) - elapsed))
         }
         let evidence = try await recovered
         try Task.checkCancellation()

@@ -54,7 +54,7 @@ struct ResultView: View {
     }
     .background { Color.black.opacity(0.16).ignoresSafeArea() }
     .onAppear {
-      withAnimation(reduceMotion ? nil : .easeOut(duration: 0.7).delay(0.12)) { counted = true }
+      withAnimation(Motion.roll.animation(reduced: reduceMotion)) { counted = true }
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("result")

@@ -88,7 +88,7 @@ struct PlayersHeader: View {
       Text(status.inventory.piecesLeft, format: .number)
         .contentTransition(.numericText(countsDown: true))
         .animation(
-          reduceMotion ? nil : .easeOut(duration: speed == .fast ? 0.10 : 0.2),
+          (speed == .fast ? Motion.touch : .lift).animation(reduced: reduceMotion),
           value: status.inventory.piecesLeft)
       if status.player == match.table.rivalSeat {
         Image(systemName: "star.fill")
@@ -111,7 +111,7 @@ struct ProgressTrack: View {
         .overlay(alignment: .leading) {
           Rectangle().fill(status.player.pigment)
             .frame(width: width)
-            .animation(reduced ? nil : .easeOut(duration: 0.12), value: status.placed)
+            .animation(reduced ? nil : Motion.settle.animation, value: status.placed)
         }
         .clipShape(.rect(cornerRadius: 1.5))
     }

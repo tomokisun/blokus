@@ -90,7 +90,9 @@ struct PieceSource: View {
 
   private func choose() {
     guard model.canPrepare, let live = model.match else { return }
-    withAnimation(reduceMotion ? nil : .settle) { draft.select(facing.piece, in: live.board) }
+    withAnimation(reduceMotion ? nil : Motion.lift.animation) {
+      draft.select(facing.piece, in: live.board)
+    }
   }
 
   private func drag(in source: CGRect) -> some Gesture {

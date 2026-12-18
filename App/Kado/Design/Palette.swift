@@ -92,11 +92,6 @@ enum Spacing {
   static let roomy: CGFloat = 32
 }
 
-extension Animation {
-  static let settle = Animation.spring(duration: 0.34, bounce: 0.24)
-  static let slide = Animation.spring(duration: 0.44, bounce: 0.12)
-}
-
 extension View {
   func compactLine() -> some View {
     lineLimit(1).minimumScaleFactor(0.60).allowsTightening(true)

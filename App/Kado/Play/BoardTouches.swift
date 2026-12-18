@@ -59,7 +59,7 @@ struct BoardTouches: UIViewRepresentable {
       let viewport = board.draft.viewport
       let focus = sender.location(in: view)
       let scale: CGFloat = viewport.scale > 1 ? 1 : 2.5
-      withAnimation(board.reduceMotion ? nil : .slide) {
+      withAnimation(board.reduceMotion ? nil : Motion.travel.animation) {
         board.draft.viewport = viewport.zoomed(
           to: scale, around: focus, now: focus, side: view.bounds.width)
       }

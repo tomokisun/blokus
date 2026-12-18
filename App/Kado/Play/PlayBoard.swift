@@ -129,7 +129,7 @@ struct PlayBoard: View {
       ForEach(match.history) { ply in
         PlayedTile(
           ply: ply, unit: step, animate: ply.id >= animatedFrom,
-          latest: ply.id == match.history.last?.id, speed: speed, reviewing: match.isOver
+          latest: ply.id == match.history.last?.id, speed: speed
         )
         .offset(x: CGFloat(ply.move.origin.column) * step, y: CGFloat(ply.move.origin.row) * step)
       }
@@ -218,25 +218,21 @@ private struct PlayedTile: View {
   let animate: Bool
   let latest: Bool
   let speed: ComputerSpeed
-  let reviewing: Bool
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var settled = false
-  @State private var faded = false
 
   var body: some View {
     let entering = animate && !settled && !reduceMotion
     PieceTile(
       orientation: ply.move.orientation, player: ply.player, unit: unit,
-      outlined: latest && (reviewing || (animate && !faded))
+      outlined: latest
     )
     .scaleEffect(entering ? 0.78 : 1)
     .opacity(entering ? 0.2 : 1)
     .task {
       guard animate else { return }
-      let landing = speed == .fast ? Animation.easeOut(duration: 0.10) : .settle
-      withAnimation(reduceMotion ? nil : landing) { settled = true }
-      do { try await Task.sleep(for: .milliseconds(1200)) } catch { return }
-      withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) { faded = true }
+      let landing: Motion = speed == .fast ? .touch : .settle
+      withAnimation(landing.animation(reduced: reduceMotion)) { settled = true }
     }
   }
 }
