@@ -1,5 +1,7 @@
 #if DEBUG
+  import KadoAI
   import KadoRules
+  import Synchronization
   import KadoMatchmaking
   import Testing
   @testable import Kado
@@ -20,6 +22,30 @@
       #expect(saved.homeTable != .neuralTable)
       #expect(saved.homeTable == saved.match?.table)
       #expect(saved.nextTable == .neuralTable)
+    }
+
+    @Test func theLaunchedAppUsesAcceptedNetworkPredictionsForBothNewLevels() async throws {
+      var position = Position()
+      try position.play(#require(position.legalMoves().first))
+      for level in [ComputerTable.neuralTable.yellow, ComputerTable.neuralTable.red] {
+        let evaluated = Mutex(0)
+        let deadline = ContinuousClock.now + .seconds(10)
+        var move: Move?
+        while ContinuousClock.now < deadline {
+          move = try await Opponent.$traceNeural.withValue({ event in
+            if case .positionsEvaluated(let count) = event {
+              evaluated.withLock { $0 += count }
+            }
+          }) {
+            try await ComputerEngine.choose(in: position, level: level, seed: 7039)
+          }
+          if evaluated.withLock({ $0 > 0 }) { break }
+          try await Task.sleep(for: .milliseconds(50))
+        }
+        try #require(evaluated.withLock { $0 > 0 })
+        try position.play(#require(move))
+      }
+      #expect(position.turn == .green)
     }
 
     @Test func aFullBarMeansAllPiecesWerePlacedAndANoMovesBadgeMeansSomeRemain() throws {
