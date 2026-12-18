@@ -8,6 +8,7 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   case principal
   case horizon
   case tree
+  case trajectory
 
   package static let moveBudget = Duration.seconds(10)
 
@@ -42,7 +43,7 @@ package enum DeepLevel: String, CaseIterable, Sendable {
         prior: pieces > 13 ? 1 : pieces > 9 ? 0.5 : 0.15)
     case .tree where pieces > 8:
       return SearchPlan(width: 4, trials: pieces > 12 ? 3 : 7, prior: pieces > 13 ? 1 : 0.45)
-    case .principal, .horizon, .tree:
+    case .principal, .horizon, .tree, .trajectory:
       return SearchPlan(
         width: pieces > 13 ? 6 : pieces > 8 ? 8 : 16,
         trials: pieces > 13 ? 2 : pieces > 9 ? 3 : 6,
@@ -72,9 +73,10 @@ extension NeuralSearch {
     let extended = refine || ((tier == .anticipate || tier == .followup) && remaining > 8)
     let proposals = min(candidates.count, tier == .breadth ? 32 : extended ? 12 : 16)
     let tree = tier == .tree && remaining > 8 ? PolicyTree(search: self, width: proposals) : nil
+    let lines = tier == .trajectory && remaining > 8 ? PolicyLines(search: self) : nil
     if let reports {
       let games = plan.playoutCount(startingWith: width)
-      let work = extended ? (tier == .anticipate ? 14 : 13) : 2
+      let work = lines != nil ? 31 : extended ? (tier == .anticipate ? 14 : 13) : 2
       let extra = refine ? min(8, proposals) * (tier == .principal ? 20 : 48) : 0
       reports.budget(2 + (remaining > 19 ? 0 : (tree?.work ?? (proposals * work + extra)) + games))
       reports.rank(
@@ -88,7 +90,9 @@ extension NeuralSearch {
       if remaining > 19 { return selected }
       let shortlist = Array(priors.prefix(proposals))
       var ranked: [Choice]
-      if let tree {
+      if let lines {
+        ranked = try await lines.select(from: shortlist, seed: seed, best: &selected)
+      } else if let tree {
         ranked = try await tree.select(from: shortlist, best: &selected)
       } else if extended {
         ranked = try await scenarios(
