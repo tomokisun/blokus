@@ -1,0 +1,35 @@
+cpuOnly false warmup 0.090503667 seconds
+inference-1 n 100 mean/median/p95/max ms 0.8792 0.8439 1.1297 1.2965
+inference-4 n 100 mean/median/p95/max ms 1.1575 1.1265 1.4780 1.5885
+27 n 411 mean/median/p95/max ms 62.3343 77.1761 122.5651 137.0414
+process CPU n 411 mean/median/p95/max ms 46.2571 55.7190 91.2150 108.9040
+inference wall n 411 mean/median/p95/max ms 44.6919 55.0584 93.3003 112.7557
+inference calls n 411 mean/median/p95/max calls 44.3066 67.0000 67.0000 67.0000
+network inputs n 411 mean/median/p95/max positions 173.6229 265.0000 265.0000 265.0000
+thermal state after decisions [(key: "nominal", value: 411)]
+slowest position 225 cpu ms 97.459 inference ms 100.56808600000002 calls 67 inputs 265
+28 n 411 mean/median/p95/max ms 116.0476 153.9131 226.8173 266.4836
+process CPU n 411 mean/median/p95/max ms 93.3643 125.7200 171.6750 207.8800
+inference wall n 411 mean/median/p95/max ms 86.3123 113.3265 173.0631 219.1626
+inference calls n 411 mean/median/p95/max calls 81.0560 125.0000 125.0000 125.0000
+network inputs n 411 mean/median/p95/max positions 320.2555 497.0000 497.0000 497.0000
+thermal state after decisions [(key: "nominal", value: 411)]
+slowest position 223 cpu ms 207.88 inference ms 191.4309180000001 calls 125 inputs 497
+cpuOnly true warmup 0.005834708 seconds
+inference-1 n 100 mean/median/p95/max ms 0.2824 0.2748 0.3227 0.5455
+inference-4 n 100 mean/median/p95/max ms 0.9880 0.9049 1.6678 1.7201
+27 n 411 mean/median/p95/max ms 68.7564 91.4325 125.3322 177.5310
+process CPU n 411 mean/median/p95/max ms 69.1257 92.3190 125.8270 173.3130
+inference wall n 411 mean/median/p95/max ms 50.2618 67.9221 91.9373 119.1959
+inference calls n 411 mean/median/p95/max calls 44.3066 67.0000 67.0000 67.0000
+network inputs n 411 mean/median/p95/max positions 173.6229 265.0000 265.0000 265.0000
+thermal state after decisions [(key: "nominal", value: 411)]
+slowest position 20 cpu ms 173.313 inference ms 119.19587000000003 calls 67 inputs 265
+28 n 411 mean/median/p95/max ms 119.9152 164.7165 220.9378 260.9229
+process CPU n 411 mean/median/p95/max ms 120.7325 166.6610 220.3550 256.2230
+inference wall n 411 mean/median/p95/max ms 92.1414 129.3024 164.2435 195.8530
+inference calls n 411 mean/median/p95/max calls 81.0560 125.0000 125.0000 125.0000
+network inputs n 411 mean/median/p95/max positions 320.2555 497.0000 497.0000 497.0000
+thermal state after decisions [(key: "nominal", value: 411)]
+slowest position 84 cpu ms 256.223 inference ms 190.38682900000003 calls 125 inputs 497
+elapsed 151.533262625 seconds

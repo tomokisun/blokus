@@ -10,6 +10,19 @@
 
 The [thinking interface](../../THINKING.md) was released independently at `cc84c90070341f01367360d831bd27b04cb243dd` on `renewal/v2-thinking`. The app forwards one `Opponent(level:).thinking(in:seed:)` sequence from its computer-turn driver. It consumes ranked legal placements and work progress from each snapshot, then applies the single decision. Launch-time model registration stays in the existing cancellable session.
 
+## Final Release timing and energy
+
+The [published profiles](LongThink/public-timing.txt) were timed one decision at a time on the same 411 positions after all self-play had stopped. The table reports median / p95 / maximum in milliseconds. The phone column multiplies the slower specialization at each percentile by four. The acceptance column also includes the slowest measured Release decision from all concurrent trials of the corresponding policy.
+
+| Level | Mac default | Mac CPU only | Phone estimate on corpus | Slowest Mac under load | Phone bound including load |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 27 | 77 / 123 / 137 | 91 / 125 / 178 | 366 / 501 / 710 | 2,129 | 8.52 s |
+| 28 | 154 / 227 / 266 | 165 / 221 / 261 | 659 / 907 / 1,066 | 1,377 | 5.51 s |
+
+Default mean times were 62 ms and 116 ms. Level 27 consumed 56 / 91 / 109 ms of process CPU time by default and 92 / 126 / 173 ms on CPU-only specialization. For level 28 the corresponding numbers were 126 / 172 / 208 and 167 / 220 / 256 ms. Median network inputs rose from 265 to 497. All 1,644 Mac thermal-state readings were nominal. The much larger concurrent maxima are sensitive to machine load. They do not mean a typical level-27 move is slower than a level-28 move.
+
+Two five-second Core AI traces showed MPSGraph execution and no ANE hardware intervals. The trace of level 28 recorded 2,478 batch and 29 single calls to KadoTree, in addition to the original graph's warm-up calls. No physical iPhone, per-move ANE energy reading or device heat measurement was available. The earlier timing samples below document the individual gates and are separate from this final back-to-back measurement.
+
 ## Level 28
 
 **Adopt at 2,508 Elo.** The tree-trained checkpoint passed the same test that the preceding network failed. Its [1,024 games](LongThink/28.txt) gave 466 first-place finishes, including ties. The challenger won 1,348 comparisons against level 27, drew 166 and lost 790 for 62.11% of the points and +85.85 Elo (95% CI +68.34 to +103.36). In the 512 games with three copies of level 27 the gap was +84.89 (CI +62.30 to +107.48). Holding all 27 ratings fixed gave [2,507.60 Elo](LongThink/28.json), a gap of +86.60 (CI +70.45 to +102.75). The whole-rotation bootstrap gives +70.73 to +102.80.
