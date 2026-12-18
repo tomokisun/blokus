@@ -170,11 +170,6 @@ struct ResultView: View {
             .accessibilityIdentifier("result.placement")
         }
         .opacity(finish.resigned || revealed.contains(match.human) ? 1 : 0)
-        .overlay(alignment: typeSize.isAccessibilitySize ? .center : .leading) {
-          if !finish.resigned && !revealed.contains(match.human) {
-            Text(Words.results).transition(.opacity)
-          }
-        }
         .font(typeSize.isAccessibilitySize ? .title3.bold() : .title2.bold())
         .fixedSize(horizontal: false, vertical: true)
         .multilineTextAlignment(.center)
