@@ -9,6 +9,8 @@ private actor OpeningProbe: PositionEvaluator {
   let piece: Piece
   private(set) var calls = 0
 
+  nonisolated func evaluator(for weights: PolicyWeights) -> (any PositionEvaluator)? { self }
+
   init(preferring piece: Piece) {
     self.piece = piece
   }
@@ -24,6 +26,8 @@ private actor OpeningProbe: PositionEvaluator {
 private struct FailingNetwork: PositionEvaluator {
   let batchSize = 4
   let cancellation: Bool
+
+  func evaluator(for weights: PolicyWeights) -> (any PositionEvaluator)? { self }
 
   func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
     if cancellation { throw CancellationError() }
