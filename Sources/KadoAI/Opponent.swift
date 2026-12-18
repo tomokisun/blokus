@@ -64,6 +64,11 @@ public struct Opponent: Sendable {
   package func teachingMove(in position: Position, seed: UInt64) async throws -> Move? {
     try Task.checkCancellation()
     guard let player = position.turn else { return nil }
+    if let tier = level.neuralLevel {
+      guard let model = await LiveOpponents.shared.current else { throw SearchLimit.Expired() }
+      return try await NeuralOpponent(level: tier, evaluator: model).chooseMove(
+        in: position, seed: seed, limit: SearchLimit(deadline: nil))
+    }
     precondition((21...24).contains(level.rawValue))
     return try tournamentMove(
       in: position, player: player, seed: seed, limit: SearchLimit(deadline: nil))
