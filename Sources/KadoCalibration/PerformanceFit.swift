@@ -45,10 +45,38 @@ struct PerformanceFit {
       throw CalibrationError.insufficientResults
     }
     let midpoint = (lower + higher) / 2
+    let examples = newer.filter { $0.game.choices != nil }
+    let usable =
+      examples.contains { $0.level > .strongestSearch }
+      && examples.contains { $0.level <= .strongestSearch }
+    let reference = usable ? newer.filter { $0.level <= .strongestSearch } : newer
+    let territory = try curve(reference, features: \.territory, floor: midpoint)
     return try PerformanceModel(
       development: curve(older, features: \.development, ceiling: midpoint),
-      territory: curve(newer, features: \.territory, floor: midpoint),
-      style: NonnegativeRegression.classifier(samples))
+      territory: territory,
+      style: NonnegativeRegression.classifier(
+        samples.map(\.game.style), positive: samples.map(\.usesTerritory)),
+      wideSearch: usable ? fitWideSearch(examples, curve: territory) : nil)
+  }
+
+  private static func fitWideSearch(_ samples: [PerformanceSample], curve: PerformanceCurve) throws
+    -> PerformanceModel.WideSearch
+  {
+    let classifier = try NonnegativeRegression.classifier(
+      samples.compactMap(\.game.choices), positive: samples.map { $0.level > .strongestSearch })
+    let upper = samples.filter { $0.level > .strongestSearch }
+    var total = 0.0
+    var weight = 0.0
+    for sample in upper {
+      guard let choices = sample.game.choices else { throw CalibrationError.insufficientResults }
+      let p = classifier.probability(choices)
+      total += sample.elo - (1 - p) * curve.rating(for: sample.game.territory)
+      weight += p
+    }
+    let ratings = Set(upper.map(\.elo)).sorted()
+    guard weight > 0, let last = ratings.last else { throw CalibrationError.insufficientResults }
+    let next = ratings.dropLast().last ?? Double(Level.strongestSearch.elo)
+    return .init(classifier: classifier, elo: min(total / weight, last + (last - next) / 2))
   }
 
   private static func curve(

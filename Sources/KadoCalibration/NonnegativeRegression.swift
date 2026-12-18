@@ -11,17 +11,18 @@ enum NonnegativeRegression {
     return fitted.weights / fitted.weights.sum()
   }
 
-  static func classifier(_ samples: [PerformanceSample]) throws -> StyleClassifier {
-    let inputs = samples.map(\.game.style)
+  static func classifier(_ inputs: [Features], positive: [Bool]) throws -> StyleClassifier {
+    guard inputs.count == positive.count, !inputs.isEmpty else {
+      throw CalibrationError.insufficientResults
+    }
     var model = StyleClassifier(weights: .zero, intercept: 0)
     for _ in 0..<40 {
       var target = [Double]()
       var importance = [Double]()
-      for sample in samples {
-        let features = sample.game.style
+      for (features, isPositive) in zip(inputs, positive) {
         let probability = model.probability(features)
         let curvature = max(1e-7, probability * (1 - probability))
-        let residual = (sample.usesTerritory ? 1.0 : 0) - probability
+        let residual = (isPositive ? 1.0 : 0) - probability
         let logOdds = model.intercept + (model.weights * features).sum()
         target.append(logOdds + residual / curvature)
         importance.append(curvature)

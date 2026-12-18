@@ -32,6 +32,28 @@ struct PerformanceFitTests {
     #expect(otherSource != firstSource)
   }
 
+  @Test func extendingTheFixedRatingsDoesNotMoveTheTerritoryBoundary() throws {
+    let samples = try trainingGames()
+    let territoryLevels = Set(samples.filter(\.usesTerritory).map(\.level.rawValue))
+    #expect(territoryLevels == Set(21...26))
+    #expect(SelfPlay.anchors.last == .strongestSearch)
+    #expect(SelfPlay.anchors.count == 24)
+    let fit = try PerformanceFit.fit(samples)
+    #expect(fit.model.wideSearch == nil)
+    #expect(fit.model.development.knots.last?.elo == 2020)
+  }
+
+  @Test func theAdditionalStyleRequiresForecastsAndUsesOnlyTrainingFolds() throws {
+    let samples = try trainingGames(forecasts: true)
+    let fit = try PerformanceFit.fit(samples)
+    let branch = try #require(fit.model.wideSearch)
+    #expect(branch.classifier.weights.indices.allSatisfy { branch.classifier.weights[$0] >= 0 })
+    #expect(branch.elo.isFinite)
+    #expect(fit.validationErrors.count == samples.count)
+    #expect(fit.validationErrors.allSatisfy { $0.isFinite })
+    #expect(SkillCalibration.source(fit).contains("wideSearch: WideSearch("))
+  }
+
   @Test func trainingWithoutIndependentValidationOrLadderCoverageIsRejected() throws {
     let samples = try trainingGames()
     #expect(throws: CalibrationError.insufficientResults) {
@@ -42,16 +64,20 @@ struct PerformanceFitTests {
     }
   }
 
-  private func trainingGames() throws -> [PerformanceSample] {
+  private func trainingGames(forecasts: Bool = false) throws -> [PerformanceSample] {
     let move = try #require(Position().legalMoves().first)
     let values = (0...(Level.allCases.count * 2)).map(Double.init)
     var samples = [PerformanceSample]()
     for fold in 0..<3 {
       for (index, level) in Level.allCases.enumerated() {
         let inverted = index == 1 ? 2 : index == 2 ? 1 : index
-        let decision = MoveAnalysis(
-          player: .blue, move: move, piecesPlaced: 0, values: values, chosen: inverted * 2 + fold)
-        let game = try #require(GameQuality([decision]))
+        let analyses = (0..<(forecasts ? 12 : 1)).map { turn in
+          MoveAnalysis(
+            player: .blue, move: move, piecesPlaced: turn, values: values,
+            chosen: inverted * 2 + fold,
+            forecastPercentile: forecasts ? Double(index + 1) / Double(Level.allCases.count) : nil)
+        }
+        let game = try #require(GameQuality(analyses))
         samples.append(PerformanceSample(level: level, game: game, fold: fold))
       }
     }

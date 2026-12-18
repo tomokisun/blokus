@@ -33,12 +33,12 @@ enum SkillCalibration {
 
   static func source(_ fit: PerformanceFit, analyser: MoveAnalyser = .reference) -> String {
     func number(_ value: Double) -> String { String(format: "%.10f", value) }
-    func vector(_ weights: GameQuality.Features) -> String {
+    func vector(_ weights: GameQuality.Features, indent: String = "") -> String {
       let values = weights.indices.map { number(weights[$0]) }
       return """
         GameQuality.Features(
-                \(values.prefix(4).joined(separator: ", ")),
-                \(values.dropFirst(4).joined(separator: ", ")))
+                \(indent)\(values.prefix(4).joined(separator: ", ")),
+                \(indent)\(values.dropFirst(4).joined(separator: ", ")))
         """
     }
     func curve(_ model: PerformanceCurve) -> String {
@@ -51,6 +51,17 @@ enum SkillCalibration {
               ])
         """
     }
+    let wideSearch =
+      fit.model.wideSearch.map { branch in
+        """
+        ,
+            wideSearch: WideSearch(
+              classifier: StyleClassifier(
+                weights: \(vector(branch.classifier.weights, indent: "  ")),
+                intercept: \(number(branch.classifier.intercept))),
+              elo: \(number(branch.elo)))
+        """
+      } ?? ""
     return """
       extension GamePerformance {
         public static let analyserID = \(String(reflecting: analyser.identifier))
@@ -62,7 +73,7 @@ enum SkillCalibration {
           territory: \(curve(fit.model.territory)),
           style: StyleClassifier(
             weights: \(vector(fit.model.style.weights)),
-            intercept: \(number(fit.model.style.intercept))))
+            intercept: \(number(fit.model.style.intercept)))\(wideSearch))
         static let singleDecisionVariance = \(number(fit.singleDecisionVariance))
       }
 
