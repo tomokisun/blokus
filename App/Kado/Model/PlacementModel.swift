@@ -409,6 +409,10 @@ final class PlacementModel {
   }
 
   func commit(to model: GameModel, side: CGFloat) {
+    #if DEBUG
+      let interval = TurnSignposts.begin("Drop")
+      defer { interval?.end() }
+    #endif
     guard model.humanTurn, model.match?.human == human else { return }
     if needsReveal(side: side) {
       if isDragging { reject() } else { reveal(side: side) }

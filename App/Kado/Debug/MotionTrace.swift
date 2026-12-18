@@ -54,6 +54,7 @@
 
     func attach() {
       guard display == nil else { return }
+      TurnSignposts.watchMainLoop()
       let maxRate = DisplayPulses.maximumRate
       let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
       link.preferredFrameRateRange = DisplayPulses.range

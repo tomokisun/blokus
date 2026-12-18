@@ -405,6 +405,10 @@ final class GameModel {
   func waitForTurns() async { await driver?.value }
 
   private func persist() {
+    #if DEBUG
+      let interval = TurnSignposts.begin("Save")
+      defer { interval?.end() }
+    #endif
     guard failure != .load, failure != .reset else { return }
     do {
       try store.save(
@@ -418,6 +422,10 @@ final class GameModel {
   }
 
   private func apply(_ move: Move, using method: PlacementMethod? = nil) -> Bool {
+    #if DEBUG
+      let interval = TurnSignposts.begin("Apply")
+      defer { interval?.end() }
+    #endif
     guard var current = match else { return false }
     let previous = current.board
     let lessonCompleted = method.map { lesson != nil || teaches($0) } ?? false
@@ -440,6 +448,10 @@ final class GameModel {
   }
 
   func displayLanding(_ ply: Ply) {
+    #if DEBUG
+      let interval = TurnSignposts.begin("Feedback")
+      defer { interval?.end() }
+    #endif
     guard let landing, landing.ply == ply else { return }
     self.landing = nil
     guard let current = match, current.id == landing.game, current.history.last == ply,
@@ -537,6 +549,10 @@ final class GameModel {
       guard !Task.isCancelled, let self, self.match?.id == current.id,
         self.match?.moveSeed == current.moveSeed, self.thinking != nil
       else { return }
+      #if DEBUG
+        let interval = TurnSignposts.begin("Candidates")
+        defer { interval?.end() }
+      #endif
       let projected = snapshot.viewed(from: current.perspective)
       if let leader = self.thinkingSnapshot?.candidates.first?.move,
         leader != projected.candidates.first?.move, !self.skipping, !self.humanOut

@@ -28,6 +28,10 @@ final class BoardArtwork {
     }
     let key = Key(orientation: orientation, player: player)
     if let image = images[key] { return image }
+    #if DEBUG
+      let interval = TurnSignposts.begin("Raster")
+      defer { interval?.end() }
+    #endif
     let tile = PieceTile(
       orientation: orientation, player: player, unit: Self.step,
       increasedContrast: finish.contrast == .increased
