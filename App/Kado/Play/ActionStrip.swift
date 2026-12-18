@@ -208,19 +208,21 @@ private struct RecentReplies: View {
   var body: some View {
     Button(action: action) {
       HStack(spacing: 14) {
+        Image(systemName: "clock.arrow.circlepath").font(.footnote.bold()).foregroundStyle(
+          Palette.muted)
         ForEach(replies) { ply in
           HStack(spacing: 6) {
             Text(ply.id + 1, format: .number)
-              .font(.caption.monospacedDigit().weight(.medium))
+              .font(.footnote.monospacedDigit().weight(.semibold))
               .foregroundStyle(Palette.muted)
-            PieceTile(orientation: ply.move.orientation, player: ply.player, unit: 6)
-              .frame(width: 30, height: 30)
+            PieceTile(orientation: ply.move.orientation, player: ply.player, unit: 7)
+              .frame(width: 35, height: 35)
           }
         }
         Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Palette.muted)
       }
       .padding(.horizontal, 18)
-      .frame(minHeight: 38)
+      .frame(minHeight: 40)
       .background(Palette.surface, in: Capsule())
       .frame(minHeight: 44)
       .contentShape(Rectangle())

@@ -26,7 +26,8 @@ struct GameView: View {
       VStack(spacing: layout.gap) {
         if !boardOnly {
           PlayersHeader(
-            match: match, speed: model.preferences.speed, details: { details = .players }
+            match: match, speed: model.preferences.speed, compact: layout.header < 70,
+            details: { details = .players }
           ) {
             menu = true
           }

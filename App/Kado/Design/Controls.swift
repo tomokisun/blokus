@@ -64,11 +64,14 @@ struct PrimaryButton: View {
 struct SeatName: View {
   let player: Player
   let table: ComputerTable
-  var compact = false
+  enum Style { case regular, header, smallHeader }
+  var style: Style = .regular
   @Environment(\.dynamicTypeSize) private var size
   @ScaledMetric(relativeTo: .caption) private var compactSize: CGFloat = 12
 
   var body: some View {
+    let compact = style != .regular
+    let headerSize = style == .header ? min(compactSize + 2, 17) : min(compactSize, 15)
     let stacked = !compact && size >= .xxLarge
     let layout =
       stacked
@@ -76,11 +79,11 @@ struct SeatName: View {
       : AnyLayout(HStackLayout(spacing: compact ? 4 : 7))
     layout {
       HStack(spacing: compact ? 4 : 7) {
-        ColorMark(player: player, size: compact ? 10 : (stacked ? 24 : 15))
+        ColorMark(player: player, size: compact ? headerSize - 2 : (stacked ? 24 : 15))
         Text(table[player].map { Words.level($0.rawValue) } ?? Words.you)
           .font(
             compact
-              ? .system(size: min(compactSize, 15), weight: .bold, design: .rounded)
+              ? .system(size: headerSize, weight: .bold, design: .rounded)
               : .subheadline.bold()
           )
           .lineLimit(stacked ? nil : 1).minimumScaleFactor(stacked ? 1 : 0.70)
@@ -95,7 +98,7 @@ struct SeatName: View {
             .fixedSize(horizontal: false, vertical: true)
         } else {
           Image(systemName: "star.fill")
-            .font(.system(size: compact ? 9 : 11, weight: .bold))
+            .font(.system(size: compact ? min(11, headerSize - 3) : 11, weight: .bold))
             .foregroundStyle(Palette.medal)
         }
       }

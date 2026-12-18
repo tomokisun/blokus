@@ -5,6 +5,7 @@ import SwiftUI
 struct PlayersHeader: View {
   let match: Match
   let speed: ComputerSpeed
+  let compact: Bool
   let details: () -> Void
   let showMenu: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -23,13 +24,13 @@ struct PlayersHeader: View {
   private func seat(_ status: SeatStatus) -> some View {
     let player = status.player
     return Button(action: details) {
-      VStack(spacing: 4) {
-        SeatName(player: player, table: match.table, compact: true)
+      VStack(spacing: compact ? 4 : 6) {
+        SeatName(player: player, table: match.table, style: compact ? .smallHeader : .header)
         ProgressTrack(status: status)
-          .frame(height: 5)
+          .frame(height: compact ? 5 : 6)
           .padding(.horizontal, 4)
         remaining(status)
-          .font(.caption.bold()).monospacedDigit()
+          .font(compact ? .caption.bold() : .footnote.bold()).monospacedDigit()
           .lineLimit(1).minimumScaleFactor(0.75)
       }
       .padding(.horizontal, 2)
@@ -66,7 +67,7 @@ struct PlayersHeader: View {
         Text(Words.allShort)
       default:
         Image(systemName: status.activity == .thinking ? "ellipsis" : "square.stack.3d.up.fill")
-          .font(.caption2.weight(.bold)).foregroundStyle(Palette.muted)
+          .font(compact ? .caption2.weight(.bold) : .caption.bold()).foregroundStyle(Palette.muted)
         Text(Words.remaining(status.inventory.piecesLeft))
           .contentTransition(.numericText(countsDown: true))
           .animation(
