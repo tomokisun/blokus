@@ -26,7 +26,7 @@ def link(project, work, sdk, include_model):
     target = "arm64-apple-ios27.0"
     module = "KadoNeural" if include_model else "KadoAI"
     run("swift", "build", "--package-path", project, "-c", "release", "--target", module,
-        "--sdk", sdk, "--triple", target, "--scratch-path", scratch, "-j", "3")
+        "--sdk", sdk, "--triple", target, "--scratch-path", scratch, "-j", "2")
     manifest = (scratch / "manifest.pif").read_text()
     package = re.search(r'"SWIFT_PACKAGE_NAME"\s*:\s*"([^"]+)"', manifest).group(1)
     products = scratch / "out/Products/Release-iphoneos"
@@ -42,9 +42,14 @@ def link(project, work, sdk, include_model):
         flags.extend(["-D", "NETWORK"])
         files.append(products / "KadoNeural.o")
         bundle = products / "Kado_KadoNeural.bundle"
-        source = root / "Sources/KadoNeural/Kado.aimodel/main.mlirb"
-        if (bundle / "Kado.aimodel/main.mlirb").read_bytes() != source.read_bytes():
-            raise ValueError("The embedded model does not match the checked-in asset")
+        assets = list((root / "Sources/KadoNeural").glob("*.aimodel"))
+        if not assets:
+            raise ValueError("No model assets")
+        for asset in sorted(assets):
+            for file in asset.rglob("*"):
+                if file.is_file() and (bundle / file.relative_to(asset.parent)).read_bytes() != file.read_bytes():
+                    raise ValueError(f"Model bundle mismatch for {asset.name}/{file.name}")
+            print(asset.name, sum(f.stat().st_size for f in asset.rglob("*") if f.is_file()))
         resources = sum(path.stat().st_size for path in bundle.rglob("*") if path.is_file())
     run(*flags, *files, "-o", binary)
     print(module, "binary", binary.stat().st_size, "bundle", resources)
