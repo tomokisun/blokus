@@ -57,7 +57,7 @@ package struct InferenceSession: PositionEvaluator {
 
   @concurrent
   package static func withSession<Result: Sendable>(
-    using evaluator: any PositionEvaluator, parallelism: Int,
+    using evaluator: any PositionEvaluator, parallelism: Int, priority: TaskPriority? = nil,
     operation: @Sendable (Self) async throws -> Result
   ) async throws -> Result {
     let capacity = max(1, min(4, parallelism))
@@ -66,6 +66,9 @@ package struct InferenceSession: PositionEvaluator {
     let session = Self(batchSize: evaluator.batchSize, requests: requests)
     return try await withThrowingTaskGroup(of: Void.self) { scope in
       scope.addTask {
+        if let priority {
+          withUnsafeCurrentTask { $0?.escalatePriority(to: priority) }
+        }
         await withTaskGroup(of: Void.self) { running in
           var pending = 0
           for await request in stream {

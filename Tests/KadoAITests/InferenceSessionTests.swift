@@ -22,7 +22,31 @@ private actor DelayedNetwork: PositionEvaluator {
   }
 }
 
+private actor RequestPriority: PositionEvaluator {
+  let batchSize = 1
+  private(set) var observed: TaskPriority?
+
+  func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
+    observed = Task.currentPriority
+    return []
+  }
+}
+
 struct InferenceSessionTests {
+  @Test func interactiveInferenceRunsAtUserPriorityEvenWhenLaunchedFromUtilityWork() async throws {
+    let network = RequestPriority()
+    let work = Task(priority: .utility) {
+      try await InferenceSession.withSession(
+        using: network, parallelism: 1, priority: .userInitiated
+      ) { service in
+        _ = try await service.evaluate([])
+      }
+    }
+    try await work.value
+    let observed = try #require(await network.observed)
+    #expect(observed >= .userInitiated)
+  }
+
   @Test func aLateNativeResultDoesNotHoldTheTurnOrLeakIntoTheNextRequest() async throws {
     let network = DelayedNetwork()
     let opening = Position()
