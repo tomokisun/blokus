@@ -50,6 +50,7 @@ struct BoardDetails: View {
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
           Button(Words.done, systemImage: "checkmark") { dismiss() }
+            .tint(Palette.tint)
             .accessibilityIdentifier("details.done")
         }
       }

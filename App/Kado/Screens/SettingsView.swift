@@ -18,6 +18,7 @@ struct PanelView: View {
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
           Button(Words.done, systemImage: "checkmark") { dismiss() }
+            .tint(Palette.tint)
             .accessibilityIdentifier("panel.done")
         }
       }
@@ -53,10 +54,12 @@ private struct SettingsView: View {
         Toggle(isOn: $model.preferences.haptics) {
           Label(Words.haptics, systemImage: "waveform")
         }
+        .tint(Palette.tint)
         .accessibilityIdentifier("settings.haptics")
         Toggle(isOn: $model.preferences.hints) {
           Label(Words.hints, systemImage: "lightbulb")
         }
+        .tint(Palette.tint)
         .accessibilityIdentifier("settings.hints")
       } footer: {
         Text(Words.hintsBody)
