@@ -40,7 +40,11 @@ struct ActionStrip: View {
               } else if model.teaches(.tap) {
                 Text(Words.confirmPrompt)
               }
-              Text(Words.candidateNumber(candidate.number, candidate.count)).monospacedDigit()
+              Text(
+                textSize.isAccessibilitySize
+                  ? Words.progress(candidate.number, candidate.count)
+                  : Words.candidateNumber(candidate.number, candidate.count)
+              ).monospacedDigit()
             }.font(.caption.bold()).accessibilityElement(children: .combine)
           } else if draft.preview != nil {
             Text(model.teaches(.tap) ? Words.confirmPrompt : Words.valid)
@@ -54,17 +58,26 @@ struct ActionStrip: View {
             Text(lesson.title).font(.caption.bold()).foregroundStyle(Palette.primaryText)
           }
           controls(for: facing)
+            .frame(minHeight: 44, maxHeight: textSize.isAccessibilitySize ? 54 : layout.controls)
         }
+        .lineLimit(2)
+        .multilineTextAlignment(.center)
+        .minimumScaleFactor(0.75)
       } else {
         VStack(spacing: 2) {
           if layout.controls >= 80 && textSize < .xxLarge && !match.replies.isEmpty {
             RecentReplies(replies: match.replies, action: showMoves)
           }
           HStack(spacing: 8) {
-            Image(systemName: model.lesson?.symbol ?? "hand.tap").accessibilityHidden(true)
-            Text(model.lesson?.title ?? Words.choose).compactLine()
+            if !textSize.isAccessibilitySize {
+              Image(systemName: model.lesson?.symbol ?? "hand.tap").accessibilityHidden(true)
+            }
+            Text(model.lesson?.title ?? Words.choose)
+              .multilineTextAlignment(.center)
+              .lineLimit(3)
+              .minimumScaleFactor(0.78)
           }
-          .font(.subheadline.bold())
+          .font(textSize.isAccessibilitySize ? .footnote.bold() : .subheadline.bold())
           .foregroundStyle(model.lesson == nil ? Palette.muted : Palette.primaryText)
           .accessibilityElement(children: .combine)
           .accessibilityIdentifier("game.prompt")
@@ -77,11 +90,16 @@ struct ActionStrip: View {
 
   private func thinking(_ player: Player) -> some View {
     HStack(spacing: 12) {
-      SeatName(player: player, table: match.table)
+      if textSize.isAccessibilitySize {
+        ColorMark(player: player, size: 24)
+      } else {
+        SeatName(player: player, table: match.table)
+      }
       Text(Words.thinking).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
       if !reduceMotion { ProgressView().tint(player.pigment).controlSize(.small) }
     }
     .accessibilityElement(children: .combine)
+    .accessibilityLabel([match.table.name(for: player), Words.thinking].joined(separator: ", "))
     .accessibilityIdentifier("game.thinking")
   }
 

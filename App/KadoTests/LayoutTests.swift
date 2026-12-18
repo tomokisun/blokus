@@ -4,6 +4,15 @@ import Testing
 @testable import Kado
 
 struct LayoutTests {
+  @Test func accessibilityPromptsHaveRoomForTwoLinesAndRetainAllTrayHitAreas() {
+    let layout = PlayLayout(size: CGSize(width: 375, height: 647), expanded: true)
+    #expect(layout.controls >= 132)
+    #expect(layout.slotHeight >= 44)
+    #expect(layout.width >= 7 * 44 + layout.slotGap * 6)
+    #expect(layout.side >= 280)
+    #expect(layout.board.midX == 187.5)
+  }
+
   @Test(arguments: [
     CGSize(width: 375, height: 647), CGSize(width: 402, height: 778),
     CGSize(width: 440, height: 860),

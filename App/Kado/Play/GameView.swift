@@ -21,7 +21,7 @@ struct GameView: View {
 
   var body: some View {
     GeometryReader { proxy in
-      let layout = PlayLayout(size: proxy.size)
+      let layout = PlayLayout(size: proxy.size, expanded: typeSize.isAccessibilitySize)
       let boardOnly = model.page == .result && typeSize.isAccessibilitySize
       VStack(spacing: layout.gap) {
         if !boardOnly {
@@ -55,7 +55,7 @@ struct GameView: View {
           }
         }
       }
-      .frame(width: layout.side)
+      .frame(width: layout.width)
       .padding(.top, layout.top)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
       .overlay(alignment: .topLeading) {
