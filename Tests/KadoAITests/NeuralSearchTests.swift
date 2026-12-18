@@ -1,3 +1,4 @@
+import Dispatch
 import KadoRules
 import Testing
 
@@ -49,14 +50,17 @@ private actor SuspendedEvaluator: PositionEvaluator {
 
 struct NeuralSearchTests {
   @Test func aStalledEvaluatorIsCancelledAndTheOpponentKeepsALegalMove() async throws {
-    let evaluator = SuspendedEvaluator()
-    let opponent = NeuralOpponent(level: .defend, evaluator: evaluator)
-    let position = Position()
-    _ = position.legalMoves()
-    let move = try await opponent.chooseMove(
-      in: position, seed: 92, limit: SearchLimit(deadline: .now + .milliseconds(450)))
-    #expect(position.isLegal(try #require(move)))
-    #expect(await evaluator.cancelled)
+    let executor = DispatchQueue(label: "KadoAITests.NeuralSearchTests", qos: .userInitiated)
+    try await withTaskExecutorPreference(executor) {
+      let evaluator = SuspendedEvaluator()
+      let opponent = NeuralOpponent(level: .defend, evaluator: evaluator)
+      let position = Position()
+      _ = position.legalMoves()
+      let move = try await opponent.chooseMove(
+        in: position, seed: 92, limit: SearchLimit(deadline: .now + .milliseconds(450)))
+      #expect(position.isLegal(try #require(move)))
+      #expect(await evaluator.cancelled)
+    }
   }
 
   @Test func theNetworkCanReorderLegalOpeningMoves() async throws {
@@ -108,6 +112,22 @@ struct NeuralSearchTests {
     let actual = try await interrupted.chooseMove(in: position, seed: 44, limit: budget)
     #expect(await probe.calls == [1, 8, 8])
     #expect(expected == actual)
+  }
+
+  @Test func skillCalibrationRejectsAnIncompleteBatchInsteadOfLabellingAPartialSearch() async throws
+  {
+    var position = Position()
+    for _ in 0..<8 {
+      try position.play(try #require(position.legalMoves().last))
+    }
+    let probe = ScoringProbe(leaf: 7, expiresOnCall: 3)
+    let agent = NeuralOpponent(level: .immediate16, evaluator: probe)
+    await Opponent.$offlineSkillCalibration.withValue(true) {
+      await #expect(throws: SearchLimit.Expired.self) {
+        try await agent.chooseMove(in: position, seed: 44, limit: SearchLimit(deadline: nil))
+      }
+    }
+    #expect(await probe.calls == [1, 8, 8])
   }
 
   @Test(arguments: [0, 35])

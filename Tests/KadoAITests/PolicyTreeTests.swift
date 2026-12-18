@@ -1,3 +1,4 @@
+import Dispatch
 import KadoRules
 import Synchronization
 import Testing
@@ -44,16 +45,19 @@ struct PolicyTreeTests {
   }
 
   @Test func anOverdueBatchKeepsTheLeadingLegalMoveBeforeTheSafetyLimit() async throws {
-    let position = Position()
-    let first = try #require(PolicyCandidate.ranked(in: position, for: .blue).first)
-    let (_, notice) = AsyncStream<Bool>.makeStream()
-    defer { notice.finish() }
-    let start = ContinuousClock.now
-    let move = try await DeepLevel.tree.select(
-      in: position, seed: 71, evaluator: DelayedNetwork(started: notice),
-      limit: SearchLimit(deadline: start + .milliseconds(400)))
-    #expect(move == first.placement.move)
-    #expect(start.duration(to: .now) < .seconds(1))
+    let executor = DispatchQueue(label: "KadoAITests.PolicyTreeTests", qos: .userInitiated)
+    try await withTaskExecutorPreference(executor) {
+      let position = Position()
+      let first = try #require(PolicyCandidate.ranked(in: position, for: .blue).first)
+      let (_, notice) = AsyncStream<Bool>.makeStream()
+      defer { notice.finish() }
+      let start = ContinuousClock.now
+      let move = try await DeepLevel.tree.select(
+        in: position, seed: 71, evaluator: DelayedNetwork(started: notice),
+        limit: SearchLimit(deadline: start + .milliseconds(400)))
+      #expect(move == first.placement.move)
+      #expect(start.duration(to: .now) < .seconds(1))
+    }
   }
 
   @Test func aCompletedGameDoesNotConsultTheNetwork() async throws {
