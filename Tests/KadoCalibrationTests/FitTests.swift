@@ -63,18 +63,18 @@ struct FitTests {
           games.contains { game in
             let seats = Player.allCases.map { game.levels[$0].rawValue }
             return game.levels[player] == level && seats.contains(level.rawValue - 1)
-              && seats.contains(20)
+              && seats.contains(Level.strongestSearch.rawValue)
           })
       }
     }
   }
 
-  @Test func theChallengeRotatesOneTopSeatAgainstThreeLevelTwenties() {
+  @Test func theChallengeRotatesOneTopSeatAgainstThreeSearchChampions() {
     let matches = SelfPlay.challenge(rounds: 3, seed: 33)
     #expect(matches.count == 12)
     for player in Player.allCases {
       #expect(matches.count { $0.levels[player] == .strongest } == 3)
-      #expect(matches.count { $0.levels[player].rawValue == 20 } == 9)
+      #expect(matches.count { $0.levels[player] == .strongestSearch } == 9)
     }
   }
 

@@ -49,7 +49,7 @@ enum SelfPlay {
     }
   }
 
-  static let anchors = Level.allCases.prefix(20)
+  static let anchors = Level.allCases.prefix(Level.strongestSearch.rawValue)
 
   static func schedule(rounds: Int, seed: UInt64) -> [Match] {
     var random = RandomStream(seed: seed)
@@ -73,11 +73,12 @@ enum SelfPlay {
     return matches
   }
 
-  static func challenge(rounds: Int, seed: UInt64) -> [Match] {
+  static func challenge(
+    rounds: Int, seed: UInt64, champion: Level = .strongest, anchor: Level = .strongestSearch
+  ) -> [Match] {
     var random = RandomStream(seed: seed)
-    let anchor = anchors.last!
     return (0..<rounds).flatMap { _ in
-      rotations(of: [.strongest, anchor, anchor, anchor], random: &random)
+      rotations(of: [champion, anchor, anchor, anchor], random: &random)
     }
   }
 

@@ -1,6 +1,7 @@
 import Foundation
 import KadoAI
 import KadoMatchmaking
+import KadoNeural
 import KadoRules
 
 enum CalibrationError: Error, CustomStringConvertible {
@@ -60,7 +61,14 @@ enum Command {
       if arguments.first == "neural" {
         try await NeuralExperiment(Array(arguments.dropFirst())).run()
       } else {
-        try await run(RunOptions(arguments))
+        let options = try RunOptions(arguments)
+        switch options.action {
+        case .rate, .calibrate, .duel, .benchmark:
+          let model = try await KadoNetwork.prewarm()
+          try await model.withOpponents(parallelism: 4) { try await run(options) }
+        case .tune, .validate:
+          try await run(options)
+        }
       }
     } catch {
       FileHandle.standardError.write(Data("\(error)\n".utf8))
@@ -69,7 +77,7 @@ enum Command {
   }
 
   private static func run(_ options: RunOptions) async throws {
-    let workers = SelfPlay.workerLimit
+    let workers = min(4, SelfPlay.workerLimit)
     let start = ContinuousClock.now
     let seed = options.seed
     let count = options.count

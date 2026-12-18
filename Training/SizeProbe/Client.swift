@@ -13,8 +13,8 @@ struct Footprint {
     print(String(describing: move))
     #if NETWORK
       let model = try await KadoNetwork.prewarm()
-      try await InferenceSession.withSession(using: model, parallelism: 1) { service in
-        let challenger = NeuralOpponent(level: .defend, evaluator: service)
+      try await model.withOpponents(parallelism: 1) {
+        let challenger = Opponent(level: .strongest)
         let selection = try await challenger.chooseMove(in: position, seed: 42)
         print(String(describing: selection))
       }

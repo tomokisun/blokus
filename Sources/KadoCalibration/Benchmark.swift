@@ -45,7 +45,7 @@ enum Benchmark {
   @concurrent
   static func corpus(games: Int, random: inout RandomStream) async throws -> [Position] {
     var positions: [Position] = []
-    let anchors = SelfPlay.anchors
+    let anchors = Level.allCases.prefix(20)
     for game in 0..<games {
       var position = Position()
       while let turn = position.turn {
