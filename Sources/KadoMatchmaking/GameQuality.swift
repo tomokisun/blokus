@@ -9,6 +9,8 @@ package struct GameQuality: Sendable {
   package let territory: Features
   package let style: Features
   package let choices: Features?
+  package let depth: Features
+  package let hasDepthEvidence: Bool
   package let replies: Features
   package let hasReplyEvidence: Bool
   package let decisionCount: Int
@@ -54,6 +56,8 @@ package struct GameQuality: Sendable {
     let agreement = matches / max(1, searched)
     decisionCount = seen.count
     choices = profile.features
+    depth = profile.depthFeatures
+    hasDepthEvidence = profile.hasDepthEvidence
     hasReplyEvidence = observedReplies >= 4 && opening.average != nil && middle.average != nil
     replies = Features(
       agreement, agreement * agreement, early.replyCandidate, late.replyCandidate,
@@ -65,9 +69,9 @@ package struct GameQuality: Sendable {
       start.precision, middleGame.precision, late.precision,
       middleGame.forecast, late.forecast, middleGame.best, late.best, start.best)
     style = Features(
-      early.referenceLogRank, late.referenceLogRank, early.referenceRetained,
-      late.referenceRetained,
-      middleGame.forecast, late.forecast, early.relativeLoss, late.relativeLoss)
+      early.referenceLogRank, late.referenceLogRank, early.shortlisted,
+      late.shortlisted,
+      early.expandedChoice, late.expandedChoice, early.relativeLoss, late.relativeLoss)
   }
 
   private struct PhaseQuality {
@@ -75,7 +79,8 @@ package struct GameQuality: Sendable {
     var logRank = 0.0
     var retained = 0.0
     var referenceLogRank = 0.0
-    var referenceRetained = 0.0
+    var shortlisted = 0.0
+    var expandedChoice = 0.0
     var relativeLoss = 0.0
     var precision = 0.0
     var forecast = 0.0
@@ -116,7 +121,10 @@ package struct GameQuality: Sendable {
       logRank += fraction * (blend(logPercentile(otherRank), logPercentile(primaryRank)) - logRank)
       retained += fraction * (blend(max(0, 1 - otherLoss / 3), retainedValue) - retained)
       referenceLogRank += fraction * (logPercentile(primaryRank) - referenceLogRank)
-      referenceRetained += fraction * (retainedValue - referenceRetained)
+      let listed = included(primaryRank, among: PolicyEncoding.candidates)
+      shortlisted += fraction * (listed - shortlisted)
+      let beyondReplies = decision.development == nil ? 0 : listed * (1 - candidate)
+      expandedChoice += fraction * (beyondReplies - expandedChoice)
       relativeLoss += fraction * (min(2, otherLoss) - min(2, primaryLoss) - relativeLoss)
       precision += fraction * (exp(-6 * primaryLoss) - precision)
       forecast += fraction * (forecastRank - forecast)
@@ -153,7 +161,8 @@ package struct PerformanceModel: Sendable {
     var upper = territory.rating(for: game.territory)
     if let wideSearch, let features = game.choices {
       let probability = wideSearch.classifier.weight(features, supportedBy: wideSearch.support)
-      upper += probability * (wideSearch.elo - upper)
+      let estimate = game.hasDepthEvidence ? wideSearch.depth?.rating(for: game.depth) : nil
+      upper += probability * ((estimate ?? wideSearch.elo) - upper)
     }
     return base + weight * (upper - base)
   }
@@ -172,8 +181,13 @@ package struct PerformanceModel: Sendable {
     package let classifier: StyleClassifier
     package let support: StyleClassifier
     package let elo: Double
+    package let depth: PerformanceCurve?
 
-    package init(classifier: StyleClassifier, support: StyleClassifier, elo: Double) {
+    package init(
+      classifier: StyleClassifier, support: StyleClassifier, elo: Double,
+      depth: PerformanceCurve? = nil
+    ) {
+      self.depth = depth
       self.classifier = classifier
       self.support = support
       self.elo = elo

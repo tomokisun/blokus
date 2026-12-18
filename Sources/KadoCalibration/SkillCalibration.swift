@@ -85,13 +85,14 @@ enum SkillCalibration {
       } ?? ""
     let wideSearch =
       fit.model.wideSearch.map { branch in
-        """
-        ,
-            wideSearch: WideSearch(
-              classifier: \(classifier(branch.classifier, indent: "  ")),
-              support: \(classifier(branch.support, indent: "  ")),
-              elo: \(number(branch.elo)))
-        """
+        let depth = branch.depth.map { ",\n      depth: " + curve($0, indent: "  ") } ?? ""
+        return """
+          ,
+              wideSearch: WideSearch(
+                classifier: \(classifier(branch.classifier, indent: "  ")),
+                support: \(classifier(branch.support, indent: "  ")),
+                elo: \(number(branch.elo))\(depth))
+          """
       } ?? ""
     return """
       extension GamePerformance {

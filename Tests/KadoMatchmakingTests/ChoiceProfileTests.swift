@@ -36,6 +36,25 @@ struct ChoiceProfileTests {
     #expect(game.replies[4] == 1)
   }
 
+  @Test func depthRequiresALateChoiceAndIgnoresMovesBeyondTheCandidateSet() throws {
+    let move = try #require(Position().legalMoves().first)
+    func sample(_ rank: Int) -> [MoveAnalysis] {
+      (0..<16).map { turn in
+        MoveAnalysis(
+          player: .red, move: move, piecesPlaced: turn, values: (0..<64).map(Double.init),
+          chosen: turn < 2 ? 63 : 63 - rank, forecastPercentile: 0)
+      }
+    }
+    let complete = sample(20)
+    let choices = try #require(GameQuality(complete, for: .red))
+    #expect(choices.hasDepthEvidence)
+    #expect(choices.depth == .one)
+    #expect(GameQuality(sample(32), for: .red)?.depth == .zero)
+    #expect(GameQuality(Array(complete.prefix(13)), for: .red)?.hasDepthEvidence == false)
+    #expect(GameQuality(Array(complete.dropFirst(4)), for: .red)?.hasDepthEvidence == false)
+    #expect(GameQuality(complete.reversed(), for: .red)?.depth == choices.depth)
+  }
+
   @Test func incompleteGamesWithoutAnOpeningOrForecastStayOnTheReferenceCurves() throws {
     let game = try decisions(alternative: 58)
     #expect(GameQuality(Array(game.prefix(5)))?.choices == nil)

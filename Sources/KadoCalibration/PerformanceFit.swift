@@ -97,9 +97,33 @@ struct PerformanceFit {
     let ratings = Set(upper.map(\.elo)).sorted()
     guard weight > 0, let last = ratings.last else { throw CalibrationError.insufficientResults }
     let next = ratings.dropLast().last ?? Double(Level.strongestSearch.elo)
+    let ceiling = last + (last - next) / 2
+    let deep = upper.filter(\.game.hasDepthEvidence)
+    var depth: PerformanceCurve?
+    if ratings.count >= 3, Set(deep.map(\.elo)).count == ratings.count {
+      let floor = (Double(Level.strongestSearch.elo) + ratings[0]) / 2
+      let raw = try Self.curve(deep, features: \.depth, floor: floor, ceiling: ceiling)
+      var residual = 0.0
+      var assigned = 0.0
+      for sample in deep {
+        guard let features = sample.game.choices else { throw CalibrationError.insufficientResults }
+        let p = classifier.weight(features, supportedBy: support)
+        let reference = curve.rating(for: sample.game.territory)
+        let deeper = raw.rating(for: sample.game.depth)
+        residual += sample.elo - ((1 - p) * reference + p * deeper)
+        assigned += p
+      }
+      guard assigned > 0 else { throw CalibrationError.insufficientResults }
+      let shift = residual / assigned
+      depth = PerformanceCurve(
+        weights: raw.weights,
+        knots: raw.knots.map {
+          .init($0.quality, min(ceiling, max(floor, $0.elo + shift)))
+        })
+    }
     return .init(
       classifier: classifier, support: support,
-      elo: min(total / weight, last + (last - next) / 2))
+      elo: min(total / weight, ceiling), depth: depth)
   }
 
   private static func curve(
