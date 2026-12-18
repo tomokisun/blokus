@@ -3,7 +3,7 @@
   "games": 2048,
   "teacher_multiplier": 4,
   "arena_games": 512,
-  "workers": 10,
+  "workers": 6,
   "overlap": false,
   "inflight": 64,
   "batch": 256,

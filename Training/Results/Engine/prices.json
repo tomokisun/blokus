@@ -8,21 +8,24 @@
       "gpu_id": "NVIDIA GeForce RTX 4090",
       "price_usd_hour": 0.89,
       "memory_gb": 24,
-      "fp32_tflops": 82.6
+      "fp32_tflops": 82.6,
+      "advertised_vcpus": 6
     },
     {
       "name": "RTX 5090",
       "gpu_id": "NVIDIA GeForce RTX 5090",
       "price_usd_hour": 1.39,
       "memory_gb": 32,
-      "fp32_tflops": 104.8832
+      "fp32_tflops": 104.8832,
+      "advertised_vcpus": 9
     },
     {
       "name": "H100 SXM",
       "gpu_id": "NVIDIA H100 80GB HBM3",
       "price_usd_hour": 4.39,
       "memory_gb": 80,
-      "fp32_tflops": 67.0
+      "fp32_tflops": 67.0,
+      "advertised_vcpus": 20
     }
   ]
 }

@@ -41,8 +41,12 @@ def project(measurement, smoke, plan, gpu, efficiency, cpu_factor, launch_ms):
 
 
 def estimates(measurement, smoke, plan, prices):
+    if plan["workers"] > min(item["advertised_vcpus"] for item in prices["hardware"]):
+        raise ValueError("Quote only configurations with enough advertised host threads")
+    if any(plan[key] != measurement["config"][key] for key in ("workers", "inflight", "batch")):
+        raise ValueError("Use the same host and batch sizes for measurement and projection")
     if (measurement["config"]["mode"] != "selfplay" or measurement["config"]["tiny"]
-            or measurement["config"]["multiplier"] != 1 or measurement["precision"] != "float32"
+            or measurement["config"]["overlap"] or measurement["config"]["multiplier"] != 1 or measurement["precision"] != "float32"
             or not measurement["config"]["encode"] or not smoke["smoke"]):
         raise ValueError("Use a full phone-budget benchmark and a tiny smoke record")
     assumptions = {"base": (0.12, 1., 0.5), "fast": (0.25, 0.7, 0.25), "slow": (0.06, 2., 1.)}

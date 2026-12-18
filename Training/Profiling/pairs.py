@@ -51,8 +51,9 @@ def scale(root):
     for workers in sizes:
         results.append(block(root, f"scale-mixed-{workers}", "mixed", workers, 32, 38101,
                              build="rust", lanes=best["lanes"], batch=best["batch"], overlap=best["overlap"]))
-    results.append(block(root, "forecast", "selfplay", 10, 64, 38104, build="rust", lanes=64,
-                         batch=256, encode=True))
+    plan = json.loads((Path(__file__).resolve().parents[1] / "RunPod/plan.json").read_text())
+    results.append(block(root, "forecast", "selfplay", plan["workers"], 64, 38104, build="rust",
+                         lanes=plan["inflight"], batch=plan["batch"], encode=True))
     (root / "blocks/scale.json").write_text(json.dumps(results, indent=2) + "\n")
 
 
