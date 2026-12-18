@@ -151,3 +151,26 @@ The 25 / 26 / 27 / 25 table then ran for 256 additional games with a new seed. B
 With the ceiling at 27, moving yellow and green up improved top-two rates at both upper anchors. Red remains the rival at +135. Below and through 2,245 the three base offsets stay +135, −20, −105 for red, yellow and green. At 2,307 the upper band reaches +135, +50, 0. A linear interpolation rounds to the nearest Elo between those anchors, then uses the unchanged nearest-level lookup. Welcome and relief are untouched. The blue opening advantage persists even at an all-champion table. Lowering green alone did not close the gap to the 30% / 60% targets.
 
 The 26 / 27 / 27 / 26 run recorded a level-27 maximum of 2,129.40 ms. Including that comparison increases the conservative phone bound to **8.52 seconds**. No safety timer fired.
+
+## Tree-teacher protocol
+
+The last experiment for the step above level 27 uses a different training population. It learns from the tree policies themselves. Teacher ID 101 is the 401-input policy tree with the original checkpoint. ID 102 is the same tree with the checkpoint trained on levels 25–26. These identifiers occur only in the dataset. Regular opponents at levels 24–26 provide additional outcomes.
+
+The 2,048 games are split by game into 1,792 for optimization, 128 for validation and 128 for testing. The first 512 training games set the prior scale in each phase by minimizing the negative log likelihood of ID 102's move under a softmax over territory scores. The candidate applies the learned policy residual at full strength and uses successive visit counts of 10, 20 and 40 on up to 16, 8 and 4 roots. That is at most 497 network inputs including the root. Model selection minimizes squared normalized validation RMSE plus 0.2 times validation policy loss. The independent strength test uses a fresh schedule against the same level-27 anchor. No games from the preceding failed checkpoint enter this estimate.
+
+```sh
+mkdir -p Training/runs/trees
+.build/release/KadoTraining trees 2048 271123 Training/runs/trees/teachers.jsonl Training/runs/deep/Refined.aimodel
+.build/release/KadoTraining encode Training/runs/trees/teachers.jsonl Training/runs/trees/positions.bin
+.build/release/KadoTraining ownership Training/runs/trees/teachers.jsonl Training/runs/trees/owners.bin
+cd Training
+export OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
+uv run --frozen python check.py runs/trees/positions.bin runs/trees/owners.bin
+uv run --frozen python scales.py runs/trees/positions.bin
+uv run --frozen python -u refine.py runs/deep/kado.pt runs/trees/positions.bin runs/trees/owners.bin runs/trees/kado.pt --lr 0.0006 --seed 271137 --expert 102
+uv run --frozen python convert.py runs/trees/kado.pt runs/trees/positions.bin runs/trees/teachers.jsonl runs/trees/KadoTree.aimodel runs/trees/Reference.json
+uv run --frozen python verify.py runs/trees/kado.pt runs/trees/positions.bin runs/trees/KadoTree.aimodel --expert 102
+cd ..
+.build/release/KadoCalibration neural --model Training/runs/trees/KadoTree.aimodel benchmark 6 260403 guidedTree
+KADO_SKILL_WORKERS=3 .build/release/KadoCalibration neural --model Training/runs/trees/KadoTree.aimodel gate 256 91852027 guidedTree 27
+```
