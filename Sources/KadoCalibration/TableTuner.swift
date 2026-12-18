@@ -57,6 +57,31 @@ struct Placements {
   }
 }
 
+struct TableResults {
+  private(set) var aggregate = Placements()
+  private(set) var bySeat = Seats(
+    blue: Placements(), yellow: Placements(), red: Placements(), green: Placements())
+
+  mutating func record(_ scores: Scores, seating: Seating) {
+    aggregate.record(scores, seating: seating)
+    bySeat[seating.human].record(scores, seating: seating)
+  }
+
+  mutating func combine(_ other: Self) {
+    aggregate.combine(other.aggregate)
+    for player in Player.allCases {
+      bySeat[player].combine(other.bySeat[player])
+    }
+  }
+
+  func report(_ label: String) {
+    for player in Player.allCases where bySeat[player].games > 0 {
+      print(label, player, "games", bySeat[player].games, bySeat[player].percentages)
+    }
+    print(label, "all games", aggregate.games, aggregate.percentages)
+  }
+}
+
 struct TableTuner {
   static let proxies =
     [PlayerProfile.startingLevel] + [7, 10, 13, 16, 18].compactMap(Level.init(rawValue:))
@@ -81,11 +106,11 @@ struct TableTuner {
     let otherRange: ClosedRange<Int>
     switch mode {
     case .normal:
-      rivalRange = 50...160
-      otherRange = -170...0
+      rivalRange = 50...120
+      otherRange = -220...0
     case .relief:
-      rivalRange = -40...50
-      otherRange = -240 ... -60
+      rivalRange = -80...30
+      otherRange = -280 ... -50
     case .welcome:
       rivalRange = -170 ... -50
       otherRange = -270 ... -100
@@ -96,6 +121,7 @@ struct TableTuner {
       let others = stride(from: otherRange.lowerBound, through: otherRange.upperBound, by: 10)
       for firstOther in others where firstOther < rival {
         for secondOther in others where secondOther < rival {
+          if mode != .welcome && secondOther > firstOther { continue }
           let item = candidate(
             TableOffsets(rival: rival, firstOther: firstOther, secondOther: secondOther))
           if seen.insert(item.fixtures).inserted { results.append(item) }
@@ -105,42 +131,57 @@ struct TableTuner {
     return results
   }
 
-  private func evaluate(_ candidates: [Candidate], games: Int, seed: UInt64) async throws
-    -> [Fixture: Placements]
+  static func seating(_ mode: TableMode, games: Int, seed: UInt64) -> [Seating] {
+    var random = RandomStream(seed: seed)
+    var cycle = SeatCycle()
+    let welcome = cycle.deal(using: &random)
+    return (0..<games).map { _ in mode == .welcome ? welcome : cycle.deal(using: &random) }
+  }
+
+  private func evaluate(_ candidates: [Candidate], mode: TableMode, games: Int, seed: UInt64)
+    async throws
+    -> [Fixture: TableResults]
   {
     var seen = Set<Fixture>()
     let fixtures = candidates.flatMap(\.fixtures).filter { seen.insert($0).inserted }
     var stream = RandomStream(seed: seed)
+    let schedule = Self.seating(mode, games: games, seed: stream.next())
     var matches: [Match] = []
     matches.reserveCapacity(fixtures.count * games)
     for fixture in fixtures {
-      for _ in 0..<games {
-        matches.append(Match(levels: fixture.levels, seed: stream.next()))
+      for seating in schedule {
+        let seated = Fixture(proxy: fixture.proxy, table: fixture.table.assigning(seating))
+        matches.append(Match(levels: seated.levels, seed: stream.next()))
       }
     }
-    let scores = try await SelfPlay.play(matches, workers: workers)
-    var results = [Fixture: Placements]()
+    let scores = try await Opponent.$offlineSkillCalibration.withValue(true) {
+      try await SelfPlay.play(matches, workers: workers)
+    }
+    var results = [Fixture: TableResults]()
     for (index, fixture) in fixtures.enumerated() {
-      var outcome = Placements()
-      for score in scores[(index * games)..<((index + 1) * games)] { outcome.record(score) }
+      var outcome = TableResults()
+      for (score, seating) in zip(scores[(index * games)..<((index + 1) * games)], schedule) {
+        outcome.record(score, seating: seating)
+      }
       results[fixture] = outcome
     }
     return results
   }
 
   private func shortlist(
-    _ candidates: [Candidate], mode: TableMode, counts: [Fixture: Placements], limit: Int
+    _ candidates: [Candidate], mode: TableMode, counts: [Fixture: TableResults], limit: Int
   ) -> [Candidate] {
     let evaluated = candidates.map { candidate -> (Candidate, Double) in
       var aggregate = Placements()
       var localLoss = 0.0
       for fixture in candidate.fixtures {
-        let outcome = counts[fixture]!
+        let outcome = counts[fixture]!.aggregate
         aggregate.combine(outcome)
         localLoss += outcome.loss(for: mode)
       }
       let average = localLoss / Double(candidate.fixtures.count)
-      let firstGame = mode == .welcome ? counts[candidate.fixtures[0]]!.loss(for: mode) : 0
+      let firstGame =
+        mode == .welcome ? counts[candidate.fixtures[0]]!.aggregate.loss(for: mode) : 0
       return (candidate, aggregate.loss(for: mode) + 0.12 * average + 0.45 * firstGame)
     }
     return evaluated.sorted { $0.1 < $1.1 }.prefix(limit).map(\.0)
@@ -153,12 +194,12 @@ struct TableTuner {
       Candidate(offsets: $0.offsets, fixtures: [$0.fixtures[0]])
     }
     let games = 16_384
-    let records = try await evaluate(openingTables, games: games, seed: seed)
-    let bestLoss = records.values.map { $0.loss(for: .welcome) }.min()!
+    let records = try await evaluate(openingTables, mode: .welcome, games: games, seed: seed)
+    let bestLoss = records.values.map { $0.aggregate.loss(for: .welcome) }.min()!
     let tolerance = sqrt(bestLoss) + 0.5 / sqrt(Double(games))
     print("welcome opening games", records.count * games)
     return candidates.filter {
-      abs(records[$0.fixtures[0]]!.firstRate - 0.60) <= tolerance
+      abs(records[$0.fixtures[0]]!.aggregate.firstRate - 0.60) <= tolerance
     }
   }
 
@@ -185,17 +226,19 @@ struct TableTuner {
     if mode == .welcome {
       candidates = try await welcomeCandidates(candidates, seed: random.next())
     }
-    let pilotGames = 192
+    let pilotGames = 160
     let refinementGames = 1536
-    let coarse = try await evaluate(candidates, games: pilotGames, seed: random.next())
+    let coarse = try await evaluate(candidates, mode: mode, games: pilotGames, seed: random.next())
+    print(mode.rawValue, "pilot fixtures", coarse.count, "games", coarse.count * pilotGames)
     let finalists = shortlist(candidates, mode: mode, counts: coarse, limit: 48)
-    let refined = try await evaluate(finalists, games: refinementGames, seed: random.next())
+    let refined = try await evaluate(
+      finalists, mode: mode, games: refinementGames, seed: random.next())
     var winner = shortlist(finalists, mode: mode, counts: refined, limit: 1)[0]
     var total = coarse.count * pilotGames + refined.count * refinementGames
     if mode == .normal {
       let nearby = neighborhood(of: winner.offsets)
       let games = 3072
-      let results = try await evaluate(nearby, games: games, seed: random.next())
+      let results = try await evaluate(nearby, mode: mode, games: games, seed: random.next())
       winner = shortlist(nearby, mode: mode, counts: results, limit: 1)[0]
       total += results.count * games
     }
@@ -209,16 +252,23 @@ struct TableTuner {
   func validate(_ mode: TableMode, offsets: TableOffsets, games: Int, seed: UInt64) async throws
     -> Placements
   {
-    let selected = candidate(offsets)
-    let validation = try await evaluate([selected], games: games, seed: seed)
-    var aggregate = Placements()
+    try await verify(candidate(offsets), mode: mode, games: games, seed: seed).aggregate
+  }
+
+  func verify(_ selected: Candidate, mode: TableMode, games: Int, seed: UInt64) async throws
+    -> TableResults
+  {
+    let validation = try await evaluate([selected], mode: mode, games: games, seed: seed)
+    var aggregate = TableResults()
     for fixture in selected.fixtures {
       let outcome = validation[fixture]!
       aggregate.combine(outcome)
-      let seats = Player.allCases.map { fixture.levels[$0].rawValue }
-      print("  seats", seats, "games", outcome.games, outcome.percentages)
+      let levels = [fixture.table.rival, fixture.table.firstOther, fixture.table.secondOther].map(
+        \.rawValue)
+      let label = "\(mode.rawValue) level \(fixture.proxy.rawValue) opponents \(levels)"
+      outcome.report(label)
     }
-    print(mode.rawValue, "held-out games", aggregate.games, aggregate.percentages)
+    aggregate.report("\(mode.rawValue) held-out")
     return aggregate
   }
 }

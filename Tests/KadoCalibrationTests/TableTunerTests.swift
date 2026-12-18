@@ -17,6 +17,43 @@ struct TableTunerTests {
     #expect(results.rivalRate == 0.5)
   }
 
+  @Test func normalAndReliefTablesUseWholeShuffledCyclesWhileWelcomeIsAlwaysBlue() {
+    for mode in TableMode.allCases {
+      let seats = TableTuner.seating(mode, games: 96, seed: 7421)
+      #expect(TableTuner.seating(mode, games: 96, seed: 7421) == seats)
+      if mode == .welcome {
+        #expect(seats.allSatisfy { $0 == Seating(human: .blue) })
+      } else {
+        for start in stride(from: 0, to: 96, by: 4) {
+          #expect(Set(seats[start..<(start + 4)].map(\.human)) == Set(Player.allCases))
+        }
+        #expect(Set(seats.map(\.rival)) == Set(Player.allCases))
+      }
+    }
+  }
+
+  @Test func everyRoleUsesItsOwnLevelsAndRivalComparisonRegardlessOfPlayOrder() {
+    let proxy = Level.strongest
+    let opponents = PlayerProfile().nextTable
+    var results = TableResults()
+    for seat in TableTuner.seating(.normal, games: 24, seed: 374) {
+      let table = opponents.assigning(seat)
+      let fixture = Fixture(proxy: proxy, table: table)
+      #expect(fixture.levels[seat.human] == proxy)
+      #expect(fixture.levels[seat.rival] == table.rival)
+      var scores = Scores(blue: 0, yellow: 0, red: 0, green: 0)
+      scores[seat.human] = 20
+      scores[seat.rival] = 20
+      results.record(scores, seating: seat)
+    }
+    #expect(results.aggregate.games == 24)
+    for player in Player.allCases {
+      #expect(results.bySeat[player].games == 6)
+      #expect(results.bySeat[player].firstRate == 1)
+      #expect(results.bySeat[player].rivalRate == 0.5)
+    }
+  }
+
   @Test func finerSearchKeepsTheOriginalAndSimulatesEachDistinctSetOfSeatsOnce() throws {
     let scale = try #require(LevelScale(ratings: Level.allCases.indices.map { 800 + $0 * 60 }))
     let tuner = TableTuner(scale: scale, workers: 1)
