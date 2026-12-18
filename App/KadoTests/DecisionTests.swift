@@ -122,7 +122,13 @@ struct DecisionTests {
       for move in sample.record.moves { try match.play(move) }
       let first = try #require(match.decisions.pending.first)
       let analysis = try await MoveAnalysis.analyze(first.move, in: first.before, until: nil)
+      let second = match.decisions.pending[1]
+      let retried = try await MoveAnalysis.analyze(second.move, in: second.before, until: nil)
       match.resolveDecision(0, result: .success(analysis))
+      match.resolveDecision(1, result: .failure(.timeout))
+      for decision in match.decisions.pending {
+        match.resolveDecision(decision.index, result: .failure(.analysisError))
+      }
       let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
       defer { try? FileManager.default.removeItem(at: folder) }
       let store = ArchiveStore(file: folder.appending(path: "session.json"))
@@ -132,10 +138,49 @@ struct DecisionTests {
       await model.waitForTurns()
       var expected = PlayerProfile()
       expected.finish(
-        try #require(match.position.finalScores), against: match.table, analyses: [analysis])
+        try #require(match.position.finalScores), against: match.table,
+        analyses: [analysis, retried])
+      #expect(model.match?.decisions.recoveredTimeouts == [1])
+      #expect(try store.load().match?.decisions.completed == [analysis, retried])
       #expect(model.profile == expected)
       #expect(GameModel(store: store).profile == expected)
       #expect(model.profile.measuringProgress == 1)
+    #endif
+  }
+
+  @Test func aResignationResumesTimeoutRecoveryBeforeCountingItsEighthDecision() async throws {
+    #if DEBUG
+      let sample = try #require(try RecordedGame.library().first)
+      var match = Match(table: PlayerProfile().nextTable, seed: sample.seed)
+      for move in sample.record.moves.prefix(32) { try match.play(move) }
+      let decisions = match.decisions.pending
+      try #require(decisions.count == 8)
+      for decision in decisions.prefix(7) {
+        match.resolveDecision(
+          decision.index,
+          result: try await decision.evaluate(using: .reference, until: .now + .seconds(3)))
+      }
+      match.resolveDecision(7, result: .failure(.timeout))
+      let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+      defer { try? FileManager.default.removeItem(at: folder) }
+      let store = ArchiveStore(file: folder.appending(path: "session.json"))
+      let model = GameModel(store: store, archive: Archive(match: match), paced: false)
+      model.play()
+      try #require(model.humanTurn)
+      model.resign()
+      #expect(model.humanTurn == false)
+      model.setActive(false)
+      #expect(try store.load().match?.resignationRequested == true)
+      let resumed = GameModel(store: store, paced: false)
+      resumed.play()
+      await resumed.waitForTurns()
+      #expect(resumed.match?.finish?.resigned == true)
+      #expect(resumed.match?.decisions.recoveredTimeouts == [7])
+      #expect(resumed.match?.decisions.completed.count == 8)
+      #expect(resumed.profile.placements.fourth == 1)
+      #expect(resumed.profile.measuringProgress == 1)
+      #expect(try store.load().profile == resumed.profile)
+      #expect(try store.load().match?.resignationRequested == false)
     #endif
   }
 

@@ -21,6 +21,7 @@ struct Match: Sendable {
   private(set) var options = PlayOptions(Position())
   private(set) var history: [Ply] = []
   private(set) var finish: Finish?
+  private(set) var resignationRequested = false
   private(set) var blueStoppedEarly = false
   private(set) var decisions = DecisionHistory()
 
@@ -32,13 +33,14 @@ struct Match: Sendable {
   var position: Position { game.position }
   var moveSeed: UInt64 { seed &+ UInt64(history.count) }
   var isOver: Bool { finish != nil }
+  var awaitingSettlement: Bool { !isOver && (position.isFinished || resignationRequested) }
   var blueExit: String? {
     if position[.blue].inventory.piecesLeft == 0 { return Words.usedAll }
     return blueStoppedEarly ? Words.noMoves : nil
   }
 
   mutating func play(_ move: Move) throws(RuleViolation) {
-    guard !isOver, let player = position.turn else { throw .gameOver }
+    guard !isOver, !resignationRequested, let player = position.turn else { throw .gameOver }
     let before = position
     try game.play(move)
     if !position.isFinished && position[.blue].isOut { blueStoppedEarly = true }
@@ -52,6 +54,17 @@ struct Match: Sendable {
     decisions.resolve(index, result: result)
   }
 
+  mutating func requestResignation() {
+    guard !isOver, !position.isFinished else { return }
+    resignationRequested = true
+  }
+
+  mutating func completeSettlement(_ evidence: DecisionHistory, profile: inout PlayerProfile) {
+    guard awaitingSettlement else { return }
+    decisions = evidence
+    settle(profile: &profile, resigning: resignationRequested)
+  }
+
   mutating func settle(profile: inout PlayerProfile, resigning: Bool = false) {
     guard finish == nil else { return }
     let change: RatingChange
@@ -59,6 +72,7 @@ struct Match: Sendable {
       change = profile.finish(scores, against: table, analyses: decisions.completed)
       finish = Finish(previousRating: change.previous, resigned: false)
     } else if resigning {
+      resignationRequested = false
       let previousCount = profile.measuringProgress
       change = profile.resign(against: table, analyses: decisions.completed)
       finish = Finish(
@@ -87,7 +101,7 @@ struct Match: Sendable {
 extension Match: Codable {
   private enum CodingKeys: CodingKey {
     case table, seed, record, finish, analyses, expired, analyserID, settling
-    case analysisFailures, recoveredTimeouts
+    case analysisFailures, recoveredTimeouts, resignationRequested
   }
 
   init(from decoder: any Decoder) throws {
@@ -105,7 +119,10 @@ extension Match: Codable {
       )
     }
     let settling = try fields.decodeIfPresent(Bool.self, forKey: .settling) ?? false
-    guard !settling || finish == nil, position.isFinished == (settling || finish?.resigned == false)
+    resignationRequested =
+      try fields.decodeIfPresent(Bool.self, forKey: .resignationRequested) ?? false
+    guard !resignationRequested || (finish == nil && !position.isFinished),
+      !settling || finish == nil, position.isFinished == (settling || finish?.resigned == false)
     else {
       throw DecodingError.dataCorruptedError(
         forKey: .finish, in: fields, debugDescription: "Result and record disagree")
@@ -127,6 +144,7 @@ extension Match: Codable {
     try fields.encode(seed, forKey: .seed)
     try fields.encode(game.record, forKey: .record)
     try fields.encodeIfPresent(finish, forKey: .finish)
+    if resignationRequested { try fields.encode(true, forKey: .resignationRequested) }
     if position.isFinished && finish == nil { try fields.encode(true, forKey: .settling) }
     try fields.encode(GamePerformance.analyserID, forKey: .analyserID)
     try fields.encode(decisions.completed, forKey: .analyses)

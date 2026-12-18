@@ -87,6 +87,7 @@ final class GameModel {
   var homeTable: ComputerTable { match?.table ?? nextTable }
   var canPlay: Bool {
     page == .game && active && !menuPresented && failure == nil && match?.isOver == false
+      && match?.awaitingSettlement == false
   }
   var humanTurn: Bool { canPlay && match?.position.turn == .blue }
   var humanOut: Bool { match?.position[.blue].isOut == true }
@@ -234,14 +235,21 @@ final class GameModel {
   }
 
   func resign() {
-    guard page == .game, var current = match, !current.isOver, !current.position.isFinished else {
+    guard page == .game, var current = match, !current.isOver, !current.awaitingSettlement else {
       return
     }
     stopDriver()
     stopAnalysis()
+    menuPresented = false
+    if current.decisions.hasTimeouts {
+      current.requestResignation()
+      match = current
+      persist()
+      restartDriver()
+      return
+    }
     current.settle(profile: &profile, resigning: true)
     match = current
-    menuPresented = false
     page = .result
     persist()
   }
@@ -282,7 +290,7 @@ final class GameModel {
   }
 
   private func analyzePendingMoves() {
-    guard analysisWorker == nil, let current = match, !current.isOver,
+    guard analysisWorker == nil, let current = match, !current.isOver, !current.awaitingSettlement,
       !current.decisions.pending.isEmpty
     else { return }
     let seed = current.seed
@@ -333,13 +341,20 @@ final class GameModel {
     while let current = match, page == .game, active, !menuPresented, failure == nil {
       try Task.checkCancellation()
       if current.blueExit != nil, exitNotice == nil { exitNotice = .now }
-      if current.position.isFinished {
-        let elapsed = exitNotice.map { ContinuousClock.now - $0 } ?? .seconds(2)
-        try await wait(max(.milliseconds(800), .seconds(2) - elapsed))
-        try Task.checkCancellation()
+      if current.awaitingSettlement {
         stopAnalysis()
-        guard var latest = match, latest.finish == nil else { return }
-        latest.settle(profile: &profile)
+        async let recovered = current.decisions.settling(
+          using: analyser, includePending: !current.resignationRequested)
+        if !current.resignationRequested {
+          let elapsed = exitNotice.map { ContinuousClock.now - $0 } ?? .seconds(2)
+          try await wait(max(.milliseconds(800), .seconds(2) - elapsed))
+        }
+        let evidence = try await recovered
+        try Task.checkCancellation()
+        guard var latest = match, latest.seed == current.seed, latest.awaitingSettlement else {
+          return
+        }
+        latest.completeSettlement(evidence, profile: &profile)
         match = latest
         page = .result
         persist()

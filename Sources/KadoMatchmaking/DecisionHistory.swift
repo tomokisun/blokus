@@ -102,11 +102,12 @@ public struct DecisionHistory: Sendable {
 
   @concurrent
   public func settling(
-    using analyser: MoveAnalyser, budget: Duration = settlementBudget
+    using analyser: MoveAnalyser, budget: Duration = settlementBudget,
+    includePending: Bool = true
   ) async throws -> Self {
     let end = ContinuousClock.now + budget
     var history = self
-    for item in pending {
+    for item in pending where includePending {
       try Task.checkCancellation()
       let deadline = min(end, .now + .milliseconds(250))
       let result = try await item.boundedEvaluation(using: analyser, until: deadline)
