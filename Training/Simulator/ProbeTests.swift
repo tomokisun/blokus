@@ -16,7 +16,7 @@ extension PlayTests {
 
   func testLongThinkReportsAndCommitsThreeMoves() {
     let app = startProbe()
-    let periodWithoutAccessibilityQueries = 9.0
+    let periodWithoutAccessibilityQueries = 16.0
     Thread.sleep(forTimeInterval: periodWithoutAccessibilityQueries)
     let completed = element("probe.complete", in: app)
     XCTAssertTrue(completed.waitForExistence(timeout: 38), app.debugDescription)

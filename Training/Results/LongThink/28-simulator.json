@@ -1,0 +1,21 @@
+{
+  "model": "iPhone 17 Pro Max",
+  "runtime": "iOS 27.2",
+  "build": "Debug",
+  "probes": [
+    "level=28 snapshots=25 min_interval=100 ms=3029 frames=182 p95=16 max=30 at=44 later_max=16 inputs=497 fallback=false / level=28 snapshots=23 min_interval=100 ms=2707 frames=164 p95=16 max=17 at=21 later_max=16 inputs=497 fallback=false / level=28 snapshots=21 min_interval=100 ms=2563 frames=155 p95=16 max=17 at=25 later_max=16 inputs=497 fallback=false",
+    "before tap live L28 25% \u00d73",
+    "menu 0.821905834 seconds"
+  ],
+  "events": [
+    "2090.263375 ms screen=home humanTurn=false",
+    "2139.638542 ms prewarm ready",
+    "8013.260500 ms played seed=9908263 seat=yellow level=28 minimum=0.15 seconds elapsed=3034.287125 woke=150.65575 commit=3.063125",
+    "10727.295834 ms played seed=9908264 seat=red level=28 minimum=0.15 seconds elapsed=2713.924625 woke=152.334584 commit=0.292417",
+    "13296.301125 ms played seed=9908265 seat=green level=28 minimum=0.15 seconds elapsed=2568.9413329999998 woke=154.653833 commit=0.288833",
+    "2065.258583 ms screen=home humanTurn=false",
+    "2105.279625 ms prewarm ready",
+    "5381.681166 ms menu opened at live L28 34% \u00d73 elapsed=814",
+    "6708.907791 ms screen=home humanTurn=false"
+  ]
+}
