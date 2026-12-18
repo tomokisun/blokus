@@ -8,7 +8,7 @@
 | 27 to 28 | 2,508 | +86.60 [+70.45, +102.75] | +85.85 [+68.34, +103.36] | Adopt |
 | Twice the visits above 28 | 2,531.51 experimental | +23.51 [+1.51, +45.51] | +17.20 [−6.62, +41.03] | Reject |
 
-The [thinking interface](../../THINKING.md) was released independently at `cc84c90070341f01367360d831bd27b04cb243dd` on `renewal/v2-thinking`. The app forwards one `Opponent(level:).thinking(in:seed:)` sequence from its computer-turn driver. It consumes ranked legal placements and work progress from each snapshot, then applies the single decision. Launch-time model registration stays in the existing cancellable session.
+The [thinking interface](../../THINKING.md) was released independently at `cc84c90070341f01367360d831bd27b04cb243dd` on `renewal/v2-thinking`. Have `ComputerEngine` forward one `ThinkingSequence` from `Opponent(level:).thinking(in:seed:)`. Each `ThinkingEvent.snapshot(ThinkingSnapshot)` supplies progress and up to three `ThinkingCandidate` values with a move and relative strength. Consume the single `.decision(Move?)` to apply the move. The sequence starts lazily and coalesces at 100 ms intervals. A quick move still gives a replayable snapshot. The direct `chooseMove` path allocates no reporting stream. Launch-time model registration stays in the existing cancellable session.
 
 ## Final Release timing and energy
 
@@ -232,13 +232,19 @@ The next experiment keeps the published level-28 weights, priors and 16 roots. I
 KADO_SKILL_WORKERS=3 .build/release/KadoCalibration neural --model Sources/KadoNeural/KadoTree.aimodel gate 128 91852029 doubledTree 28
 ```
 
+## Verification
+
+The final package was checked separately from self-play. `swift build -j 4` succeeded. `swift test -j 4 --no-parallel` passed 158 Swift Testing tests. `swift test -j 4 -c release --no-parallel` passed 165. The additional open-board check matched visible and direct moves on both active long levels. All changed Swift sources passed strict format lint. The two simulator UI tests passed at each new level.
+
+From `Training/`, `uv run --frozen python -m unittest test_gate test_refine` passed three Python checks. The independent gate script reproduced all four checked-in rating summaries byte for byte across 3,584 distinct game seeds. The tree-trained checkpoint passed both the default and CPU-only Core AI paths and the simulator graph with a maximum absolute error below 0.00001 on the recorded Swift references.
+
 ## App handoff
 
 Use the existing `KadoNeural` package product and preserve `Kado_KadoNeural.bundle`. Do not add another copy of either graph to the app target. The existing root task awaits `KadoNetwork.prewarm()` then `network.serveUntilCancelled()`. Forward one [thinking sequence](../../THINKING.md) per decision in `ComputerEngine`. Map the candidates to ghosts and the work fraction to progress. Keep the driver alive if the player accelerates the presentation. For Debug, route `-long-think-table` to `ComputerTable.longThinkTable` when creating a fresh match. The temporary simulator client adds only a diagnostic HUD and the launch hook. The app's actual presentation remains in the app workstream.
 
 The early branch stays at `cc84c90070341f01367360d831bd27b04cb243dd`. The later consumer-side coalescing fix is in `aaa4301` on the deep branch. No changes to the app directory are part of these commits.
 
-We rehearsed the package merge with the app snapshot at `893fb5f` in a temporary directory. For that snapshot the overlapping edits resolve as follows.
+We rehearsed package merges against `893fb5f` and then `9b7f7e4` of the app branch in separate temporary directories. The overlapping edits in those snapshots were resolved as follows.
 
 | File under the package root | Resolution |
 | --- | --- |
@@ -248,4 +254,4 @@ We rehearsed the package merge with the app snapshot at `893fb5f` in a temporary
 | `Tests/KadoMatchmakingTests/ComputerTableTests.swift` | Keep separate assertions for 25–26 and the new levels. |
 | `README.md` | Keep the app's latest launch and skill-estimation instructions together with the two-asset bundle, long levels and thinking API. |
 
-One app-branch test still asserted an upper bound of 26 and 24 fixed ratings. The [three-line patch](LongThink/upper-tests.patch) updates only those assumptions. If they are still present after merging, run `git apply --check Training/Results/LongThink/upper-tests.patch` followed by `git apply Training/Results/LongThink/upper-tests.patch`. The search-only boundary remains 24. The calibration anchors extend through 26. The temporary combined package passed the 40 selected level, table, calibration and fitting checks with this change.
+One app-branch test still asserted an upper bound of 26 and 24 fixed ratings. The [three-line patch](LongThink/upper-tests.patch) updates only those assumptions. If they are still present after merging, run `git apply --check Training/Results/LongThink/upper-tests.patch` followed by `git apply Training/Results/LongThink/upper-tests.patch`. The search-only boundary remains 24. The calibration anchors extend through 26. The first rehearsal passed the 40 selected level, table, calibration and fitting checks. The later combined package passed all 183 Release tests with this change.
