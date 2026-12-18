@@ -34,6 +34,8 @@ final class TouchTrace {
 final class PlacementModel {
   let trace = TouchTrace()
   @ObservationIgnored private var lastDragProposal: Move?
+  @ObservationIgnored private var lastContact: ContinuousClock.Instant?
+  @ObservationIgnored private var lastMagnet: ContinuousClock.Instant?
   @ObservationIgnored private var ghostPoint = CGPoint.zero
   private struct GhostDrag {
     let grabOffset: CGPoint
@@ -71,6 +73,8 @@ final class PlacementModel {
     selected = nil
     preview = nil
     lift = nil
+    lastContact = nil
+    lastMagnet = nil
     lastDragProposal = nil
   }
 
@@ -116,11 +120,27 @@ final class PlacementModel {
     if followingTouch && lastDragProposal == proposal { return }
     endTour()
     lastDragProposal = followingTouch ? proposal : nil
-    let result = position.assistedMove(near: proposal) ?? proposal
+    let legal = position.assistedMove(near: proposal)
+    let result = legal ?? proposal
     guard preview != result else { return }
+    if legal != nil {
+      if !followingTouch {
+        snaps += 1
+      } else if preview.map(position.isLegal) != true {
+        registerSnap(last: &lastContact)
+      } else if result != proposal {
+        registerSnap(last: &lastMagnet)
+      }
+    }
     selected = result.orientation
-    if preview?.origin != result.origin { snaps += 1 }
     preview = result
+  }
+
+  private func registerSnap(last: inout ContinuousClock.Instant?) {
+    let now = ContinuousClock.now
+    guard last.map({ now - $0 >= .milliseconds(85) }) ?? true else { return }
+    last = now
+    snaps += 1
   }
 
   func step(_ direction: Step) {

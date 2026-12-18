@@ -54,6 +54,23 @@ struct PlacementTests {
     #expect(model.match?.history.isEmpty == true)
   }
 
+  @Test func crossingInvalidCellsIsSilentAndEachDeliberateNudgeGetsOneTick() {
+    let position = Position()
+    let draft = PlacementModel()
+    draft.select(.monomino, in: position)
+    for column in 0..<Cell.boardSize {
+      draft.target(Cell(row: 10, column: column), in: position)
+    }
+    #expect(draft.snaps == 0)
+    draft.target(Cell(row: 18, column: 1), in: position)
+    draft.target(Player.blue.start, in: position)
+    #expect(draft.snaps == 1)
+    draft.step(.right)
+    draft.step(.left)
+    draft.step(.left)
+    #expect(draft.snaps == 3)
+  }
+
   @Test func zoomPreservesTheFocalCellAndEdgePanningStopsAtTheBoardLimits() {
     let view = BoardViewport()
     let point = CGPoint(x: 122, y: 119)
