@@ -13,7 +13,8 @@ struct Recovery: Sendable {
     let parts = try? JSONDecoder().decode(Parts.self, from: original)
     readable = Archive(
       profile: parts?.profile ?? PlayerProfile(),
-      preferences: parts?.preferences ?? Preferences(), match: parts?.match)
+      preferences: parts?.preferences ?? Preferences(), match: parts?.match,
+      coaching: parts?.coaching)
     var damage: Set<Part> = []
     if parts?.profile == nil { damage.insert(.profile) }
     if parts?.preferences == nil { damage.insert(.preferences) }
@@ -25,12 +26,14 @@ struct Recovery: Sendable {
     let profile: PlayerProfile?
     let preferences: Preferences?
     let match: Match?
+    let coaching: Coaching?
     let brokenGame: Bool
 
-    private enum CodingKeys: CodingKey { case profile, preferences, match }
+    private enum CodingKeys: CodingKey { case profile, preferences, match, coaching }
 
     init(from decoder: any Decoder) throws {
       let container = try decoder.container(keyedBy: CodingKeys.self)
+      coaching = try? container.decode(Coaching.self, forKey: .coaching)
       profile = try? container.decode(PlayerProfile.self, forKey: .profile)
       preferences = try? container.decode(Preferences.self, forKey: .preferences)
       do {

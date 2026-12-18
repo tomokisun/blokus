@@ -9,7 +9,6 @@ enum Panel: String, Identifiable {
   case instructions, settings, privacy
   var id: String { rawValue }
 }
-enum Lesson { case start, corner, edge }
 enum SessionFailure: Int, Identifiable {
   case load, save, reset, computer
   var id: Int { rawValue }
@@ -46,6 +45,7 @@ final class GameModel {
   private var active = true
   private var menuPresented = false
   private let skipLessons: Bool
+  private var coaching: Coaching
 
   init(
     store: ArchiveStore = .live, archive: Archive? = nil, seed: UInt64? = nil,
@@ -69,6 +69,7 @@ final class GameModel {
       loaded = Archive()
       failure = .load
     }
+    coaching = Coaching(restoring: loaded)
     profile = loaded.profile
     match = loaded.match
     preferences = loaded.preferences
@@ -87,15 +88,13 @@ final class GameModel {
   }
 
   var lesson: Lesson? {
-    guard !skipLessons, profile.gamesPlayed == 0, humanTurn,
-      let pieces = match?.position[.blue].inventory.piecesLeft
+    guard !skipLessons, humanTurn, let pieces = match?.position[.blue].inventory.piecesLeft
     else { return nil }
-    return switch pieces {
-    case 21: .start
-    case 20: .corner
-    case 19: .edge
-    default: nil
-    }
+    return coaching.lesson(for: pieces)
+  }
+
+  func teaches(_ method: PlacementMethod) -> Bool {
+    !skipLessons && humanTurn && coaching.teaches(method)
   }
 
   func play() {
@@ -146,6 +145,7 @@ final class GameModel {
       return
     }
     profile = PlayerProfile()
+    coaching = Coaching()
     match = nil
     page = .home
     skipping = false
@@ -175,6 +175,7 @@ final class GameModel {
     case .load:
       switch store.inspect() {
       case .ready(let restored):
+        coaching = Coaching(restoring: restored)
         profile = restored.profile
         match = restored.match
         page = match?.isOver == true ? .result : .home
@@ -200,8 +201,8 @@ final class GameModel {
   }
 
   @discardableResult
-  func place(_ move: Move) -> Bool {
-    guard humanTurn, apply(move) else { return false }
+  func place(_ move: Move, using method: PlacementMethod = .tap) -> Bool {
+    guard humanTurn, apply(move, using: method) else { return false }
     restartDriver()
     return true
   }
@@ -230,16 +231,20 @@ final class GameModel {
   private func persist() {
     guard failure != .load, failure != .reset else { return }
     do {
-      try store.save(Archive(profile: profile, preferences: preferences, match: match))
+      try store.save(
+        Archive(profile: profile, preferences: preferences, match: match, coaching: coaching))
     } catch {
       panel = nil
       failure = .save
     }
   }
 
-  private func apply(_ move: Move) -> Bool {
+  private func apply(_ move: Move, using method: PlacementMethod? = nil) -> Bool {
     guard var current = match else { return false }
     do { try current.play(move) } catch { return false }
+    if let method {
+      coaching.placed(remaining: current.position[.blue].inventory.piecesLeft, using: method)
+    }
     match = current
     persist()
     return true

@@ -19,6 +19,19 @@ struct Archive: Codable, Sendable {
   var profile = PlayerProfile()
   var preferences = Preferences()
   var match: Match?
+  var coaching: Coaching?
+}
+
+extension Archive {
+  private enum CodingKeys: CodingKey { case profile, preferences, match, coaching }
+
+  init(from decoder: any Decoder) throws {
+    let fields = try decoder.container(keyedBy: CodingKeys.self)
+    profile = try fields.decode(PlayerProfile.self, forKey: .profile)
+    preferences = try fields.decode(Preferences.self, forKey: .preferences)
+    match = try fields.decodeIfPresent(Match.self, forKey: .match)
+    coaching = try? fields.decode(Coaching.self, forKey: .coaching)
+  }
 }
 
 struct ArchiveStore: Sendable {

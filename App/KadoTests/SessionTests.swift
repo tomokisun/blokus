@@ -80,6 +80,33 @@ struct SessionTests {
     #expect(afterKill.lesson == nil)
   }
 
+  @Test func resigningOnlyRetiresTheLessonsAlreadyDemonstratedByLegalPlacements() throws {
+    let file = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    let store = ArchiveStore(file: file)
+    let model = GameModel(store: store)
+    for _ in 0..<5 {
+      model.play()
+      #expect(model.lesson == .start)
+      model.resign()
+    }
+    let restored = GameModel(store: store)
+    restored.play()
+    #expect(restored.lesson == .start)
+    #expect(restored.teaches(.drag))
+    #expect(restored.place(start, using: .drag))
+    restored.resign()
+    let next = GameModel(store: store)
+    next.play()
+    #expect(next.lesson == nil)
+    #expect(!next.teaches(.drag))
+    #expect(next.teaches(.tap))
+    #expect(try store.load().coaching?.lesson(for: 20) == .corner)
+    next.resetProgress()
+    next.play()
+    #expect(next.lesson == .start)
+  }
+
   @Test func goingHomeInterruptsThinkingAndResumingDoesNotRepeatBlue() async throws {
     let model = GameModel(store: .temporary, seed: 18)
     model.play()

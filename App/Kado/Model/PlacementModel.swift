@@ -277,7 +277,8 @@ final class PlacementModel {
       if isDragging { reject() } else { reveal(side: side) }
       return
     }
-    guard let preview, model.place(preview) else {
+    let method: PlacementMethod = isDragging ? .drag : (candidate == nil ? .tap : .locator)
+    guard let preview, model.place(preview, using: method) else {
       reject()
       return
     }
