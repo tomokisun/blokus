@@ -136,14 +136,10 @@ struct ActionStrip: View {
       .accessibilityIdentifier("piece.locate")
       .disabled(!match.options.contains(facing.piece))
       if previewing {
-        GlassControl(
-          title: draft.adjusting ? Words.tray : Words.adjust,
-          symbol: draft.adjusting
-            ? "square.grid.3x3" : "arrow.up.and.down.and.arrow.left.and.right",
-          prominent: draft.adjusting
-        ) {
+        GlassControl(title: Words.adjust, symbol: "arrow.up.and.down.and.arrow.left.and.right") {
           draft.adjusting.toggle()
         }
+        .accessibilityAddTraits(draft.adjusting ? .isSelected : [])
         .accessibilityIdentifier("piece.adjust")
         if draft.needsReveal(side: layout.side) {
           GlassControl(title: Words.returnToPreview, symbol: "viewfinder", prominent: true) {
