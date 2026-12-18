@@ -56,7 +56,7 @@ Conversion follows Apple's [installation guide](https://apple.github.io/coreai-t
 
 `forecast` uses priors and leaf values without terminal rollouts. `immediate8` and `immediate16` score up to eight or sixteen placements, then run a smaller rollout tournament. `reply8` and `reply16` combine values after placement and after the intervening replies. `capture` favours cells the model expects the mover to occupy. `defend` accounts for the mover's predicted losses along newly blocked edges and rewards occupying squares opponents are likely to claim. All variants share the unopposed solver, cancellation checks and the same 185 ms safety cutoff as level 24 inside the 350 ms Mac limit. A new inference needs 110 ms of remaining headroom. The session stops waiting for replies and stops rollouts with 95 ms in reserve. If a later batch cannot run, the search keeps the last completed evaluation. Requests run in a bounded task group owned by the session. A move can stop waiting for an in-flight framework call, and any late result is discarded. The session joins its workers on shutdown.
 
-The experimental ratings are fitted with Bradley–Terry against the 24 fixed search-only ratings. The three closest search anchors supply opponents in the new games. Each mixed table includes the level-24 champion, level 22 or 23 and two candidates. A separate challenge rotates one candidate against three level-24 seats. Ties count for half a point. Direct gaps use 400 times the base-10 log of the odds. Uncertainty is clustered by game. The arena uses up to four concurrent games to limit inference queueing. It never writes the product rating table.
+The experimental ratings are fitted with Bradley–Terry against the 24 fixed search-only ratings. The three closest search anchors supply opponents in the new games. Each mixed table includes the level-24 champion, level 22 or 23 and two candidates. A separate challenge rotates one candidate against three level-24 seats. Ties count for half a point. Direct gaps use 400 times the base-10 log of the odds. Uncertainty is clustered by game. The arena uses up to four concurrent games to limit inference queueing. The experiment commands never write the product rating table.
 
 Warm inference and whole decisions are measured separately from launch specialization. For the phone estimate take four times the larger observed maximum over default and CPU-only decisions. This allows for reduced sustained CPU performance and memory bandwidth on an A14-class phone, including fallback away from accelerators. No physical phone was available to verify this estimate.
 
@@ -68,9 +68,14 @@ Run from the package root. Use the Release executable after copying the exported
 swift build -c release --product KadoCalibration -j 4
 .build/release/KadoCalibration neural benchmark 6 260403 24 forecast immediate8 immediate16 reply8 reply16 capture defend
 .build/release/KadoCalibration neural rate 48 271229
+.build/release/KadoCalibration neural duel 256 271230 reply16
+.build/release/KadoCalibration neural table 64 271232 23 24 immediate16 reply16
+.build/release/KadoCalibration benchmark 6 260403
+.build/release/KadoCalibration duel 16 271231
+.build/release/KadoCalibration duel 256 271233
 ```
 
-[Training metrics and hashes](Results/training.json) include the per-epoch validation results, selected checkpoint, held-out outcomes, and parity errors. The input bytes use little-endian numbers. The recorded game file is reproducible independently of the number of workers. The ten-epoch run used Python 3.12.13, PyTorch 2.13.0, coreai-torch 0.4.4 and coreai-core 1.0.0. The Swift builds used Xcode 27.3 RC and macOS 27.0.1 on an Apple M5 Max.
+The [adoption report](Results/README.md) records the selected presets, both challenges and the device estimate. The [training metrics and hashes](Results/training.json) include the per-epoch validation results, selected checkpoint, held-out outcomes, and parity errors. The input bytes use little-endian numbers. The recorded game file is reproducible independently of the number of workers. The ten-epoch run used Python 3.12.13, PyTorch 2.13.0, coreai-torch 0.4.4 and coreai-core 1.0.0. The Swift builds used Xcode 27.3 RC and macOS 27.0.1 on an Apple M5 Max.
 
 ## iOS size probe
 

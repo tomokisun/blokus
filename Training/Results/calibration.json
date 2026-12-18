@@ -1,0 +1,227 @@
+{
+  "command": "neural rate 48 271227",
+  "games": 1344,
+  "workers": 4,
+  "anchors": [
+    800,
+    852,
+    914,
+    980,
+    1043,
+    1096,
+    1152,
+    1213,
+    1275,
+    1331,
+    1396,
+    1460,
+    1517,
+    1575,
+    1628,
+    1683,
+    1744,
+    1815,
+    1904,
+    1991,
+    2049,
+    2113,
+    2174,
+    2245
+  ],
+  "mixed": {
+    "forecast": {
+      "seats": 384,
+      "first": 115,
+      "mean_score": -7.3671875,
+      "moves": 7172,
+      "at_or_past_185_ms": 1,
+      "against_24": {
+        "wins": 183,
+        "draws": 29,
+        "losses": 172,
+        "points": 0.5143229166666666,
+        "elo_gap": 9.95530552710902,
+        "se": 17.053791245180285
+      },
+      "elo": 2263,
+      "gap_se": 13.760151655065421
+    },
+    "immediate8": {
+      "seats": 384,
+      "first": 157,
+      "mean_score": -6.473958333333333,
+      "moves": 7226,
+      "at_or_past_185_ms": 1,
+      "against_24": {
+        "wins": 198,
+        "draws": 25,
+        "losses": 161,
+        "points": 0.5481770833333334,
+        "elo_gap": 33.58104841791786,
+        "se": 17.217654306270067
+      },
+      "elo": 2298,
+      "gap_se": 13.954951153603128
+    },
+    "24": {
+      "seats": 1344,
+      "first": 333,
+      "mean_score": -9.979166666666666,
+      "moves": 24590,
+      "at_or_past_185_ms": 32
+    },
+    "22": {
+      "seats": 660,
+      "first": 68,
+      "mean_score": -14.125757575757575,
+      "moves": 11490,
+      "at_or_past_185_ms": 0
+    },
+    "immediate16": {
+      "seats": 384,
+      "first": 139,
+      "mean_score": -6.854166666666667,
+      "moves": 7240,
+      "at_or_past_185_ms": 1,
+      "against_24": {
+        "wins": 206,
+        "draws": 33,
+        "losses": 145,
+        "points": 0.5794270833333334,
+        "elo_gap": 55.662995459931494,
+        "se": 17.148156148591415
+      },
+      "elo": 2307,
+      "gap_se": 13.219225526384616
+    },
+    "23": {
+      "seats": 684,
+      "first": 97,
+      "mean_score": -12.657894736842104,
+      "moves": 12141,
+      "at_or_past_185_ms": 1
+    },
+    "reply8": {
+      "seats": 384,
+      "first": 157,
+      "mean_score": -5.828125,
+      "moves": 7284,
+      "at_or_past_185_ms": 0,
+      "against_24": {
+        "wins": 228,
+        "draws": 27,
+        "losses": 129,
+        "points": 0.62890625,
+        "elo_gap": 91.64090829720078,
+        "se": 17.645742814442716
+      },
+      "elo": 2329,
+      "gap_se": 14.090196196036372
+    },
+    "reply16": {
+      "seats": 384,
+      "first": 173,
+      "mean_score": -5.057291666666667,
+      "moves": 7316,
+      "at_or_past_185_ms": 0,
+      "against_24": {
+        "wins": 241,
+        "draws": 26,
+        "losses": 117,
+        "points": 0.6614583333333334,
+        "elo_gap": 116.35614572524055,
+        "se": 18.011652866088152
+      },
+      "elo": 2357,
+      "gap_se": 14.238651713877385
+    },
+    "capture": {
+      "seats": 384,
+      "first": 170,
+      "mean_score": -6.143229166666667,
+      "moves": 7268,
+      "at_or_past_185_ms": 0,
+      "against_24": {
+        "wins": 239,
+        "draws": 22,
+        "losses": 123,
+        "points": 0.6510416666666666,
+        "elo_gap": 108.33408412289197,
+        "se": 18.0030849075498
+      },
+      "elo": 2349,
+      "gap_se": 14.156353467124628
+    },
+    "defend": {
+      "seats": 384,
+      "first": 175,
+      "mean_score": -4.411458333333333,
+      "moves": 7359,
+      "at_or_past_185_ms": 1,
+      "against_24": {
+        "wins": 244,
+        "draws": 25,
+        "losses": 115,
+        "points": 0.66796875,
+        "elo_gap": 121.43087387114444,
+        "se": 18.120098236716235
+      },
+      "elo": 2348,
+      "gap_se": 14.138314356145038
+    }
+  },
+  "candidate": "reply16",
+  "duel": {
+    "command": "neural duel 256 271228 reply16",
+    "games": 1024,
+    "wins": 1893,
+    "draws": 191,
+    "losses": 988,
+    "points": 0.6472981770833334,
+    "elo_gap": 105.47867186646498,
+    "se": 8.057752216052045,
+    "first_including_ties": 450
+  },
+  "production_duel": {
+    "command": "duel 256 271233",
+    "games": 1024,
+    "wins": 1957,
+    "draws": 181,
+    "losses": 934,
+    "points": 0.66650390625,
+    "elo_gap": 120.28477907809692,
+    "se": 8.344210833913197,
+    "outright_first": 376,
+    "first_including_ties": 477
+  },
+  "combined": {
+    "games": 2048,
+    "wins": 3850,
+    "draws": 372,
+    "losses": 1922,
+    "first_including_ties": 927,
+    "points": 0.6569010416666666,
+    "elo_gap": 112.83222040974555,
+    "se": 5.7975988043586,
+    "interval_95": [
+      101.4689267532027,
+      124.1955140662884
+    ]
+  },
+  "smoke_check": {
+    "command": "duel 16 271231",
+    "games": 64,
+    "wins": 114,
+    "draws": 10,
+    "losses": 68,
+    "points": 0.6197916666666666
+  },
+  "adjacent_check": {
+    "command": "neural table 64 271232 23 24 immediate16 reply16",
+    "games": 256,
+    "wins": 133,
+    "draws": 24,
+    "losses": 99,
+    "points": 0.56640625
+  }
+}

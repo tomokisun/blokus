@@ -25,7 +25,7 @@ The Float32 asset contains the single-position and four-position functions. The 
 | main | 32 | 64,800 | 1.82e-07 | 3.87e-06 |
 | batch | 512 | 1,036,800 | 2.34e-07 | 5.19e-06 |
 
-The asset occupies 976,070 bytes. An arm64 iOS 27 Release client linked against the pre-experiment package measured 345,968 bytes. Linking the neural player and its session measured 530,552 bytes plus 976,721 bytes for the model bundle. The combined increase was 1,161,305 bytes. The probe does not build or sign the production app.
+The asset occupies 976,070 bytes. An arm64 iOS 27 Release client linked against the pre-experiment package measured 345,968 bytes. Linking the neural player and its session measured 541,408 bytes plus 976,721 bytes for the model bundle. The combined increase was 1,172,161 bytes. The probe does not build or sign the production app.
 
 ## Initial timing and strength check
 
@@ -60,3 +60,46 @@ The follow-up changed just the latest time to start a batch from 40 to 75 ms. Th
 | reply16 | 18.71 | 36.18 | 79.44 | 12.03 | 26.26 | 38.95 | 317.8 |
 | capture | 15.08 | 33.50 | 52.12 | 12.91 | 27.35 | 52.10 | 208.5 |
 | defend | 16.68 | 33.03 | 64.44 | 12.77 | 25.92 | 34.23 | 257.8 |
+
+## Independent evaluation
+
+The final window used fresh seeds for both the [mixed-table fit and independent challenge](calibration.json). The fit used 1,344 games. Levels 1–24 were fixed at their checked-in ratings. Each experimental player appeared in 384 games. The error column is the standard error of its gap to the fixed level-24 rating, clustered by game.
+
+| Candidate | Elo | Gap to level 24 | Standard error | Pairwise points vs 24 at mixed tables |
+| --- | ---: | ---: | ---: | ---: |
+| forecast | 2,263 | +18 | 13.8 | 51.43% |
+| immediate8 | 2,298 | +53 | 14.0 | 54.82% |
+| immediate16 | 2,307 | +62 | 13.2 | 57.94% |
+| reply8 | 2,329 | +84 | 14.1 | 62.89% |
+| reply16 | 2,357 | +112 | 14.2 | 66.15% |
+| capture | 2,349 | +104 | 14.2 | 65.10% |
+| defend | 2,348 | +103 | 14.1 | 66.80% |
+
+The mixed-table leader, `reply16`, then played 1,024 new games against three level-24 opponents. Each seat was used 256 times. The candidate came first, including shared finishes, in 450 games. It won 1,893 comparisons, drew 191 and lost 988. Counting draws as half points yields 64.73% and **+105.5 Elo**. The standard error is 8.1 Elo. The approximate 95% interval of +89.7 to +121.3 includes the +100 threshold, so the point estimate clears the threshold with limited margin.
+
+In an additional 256 games with levels 23 and 24, `reply16` beat `immediate16` 133 times, tied 24 and lost 99. This represents 56.64% of the pairwise points or +46.4 Elo. The corresponding mixed-table fit separates these two profiles by 50 Elo.
+
+## Adoption decision
+
+**Pass.** The model is enabled at level 25 (`immediate16`, 2,307 Elo) and level 26 (`reply16`, 2,357 Elo). These presets add 62 and 50 Elo respectively. Selecting two distinct strengths avoids exposing redundant levels. The previous 24 ratings and all three sets of table offsets are unchanged.
+
+After integration, the production `Opponent(level:)` path played a second independent 1,024-game challenge using the same checkpoint, time policy and seats. This tests the actual model registration, move dispatch and level mapping. The initial evaluation used the named candidate directly. Each challenge had a fresh seed. Both rotated every seat equally against three level-24 opponents.
+
+| Run | Games | Pairwise W / D / L | Points | Elo gap ± game SE |
+| --- | ---: | ---: | ---: | ---: |
+| Named candidate | 1,024 | 1,893 / 191 / 988 | 64.73% | +105.5 ± 8.1 |
+| Production level 26 | 1,024 | 1,957 / 181 / 934 | 66.65% | +120.3 ± 8.3 |
+| Combined | 2,048 | 3,850 / 372 / 1,922 | 65.69% | +112.8 ± 5.8 |
+
+The combined normal-approximation 95% interval is +101.5 to +124.2 Elo. It treats each game as one cluster with three comparisons. Level 26 finished first, including ties, in 927 of these 2,048 games. A separate 64-game integration smoke check produced 114 wins, 10 draws and 68 losses. Including that check would give +112.0 Elo.
+
+| Gate | Required | Measured or estimated |
+| --- | --- | --- |
+| Level 26 vs 24 | At least +100 Elo | +112.8 from independent challenges, +112 from the mixed fit |
+| Mac decision | At most 350 ms | 79.44 ms maximum in the matched benchmark for `reply16` |
+| iPhone 12-class decision | At most 800 ms | 317.8 ms estimated for level 26 and 294.2 ms for level 25 |
+| Added app size | At most 15 MB | 1,172,161 bytes in the arm64 link and bundle comparison |
+
+Both players receive the same outer deadline. Neural work also reserves time for outstanding inference. The default compute selection and CPU-only fallback are timed separately. The phone estimates multiply the larger maximum by four. Specialization is a launch operation outside the per-turn measurements.
+
+As a separate integration check, the public API was benchmarked on the same 411 positions with a different sequence of move seeds. With default specialization, level 25 took 12.32 / 29.77 / 61.98 ms and level 26 took 12.36 / 25.60 / 41.27 ms for mean / p95 / maximum. These numbers are corroborating measurements. The gate uses the matched-seed runs above.
