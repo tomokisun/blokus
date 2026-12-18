@@ -8,7 +8,7 @@ struct PieceTray: View {
   let layout: PlayLayout
 
   var body: some View {
-    let state = match.position[.blue]
+    let state = match.humanState
     let playable = match.options
     let columns = Array(repeating: GridItem(.flexible(), spacing: layout.slotGap), count: 7)
     LazyVGrid(columns: columns, spacing: layout.slotGap) {
@@ -19,15 +19,15 @@ struct PieceTray: View {
             let facing =
               chosen ? draft.selected ?? piece.initialOrientation : piece.initialOrientation
             PieceSource(
-              facing: facing, model: model, draft: draft, position: match.position,
+              facing: facing, model: model, draft: draft, position: match.board,
               layout: layout, selectedArea: false, available: playable.contains(piece)
             )
             .opacity(model.preferences.hints && !playable.contains(piece) ? 0.32 : 1)
             .background {
               RoundedRectangle(cornerRadius: 11)
-                .fill(chosen ? Player.blue.pigment.opacity(0.13) : Palette.surface)
+                .fill(chosen ? match.human.pigment.opacity(0.13) : Palette.surface)
                 .strokeBorder(
-                  chosen ? Player.blue.pigment : Palette.line.opacity(0.62),
+                  chosen ? match.human.pigment : Palette.line.opacity(0.62),
                   lineWidth: chosen ? 1.5 : 0.55)
             }
             .accessibilityAddTraits(chosen ? .isSelected : [])
@@ -65,7 +65,7 @@ struct PieceSource: View {
         (proxy.size.height - 6) / CGFloat(facing.height))
       let trayUnit = min(proxy.size.width * 0.285, proxy.size.height * 0.247)
       let unit = max(1, min(fit, selectedArea ? layout.side / 20 : trayUnit))
-      PieceTile(orientation: facing, player: .blue, unit: unit, mark: selectedArea)
+      PieceTile(orientation: facing, player: draft.human, unit: unit, mark: selectedArea)
         .opacity(draft.lift?.facing.piece == facing.piece ? 0.28 : 1)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())

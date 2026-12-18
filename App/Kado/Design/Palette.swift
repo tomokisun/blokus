@@ -46,6 +46,24 @@ extension Player {
     }
   }
 
+  var badge: Color {
+    switch self {
+    case .blue: Color(rgb: 0x144aaa)
+    case .yellow: Color(rgb: 0x805100)
+    case .red: Color(rgb: 0xb42e37)
+    case .green: Color(rgb: 0x00664b)
+    }
+  }
+
+  var accent: Color {
+    switch self {
+    case .blue: Palette.primaryText
+    case .yellow: Color(day: 0x955d00, night: 0xffcc61)
+    case .red: Color(day: 0xae2934, night: 0xff898d)
+    case .green: Palette.gain
+    }
+  }
+
   var highlight: Color {
     switch self {
     case .blue: Color(day: 0x508dff, night: 0x72aaff)

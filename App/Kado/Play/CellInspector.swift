@@ -21,10 +21,10 @@ struct CellInspector: View {
         Text(ply.move.cells.map(\.spoken).joined(separator: ", "))
           .foregroundStyle(Palette.muted)
       }
-      if draft.selected != nil, !explorer.match.isOver, explorer.match.position.turn == .blue {
+      if draft.selected != nil, !explorer.match.isOver, explorer.match.isHumanTurn {
         let fits = draft.anchoredMove(covering: focus) != nil
         Button(Words.tryHere) {
-          if draft.inspect(focus, in: explorer.match.position) { dismiss() }
+          if draft.inspect(focus, in: explorer.match.board) { dismiss() }
         }
         .buttonStyle(.glass)
         .disabled(!fits)

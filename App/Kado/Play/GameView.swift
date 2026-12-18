@@ -4,7 +4,7 @@ import SwiftUI
 struct GameView: View {
   let model: GameModel
   let match: Match
-  @State private var draft = PlacementModel()
+  @State private var draft: PlacementModel
   @State private var menu = false
   @State private var details: DetailDestination?
   @State private var confirming = false
@@ -16,6 +16,7 @@ struct GameView: View {
   init(model: GameModel, match: Match) {
     self.model = model
     self.match = match
+    _draft = State(initialValue: PlacementModel(human: match.human))
     _animatedFrom = State(initialValue: match.history.count)
   }
 
@@ -79,14 +80,14 @@ struct GameView: View {
     }
     .sensoryFeedback(.selection, trigger: draft.snaps) { _, _ in model.preferences.haptics }
     .sensoryFeedback(.warning, trigger: draft.rejections) { _, _ in model.preferences.haptics }
-    .sensoryFeedback(.success, trigger: match.position[.blue].inventory.piecesLeft) { old, new in
+    .sensoryFeedback(.success, trigger: match.humanState.inventory.piecesLeft) { old, new in
       new < old && model.preferences.haptics
     }
     .onChange(of: model.humanTurn) { _, allowed in
       if !allowed && draft.followingTouch { draft.cancel() }
     }
     .onChange(of: match.history.count) { _, _ in
-      if match.history.last?.player == .blue {
+      if match.history.last?.player == match.human {
         withAnimation(reduceMotion ? nil : .slide) { draft.viewport = BoardViewport() }
       }
     }
@@ -96,7 +97,7 @@ struct GameView: View {
     }
     .confirmationDialog(Words.menu, isPresented: $menu) {
       Button(Words.home) { model.home() }
-      if !match.position.isFinished {
+      if !match.board.isFinished {
         Button(Words.resign, role: .destructive) { confirming = true }
       }
       Button(Words.cancel, role: .cancel) {}
@@ -111,17 +112,17 @@ struct GameView: View {
   private func followEdges(layout: PlayLayout) async {
     guard draft.followingTouch, draft.viewport.scale > 1 else { return }
     while !Task.isCancelled, draft.followingTouch, model.humanTurn {
-      draft.followEdge(board: layout.board, position: match.position)
+      draft.followEdge(board: layout.board, position: match.board)
       do { try await Task.sleep(for: .milliseconds(16)) } catch { break }
     }
   }
 
   private func preparePreview(_ layout: PlayLayout) {
     #if DEBUG
-      guard let move = model.previewMove, match.position.isLegal(move) else { return }
+      guard let move = model.previewMove, match.board.isLegal(move) else { return }
       defer { model.previewMove = nil }
       guard model.previewLifted else {
-        draft.show(move, in: match.position)
+        draft.show(move, in: match.board)
         return
       }
       let frame = draft.viewport.frame(of: move, side: layout.side)
@@ -132,7 +133,7 @@ struct GameView: View {
       )
       draft.drag(
         facing: move.orientation, source: .zero, finger: finger, board: layout.board,
-        position: match.position)
+        position: match.board)
     #endif
   }
 }
@@ -151,7 +152,7 @@ private struct DragLayer: View {
           return CGPoint(x: frame.midX, y: frame.midY)
         } ?? geometry.liftedCenter(at: draft.trace.point, facing: lift.facing)
       let location = CGPoint(x: layout.board.minX + center.x, y: layout.board.minY + center.y)
-      PieceTile(orientation: lift.facing, player: .blue, unit: geometry.unit)
+      PieceTile(orientation: lift.facing, player: draft.human, unit: geometry.unit)
         .shadow(color: .black.opacity(0.25), radius: 7, y: 6)
         .scaleEffect(lift.returning ? 0.53 : 1)
         .position(lift.returning ? lift.source : location)

@@ -85,8 +85,8 @@ struct PieceTile: View {
     let tile = shape
     ZStack(alignment: .topLeading) {
       if let ghost {
-        let color = ghost ? Palette.primaryText : Palette.warning
-        tile.fill(color.opacity(ghost ? 0.38 : 0.55))
+        let color = ghost ? player.accent : Palette.warning
+        tile.fill((ghost ? player.pigment : color).opacity(ghost ? 0.50 : 0.55))
           .overlay { tile.stroke(.black.opacity(0.85), lineWidth: 3.5) }
           .overlay { tile.stroke(.white, lineWidth: 2.5) }
           .overlay {
@@ -95,7 +95,7 @@ struct PieceTile: View {
               style: StrokeStyle(lineWidth: 1.6, lineJoin: .round, dash: ghost ? [] : [3, 2]))
           }
         if showBadge {
-          PlacementBadge(valid: ghost, size: max(16, min(30, unit * 0.87)))
+          PlacementBadge(player: player, valid: ghost, size: max(16, min(30, unit * 0.87)))
             .position(
               x: (CGFloat(center.column) + 0.5) * unit, y: (CGFloat(center.row) + 0.5) * unit)
         }
@@ -123,6 +123,7 @@ struct PieceTile: View {
 }
 
 struct PlacementBadge: View {
+  let player: Player
   let valid: Bool
   let size: CGFloat
 
@@ -131,7 +132,7 @@ struct PlacementBadge: View {
       .font(.system(size: size * 0.55, weight: .heavy))
       .foregroundStyle(.white)
       .frame(width: size, height: size)
-      .background(valid ? Color(rgb: 0x144aaa) : Color(rgb: 0x481120), in: Circle())
+      .background(valid ? player.badge : Color(rgb: 0x481120), in: Circle())
       .overlay { Circle().strokeBorder(.white, lineWidth: 1.5) }
       .overlay { Circle().stroke(.black, lineWidth: 0.8) }
       .accessibilityHidden(true)

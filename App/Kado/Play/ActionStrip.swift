@@ -12,7 +12,7 @@ struct ActionStrip: View {
 
   var body: some View {
     Group {
-      if match.isOver || (match.position.isFinished && match.humanExit == nil) {
+      if match.isOver || (match.board.isFinished && match.humanExit == nil) {
         Text(Words.results).font(.headline)
       } else if let reason = match.humanExit {
         PlayoutNotice(model: model, reason: reason, stacked: false)
@@ -26,7 +26,7 @@ struct ActionStrip: View {
             Text(help).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.reason")
           } else if let preview = draft.preview,
-            let violation = match.position.violation(for: preview)
+            let violation = match.board.violation(for: preview)
           {
             Text(Words.reason(violation)).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.reason")
@@ -77,9 +77,9 @@ struct ActionStrip: View {
           inline ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 2))
         row {
           if let solo {
-            RecentReplies(replies: [solo], action: showMoves)
+            RecentReplies(human: match.human, replies: [solo], action: showMoves)
           } else if layout.controls >= 80 && textSize < .xxLarge && !match.replies.isEmpty {
-            RecentReplies(replies: match.replies, action: showMoves)
+            RecentReplies(human: match.human, replies: match.replies, action: showMoves)
           }
           HStack(spacing: 8) {
             if !textSize.isAccessibilitySize {
@@ -123,12 +123,12 @@ struct ActionStrip: View {
         .accessibilityIdentifier("piece.cancel")
       Spacer(minLength: 0)
       GlassControl(title: Words.rotate, symbol: "rotate.right") {
-        withAnimation(reduceMotion ? nil : .settle) { draft.rotate(in: match.position) }
+        withAnimation(reduceMotion ? nil : .settle) { draft.rotate(in: match.board) }
       }
       .accessibilityIdentifier("piece.rotate")
       PieceSource(
         facing: facing, model: model, draft: draft,
-        position: match.position, layout: layout, selectedArea: true,
+        position: match.board, layout: layout, selectedArea: true,
         available: match.options.contains(facing.piece)
       )
       .frame(maxWidth: 110, maxHeight: 92)
@@ -136,7 +136,7 @@ struct ActionStrip: View {
       GlassControl(
         title: Words.flip, symbol: "arrow.left.and.right.righttriangle.left.righttriangle.right"
       ) {
-        withAnimation(reduceMotion ? nil : .settle) { draft.flip(in: match.position) }
+        withAnimation(reduceMotion ? nil : .settle) { draft.flip(in: match.board) }
       }
       .accessibilityIdentifier("piece.flip")
       Spacer(minLength: 0)
@@ -157,7 +157,7 @@ struct ActionStrip: View {
           }
           .accessibilityIdentifier("piece.reveal")
         } else {
-          let legal = draft.preview.map(match.position.isLegal) == true
+          let legal = draft.preview.map(match.board.isLegal) == true
           GlassControl(title: Words.place, symbol: "checkmark", prominent: legal) {
             draft.commit(to: model, side: layout.side)
           }
@@ -208,6 +208,7 @@ struct PlayoutNotice: View {
 }
 
 private struct RecentReplies: View {
+  let human: Player
   let replies: [Ply]
   let action: () -> Void
 
@@ -234,7 +235,7 @@ private struct RecentReplies: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(replies.first?.player == .blue ? Words.lastMove : Words.recentTurns)
+    .accessibilityLabel(replies.first?.player == human ? Words.lastMove : Words.recentTurns)
     .accessibilityValue(replies.map(\.spoken).joined(separator: ". "))
     .accessibilityIdentifier("game.replies")
   }

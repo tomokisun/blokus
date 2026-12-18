@@ -79,18 +79,18 @@ extension ComputerTable {
 
 extension Match {
   var latestSoloMove: Ply? {
-    guard position.turn == .blue,
-      Player.allCases.allSatisfy({ $0 == .blue || position[$0].isOut })
+    guard isHumanTurn,
+      Player.allCases.allSatisfy({ $0 == human || position[$0].isOut })
     else { return nil }
-    return history.last { $0.player == .blue }
+    return history.last { $0.player == human }
   }
 
   var replies: [Ply] {
-    history.reversed().lazy.filter { $0.player != .blue }.prefix(3).reversed()
+    history.reversed().lazy.filter { $0.player != human }.prefix(3).reversed()
   }
 
   func connections(to move: Move) -> [Cell] {
-    let occupied = position[.blue].cells
+    let occupied = humanState.cells
     var result: [Cell] = []
     for cell in move.cells {
       for neighbor in cell.neighbors
@@ -109,7 +109,7 @@ extension Match {
       ?? Words.choices(options[move.piece].count)
     var parts = [Words.label(move.piece), choices]
     if candidate?.turned == true { parts.append(Words.turnedForFit) }
-    parts.append(position.violation(for: move).map(Words.reason) ?? Words.valid)
+    parts.append(board.violation(for: move).map(Words.reason) ?? Words.valid)
     parts += move.cells.map(\.spoken)
     let links = connections(to: move)
     if !links.isEmpty { parts += [Words.connects] + links.map(\.spoken) }
@@ -140,7 +140,7 @@ final class BoardExplorer {
     }
     let first =
       selected?.move.cells.first ?? preview?.cells.first
-      ?? match.history.last?.move.cells.first ?? Player.blue.start
+      ?? match.history.last?.move.cells.first ?? match.perspective.screen(match.human.start)
     row = first.row + 1
     column = first.column + 1
     occupants = Dictionary(
@@ -165,6 +165,6 @@ final class BoardExplorer {
       return [Words.label(ply.player), Words.label(ply.move.piece), Words.moveNumber(ply.id + 1)]
         .joined(separator: ", ")
     }
-    return match.position[.blue].openCorners.contains(cell) ? Words.openCorner : Words.empty
+    return match.humanState.openCorners.contains(cell) ? Words.openCorner : Words.empty
   }
 }

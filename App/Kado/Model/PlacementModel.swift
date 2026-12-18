@@ -6,7 +6,6 @@ struct Lift: Equatable {
   let facing: Orientation
   let source: CGPoint
   var returning = false
-
 }
 
 enum Step: CaseIterable {
@@ -28,7 +27,12 @@ final class TouchTrace {
 
 @MainActor @Observable
 final class PlacementModel {
+  let human: Player
   let trace = TouchTrace()
+
+  init(human: Player = .blue) {
+    self.human = human
+  }
   @ObservationIgnored private var lastDragProposal: Move?
   @ObservationIgnored private var lastContact: ContinuousClock.Instant?
   @ObservationIgnored private var lastMagnet: ContinuousClock.Instant?
@@ -78,7 +82,7 @@ final class PlacementModel {
   }
 
   func select(_ piece: Piece, in position: Position) {
-    guard position.turn == .blue, position[.blue].inventory.contains(piece) else { return }
+    guard position.turn == human, position[human].inventory.contains(piece) else { return }
     if selected?.piece == piece {
       rotate(in: position)
     } else {
@@ -248,7 +252,7 @@ final class PlacementModel {
   func drag(
     facing: Orientation, source: CGPoint, finger: CGPoint, board: CGRect, position: Position
   ) {
-    guard position.turn == .blue, !movingPreview else { return }
+    guard position.turn == human, !movingPreview else { return }
     if !isDragging {
       endTour()
       preview = nil
@@ -264,7 +268,7 @@ final class PlacementModel {
     guard isDragging, let match = model.match else { return }
     let visible = preview
     trace.point = CGPoint(x: finger.x - board.minX, y: finger.y - board.minY)
-    followFinger(board: board, position: match.position)
+    followFinger(board: board, position: match.board)
     guard let visible, visible == preview else {
       reject()
       return

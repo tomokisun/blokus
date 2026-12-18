@@ -4,7 +4,14 @@ import SwiftUI
 struct FinalBoardView: View {
   let match: Match
   let finish: () -> Void
-  @State private var draft = PlacementModel()
+  @State private var draft: PlacementModel
+
+  init(match: Match, finish: @escaping () -> Void) {
+    self.match = match
+    self.finish = finish
+    _draft = State(initialValue: PlacementModel(human: match.human))
+  }
+
   @State private var section: DetailDestination?
   @Environment(\.dynamicTypeSize) private var size
 

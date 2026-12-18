@@ -19,7 +19,7 @@ struct PlayBoard: View {
 
   var body: some View {
     BoardTouches(
-      draft: draft, position: match.position, enabled: enabled, reduceMotion: reduceMotion
+      draft: draft, position: match.board, enabled: enabled, reduceMotion: reduceMotion
     )
     .frame(width: side, height: side)
     .background(alignment: .topLeading) {
@@ -32,8 +32,9 @@ struct PlayBoard: View {
     .overlay(alignment: .topLeading) {
       if enabled, draft.followingTouch, let move = draft.preview {
         DragBadge(
+          human: match.human,
           geometry: DragGeometry(viewport: draft.viewport, side: side),
-          move: move, legal: match.position.isLegal(move), trace: draft.trace)
+          move: move, legal: match.board.isLegal(move), trace: draft.trace)
       }
     }
     .overlay {
@@ -81,7 +82,7 @@ struct PlayBoard: View {
         Words.instruction(for: match.options.fit(of: facing)),
       ].compactMap { $0 }.joined(separator: ", ")
     }
-    let turn = match.position.turn.map { match.table.name(for: $0) } ?? Words.results
+    let turn = match.board.turn.map { match.table.name(for: $0) } ?? Words.results
     return [turn, match.history.last?.spoken].compactMap { $0 }.joined(separator: ", ")
   }
 
@@ -89,14 +90,15 @@ struct PlayBoard: View {
     ZStack(alignment: .topLeading) {
       GridPaper(increased: contrast == .increased)
       ForEach(Player.allCases, id: \.self) { player in
-        if match.position[player].cells.isEmpty {
+        if match.board[player].cells.isEmpty {
+          let corner = match.perspective.screen(player.start)
           StartSquare(player: player, size: step)
-            .offset(x: CGFloat(player.start.column) * step, y: CGFloat(player.start.row) * step)
+            .offset(x: CGFloat(corner.column) * step, y: CGFloat(corner.row) * step)
         }
       }
-      if enabled && hints && !match.position[.blue].cells.isEmpty {
-        ForEach(Array(match.position[.blue].openCorners), id: \.self) { corner in
-          Circle().fill(Palette.primaryText.opacity(contrast == .increased ? 1 : 0.70))
+      if enabled && hints && !match.humanState.cells.isEmpty {
+        ForEach(Array(match.humanState.openCorners), id: \.self) { corner in
+          Circle().fill(match.human.accent.opacity(contrast == .increased ? 1 : 0.70))
             .scaleEffect(contrast == .increased ? 1.4 : 1)
             .frame(width: step * 0.26, height: step * 0.26)
             .offset(
@@ -112,8 +114,8 @@ struct PlayBoard: View {
       }
       if enabled, let move = draft.preview {
         PieceTile(
-          orientation: move.orientation, player: .blue, unit: step,
-          ghost: match.position.isLegal(move), showBadge: !draft.followingTouch
+          orientation: move.orientation, player: match.human, unit: step,
+          ghost: match.board.isLegal(move), showBadge: !draft.followingTouch
         )
         .offset(x: CGFloat(move.origin.column) * step, y: CGFloat(move.origin.row) * step)
       }
@@ -123,6 +125,7 @@ struct PlayBoard: View {
 }
 
 private struct DragBadge: View {
+  let human: Player
   let geometry: DragGeometry
   let move: Move
   let legal: Bool
@@ -132,8 +135,8 @@ private struct DragBadge: View {
     Group {
       if let loupe = geometry.loupe(for: move, avoiding: trace.point) {
         HStack(spacing: 7) {
-          PieceTile(orientation: move.orientation, player: .blue, unit: loupe.unit, mark: false)
-          PlacementBadge(valid: legal, size: 24)
+          PieceTile(orientation: move.orientation, player: human, unit: loupe.unit, mark: false)
+          PlacementBadge(player: human, valid: legal, size: 24)
         }
         .frame(width: loupe.frame.width, height: loupe.frame.height)
         .background(Palette.paper.opacity(0.94), in: RoundedRectangle(cornerRadius: 16))
@@ -141,7 +144,7 @@ private struct DragBadge: View {
         .shadow(color: .black.opacity(0.16), radius: 6, y: 3)
         .position(loupe.center)
       } else {
-        PlacementBadge(valid: legal, size: 26)
+        PlacementBadge(player: human, valid: legal, size: 26)
           .position(geometry.badge(for: move, avoiding: trace.point))
       }
     }
