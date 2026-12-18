@@ -34,6 +34,62 @@ struct BoardExplorerTests {
     #expect(explorer.focus == Player.red.start)
   }
 
+  #if DEBUG
+    @Test func everySpokenMidgameCandidateSurvivesInspectionAndPlacesTheAnnouncedCells() throws {
+      let match = try #require(try Scenario.midgame.state().match)
+      let original = Set(match.position[.blue].cells)
+      let draft = PlacementModel()
+      var visited = Set<Move>()
+      for piece in Piece.allCases where match.options.contains(piece) {
+        draft.select(piece, in: match.position)
+        for _ in match.options[piece] {
+          draft.cycle(match.options, side: 355)
+          let proposed = try #require(draft.preview)
+          let candidate = try #require(draft.candidate)
+          let spoken = match.describe(proposed, candidate: candidate)
+          let explorer = BoardExplorer(match: match, preview: proposed, section: .squares)
+          #expect(explorer.focus == proposed.cells.first)
+          #expect(spoken.contains(Words.candidateNumber(candidate.number, candidate.count)))
+          #expect(draft.inspect(explorer.focus, in: match.position))
+          #expect(draft.candidate == candidate)
+          #expect(draft.selected == proposed.orientation)
+          let inspected = try #require(draft.preview)
+          #expect(inspected == proposed)
+          var played = match
+          try played.play(inspected)
+          let actual = Set(played.position[.blue].cells).subtracting(original)
+          #expect(actual == Set(proposed.cells))
+          #expect(actual.allSatisfy { spoken.contains($0.spoken) })
+          visited.insert(inspected)
+        }
+      }
+      #expect(visited.count == 411)
+      #expect(visited == Set(match.position.legalMoves()))
+    }
+  #endif
+
+  @Test func anInspectorEditMovesTheSameOccupiedCellWithNoMagneticTranslation() throws {
+    let position = Position()
+    let draft = PlacementModel()
+    draft.select(.l4, in: position)
+    draft.cycle(PlayOptions(position), side: 355)
+    let initial = try #require(draft.preview)
+    let reference = try #require(initial.cells.first)
+    let edited = Cell(row: reference.row, column: reference.column + 1)
+    #expect(draft.inspect(edited, in: position))
+    let moved = try #require(draft.preview)
+    #expect(moved.cells.first == edited)
+    #expect(moved.orientation == initial.orientation)
+    #expect(position.isLegal(moved) == false)
+    #expect(draft.candidate == nil)
+    let impossible = try #require(
+      Player.allCases.map(\.start).first {
+        draft.anchoredMove(covering: $0) == nil
+      })
+    #expect(draft.inspect(impossible, in: position) == false)
+    #expect(draft.preview == moved)
+  }
+
   @Test func selectedPieceOrientationDescriptorsDistinguishEveryFacing() {
     for piece in Piece.allCases {
       #expect(Set(piece.orientations.map(\.arrangement)).count == piece.orientations.count)

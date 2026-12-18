@@ -43,7 +43,7 @@ final class PlacementModel {
   @ObservationIgnored private var itinerary: [Move] = []
   private(set) var candidate: Candidate?
 
-  struct Candidate {
+  struct Candidate: Equatable {
     let number: Int
     let count: Int
     let turned: Bool
@@ -113,14 +113,33 @@ final class PlacementModel {
     show(Move(orientation: selected, origin: origin), in: position)
   }
 
-  func show(_ proposal: Move, in position: Position) {
+  func anchoredMove(covering cell: Cell) -> Move? {
+    guard cell.isOnBoard, let selected else { return nil }
+    let anchors = selected.cells.prefix(preview == nil ? selected.cells.count : 1)
+    for anchor in anchors {
+      let origin = Cell(row: cell.row - anchor.row, column: cell.column - anchor.column)
+      let move = Move(orientation: selected, origin: origin)
+      if move.isOnBoard { return move }
+    }
+    return nil
+  }
+
+  @discardableResult
+  func inspect(_ cell: Cell, in position: Position) -> Bool {
+    guard let proposed = anchoredMove(covering: cell) else { return false }
+    if proposed != preview {
+      show(proposed, in: position, assist: false)
+    }
+    return true
+  }
+
+  func show(_ proposal: Move, in position: Position, assist: Bool = true) {
     if followingTouch && lastDragProposal == proposal { return }
     endTour()
     lastDragProposal = followingTouch ? proposal : nil
-    let legal = position.assistedMove(near: proposal)
-    let result = legal ?? proposal
+    let result = assist ? position.assistedMove(near: proposal) ?? proposal : proposal
     guard preview != result else { return }
-    if legal != nil {
+    if position.isLegal(result) {
       if !followingTouch {
         snaps += 1
       } else if preview.map(position.isLegal) != true {

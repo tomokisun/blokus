@@ -22,12 +22,16 @@ struct CellInspector: View {
           .foregroundStyle(Palette.muted)
       }
       if draft.selected != nil, !explorer.match.isOver, explorer.match.position.turn == .blue {
+        let fits = draft.anchoredMove(covering: focus) != nil
         Button(Words.tryHere) {
-          draft.target(focus, in: explorer.match.position)
-          dismiss()
+          if draft.inspect(focus, in: explorer.match.position) { dismiss() }
         }
         .buttonStyle(.glass)
+        .disabled(!fits)
         .accessibilityIdentifier("cell.preview")
+        if !fits {
+          Text(Words.reason(.outOfBounds)).foregroundStyle(Palette.warning)
+        }
       }
     }
     .monospacedDigit()
