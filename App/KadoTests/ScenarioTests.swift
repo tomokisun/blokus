@@ -1,7 +1,6 @@
 #if DEBUG
   import KadoAI
   import KadoRules
-  import Synchronization
   import KadoMatchmaking
   import Testing
   @testable import Kado
@@ -28,21 +27,17 @@
       var position = Position()
       try position.play(#require(position.legalMoves().first))
       for level in [ComputerTable.neuralTable.yellow, ComputerTable.neuralTable.red] {
-        let evaluated = Mutex(0)
+        let counter = NeuralTrace.Counter()
         let deadline = ContinuousClock.now + .seconds(10)
         var move: Move?
         while ContinuousClock.now < deadline {
-          move = try await Opponent.$traceNeural.withValue({ event in
-            if case .positionsEvaluated(let count) = event {
-              evaluated.withLock { $0 += count }
-            }
-          }) {
+          move = try await Opponent.$traceNeural.withValue(counter.record) {
             try await ComputerEngine.choose(in: position, level: level, seed: 7039)
           }
-          if evaluated.withLock({ $0 > 0 }) { break }
+          if counter.counts.evaluated > 0 { break }
           try await Task.sleep(for: .milliseconds(50))
         }
-        try #require(evaluated.withLock { $0 > 0 })
+        try #require(counter.counts.evaluated > 0)
         try position.play(#require(move))
       }
       #expect(position.turn == .green)

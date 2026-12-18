@@ -22,23 +22,30 @@
         "\(milliseconds(since: origin), privacy: .public) ms \(message, privacy: .public)")
     }
 
-    static func choose(_ opponent: Opponent, in position: Position, seed: UInt64) async throws
-      -> Move?
-    {
-      let counter = Mutex((evaluated: 0, fallback: false))
-      let start = ContinuousClock.now
-      let result = try await Opponent.$traceNeural.withValue({ event in
-        counter.withLock { state in
+    final class Counter: Sendable {
+      private let storage = Mutex((evaluated: 0, fallback: false))
+      var counts: (evaluated: Int, fallback: Bool) { storage.withLock { $0 } }
+
+      func record(_ event: Opponent.NeuralEvent) {
+        storage.withLock { state in
           switch event {
           case .positionsEvaluated(let count): state.evaluated += count
           case .fallback: state.fallback = true
           }
         }
-      }) {
+      }
+    }
+
+    static func choose(_ opponent: Opponent, in position: Position, seed: UInt64) async throws
+      -> Move?
+    {
+      let counter = Counter()
+      let start = ContinuousClock.now
+      let result = try await Opponent.$traceNeural.withValue(counter.record) {
         try await opponent.chooseMove(in: position, seed: seed)
       }
       let duration = milliseconds(since: start)
-      let counts = counter.withLock { $0 }
+      let counts = counter.counts
       record(
         "decision seed=\(seed) level=\(opponent.level.rawValue) evaluated=\(counts.evaluated) fallback=\(counts.fallback) compute=\(duration)"
       )
