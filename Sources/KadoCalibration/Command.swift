@@ -222,7 +222,7 @@ enum Command {
     let cases = TableMode.allCases.map { mode in
       let seats = offsets[mode]!
       return
-        "    case .\(mode.rawValue): TableOffsets(rival: \(seats.rival), yellow: \(seats.yellow), green: \(seats.green))"
+        "    case .\(mode.rawValue): TableOffsets(rival: \(seats.rival), firstOther: \(seats.firstOther), secondOther: \(seats.secondOther))"
     }
     return """
       extension LevelScale {

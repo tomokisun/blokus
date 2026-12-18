@@ -90,7 +90,7 @@ struct PlayersHeader: View {
         .animation(
           reduceMotion ? nil : .easeOut(duration: speed == .fast ? 0.10 : 0.2),
           value: status.inventory.piecesLeft)
-      if status.player == ComputerTable.rivalSeat {
+      if status.player == match.table.rivalSeat {
         Image(systemName: "star.fill")
           .font(.system(size: compact ? 11 : 13, weight: .bold))
           .foregroundStyle(Palette.medal)

@@ -83,7 +83,7 @@ struct SeatName: View {
           .padding(.horizontal, 1)
           .layoutPriority(1)
       }
-      if player == ComputerTable.rivalSeat {
+      if player == table.rivalSeat {
         if stacked {
           Label(Words.rival, systemImage: "star.fill")
             .font(.footnote.bold()).foregroundStyle(Palette.ink)
@@ -105,7 +105,7 @@ extension ComputerTable {
   func name(for player: Player) -> String {
     [
       Words.label(player), self[player].map { Words.level($0.rawValue) } ?? Words.you,
-      player == Self.rivalSeat ? Words.rival : nil,
+      player == rivalSeat ? Words.rival : nil,
     ]
     .compactMap { $0 }.joined(separator: ", ")
   }
@@ -120,7 +120,7 @@ struct TableLine: View {
     let layout =
       stacked ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(spacing: 0))
     layout {
-      ForEach([Player.yellow, .red, .green], id: \.self) { player in
+      ForEach(table.computers, id: \.self) { player in
         SeatName(player: player, table: table)
           .frame(maxWidth: .infinity, minHeight: 44)
           .accessibilityElement(children: .combine)

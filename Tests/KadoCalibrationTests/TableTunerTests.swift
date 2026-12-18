@@ -20,7 +20,7 @@ struct TableTunerTests {
   @Test func finerSearchKeepsTheOriginalAndSimulatesEachDistinctSetOfSeatsOnce() throws {
     let scale = try #require(LevelScale(ratings: Level.allCases.indices.map { 800 + $0 * 60 }))
     let tuner = TableTuner(scale: scale, workers: 1)
-    let initial = TableOffsets(rival: 90, yellow: -30, green: -90)
+    let initial = TableOffsets(rival: 90, firstOther: -30, secondOther: -90)
     let candidates = tuner.neighborhood(of: initial)
     #expect(candidates.first?.offsets == initial)
     #expect(candidates.count == 8)

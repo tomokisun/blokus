@@ -26,7 +26,7 @@ struct PlayerProfileTests {
 
   @Test func threePairwiseResidualsAreAveragedAndKHalvesOnlyAfterFiveGames() throws {
     let same = try #require(Level(rawValue: 4))
-    let table = ComputerTable(yellow: same, red: same, green: same)
+    let table = ComputerTable(firstOther: same, rival: same, secondOther: same)
     var profile = PlayerProfile()
     let split = Scores(blue: -7, yellow: -3, red: -7, green: -11)
     for _ in 0..<4 {
@@ -48,8 +48,8 @@ struct PlayerProfileTests {
   @Test func aTieAgainstOneSeatAwardsHalfAndAllExpectationsUseThePregameRating() {
     var profile = PlayerProfile()
     let before = profile.rating
-    let table = ComputerTable(yellow: .strongest, red: .weakest, green: .weakest)
-    let expected = [table.yellow, table.red, table.green].map {
+    let table = ComputerTable(firstOther: .strongest, rival: .weakest, secondOther: .weakest)
+    let expected = [table.firstOther, table.rival, table.secondOther].map {
       1 / (1 + pow(10.0, (Double($0.elo) - before) / 400))
     }
     let change = profile.finish(Scores(blue: -5, yellow: -5, red: -8, green: -6), against: table)
@@ -196,8 +196,8 @@ struct PlayerProfileTests {
     #expect(profile.tableMode == mode)
     let table = profile.nextTable
     for (actual, offset) in [
-      (table.rival, mode.offsets.rival), (table.yellow, mode.offsets.yellow),
-      (table.green, mode.offsets.green),
+      (table.rival, mode.offsets.rival), (table.firstOther, mode.offsets.firstOther),
+      (table.secondOther, mode.offsets.secondOther),
     ] {
       let target = profile.rating + Double(offset)
       let expected = Level.allCases.min {

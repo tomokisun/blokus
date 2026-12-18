@@ -6,38 +6,70 @@ public enum TableMode: String, CaseIterable, Codable, Sendable {
 }
 
 public struct ComputerTable: Hashable, Codable, Sendable {
-  public static let rivalSeat = Player.red
+  public let seating: Seating
+  public let firstOther: Level
+  public let rival: Level
+  public let secondOther: Level
 
-  public let yellow: Level
-  public let red: Level
-  public let green: Level
+  public var human: Player { seating.human }
+  public var rivalSeat: Player { seating.rival }
+  public var computers: [Player] { Player.allCases.filter { $0 != human } }
+  public var uniqueLeader: Bool { rival > firstOther && rival > secondOther }
+
+  package init(
+    firstOther: Level, rival: Level, secondOther: Level, seating: Seating = Seating(human: .blue)
+  ) {
+    self.firstOther = firstOther
+    self.rival = rival
+    self.secondOther = secondOther
+    self.seating = seating
+  }
+
+  public func assigning(_ seats: Seating) -> Self {
+    Self(firstOther: firstOther, rival: rival, secondOther: secondOther, seating: seats)
+  }
+
+  public subscript(player: Player) -> Level? {
+    if player == human { return nil }
+    if player == rivalSeat { return rival }
+    return player == seating.firstOther ? firstOther : secondOther
+  }
+
+  private enum LegacyKey: CodingKey { case yellow, red, green }
+
+  public init(from decoder: any Decoder) throws {
+    let values = try decoder.container(keyedBy: CodingKeys.self)
+    if values.contains(.seating) {
+      self.init(
+        firstOther: try values.decode(Level.self, forKey: .firstOther),
+        rival: try values.decode(Level.self, forKey: .rival),
+        secondOther: try values.decode(Level.self, forKey: .secondOther),
+        seating: try values.decode(Seating.self, forKey: .seating))
+    } else {
+      let old = try decoder.container(keyedBy: LegacyKey.self)
+      self.init(
+        firstOther: try old.decode(Level.self, forKey: .yellow),
+        rival: try old.decode(Level.self, forKey: .red),
+        secondOther: try old.decode(Level.self, forKey: .green))
+    }
+  }
 
   #if DEBUG
     public static let neuralTable = ComputerTable(
-      yellow: Level(rawValue: 25)!, red: Level(rawValue: 26)!, green: Level(rawValue: 25)!)
+      firstOther: Level(rawValue: 25)!, rival: Level(rawValue: 26)!,
+      secondOther: Level(rawValue: 25)!)
   #endif
-
-  public var rival: Level { red }
-
-  public subscript(player: Player) -> Level? {
-    switch player {
-    case .blue: nil
-    case .yellow: yellow
-    case .red: red
-    case .green: green
-    }
-  }
 }
 
 public struct TableOffsets: Equatable, Sendable {
   public let rival: Int
-  public let yellow: Int
-  public let green: Int
+  public let firstOther: Int
+  public let secondOther: Int
 
-  package init(rival: Int, yellow: Int, green: Int) {
+  package init(rival: Int, firstOther: Int, secondOther: Int) {
     self.rival = rival
-    self.yellow = yellow
-    self.green = green
+    self.firstOther = firstOther
+    self.secondOther = secondOther
   }
 }
 
@@ -59,9 +91,9 @@ package struct LevelScale: Sendable {
 
   package func table(at rating: Double, offsets: TableOffsets) -> ComputerTable {
     ComputerTable(
-      yellow: closest(to: rating + Double(offsets.yellow)),
-      red: closest(to: rating + Double(offsets.rival)),
-      green: closest(to: rating + Double(offsets.green))
+      firstOther: closest(to: rating + Double(offsets.firstOther)),
+      rival: closest(to: rating + Double(offsets.rival)),
+      secondOther: closest(to: rating + Double(offsets.secondOther))
     )
   }
 }

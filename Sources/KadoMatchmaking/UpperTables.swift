@@ -2,28 +2,28 @@ import KadoAI
 
 private struct UpperTableTarget: Sendable {
   let rating: Double
-  let yellow: Double
-  let green: Double
+  let firstOther: Double
+  let secondOther: Double
 
-  init(blue: Int, yellow: Int, green: Int) {
-    rating = Double(Level(rawValue: blue)!.elo)
-    self.yellow = Double(Level(rawValue: yellow)!.elo)
-    self.green = Double(Level(rawValue: green)!.elo)
+  init(proxy: Int, firstOther: Int, secondOther: Int) {
+    rating = Double(Level(rawValue: proxy)!.elo)
+    self.firstOther = Double(Level(rawValue: firstOther)!.elo)
+    self.secondOther = Double(Level(rawValue: secondOther)!.elo)
   }
 
   init(at rating: Double, offsets: TableOffsets) {
     self.rating = rating
-    yellow = rating + Double(offsets.yellow)
-    green = rating + Double(offsets.green)
+    firstOther = rating + Double(offsets.firstOther)
+    secondOther = rating + Double(offsets.secondOther)
   }
 }
 
 extension TableMode {
   private static let upperTargets = [
-    UpperTableTarget(blue: 25, yellow: 26, green: 25),
-    UpperTableTarget(blue: 26, yellow: 26, green: 26),
-    UpperTableTarget(blue: 27, yellow: 27, green: 28),
-    UpperTableTarget(blue: 28, yellow: 27, green: 28),
+    UpperTableTarget(proxy: 25, firstOther: 26, secondOther: 25),
+    UpperTableTarget(proxy: 26, firstOther: 26, secondOther: 26),
+    UpperTableTarget(proxy: 27, firstOther: 27, secondOther: 28),
+    UpperTableTarget(proxy: 28, firstOther: 27, secondOther: 28),
   ]
 
   public func offsets(at rating: Double) -> TableOffsets {
@@ -31,10 +31,10 @@ extension TableMode {
     let start = Double(Level.strongestSearch.elo)
     guard self == .normal, rating > start else { return base }
     let skill = min(rating, PlayerProfile.supportedRatings.upperBound)
-    func targets(yellow: Double, green: Double) -> TableOffsets {
+    func targets(firstOther: Double, secondOther: Double) -> TableOffsets {
       TableOffsets(
-        rival: base.rival, yellow: Int((yellow - skill).rounded()),
-        green: Int((green - skill).rounded()))
+        rival: base.rival, firstOther: Int((firstOther - skill).rounded()),
+        secondOther: Int((secondOther - skill).rounded()))
     }
 
     var previous = UpperTableTarget(at: start, offsets: base)
@@ -42,18 +42,18 @@ extension TableMode {
       if skill <= next.rating {
         let fraction = (skill - previous.rating) / (next.rating - previous.rating)
         return targets(
-          yellow: previous.yellow + fraction * (next.yellow - previous.yellow),
-          green: previous.green + fraction * (next.green - previous.green))
+          firstOther: previous.firstOther + fraction * (next.firstOther - previous.firstOther),
+          secondOther: previous.secondOther + fraction * (next.secondOther - previous.secondOther))
       }
       previous = next
     }
-    return targets(yellow: previous.yellow, green: previous.green)
+    return targets(firstOther: previous.firstOther, secondOther: previous.secondOther)
   }
 }
 
 #if DEBUG
   extension ComputerTable {
     public static let longThinkTable = ComputerTable(
-      yellow: .strongest, red: .strongest, green: .strongest)
+      firstOther: .strongest, rival: .strongest, secondOther: .strongest)
   }
 #endif

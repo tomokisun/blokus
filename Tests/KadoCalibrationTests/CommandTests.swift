@@ -29,7 +29,7 @@ struct CommandTests {
     for mode in TableMode.allCases {
       let values = mode.offsets
       let call =
-        "TableOffsets(rival: \(values.rival), yellow: \(values.yellow), green: \(values.green))"
+        "TableOffsets(rival: \(values.rival), firstOther: \(values.firstOther), secondOther: \(values.secondOther))"
       #expect(output.contains("case .\(mode.rawValue): \(call)"))
     }
   }

@@ -8,7 +8,9 @@ struct Fixture: Hashable {
   let table: ComputerTable
 
   var levels: Seats<Level> {
-    Seats(blue: proxy, yellow: table.yellow, red: table.red, green: table.green)
+    Seats(
+      blue: table[.blue] ?? proxy, yellow: table[.yellow] ?? proxy, red: table[.red] ?? proxy,
+      green: table[.green] ?? proxy)
   }
 }
 
@@ -18,12 +20,12 @@ struct Placements {
   private var topTwo = 0
   private var againstRival = 0.0
 
-  mutating func record(_ scores: Scores) {
+  mutating func record(_ scores: Scores, seating: Seating = Seating(human: .blue)) {
     games += 1
-    let place = scores.place(of: .blue)
+    let place = scores.place(of: seating.human)
     if place == .first { wins += 1 }
     if place == .first || place == .second { topTwo += 1 }
-    againstRival += scores.pairwisePoints(for: .blue, against: ComputerTable.rivalSeat)
+    againstRival += scores.pairwisePoints(for: seating.human, against: seating.rival)
   }
 
   mutating func combine(_ other: Self) {
@@ -92,9 +94,10 @@ struct TableTuner {
     var seen = Set<[Fixture]>()
     for rival in stride(from: rivalRange.lowerBound, through: rivalRange.upperBound, by: 10) {
       let others = stride(from: otherRange.lowerBound, through: otherRange.upperBound, by: 10)
-      for yellow in others where yellow < rival {
-        for green in others where green < rival {
-          let item = candidate(TableOffsets(rival: rival, yellow: yellow, green: green))
+      for firstOther in others where firstOther < rival {
+        for secondOther in others where secondOther < rival {
+          let item = candidate(
+            TableOffsets(rival: rival, firstOther: firstOther, secondOther: secondOther))
           if seen.insert(item.fixtures).inserted { results.append(item) }
         }
       }
@@ -164,9 +167,10 @@ struct TableTuner {
     var seen = Set<[Fixture]>()
     var candidates: [Candidate] = []
     for rival in adjustments.map({ offsets.rival + $0 }) where rival >= 50 {
-      for yellow in adjustments.map({ offsets.yellow + $0 }) where yellow <= 0 {
-        for green in adjustments.map({ offsets.green + $0 }) where green <= 0 {
-          let entry = candidate(TableOffsets(rival: rival, yellow: yellow, green: green))
+      for firstOther in adjustments.map({ offsets.firstOther + $0 }) where firstOther <= 0 {
+        for secondOther in adjustments.map({ offsets.secondOther + $0 }) where secondOther <= 0 {
+          let entry = candidate(
+            TableOffsets(rival: rival, firstOther: firstOther, secondOther: secondOther))
           if seen.insert(entry.fixtures).inserted { candidates.append(entry) }
         }
       }

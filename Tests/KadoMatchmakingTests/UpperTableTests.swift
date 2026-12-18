@@ -43,14 +43,14 @@ struct UpperTableTests {
       let actual = try profile(at: rating).nextTable
       let expected = LevelScale.calibrated.table(at: rating, offsets: offsets)
       #expect(expected == actual)
-      #expect(actual.rival >= actual.yellow && actual.rival >= actual.green)
+      #expect(actual.rival >= actual.firstOther && actual.rival >= actual.secondOther)
       #expect(actual.rival >= previous.rival)
-      #expect(actual.yellow >= previous.yellow)
-      #expect(actual.green >= previous.green)
+      #expect(actual.firstOther >= previous.firstOther)
+      #expect(actual.secondOther >= previous.secondOther)
       #expect(Double(actual.rival.elo) > rating || rating == Double(ceiling))
       previous = actual
     }
-    #expect(previous.red == .strongest)
+    #expect(previous.rival == .strongest)
     let beyond = try profile(at: Double(ceiling) + 150).nextTable
     #expect(beyond == previous)
   }
@@ -65,7 +65,7 @@ struct UpperTableTests {
     for (proxy, expected) in samples {
       let rating = Double(try #require(Level(rawValue: proxy)).elo)
       let table = try profile(at: rating).nextTable
-      #expect([table.yellow, table.red, table.green].map(\.rawValue) == expected)
+      #expect([table.firstOther, table.rival, table.secondOther].map(\.rawValue) == expected)
       #expect(TableMode.relief.offsets(at: rating) == TableMode.relief.offsets)
     }
   }
@@ -75,8 +75,8 @@ struct UpperTableTests {
     let below = try profile(at: top - 1).nextTable
     #expect(below.rival == .strongest)
     let level25 = try profile(at: 2307).nextTable
-    #expect(level25.yellow.rawValue == 26)
-    #expect(level25.green.rawValue == 25)
-    #expect(level25.red.rawValue == 27)
+    #expect(level25.firstOther.rawValue == 26)
+    #expect(level25.secondOther.rawValue == 25)
+    #expect(level25.rival.rawValue == 27)
   }
 }

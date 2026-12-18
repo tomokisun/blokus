@@ -73,7 +73,7 @@ extension Ply {
 
 extension ComputerTable {
   var rivalLegend: String {
-    rival > yellow && rival > green ? Words.rivalHelp : Words.sharedRivalHelp
+    uniqueLeader ? Words.rivalHelp : Words.sharedRivalHelp
   }
 }
 

@@ -97,7 +97,7 @@ struct SkillMeasurementTests {
   @Test func evenASharedFirstAgainstWeakerSeatsCannotLowerTheShownRating() throws {
     var profile = PlayerProfile()
     for _ in 0..<5 { profile.finish(first, against: profile.nextTable) }
-    let table = ComputerTable(yellow: .weakest, red: .weakest, green: .weakest)
+    let table = ComputerTable(firstOther: .weakest, rival: .weakest, secondOther: .weakest)
     let tie = Scores(blue: -1, yellow: -1, red: -1, green: -1)
     let change = profile.finish(tie, against: table, analyses: try evidence(strong: false))
     #expect(change.placement == .first)
@@ -106,13 +106,13 @@ struct SkillMeasurementTests {
 
   @Test func aNearZeroResultKeepsItsDirectionAndAZeroResultNeverMoves() throws {
     let level = PlayerProfile.startingLevel
-    let table = ComputerTable(yellow: level, red: level, green: level)
+    let table = ComputerTable(firstOther: level, rival: level, secondOther: level)
     var profile = PlayerProfile()
     let split = Scores(blue: -5, yellow: -4, red: -5, green: -6)
     for _ in 0..<5 { profile.finish(split, against: table) }
     let good = try evidence(strong: true)
     #expect(profile.finish(split, against: table, analyses: good).delta == 0)
-    let near = ComputerTable(yellow: .weakest, red: level, green: level)
+    let near = ComputerTable(firstOther: .weakest, rival: level, secondOther: level)
     var baseline = profile
     let result = baseline.finish(split, against: near)
     let adjusted = profile.finish(split, against: near, analyses: good)
@@ -221,8 +221,8 @@ struct SkillMeasurementTests {
   @Test func sharedFirstCannotLoseAndSharedLastCannotGainAfterMeasuring() throws {
     var established = PlayerProfile()
     for _ in 0..<5 { established.finish(first, against: established.nextTable) }
-    let low = ComputerTable(yellow: .weakest, red: .weakest, green: .weakest)
-    let high = ComputerTable(yellow: .strongest, red: .strongest, green: .strongest)
+    let low = ComputerTable(firstOther: .weakest, rival: .weakest, secondOther: .weakest)
+    let high = ComputerTable(firstOther: .strongest, rival: .strongest, secondOther: .strongest)
     let jointFirst = Scores(blue: -8, yellow: -8, red: -12, green: -15)
     let jointLast = Scores(blue: -20, yellow: -11, red: -20, green: -9)
     let draw = Scores(blue: -30, yellow: -30, red: -30, green: -30)

@@ -6,6 +6,28 @@ import Testing
 @testable import KadoMatchmaking
 
 struct ComputerTableTests {
+  @Test func decodingAColourKeyedTableRetainsItsThreeLevelsAndTheOriginalSeats() throws {
+    let data = Data(#"{"yellow":24,"red":24,"green":22}"#.utf8)
+    let original = try JSONDecoder().decode(ComputerTable.self, from: data)
+    #expect(original.human == .blue)
+    #expect(original.rivalSeat == .red)
+    #expect(original.uniqueLeader == false)
+    #expect(original[.green]?.rawValue == 22)
+    var random = RandomStream(seed: 991)
+    for human in Player.allCases {
+      let seats = Seating(human: human, using: &random)
+      let table = original.assigning(seats)
+      #expect(table[human] == nil)
+      #expect(table.computers == Player.allCases.filter { $0 != human })
+      #expect(table[seats.rival] == original.rival)
+      #expect(table[seats.firstOther] == original.firstOther)
+      #expect(table[seats.secondOther] == original.secondOther)
+      #expect(table.uniqueLeader == false)
+      #expect(
+        try JSONDecoder().decode(ComputerTable.self, from: JSONEncoder().encode(table)) == table)
+    }
+  }
+
   @Test func extendingTheLadderPreservesTheOriginalRatingsAndTunedTables() {
     #expect(
       Level.allCases.prefix(20).map(\.elo) == [
@@ -16,20 +38,22 @@ struct ComputerTableTests {
     #expect(Level.strongestSearch.rawValue == 24)
     #expect(Level.allCases[24..<26].map(\.elo) == [2307, 2357])
     #expect(Level.allCases.dropFirst(26).map(\.elo) == [2421, 2508])
-    #expect(TableMode.normal.offsets == TableOffsets(rival: 135, yellow: -20, green: -105))
-    #expect(TableMode.relief.offsets == TableOffsets(rival: 50, yellow: -80, green: -240))
-    #expect(TableMode.welcome.offsets == TableOffsets(rival: -100, yellow: -190, green: -200))
+    #expect(
+      TableMode.normal.offsets == TableOffsets(rival: 135, firstOther: -20, secondOther: -105))
+    #expect(TableMode.relief.offsets == TableOffsets(rival: 50, firstOther: -80, secondOther: -240))
+    #expect(
+      TableMode.welcome.offsets == TableOffsets(rival: -100, firstOther: -190, secondOther: -200))
   }
 
   @Test func eachSeatUsesItsNearestMeasuredLevelAndTiesFavorTheEasierOne() throws {
     let scale = try #require(LevelScale(ratings: Level.allCases.indices.map { 800 + $0 * 60 }))
-    let offsets = TableOffsets(rival: 70, yellow: -90, green: -121)
+    let offsets = TableOffsets(rival: 70, firstOther: -90, secondOther: -121)
     let table = scale.table(at: 1100, offsets: offsets)
     #expect(table[.blue] == nil)
-    #expect(table.yellow.rawValue == 4)
+    #expect(table.firstOther.rawValue == 4)
     #expect(table[.red]?.rawValue == 7)
-    #expect(table.green.rawValue == 4)
-    #expect(table[ComputerTable.rivalSeat] == table.rival)
+    #expect(table.secondOther.rawValue == 4)
+    #expect(table[table.rivalSeat] == table.rival)
     #expect(scale.closest(to: -200) == .weakest)
     #expect(scale.closest(to: 4000) == .strongest)
     let data = try JSONEncoder().encode(table)
@@ -46,17 +70,18 @@ struct ComputerTableTests {
       let rating = Double(level.elo)
       let normal = scale.table(at: rating, offsets: TableMode.normal.offsets)
       let relief = scale.table(at: rating, offsets: TableMode.relief.offsets)
-      #expect(normal.rival >= normal.yellow)
-      #expect(normal.rival >= normal.green)
+      #expect(normal.rival >= normal.firstOther)
+      #expect(normal.rival >= normal.secondOther)
       #expect(normal.rival > level || level == .strongest)
       #expect(
-        normal.yellow.elo + normal.red.elo + normal.green.elo > relief.yellow.elo + relief.red.elo
-          + relief.green.elo)
+        normal.firstOther.elo + normal.rival.elo + normal.secondOther.elo > relief.firstOther.elo
+          + relief.rival.elo
+          + relief.secondOther.elo)
     }
     let welcome = PlayerProfile().nextTable
     #expect(welcome.rival < PlayerProfile.startingLevel)
-    #expect(welcome.yellow <= welcome.rival)
-    #expect(welcome.green <= welcome.rival)
+    #expect(welcome.firstOther <= welcome.rival)
+    #expect(welcome.secondOther <= welcome.rival)
   }
 
   @Test func aSearchChampionCanDrawANeuralRivalWithoutChangingNearestSelection() {
