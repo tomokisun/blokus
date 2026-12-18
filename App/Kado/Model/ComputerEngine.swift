@@ -71,13 +71,14 @@ enum ComputerEngine {
     return try await decision(from: events, observe: observe)
   }
 
+  @MainActor
   private static func decision(from events: ThinkingSequence, observe: Observer?) async throws
     -> Move?
   {
     for try await event in events {
       try Task.checkCancellation()
       switch event {
-      case .snapshot(let snapshot): await observe?(snapshot)
+      case .snapshot(let snapshot): observe?(snapshot)
       case .decision(let move): return move
       }
     }
