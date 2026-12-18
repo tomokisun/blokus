@@ -57,19 +57,28 @@ class Models:
         self.models = [inference_model(path, device).to(dtype) for path in paths]
         self.shifts = torch.arange(planes, dtype=torch.int32, device=device).view(1, 1, planes)
         self.batch = batch
+        self.staging = torch.zeros(batch, 400 + context_size, dtype=torch.int32,
+                                   pin_memory=device.type == "cuda")
+        self.words = self.staging.numpy()
         self.failure = None
+
+    def batch_size(self, count):
+        if count <= 8:
+            return min(self.batch, 1 << (count - 1).bit_length())
+        return min(self.batch, (count + 7) // 8 * 8)
 
     @torch.inference_mode()
     def evaluate(self, slot, words):
         count = len(words)
-        size = min(self.batch, 1 << (count - 1).bit_length())
-        if size > count:
-            words = np.pad(words, ((0, size - count), (0, 0)))
-        cells = torch.from_numpy(words[:, :400]).to(self.device)
-        context = torch.from_numpy(words[:, 400:].view(np.float32)).to(self.device)
+        size = self.batch_size(count)
+        self.words[:count] = words
+        self.words[count:size].fill(0)
+        packed = self.staging[:size].to(self.device, non_blocking=True)
+        cells = packed[:, :400]
+        context = packed.view(torch.float32)[:, 400:]
         channels = ((cells.unsqueeze(2) >> self.shifts) & 1).float().view(size, 20, 20, planes)
         scores, _, _ = self.models[slot].predictions(
-            channels.permute(0, 3, 1, 2).to(self.dtype), context.to(self.dtype)
+            channels.permute(0, 3, 1, 2).to(self.dtype), context.to(self.dtype), project=False
         )
         return scores[:count].float().cpu().numpy()
 
@@ -84,7 +93,8 @@ class Models:
             return 1
 
     def prewarm(self):
-        sizes = {1 << i for i in range(self.batch.bit_length())}
+        sizes = {self.batch_size(n) for n in range(1, min(self.batch, 256) + 1)}
+        sizes.update(1 << i for i in range(self.batch.bit_length()))
         for slot in range(len(self.models)):
             for count in sorted(sizes | {self.batch}):
                 self.evaluate(slot, np.zeros((count, 400 + context_size), np.int32))
