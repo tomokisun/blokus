@@ -1,6 +1,6 @@
 # Kado 2.0 — Product Spec
 
-Zero-based rebuild of the App Store app `com.tomokisun.blokus` (App Store Connect app id 6739541530, team AV9FQ3YF56). Version 2.0.0, build 32.
+Zero-based rebuild of the App Store app `com.tomokisun.blokus` (App Store Connect app id 6739541530, team AV9FQ3YF56). Version 2.0.0; build numbers restart for 2.0.0 (TestFlight build 1 was the first).
 
 ## Product decisions
 
@@ -105,7 +105,15 @@ Every interaction is designed, from launch to result.
   - Game end: the board settles; placements are revealed from 4th to 1st, scores count up, the rating rolls to its new value. 1st place gets a short celebration in the four colours; other placements get a calm, encouraging finish.
   - Play again: the board clears and the new table's seats turn over into place.
   - Sheets and menus: consistent Liquid Glass transitions.
-- Haptics (Core Haptics, honouring the setting): pick up (light), snap to a new legal cell (selection tick, rate-limited), rotate and flip (tick), place (firm with settle), invalid release (soft), computer placement (very soft), pass (soft), 1st place (a short custom pattern), rating roll (ticks).
+- Haptics are a first-class part of the feel (PO: use them generously). Core Haptics patterns with varied intensity and sharpness, started on the same frame as the motion they belong to, so the player feels the physics:
+  - Touch and drag: touch-down on a piece (soft), lift (a short rising swell), a faint tick for each cell the piece crosses (rate-limited), a crisp click when it snaps into a legal position, a dull soft bump when it moves into an illegal one, a gentle bump at the edges of the board and at the zoom limits.
+  - Shape: rotate (one ratchet tick per quarter turn), flip (a double tick).
+  - Place: a firm thud with a short decaying settle, followed by a light cascade that follows the ripple across the new cells; invalid release (a soft rubber-band pull back).
+  - Turns: the computers' landings (soft, the rival's with its own texture), a very light tick when a thinking computer's leading candidate changes (rate-limited), your turn starting (two gentle taps), a plan blocked by a computer (soft double), pass or out of moves (a soft descending pattern).
+  - Screens: Play and Play again (press), the board appearing (a swell, then four ticks as the start corners light up in play order), settings toggles (selection), lessons completed (success).
+  - Game end: one beat per placement revealed, ticks as scores count up and the rating rolls, a celebratory crescendo for 1st place, a calm single beat otherwise.
+  - Rich, never noisy: nothing buzzes continuously, overlapping events are merged, and the same event never repeats faster than it can be felt.
+  - Settings › Haptics: Full (default), Subtle, Off. The system's haptics setting is always respected.
 - No audio in 2.0: sound quality cannot be verified in this production setup, and a silent, haptic game is better than poor sound.
 
 ## Adapting to the player's habits
@@ -151,5 +159,5 @@ Dynamic Type for all text outside the board, VoiceOver labels and values for con
 - App Store name, subtitle, description, keywords, promotional text and What's New rewritten for en-US and ja. Keywords contain no trademarks.
 - iPhone 6.9" screenshots (1320×2868), 5 per locale, captured from the real app and framed with localized captions in the app's visual language. Old screenshot and preview sets removed from the new version.
 - One App Preview video per locale (6.9", 15–30 s, captured from the real app) showing the motion: pick up, snap, place, the computers' thinking show, a 1st-place finish.
-- Privacy policy and support pages live in `/docs` (GitHub Pages source) and describe the app accurately: no data collected.
+- Privacy policy and support pages live on the orphan `gh-pages` branch (the GitHub Pages source, English and Japanese) and describe the app accurately: no data collected, everything stays on the device.
 - Archive locally with Xcode, upload, attach the build to version 2.0.0, submit for review with `asc`. Automatic release after approval with phased release.
