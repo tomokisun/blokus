@@ -40,11 +40,14 @@ package struct NeuralOpponent: Sendable {
     try await chooseMove(in: position, seed: seed, limit: .live)
   }
 
-  func chooseMove(in position: Position, seed: UInt64, limit: SearchLimit) async throws -> Move? {
+  func chooseMove(
+    in position: Position, seed: UInt64, limit: SearchLimit, reports: ThinkingReports? = nil
+  ) async throws -> Move? {
     try Task.checkCancellation()
     guard let player = position.turn else { return nil }
     let search = NeuralSearch(
-      level: level, evaluator: evaluator, position: position, player: player, limit: limit)
+      level: level, evaluator: evaluator, position: position, player: player, limit: limit,
+      reports: reports)
     let move = try await search.select(seed: seed)
     try Task.checkCancellation()
     return move
@@ -57,6 +60,7 @@ private struct NeuralSearch {
   let position: Position
   let player: Player
   let limit: SearchLimit
+  let reports: ThinkingReports?
 
   var remaining: Int { position[player].inventory.piecesLeft }
 
@@ -74,7 +78,8 @@ private struct NeuralSearch {
     guard candidates.count > 1 else { return selected }
     if Player.allCases.allSatisfy({ $0 == player || position[$0].isOut }) {
       var solver = SoloSearch(player: player, limit: rolloutLimit)
-      return try solver.select(in: position, placements: candidates.map(\.placement))
+      return try solver.select(
+        in: position, placements: candidates.map(\.placement), reports: reports)
     }
     do {
       let plan =
@@ -83,7 +88,17 @@ private struct NeuralSearch {
       let width = plan.candidates(for: candidates.count)
       let proposals = level.proposals(remaining: remaining)
       let ceiling = candidates.count > 640 ? 4 : max(width, proposals)
+      if let reports {
+        let active = min(candidates.count, ceiling)
+        let rounds = level == .immediate8 || level == .immediate16 ? 1 : 2
+        let games = level == .forecast ? 0 : plan.playoutCount(startingWith: min(width, active))
+        reports.budget(2 + (remaining > 19 ? 0 : active * rounds + games))
+        reports.rank(
+          candidates.prefix(3).map { Choice(placement: $0.placement, priority: Double($0.prior)) },
+          work: 1)
+      }
       let priors = try await ordered(candidates, seed: seed)
+      reports?.rank(priors, work: 1)
       selected = priors[0].placement.move
       if remaining > 19 { return selected }
       let shortlist = Array(priors.prefix(ceiling))
@@ -93,9 +108,10 @@ private struct NeuralSearch {
         Choice(placement: candidate.placement, priority: candidate.priority + weight * margin)
       }.sorted { $0.priority > $1.priority }
       selected = ranked[0].placement.move
+      reports?.rank(ranked)
       if level == .forecast || width == 1 { return selected }
       let tournament = TournamentSearch(
-        position: position, player: player, plan: plan, limit: rolloutLimit)
+        position: position, player: player, plan: plan, limit: rolloutLimit, reports: reports)
       return try tournament.select(from: Array(ranked.prefix(width)), seed: seed)
     } catch is SearchLimit.Expired {
       return selected
@@ -213,12 +229,14 @@ private struct NeuralSearch {
       } else if let scores = child.finalScores {
         let total = Player.allCases.reduce(0) { $0 + scores[$1] }
         values[index] = Double(scores[player]) - Double(total) / 4
+        reports?.advance(1)
       }
     }
     let size = evaluator.batchSize
     for start in stride(from: 0, to: inputs.count, by: size) {
       let end = min(start + size, inputs.count)
       let estimates = try await infer(Array(inputs[start..<end]))
+      reports?.advance(estimates.count)
       for (offset, estimate) in estimates.enumerated() {
         let index = indices[start + offset]
         values[index] = estimate.margin(for: player, relativeTo: nodes[index].turn!)

@@ -4,6 +4,9 @@ struct SoloSearch {
   let player: Player
   let limit: SearchLimit
   private var remaining = 4_096
+  private var reports: ThinkingReports?
+  private var lastReport = 4_096
+  private var branchScore = Int.min
   private var highScore = Int.min
   private var firstMove: Move?
 
@@ -12,9 +15,14 @@ struct SoloSearch {
     self.limit = limit
   }
 
-  mutating func select(in position: Position, placements: [Placement]) throws -> Move {
+  mutating func select(
+    in position: Position, placements: [Placement], reports: ThinkingReports? = nil
+  ) throws -> Move {
+    self.reports = reports
+    reports?.budget(remaining)
     do {
       for placement in ordered(placements) {
+        branchScore = Int.min
         try visit(placement, in: position, first: placement.move)
         if complete { break }
       }
@@ -36,6 +44,11 @@ struct SoloSearch {
     var child = position
     child.playGenerated(move)
     let score = child[player].score
+    if let reports, score > branchScore || lastReport - remaining >= 64 {
+      branchScore = max(score, branchScore)
+      reports.scored(first, value: Double(branchScore), work: lastReport - remaining)
+      lastReport = remaining
+    }
     if score > highScore {
       highScore = score
       firstMove = first
