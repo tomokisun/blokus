@@ -5,6 +5,7 @@ import Observation
 struct Lift: Equatable {
   let facing: Orientation
   let source: CGPoint
+  let beganWhilePlanning: Bool
   var returning = false
 }
 
@@ -43,6 +44,24 @@ final class PlacementModel {
   private var ghostDrag: GhostDrag?
   private(set) var selected: Orientation?
   private(set) var preview: Move?
+  private(set) var blocked: Move?
+
+  func reconcile(from before: Position, to after: Position) {
+    endTour()
+    lastDragProposal = nil
+    let displaced = preview.flatMap { move -> Move? in
+      guard before.canPlace(move, for: human), !after.canPlace(move, for: human) else { return nil }
+      return move
+    }
+    if after[human].isOut || after.isFinished {
+      cancel()
+    } else if displaced != nil && !followingTouch {
+      cancel()
+      blocked = displaced
+    }
+  }
+
+  func clearBlockedMove() { blocked = nil }
   private(set) var lift: Lift?
   @ObservationIgnored private var itinerary: [Move] = []
   private(set) var candidate: Candidate?
@@ -74,6 +93,7 @@ final class PlacementModel {
     endTour()
     ghostDrag = nil
     selected = nil
+    blocked = nil
     preview = nil
     lift = nil
     lastContact = nil
@@ -82,7 +102,7 @@ final class PlacementModel {
   }
 
   func select(_ piece: Piece, in position: Position) {
-    guard position.turn == human, position[human].inventory.contains(piece) else { return }
+    guard !position[human].isOut, position[human].inventory.contains(piece) else { return }
     if selected?.piece == piece {
       rotate(in: position)
     } else {
@@ -145,12 +165,12 @@ final class PlacementModel {
     if followingTouch && lastDragProposal == proposal { return }
     endTour()
     lastDragProposal = followingTouch ? proposal : nil
-    let result = assist ? position.assistedMove(near: proposal) ?? proposal : proposal
+    let result = assist ? position.assistedMove(near: proposal, for: human) ?? proposal : proposal
     guard preview != result else { return }
-    if position.isLegal(result) {
+    if position.canPlace(result, for: human) {
       if !followingTouch {
         snaps += 1
-      } else if preview.map(position.isLegal) != true {
+      } else if preview.map({ position.canPlace($0, for: human) }) != true {
         registerSnap(last: &lastContact)
       } else if result != proposal {
         registerSnap(last: &lastMagnet)
@@ -252,12 +272,15 @@ final class PlacementModel {
   func drag(
     facing: Orientation, source: CGPoint, finger: CGPoint, board: CGRect, position: Position
   ) {
-    guard position.turn == human, !movingPreview else { return }
+    guard !position[human].isOut, position[human].inventory.contains(facing.piece),
+      !movingPreview
+    else { return }
     if !isDragging {
       endTour()
       preview = nil
       lastDragProposal = nil
-      lift = Lift(facing: facing, source: source)
+      blocked = nil
+      lift = Lift(facing: facing, source: source, beganWhilePlanning: position.turn != human)
       selected = facing
     }
     trace.point = CGPoint(x: finger.x - board.minX, y: finger.y - board.minY)
@@ -265,12 +288,24 @@ final class PlacementModel {
   }
 
   func drop(at finger: CGPoint, board: CGRect, to model: GameModel) {
-    guard isDragging, let match = model.match else { return }
+    guard isDragging, let match = model.match, model.canPrepare, match.human == human else {
+      return
+    }
     let visible = preview
     trace.point = CGPoint(x: finger.x - board.minX, y: finger.y - board.minY)
     followFinger(board: board, position: match.board)
     guard let visible, visible == preview else {
       reject()
+      return
+    }
+    if lift?.beganWhilePlanning == true || !model.humanTurn {
+      guard match.board.canPlace(visible, for: human), !needsReveal(side: board.width) else {
+        reject()
+        return
+      }
+      method = .drag
+      lift = nil
+      lastDragProposal = nil
       return
     }
     commit(to: model, side: board.width)
@@ -316,6 +351,7 @@ final class PlacementModel {
   }
 
   func commit(to model: GameModel, side: CGFloat) {
+    guard model.humanTurn, model.match?.human == human else { return }
     if needsReveal(side: side) {
       if isDragging { reject() } else { reveal(side: side) }
       return

@@ -20,6 +20,7 @@ final class GameModel {
 
   private(set) var profile: PlayerProfile
   private(set) var match: Match?
+  private(set) var draft: PlacementModel
   private(set) var page: Page
   private(set) var thinkingSnapshot: ThinkingSnapshot?
   private(set) var skipping = false
@@ -78,6 +79,7 @@ final class GameModel {
     coaching = Coaching(restoring: loaded)
     profile = loaded.profile
     match = loaded.match
+    draft = PlacementModel(human: loaded.match?.human ?? loaded.seatCycle.next.human)
     preferences = loaded.preferences
     page = loaded.match?.isOver == true ? .result : .home
   }
@@ -96,6 +98,8 @@ final class GameModel {
     page == .game && active && !menuPresented && failure == nil && match?.isOver == false
       && match?.awaitingSettlement == false
   }
+  var canPrepare: Bool { canPlay && !humanOut }
+  var planning: Bool { canPrepare && match?.isHumanTurn == false }
   var humanTurn: Bool { canPlay && match?.isHumanTurn == true }
   var humanOut: Bool { match?.humanState.isOut == true }
   var thinking: Player? {
@@ -123,6 +127,7 @@ final class GameModel {
       return
     }
     if match == nil || match?.isOver == true {
+      draft = PlacementModel(human: nextTable.human)
       match = Match(table: nextTable, seed: nextSeed ?? UInt64.random(in: 0...UInt64.max))
       nextSeed = nil
       var random = SystemRandomNumberGenerator()
@@ -155,6 +160,7 @@ final class GameModel {
     #if DEBUG
       capturePly = nil
     #endif
+    draft.cancel()
     if match?.isOver == true { match = nil }
     page = .home
     menuPresented = false
@@ -165,7 +171,10 @@ final class GameModel {
   func setActive(_ value: Bool) {
     guard active != value else { return }
     active = value
-    if !active { stopAnalysis() }
+    if !active {
+      if draft.followingTouch { draft.cancel() }
+      stopAnalysis()
+    }
     restartDriver()
   }
 
@@ -186,6 +195,7 @@ final class GameModel {
     }
     profile = PlayerProfile()
     seatCycle = SeatCycle()
+    draft = PlacementModel(human: seatCycle.next.human)
     coaching = Coaching()
     match = nil
     page = .home
@@ -220,6 +230,7 @@ final class GameModel {
         coaching = Coaching(restoring: restored)
         profile = restored.profile
         match = restored.match
+        draft = PlacementModel(human: restored.match?.human ?? seatCycle.next.human)
         page = match?.isOver == true ? .result : .home
         preferences = restored.preferences
         recovery = nil
@@ -261,6 +272,7 @@ final class GameModel {
     stopDriver()
     stopAnalysis()
     menuPresented = false
+    draft.cancel()
     if current.decisions.hasTimeouts {
       current.requestResignation()
       match = current
@@ -298,9 +310,13 @@ final class GameModel {
 
   private func apply(_ move: Move, using method: PlacementMethod? = nil) -> Bool {
     guard var current = match else { return false }
+    let previous = current.board
     do { try current.play(move) } catch { return false }
     if let method {
       coaching.placed(remaining: current.humanState.inventory.piecesLeft, using: method)
+      draft.cancel()
+    } else {
+      draft.reconcile(from: previous, to: current.board)
     }
     match = current
     persist()

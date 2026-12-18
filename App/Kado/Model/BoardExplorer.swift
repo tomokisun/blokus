@@ -109,7 +109,7 @@ extension Match {
       ?? Words.choices(options[move.piece].count)
     var parts = [Words.label(move.piece), choices]
     if candidate?.turned == true { parts.append(Words.turnedForFit) }
-    parts.append(board.violation(for: move).map(Words.reason) ?? Words.valid)
+    parts.append(board.violation(for: move, as: human).map(Words.reason) ?? Words.valid)
     parts += move.cells.map(\.spoken)
     let links = connections(to: move)
     if !links.isEmpty { parts += [Words.connects] + links.map(\.spoken) }
