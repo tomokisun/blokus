@@ -192,6 +192,19 @@ struct SessionTests {
     #expect(model.preferences.haptics == .off)
   }
 
+  @Test func openingTheMenuPausesInputWithoutChangingTheLessonUnderneath() {
+    let model = GameModel(store: .temporary)
+    model.play()
+    let before = model.lesson
+    model.setMenu(true)
+    #expect(!model.canPrepare)
+    #expect(!model.place(start))
+    #expect(model.lesson == before)
+    model.setMenu(false)
+    #expect(model.lesson == before)
+    #expect(model.canPrepare)
+  }
+
   @Test func pausingForTheMenuOrBackgroundNeverCommitsAStaleReply() async throws {
     let model = GameModel(store: .temporary, seed: 87)
     model.preferences.speed = .fast

@@ -161,14 +161,19 @@ final class GameModel {
     return turn
   }
 
+  private var showingGuidance: Bool {
+    !skipLessons && page == .game && match?.isHumanTurn == true
+      && match?.awaitingSettlement == false
+  }
+
   var lesson: Lesson? {
-    guard !skipLessons, humanTurn, let pieces = match?.humanState.inventory.piecesLeft
+    guard showingGuidance, let pieces = match?.humanState.inventory.piecesLeft
     else { return nil }
     return coaching.lesson(for: pieces)
   }
 
   func teaches(_ method: PlacementMethod) -> Bool {
-    !skipLessons && humanTurn && coaching.teaches(method)
+    showingGuidance && coaching.teaches(method)
   }
 
   func playAgain() {
