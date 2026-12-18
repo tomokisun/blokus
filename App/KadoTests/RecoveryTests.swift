@@ -83,6 +83,35 @@ struct RecoveryTests {
     #expect(both.readable.match != nil)
   }
 
+  @Test(arguments: [Int.max - 1, PlayerProfile.maximumGames])
+  @MainActor func unsafeHistoryRecoversBeforeAnotherGameWithoutDiscardingItsMoves(_ total: Int)
+    throws
+  {
+    defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+    var object = try createSave()
+    var profile = try #require(object["profile"] as? [String: Any])
+    profile["placements"] = ["first": 0, "second": 0, "third": 0, "fourth": total]
+    profile["consecutiveFourths"] = total
+    object["profile"] = profile
+    let original = try JSONSerialization.data(withJSONObject: object)
+    try original.write(to: file, options: .atomic)
+    let session = GameModel(store: store)
+    if total == PlayerProfile.maximumGames {
+      #expect(session.failure == nil)
+      session.play()
+    }
+    #expect(session.failure == .load)
+    #expect(session.recovery?.damaged == [.profile])
+    session.retry()
+    #expect(session.failure == .load)
+    #expect(try Data(contentsOf: file) == original)
+    session.repairSave()
+    #expect(session.failure == nil)
+    #expect(session.profile == PlayerProfile())
+    #expect(session.preferences.speed == .fast)
+    #expect(session.match?.history.count == 1)
+  }
+
   @Test func aDamagedReceiptDoesNotExposeAnUnsafeRatingDifference() throws {
     defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
     var object = try createSave()

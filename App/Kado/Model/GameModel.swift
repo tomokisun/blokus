@@ -107,6 +107,11 @@ final class GameModel {
 
   func play() {
     guard page != .game, failure == nil else { return }
+    guard profile.canRecordGame else {
+      if case .damaged(let issue) = store.inspect(reservingGame: true) { recovery = issue }
+      failure = .load
+      return
+    }
     if match == nil || match?.isOver == true {
       match = Match(table: nextTable, seed: nextSeed ?? UInt64.random(in: 0...UInt64.max))
       nextSeed = nil
@@ -191,7 +196,7 @@ final class GameModel {
   func retry() {
     switch failure {
     case .load:
-      switch store.inspect() {
+      switch store.inspect(reservingGame: true) {
       case .ready(let restored):
         coaching = Coaching(restoring: restored)
         profile = restored.profile

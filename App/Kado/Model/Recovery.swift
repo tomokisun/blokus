@@ -11,12 +11,13 @@ struct Recovery: Sendable {
   init(original: Data) {
     self.original = original
     let parts = try? JSONDecoder().decode(Parts.self, from: original)
+    let profile = parts?.profile.flatMap { $0.canRecordGame ? $0 : nil }
     readable = Archive(
-      profile: parts?.profile ?? PlayerProfile(),
+      profile: profile ?? PlayerProfile(),
       preferences: parts?.preferences ?? Preferences(), match: parts?.match,
       coaching: parts?.coaching)
     var damage: Set<Part> = []
-    if parts?.profile == nil { damage.insert(.profile) }
+    if profile == nil { damage.insert(.profile) }
     if parts?.preferences == nil { damage.insert(.preferences) }
     if parts?.brokenGame != false { damage.insert(.match) }
     damaged = damage
@@ -54,13 +55,14 @@ extension ArchiveStore {
     case inaccessible
   }
 
-  func inspect() -> Reading {
+  func inspect(reservingGame: Bool = false) -> Reading {
     guard let file else { return .ready(Archive()) }
     do {
       let raw = try Data(contentsOf: file)
-      do { return .ready(try JSONDecoder().decode(Archive.self, from: raw)) } catch {
-        return .damaged(Recovery(original: raw))
-      }
+      guard let archive = try? JSONDecoder().decode(Archive.self, from: raw),
+        !reservingGame || archive.profile.canRecordGame
+      else { return .damaged(Recovery(original: raw)) }
+      return .ready(archive)
     } catch CocoaError.fileReadNoSuchFile {
       return .ready(Archive())
     } catch {
