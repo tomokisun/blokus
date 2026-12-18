@@ -53,6 +53,8 @@ def run(command, directory, label, durations):
 def generate(directory, initial, plan, number, smoke):
     started = now()
     durations = {}
+    teacher = directory / "teacher.pt"
+    shutil.copyfile(initial, teacher)
     device = "mps" if smoke else "cuda"
     seed = plan["seed"] + 1_000_000 * number
     flags = ["--workers", str(plan["workers"]), "--inflight", str(plan["inflight"]),
@@ -66,30 +68,47 @@ def generate(directory, initial, plan, number, smoke):
     arena = directory / "arena"
     target = Path(os.environ.get("CARGO_TARGET_DIR", root / "Engine/target"))
     binary = target / "release/kado-engine"
-    run([*python, "engine.py", "selfplay", records, initial, "--games", str(plan["games"]),
+    run([*python, "engine.py", "selfplay", records, teacher, "--games", str(plan["games"]),
          "--seed", str(seed), "--encode", "--multiplier", str(plan["teacher_multiplier"]), *flags],
         directory, "selfplay", durations)
     run([binary, "replay", records / "teachers.jsonl"], directory, "replay", durations)
     run([*python, "check.py", records / "positions.bin", records / "owners.bin"],
         directory, "verify", durations)
-    run([*python, "train.py", records / "positions.bin", challenger, "--initial", initial,
+    run([*python, "train.py", records / "positions.bin", challenger, "--initial", teacher,
          "--owners", records / "owners.bin", "--visits", records / "visits.bin",
          "--epochs", str(plan["epochs"]), "--batch", str(plan["train_batch"]), "--device", device,
          "--lr", str(plan["lr"]), "--seed", str(seed + 400000)], directory, "train", durations)
-    run([*python, "engine.py", "arena", arena, initial, challenger, "--games", str(plan["arena_games"]),
+    run([*python, "engine.py", "arena", arena, teacher, challenger, "--games", str(plan["arena_games"]),
          "--seed", str(seed + 500000), *flags], directory, "arena", durations)
     run([binary, "replay", arena / "teachers.jsonl"], directory, "arena-replay", durations)
     run([*python, "arena.py", arena, *(["--smoke"] if smoke else [])], directory, "score", durations)
     gate = json.loads((directory / "score.log").read_text())
-    winner = challenger if not smoke and gate["survivor"] == "challenger" else initial
+    winner = challenger if not smoke and gate["survivor"] == "challenger" else teacher
     checkpoint = directory / "checkpoint.pt"
     shutil.copyfile(winner, checkpoint)
     hashes = {str(path.relative_to(directory)): digest(path)
               for path in sorted(directory.rglob("*")) if path.is_file()}
     report = dict(number=number, smoke=smoke, started=started, finished=now(), plan=plan, gate=gate,
-                  source_sha256=digest(initial), files=hashes, durations=durations)
+                  source_sha256=hashes["teacher.pt"], files=hashes, durations=durations)
     (directory / "generation.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report), flush=True)
+
+
+def recipe(plan):
+    return {key: value for key, value in plan.items() if key not in {"generations", "timeout_seconds"}}
+
+
+def verify_generation(complete, initial, plan, number, smoke):
+    report = json.loads((complete / "generation.json").read_text())
+    if (report["number"] != number or recipe(report["plan"]) != recipe(plan)
+            or report["smoke"] != smoke or report["source_sha256"] != digest(initial)
+            or report["files"]["teacher.pt"] != report["source_sha256"]):
+        raise ValueError("Incompatible prior generation")
+    for key in ("teacher.pt", "candidate.pt", "checkpoint.pt", "data/teachers.jsonl",
+                "data/positions.bin", "data/owners.bin", "data/visits.bin",
+                "arena/teachers.jsonl", "arena/seats.jsonl"):
+        if report["files"][key] != digest(complete / key):
+            raise ValueError(f"Changed generation file {key}")
 
 
 def iterate(destination, initial, smoke):
@@ -100,11 +119,7 @@ def iterate(destination, initial, smoke):
     for number in range(plan["generations"]):
         complete = destination / f"g{number:04d}"
         if complete.exists():
-            report = json.loads((complete / "generation.json").read_text())
-            if (report["number"] != number or report["plan"] != plan or report["smoke"] != smoke
-                    or report["source_sha256"] != digest(initial)
-                    or report["files"]["checkpoint.pt"] != digest(complete / "checkpoint.pt")):
-                raise ValueError("Incompatible prior generation")
+            verify_generation(complete, initial, plan, number, smoke)
             print("verified existing checkpoint", complete)
         else:
             pending = Path(tempfile.mkdtemp(dir=destination, prefix=complete.name + ".partial-"))

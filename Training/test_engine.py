@@ -132,6 +132,30 @@ class Arena(unittest.TestCase):
                     iteration.validate({**config, key: value}, False)
 
 
+class Preservation(unittest.TestCase):
+    def test_resume_rejects_changed_visits_even_with_the_same_winning_checkpoint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            plan = dict(generations=1, seed=100, timeout_seconds=60)
+            paths = ("teacher.pt", "candidate.pt", "checkpoint.pt", "data/teachers.jsonl",
+                     "data/positions.bin", "data/owners.bin", "data/visits.bin",
+                     "arena/teachers.jsonl", "arena/seats.jsonl")
+            for name in paths:
+                file = output / name
+                file.parent.mkdir(exist_ok=True)
+                file.write_bytes(name.encode())
+            hashes = {name: iteration.digest(output / name) for name in paths}
+            parent = output / "teacher.pt"
+            report = dict(number=0, plan=plan, files=hashes, smoke=True, source_sha256=hashes["teacher.pt"])
+            (output / "generation.json").write_text(json.dumps(report))
+            iteration.verify_generation(output, parent, {**plan, "generations": 2}, 0, True)
+            with self.assertRaisesRegex(ValueError, "Incompatible"):
+                iteration.verify_generation(output, parent, {**plan, "seed": 101}, 0, True)
+            (output / "data/visits.bin").write_bytes(b"corrupted")
+            with self.assertRaisesRegex(ValueError, "visits"):
+                iteration.verify_generation(output, parent, plan, 0, True)
+
+
 class PodLifecycle(unittest.TestCase):
     def test_local_arguments_cannot_be_silently_ignored_by_a_pod_entry_point(self):
         with patch.object(job, "job") as dispatch, patch("sys.stderr"):
