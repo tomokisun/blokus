@@ -79,7 +79,7 @@ struct PieceSource: View {
     .accessibilityAddTraits(.isButton)
     .accessibilityLabel(
       selectedArea
-        ? [Words.selected, Words.label(facing.piece)].joined(separator: ", ")
+        ? [Words.selected, Words.label(facing.piece)].joined(separator: Words.listSeparator)
         : Words.label(facing.piece)
     )
     .accessibilityValue(description)

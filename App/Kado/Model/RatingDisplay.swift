@@ -32,10 +32,10 @@ struct RatingDisplay: Equatable {
   }
 
   var spokenValue: String {
-    guard let change else { return [caption, value].joined(separator: ", ") }
+    guard let change else { return [caption, value].joined(separator: Words.listSeparator) }
     return [
       value, Words.ratingChange,
       change == 0 ? Words.unchanged : Self.formattedChange(change),
-    ].joined(separator: ", ")
+    ].joined(separator: Words.listSeparator)
   }
 }

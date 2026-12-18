@@ -18,7 +18,7 @@ struct CellInspector: View {
         .font(.headline.bold())
         .accessibilityIdentifier("cell.occupant")
       if let ply = explorer.ply(at: focus) {
-        Text(ply.move.cells.map(\.spoken).joined(separator: ", "))
+        Text(ply.move.cells.map(\.spoken).joined(separator: Words.listSeparator))
           .foregroundStyle(Palette.muted)
       }
       if draft.selected != nil, !explorer.match.isOver, !explorer.match.humanState.isOut {
@@ -101,8 +101,10 @@ struct MoveList: View {
           .frame(width: 56, height: 56)
         VStack(alignment: .leading, spacing: 5) {
           Text(Words.moveNumber(ply.id + 1)).bold()
-          Text([Words.label(ply.player), Words.label(ply.move.piece)].joined(separator: ", "))
-          Text(ply.move.cells.map(\.spoken).joined(separator: ", ")).font(.footnote)
+          Text(
+            [Words.label(ply.player), Words.label(ply.move.piece)].joined(
+              separator: Words.listSeparator))
+          Text(ply.move.cells.map(\.spoken).joined(separator: Words.listSeparator)).font(.footnote)
             .foregroundStyle(Palette.muted)
         }
         .fixedSize(horizontal: false, vertical: true)

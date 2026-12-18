@@ -60,14 +60,14 @@ extension Cell {
 
 extension Orientation {
   var arrangement: String {
-    ([Words.size(width, height)] + cells.map(\.spoken)).joined(separator: ", ")
+    ([Words.size(width, height)] + cells.map(\.spoken)).joined(separator: Words.listSeparator)
   }
 }
 
 extension Ply {
   var spoken: String {
     ([Words.moveNumber(id + 1), Words.label(player), Words.label(move.piece)]
-      + move.cells.map(\.spoken)).joined(separator: ", ")
+      + move.cells.map(\.spoken)).joined(separator: Words.listSeparator)
   }
 }
 
@@ -113,7 +113,7 @@ extension Match {
     parts += move.cells.map(\.spoken)
     let links = connections(to: move)
     if !links.isEmpty { parts += [Words.connects] + links.map(\.spoken) }
-    return parts.joined(separator: ", ")
+    return parts.joined(separator: Words.listSeparator)
   }
 }
 
@@ -163,7 +163,7 @@ final class BoardExplorer {
   func describe(_ cell: Cell) -> String {
     if let ply = occupants[cell] {
       return [Words.label(ply.player), Words.label(ply.move.piece), Words.moveNumber(ply.id + 1)]
-        .joined(separator: ", ")
+        .joined(separator: Words.listSeparator)
     }
     return match.humanState.openCorners.contains(cell) ? Words.openCorner : Words.empty
   }

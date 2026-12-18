@@ -102,22 +102,23 @@ struct PlayBoard: View {
     guard draft.viewport.scale > 1 else { return spokenMove }
     let magnification = Double(draft.viewport.scale).formatted(
       .percent.precision(.fractionLength(0)))
-    return [spokenMove, Words.zoomLevel(magnification)].joined(separator: ", ")
+    return [spokenMove, Words.zoomLevel(magnification)].joined(separator: Words.listSeparator)
   }
 
   private var spokenMove: String {
     if let move = draft.preview {
       let state = match.describe(move, candidate: draft.candidate)
-      return planning ? [Words.planning, state].joined(separator: ", ") : state
+      return planning ? [Words.planning, state].joined(separator: Words.listSeparator) : state
     }
     if let facing = draft.selected {
       return [
         Words.label(facing.piece), Words.choices(match.options[facing.piece].count),
         Words.instruction(for: match.options.fit(of: facing)),
-      ].compactMap { $0 }.joined(separator: ", ")
+      ].compactMap { $0 }.joined(separator: Words.listSeparator)
     }
     let turn = match.board.turn.map { match.table.name(for: $0) } ?? Words.results
-    return [turn, match.history.last?.spoken].compactMap { $0 }.joined(separator: ", ")
+    return [turn, match.history.last?.spoken].compactMap { $0 }.joined(
+      separator: Words.listSeparator)
   }
 
   private var boardSurface: some View {

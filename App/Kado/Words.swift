@@ -2,6 +2,8 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let listSeparator = String(localized: ", ")
+  static let sentenceSeparator = String(localized: ". ")
   static let planningHelp = String(
     localized:
       "While an opponent thinks, you can line up your next move. Confirm it on your turn if the space is still open."

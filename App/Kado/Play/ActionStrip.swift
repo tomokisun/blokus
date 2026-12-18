@@ -131,7 +131,8 @@ struct ActionStrip: View {
     }
     .buttonStyle(.plain)
     .accessibilityLabel(
-      [match.table.name(for: player), Words.thinking, Words.hurry].joined(separator: ", ")
+      [match.table.name(for: player), Words.thinking, Words.hurry].joined(
+        separator: Words.listSeparator)
     )
     .accessibilityHint(Words.planHint)
     .accessibilityIdentifier("game.thinking")
@@ -264,7 +265,7 @@ private struct RecentReplies: View {
     }
     .buttonStyle(.plain)
     .accessibilityLabel(replies.first?.player == human ? Words.lastMove : Words.recentTurns)
-    .accessibilityValue(replies.map(\.spoken).joined(separator: ". "))
+    .accessibilityValue(replies.map(\.spoken).joined(separator: Words.sentenceSeparator))
     .accessibilityIdentifier("game.replies")
   }
 }

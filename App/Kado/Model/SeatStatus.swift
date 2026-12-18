@@ -47,6 +47,6 @@ struct SeatStatus {
 
   var value: String {
     [action, Words.squaresLeft(inventory.squaresLeft), Words.piecesLeft(inventory.piecesLeft)]
-      .compactMap { $0 }.joined(separator: ", ")
+      .compactMap { $0 }.joined(separator: Words.listSeparator)
   }
 }

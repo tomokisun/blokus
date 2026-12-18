@@ -62,6 +62,8 @@ struct CatalogTests {
     #expect(languages == ["en", "ja"])
     #expect(Set(Bundle.main.localizations).subtracting(["Base"]) == languages)
     let translations = coverage.catalog.strings.compactMapValues { $0.localizations?[language] }
+    #expect(translations[", "]?.stringUnit?.value == (language == "ja" ? "、" : ", "))
+    #expect(translations[". "]?.stringUnit?.value == (language == "ja" ? "。" : ". "))
     let translated = Set(translations.filter { $0.value.isComplete(in: language) }.keys)
     #expect(keys.subtracting(translated).isEmpty)
     let directory = Bundle.main.bundleURL.appending(path: "\(language).lproj")

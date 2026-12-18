@@ -107,7 +107,7 @@ extension ComputerTable {
       Words.label(player), self[player].map { Words.level($0.rawValue) } ?? Words.you,
       player == rivalSeat ? Words.rival : nil,
     ]
-    .compactMap { $0 }.joined(separator: ", ")
+    .compactMap { $0 }.joined(separator: Words.listSeparator)
   }
 }
 
