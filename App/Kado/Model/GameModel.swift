@@ -427,7 +427,9 @@ final class GameModel {
     let retired = Player.allCases.contains { !before[$0].isOut && current.board[$0].isOut }
     if human {
       haptics.play(.place, cells: ply.move.piece.size)
-      if lessonCompleted { haptics.schedule(.lesson, after: Rhythm.lesson) }
+      if lessonCompleted && !retired && !current.position.isFinished {
+        haptics.schedule(.lesson, after: Rhythm.lesson)
+      }
     } else {
       haptics.play(ply.player == current.table.rivalSeat ? .rival : .computer)
     }
@@ -538,7 +540,9 @@ final class GameModel {
     var exitNotice: ContinuousClock.Instant?
     while let current = match, page == .game, active, !menuPresented, failure == nil {
       try Task.checkCancellation()
-      if current.humanExit != nil, exitNotice == nil { exitNotice = .now }
+      if !current.position.isFinished, current.humanExit != nil, exitNotice == nil {
+        exitNotice = .now
+      }
       if current.awaitingSettlement {
         stopAnalysis()
         async let recovered = current.decisions.settling(

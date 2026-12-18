@@ -67,7 +67,7 @@ struct GameView: View {
         )
         .zIndex(1)
         if !boardOnly {
-          if let reason = match.humanExit, typeSize >= .xxLarge {
+          if let reason = match.humanExit, !match.board.isFinished, typeSize >= .xxLarge {
             PlayoutNotice(model: model, reason: reason, stacked: true)
               .frame(height: layout.controls + layout.gap + layout.tray)
           } else {

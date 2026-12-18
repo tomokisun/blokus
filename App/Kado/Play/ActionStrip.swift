@@ -12,8 +12,8 @@ struct ActionStrip: View {
 
   var body: some View {
     Group {
-      if match.isOver || (match.board.isFinished && match.humanExit == nil) {
-        Text(Words.results).font(.headline)
+      if match.isOver || match.board.isFinished {
+        Text(match.humanExit ?? Words.results).font(.headline).multilineTextAlignment(.center)
       } else if let reason = match.humanExit {
         PlayoutNotice(model: model, reason: reason, stacked: false)
       } else if draft.blocked != nil {
