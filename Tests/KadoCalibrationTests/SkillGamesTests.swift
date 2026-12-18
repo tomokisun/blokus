@@ -101,6 +101,26 @@ struct SkillGamesTests {
     }
   }
 
+  @Test func nearbyOpponentsNeverWrapFromTheChampionToTheLowestLevel() {
+    let games = SkillGames.schedule(rounds: 18, seed: 20_261_228)
+    var mixed = false
+    let size = Player.allCases.count
+    let width = games.count / 18
+    var widest = 0
+    for (index, game) in games.enumerated() {
+      let levels = Player.allCases.map { game.levels[$0].rawValue }
+      let span = levels.max()! - levels.min()!
+      if (index / width).isMultiple(of: 3) {
+        mixed = mixed || span >= size * 2
+      } else {
+        widest = max(widest, span)
+      }
+    }
+    #expect(mixed)
+    #expect(widest >= size)
+    #expect(widest < size * 2)
+  }
+
   @Test func everyRoundCoversTheEntireLadderAndRotatesEachQuartetThroughEverySeat() {
     let games = SkillGames.schedule(rounds: 1, seed: 7)
     #expect(Set(games.map(\.levels.blue)) == Set(Level.allCases))

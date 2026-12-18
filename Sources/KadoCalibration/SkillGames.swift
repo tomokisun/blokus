@@ -101,8 +101,11 @@ enum SkillGames {
       if round.isMultiple(of: 3) {
         levels.shuffle(using: &stream)
       } else {
-        let shift = stream.index(below: 4)
-        levels = Array(levels.dropFirst(shift)) + levels.prefix(shift)
+        let size = Player.allCases.count
+        for boundary in stride(from: size, to: levels.count, by: size) {
+          let neighborhood = (boundary - size / 2)..<(boundary + size / 2)
+          levels[neighborhood].shuffle(using: &stream)
+        }
       }
       for start in stride(from: 0, to: levels.count, by: 4) {
         var group = Array(levels[start..<(start + 4)])
