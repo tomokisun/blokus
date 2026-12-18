@@ -26,7 +26,7 @@ struct NeuralExperimentTests {
     let game = PlayedTable(
       seats: [candidate, .champion, .champion, .champion], scores: scores,
       moves: [19, 19, 20, 18], nearDeadline: [0, 0, 0, 0])
-    let comparison = NeuralComparison([game], player: candidate, against: .champion)
+    let comparison = Matchup([game], player: candidate, against: .champion)
     #expect(comparison.wins == 1)
     #expect(comparison.losses == 1)
     #expect(comparison.draws == 1)
@@ -34,6 +34,20 @@ struct NeuralExperimentTests {
     let fit = try NeuralResults(games: [game]).ratings(entrants: [candidate])
     let anchors = Level.allCases.prefix(24).map(\.elo)
     #expect(fit.rounded == anchors + [try #require(anchors.last)])
+  }
+
+  @Test func comparisonsAtOneTableShareTheSameUncertaintyCluster() throws {
+    let challenger = Entrant.neural(.reply16)
+    let seats: [Entrant] = [challenger, .champion, .champion, .champion]
+    let results = [1, -1].map { score in
+      PlayedTable(
+        seats: seats, scores: Scores(blue: score, yellow: 0, red: 0, green: 0),
+        moves: [19, 19, 19, 19], nearDeadline: [0, 0, 0, 0])
+    }
+    let record = Matchup(results, player: challenger, against: .champion)
+    #expect(record.count == 6)
+    #expect(record.gap == 0)
+    #expect(abs(record.error - 245.674) < 0.01)
   }
 
   @Test(arguments: [

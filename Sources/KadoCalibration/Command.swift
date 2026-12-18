@@ -127,6 +127,7 @@ enum Command {
     print("games", matches.count, "outright first", outright, "including ties", first)
     print("pairwise W/D/L", record.wins, record.draws, record.losses)
     print("points", record.rate, "mean margin", record.meanMargin)
+    print("Elo gap", record.gap, "game SE", record.error)
   }
 
   private static func rate(rounds: Int, seed: UInt64, workers: Int) async throws -> RatingFit {
