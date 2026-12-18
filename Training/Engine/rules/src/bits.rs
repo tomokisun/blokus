@@ -14,6 +14,7 @@ pub struct Bits(pub(crate) [u64; 8]);
 impl Bits {
     #[inline(always)]
     pub fn bit(cell: usize) -> Self {
+        assert!(cell < AREA);
         let mut value = Self::default();
         let row = cell / WIDTH;
         value.0[row / 3] = 1 << ((row % 3) * STRIDE + cell % WIDTH);
@@ -59,6 +60,42 @@ impl Bits {
         Self(self.0.map(|w| (w << 1) | (w >> 1))) & BOARD
     }
 
+    #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+    #[inline(always)]
+    fn adjacent<const HORIZONTAL: bool>(self) -> Self {
+        use std::arch::aarch64::{
+            uint64x2_t, vandq_u64, vextq_u64, vorrq_u64, vshlq_n_u64, vshrq_n_u64,
+        };
+        unsafe {
+            debug_assert_eq!(self.0[7], 0);
+            let words: [uint64x2_t; 4] = std::mem::transmute(self.0);
+            let valid: [uint64x2_t; 4] = std::mem::transmute(BOARD.0);
+            let result: [uint64x2_t; 4] = std::array::from_fn(|i| {
+                let here = words[i];
+                let above = vextq_u64::<1>(words[(i + 3) % 4], here);
+                let below = vextq_u64::<1>(here, words[(i + 1) % 4]);
+                let up = vorrq_u64(vshrq_n_u64::<21>(here), vshlq_n_u64::<42>(below));
+                let down = vorrq_u64(vshlq_n_u64::<21>(here), vshrq_n_u64::<42>(above));
+                let mut spread = vorrq_u64(up, down);
+                if HORIZONTAL {
+                    spread = vorrq_u64(
+                        spread,
+                        vorrq_u64(vshlq_n_u64::<1>(here), vshrq_n_u64::<1>(here)),
+                    );
+                }
+                vandq_u64(spread, valid[i])
+            });
+            Self(std::mem::transmute::<[uint64x2_t; 4], [u64; 8]>(result))
+        }
+    }
+
+    #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+    #[inline(always)]
+    fn vertical(self) -> Self {
+        self.adjacent::<false>()
+    }
+
+    #[cfg(not(all(target_arch = "aarch64", target_feature = "neon")))]
     #[inline(always)]
     fn vertical(self) -> Self {
         let word = self.0;
@@ -70,6 +107,13 @@ impl Bits {
         Self(dst) & BOARD
     }
 
+    #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+    #[inline(always)]
+    pub fn edges(self) -> Self {
+        self.adjacent::<true>()
+    }
+
+    #[cfg(not(all(target_arch = "aarch64", target_feature = "neon")))]
     #[inline(always)]
     pub fn edges(self) -> Self {
         self.horizontal() | self.vertical()
