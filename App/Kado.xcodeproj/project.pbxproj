@@ -273,10 +273,26 @@
 			defaultConfigurationName = Release;
 			defaultConfigurationIsVisible = 0;
 		};
+		A0805C7109564080B18ABC3A = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/Tools/CollectCatalog.sh",
+				"$(SRCROOT)/Kado/Localizable.xcstrings",
+				"$(CONFIGURATION_TEMP_DIR)/Kado.build/Objects-normal",
+			);
+			name = "Collect compiler keys for catalog tests";
+			outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/CatalogCoverage.json");
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$SCRIPT_INPUT_FILE_0\"";
+		};
 		2AE5F43814E74D43A09BAADD = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5A64B1FE82EACB287CC44C78;
-			buildPhases = (00D1572D41CF474434C46B39, DE37E197A47C93B4B3410DB4, 72749299EFBA81A7CDB5A364);
+			buildPhases = (00D1572D41CF474434C46B39, DE37E197A47C93B4B3410DB4, 72749299EFBA81A7CDB5A364, A0805C7109564080B18ABC3A);
 			buildRules = ();
 			dependencies = (87A00F3B444AD542344A6CE4);
 			fileSystemSynchronizedGroups = (57C6C7701B71241F1F831A93);

@@ -4122,6 +4122,23 @@
         }
       }
     },
+    "Move left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move left"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左へ"
+          }
+        }
+      }
+    },
     "Move right": {
       "extractionState": "manual",
       "localizations": {
