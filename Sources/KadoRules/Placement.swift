@@ -74,6 +74,7 @@ package struct Placement: Sendable {
     var covering = [Bucket](repeating: Bucket(), count: Cell.bitCapacity * 4)
   }
 
+  @inline(__always)
   static func visit(
     at bit: Int, blocked: CellSet, inventory: UInt32, until stop: (Placement) -> Bool
   ) -> Bool {

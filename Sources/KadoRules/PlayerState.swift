@@ -38,6 +38,7 @@ public struct PlayerState: Equatable, Sendable {
   }
 
   @discardableResult
+  @inline(__always)
   func visitPlacements(occupied: CellSet, until stop: (Placement) -> Bool) -> Bool {
     guard !isOut else { return false }
     var anchors = openCorners
