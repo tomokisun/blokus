@@ -45,6 +45,50 @@ extension ActivationTests {
   }
 
   #if !DEBUG
+    @Test func visibleLongSearchesKeepTheirDecisionOnABoardWithOverEightHundredMoves() async throws
+    {
+      var game = Position()
+      for index in [22, 50, 50, 50, 107, 193, 136, 100, 183, 335, 519, 456, 512, 630, 477, 430] {
+        let legal = game.legalMoves()
+        try #require(legal.indices.contains(index))
+        try game.play(legal[index])
+      }
+      let position = game
+      try #require(position.legalMoves().count > 800)
+      let network = try await KadoNetwork.prewarm()
+      try await network.withOpponents(parallelism: 1) {
+        for level in Level.allCases where level.isLongThink {
+          let agent = Opponent(level: level)
+          let start = ContinuousClock.now
+          let choice = try #require(try await agent.chooseMove(in: position, seed: 221))
+          let elapsed = start.duration(to: .now)
+          #expect(elapsed * 4 <= .seconds(10))
+          #expect(position.isLegal(choice))
+          var decisions = 0
+          var previews = 0
+          var progress = 0.0
+          let observed = ContinuousClock.now
+          for try await event in agent.thinking(in: position, seed: 221) {
+            #expect(event.progress >= progress)
+            progress = event.progress
+            switch event {
+            case .snapshot(let snapshot):
+              previews += 1
+              #expect(snapshot.candidates.allSatisfy { position.isLegal($0.move) })
+            case .decision(let final):
+              decisions += 1
+              #expect(choice == final)
+            }
+          }
+          let duration = observed.duration(to: .now)
+          #expect(duration * 4 <= .seconds(10))
+          #expect(decisions == 1)
+          #expect(previews > 0)
+          print("open board", level.rawValue, "direct", elapsed, "observed", duration)
+        }
+      }
+    }
+
     @Test func longSearchesCompleteLegalTurnsWithinThePhoneAllowanceOnBothBackends() async throws {
       let url = try #require(Bundle.module.url(forResource: "Reference", withExtension: "json"))
       let games = try JSONDecoder().decode([Example].self, from: Data(contentsOf: url))
