@@ -6,6 +6,7 @@ struct GameView: View {
   let match: Match
   @State private var draft = PlacementModel()
   @State private var menu = false
+  @State private var details = false
   @State private var confirming = false
   @State private var animatedFrom: Int
   @Environment(\.dynamicTypeSize) private var typeSize
@@ -24,8 +25,10 @@ struct GameView: View {
       let boardOnly = model.page == .result && typeSize.isAccessibilitySize
       VStack(spacing: layout.gap) {
         if !boardOnly {
-          PlayersHeader(match: match) { menu = true }
-            .frame(height: layout.header)
+          PlayersHeader(match: match, speed: model.preferences.speed, details: { details = true }) {
+            menu = true
+          }
+          .frame(height: layout.header)
         }
         PlayBoard(
           match: match, draft: draft, side: layout.side, enabled: model.humanTurn,
@@ -76,7 +79,8 @@ struct GameView: View {
         withAnimation(reduceMotion ? nil : .slide) { draft.viewport = BoardViewport() }
       }
     }
-    .onChange(of: menu || confirming) { _, presented in model.setMenu(presented) }
+    .onChange(of: menu || confirming || details) { _, presented in model.setMenu(presented) }
+    .sheet(isPresented: $details) { BoardDetails(match: match) }
     .confirmationDialog(Words.menu, isPresented: $menu) {
       Button(Words.home) { model.home() }
       Button(Words.resign, role: .destructive) { confirming = true }

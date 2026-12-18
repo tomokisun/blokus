@@ -4,15 +4,15 @@ import SwiftUI
 
 struct PlayersHeader: View {
   let match: Match
+  let speed: ComputerSpeed
+  let details: () -> Void
   let showMenu: () -> Void
-  @ScaledMetric(relativeTo: .title3) private var numberSize: CGFloat = 20
-  @ScaledMetric(relativeTo: .caption2) private var pieceSize: CGFloat = 11
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     HStack(spacing: 3) {
       ForEach(Player.allCases, id: \.self) { player in
-        seat(player)
+        seat(SeatStatus(player, in: match))
       }
       GlassControl(title: Words.menu, symbol: "ellipsis", action: showMenu)
         .accessibilityIdentifier("game.menu")
@@ -20,56 +20,76 @@ struct PlayersHeader: View {
     }
   }
 
-  private func seat(_ player: Player) -> some View {
-    let current = match.position.turn == player && !match.isOver
-    let state = match.position[player]
-    let inventory = state.inventory
-    let status =
-      current ? (player == .blue ? Words.yourTurn : Words.thinking) : state.isOut ? Words.out : nil
-    return VStack(spacing: 2) {
-      SeatName(player: player, table: match.table, compact: true)
-      HStack(alignment: .firstTextBaseline, spacing: 4) {
-        Text(inventory.squaresLeft, format: .number)
-          .font(.system(size: min(numberSize, 24), weight: .bold, design: .rounded))
-          .contentTransition(.numericText(countsDown: true))
-        HStack(spacing: 2) {
-          Image(systemName: state.isOut ? "nosign" : "square.stack.3d.up.fill")
-            .font(.system(size: 10, weight: .bold))
-          Text(inventory.piecesLeft, format: .number)
-            .font(.system(size: min(pieceSize, 14), weight: .bold, design: .rounded))
-            .contentTransition(.numericText(countsDown: true))
-        }
-        .foregroundStyle(Palette.muted)
+  private func seat(_ status: SeatStatus) -> some View {
+    let player = status.player
+    return Button(action: details) {
+      VStack(spacing: 4) {
+        SeatName(player: player, table: match.table, compact: true)
+        ProgressTrack(status: status)
+          .frame(height: 5)
+          .padding(.horizontal, 4)
+        remaining(status)
+          .font(.caption.bold()).monospacedDigit()
+          .lineLimit(1).minimumScaleFactor(0.75)
       }
-      .monospacedDigit().compactLine()
-      Capsule().fill(current ? player.pigment : .clear).frame(width: 26, height: 3)
-    }
-    .padding(.horizontal, 2)
-    .padding(.top, 4)
-    .padding(.bottom, 3)
-    .frame(maxWidth: .infinity)
-    .background(player.pigment.opacity(current ? 0.105 : 0), in: RoundedRectangle(cornerRadius: 14))
-    .foregroundStyle(state.isOut ? Palette.muted : Palette.ink)
-    .accessibilityShowsLargeContentViewer {
-      Label {
-        VStack {
-          Text(match.table.name(for: player))
-          Text(Words.squaresLeft(inventory.squaresLeft))
-          Text(Words.piecesLeft(inventory.piecesLeft))
+      .padding(.horizontal, 2)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .background(
+        player.pigment.opacity(status.active ? 0.12 : 0),
+        in: RoundedRectangle(cornerRadius: 15)
+      )
+      .overlay {
+        if status.active {
+          RoundedRectangle(cornerRadius: 15).strokeBorder(player.pigment, lineWidth: 1.5)
         }
-      } icon: {
-        ColorMark(player: player, size: 34)
       }
+      .contentShape(Rectangle())
+      .foregroundStyle(status.activity == .blocked ? Palette.muted : Palette.ink)
+      .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
-    .animation(reduceMotion ? nil : .easeOut(duration: 0.20), value: inventory.squaresLeft)
-    .animation(reduceMotion ? nil : .easeInOut(duration: 0.20), value: current)
+    .buttonStyle(.plain)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(match.table.name(for: player))
-    .accessibilityValue(
-      [status, Words.squaresLeft(inventory.squaresLeft), Words.piecesLeft(inventory.piecesLeft)]
-        .compactMap { $0 }.joined(separator: ", ")
-    )
+    .accessibilityValue(status.value)
+    .accessibilityHint(Words.showDetails)
     .accessibilityIdentifier("seat.\(player.rawValue)")
-    .accessibilityAddTraits(current ? .isSelected : [])
+    .accessibilityAddTraits(status.active ? .isSelected : [])
+  }
+
+  private func remaining(_ status: SeatStatus) -> some View {
+    HStack(spacing: 3) {
+      switch status.activity {
+      case .blocked:
+        Image(systemName: "minus.circle.fill")
+        Text(Words.outShort)
+      case .complete:
+        Image(systemName: "checkmark.seal.fill")
+        Text(Words.allShort)
+      default:
+        Image(systemName: status.activity == .thinking ? "ellipsis" : "square.stack.3d.up.fill")
+          .font(.caption2.weight(.bold)).foregroundStyle(Palette.muted)
+        Text(Words.remaining(status.inventory.piecesLeft))
+          .contentTransition(.numericText(countsDown: true))
+          .animation(
+            reduceMotion ? nil : .easeOut(duration: speed == .fast ? 0.10 : 0.2),
+            value: status.inventory.piecesLeft)
+      }
+    }
+  }
+}
+
+struct ProgressTrack: View {
+  let status: SeatStatus
+  @Environment(\.accessibilityReduceMotion) private var reduced
+  var body: some View {
+    GeometryReader { proxy in
+      Capsule().fill(Palette.ink.opacity(0.11))
+        .overlay(alignment: .leading) {
+          Capsule().fill(status.player.pigment)
+            .frame(width: status.progress > 0 ? max(3, proxy.size.width * status.progress) : 0)
+            .animation(reduced ? nil : .easeOut(duration: 0.12), value: status.progress)
+        }
+    }
+    .accessibilityHidden(true)
   }
 }

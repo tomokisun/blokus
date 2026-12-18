@@ -6,6 +6,20 @@
 
   @MainActor
   struct ScenarioTests {
+    @Test func aFullBarMeansAllPiecesWerePlacedAndANoMovesBadgeMeansSomeRemain() throws {
+      let opening = Match(table: PlayerProfile().nextTable, seed: 5)
+      #expect(SeatStatus(.blue, in: opening).progress == 0)
+      #expect(SeatStatus(.blue, in: opening).active)
+      let middle = try #require(try Scenario.thinking.state().match)
+      #expect(SeatStatus(.yellow, in: middle).activity == .thinking)
+      let out = try #require(try Scenario.out.state().match)
+      #expect(SeatStatus(.blue, in: out).activity == .blocked)
+      #expect(SeatStatus(.blue, in: out).progress < 1)
+      let win = try #require(try Scenario.win.state().match)
+      #expect(SeatStatus(.blue, in: win).activity == .complete)
+      #expect(SeatStatus(.blue, in: win).progress == 1)
+    }
+
     @Test func aWinAndItsPreviewShareTheSameVerifiedOpening() throws {
       let history = try Scenario.progress.state()
       #expect(history.profile.gamesPlayed == 30)

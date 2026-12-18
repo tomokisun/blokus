@@ -2,6 +2,15 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let rivalHelp = String(localized: "The star marks your strongest opponent.")
+  static let headerLegend = String(
+    localized: "The bar fills as you cover squares. The number shows pieces left.")
+  static let showDetails = String(localized: "Show game details")
+  static let details = String(localized: "Game details")
+  static func remaining(_ number: Int) -> String { String(localized: "\(number) left") }
+  static let allShort = String(localized: "All in")
+  static let outShort = String(localized: "Out")
+  static let usedAll = String(localized: "All pieces placed!")
   static let zoomHelp = String(localized: "Pinch to zoom. Drag the enlarged board to move around.")
   static let scopeHelp = String(
     localized: "Browse places the piece fits. Your current orientation comes first.")
