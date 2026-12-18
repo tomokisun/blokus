@@ -125,14 +125,13 @@ struct ResultView: View {
       Text(rating.caption).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
       HStack(spacing: 6) {
         if let previous = rating.previous, let delta = rating.change {
-          Text(previous + rolled, format: .number)
-            .font(.title3.bold())
-            .contentTransition(reduceMotion ? .opacity : .numericText(countsDown: delta < 0))
-          Text(RatingDisplay.formattedChange(rolled))
-            .font(.subheadline.bold())
-            .foregroundStyle(Palette.delta(delta))
-            .opacity(delta == 0 || rolled != 0 ? 1 : 0)
-            .contentTransition(reduceMotion ? .opacity : .numericText(countsDown: delta < 0))
+          if reduceMotion {
+            RatingRoll(previous: previous, change: delta, amount: Double(rolled == 0 ? 0 : delta))
+              .id(rolled == 0)
+              .transition(.opacity)
+          } else {
+            RatingRoll(previous: previous, change: delta, amount: Double(rolled))
+          }
         } else {
           Text(rating.value).font(.headline.bold())
         }
@@ -211,6 +210,36 @@ struct ResultView: View {
     .padding(.horizontal, 18)
     .padding(.top, compact ? 16 : 22)
     .padding(.bottom, typeSize.isAccessibilitySize ? 12 : (compact ? 12 : 18))
+  }
+}
+
+private nonisolated struct RatingRoll: View, Animatable {
+  let previous: Int
+  let change: Int
+  var amount: Double
+
+  var animatableData: Double {
+    get { amount }
+    set { amount = newValue }
+  }
+
+  var body: some View {
+    let frame = RatingFrame(previous: previous, change: change, amount: amount)
+    HStack(spacing: 6) {
+      Text(max(previous, previous + change), format: .number)
+        .hidden()
+        .overlay(alignment: .trailing) { Text(frame.rating, format: .number) }
+        .font(.title3.bold())
+      Text(RatingDisplay.formattedChange(change))
+        .hidden()
+        .overlay(alignment: .trailing) {
+          Text(RatingDisplay.formattedChange(frame.delta))
+            .opacity(change == 0 || frame.delta != 0 ? 1 : 0)
+        }
+        .font(.subheadline.bold())
+        .foregroundStyle(Palette.delta(change))
+    }
+    .contentTransition(.identity)
   }
 }
 

@@ -39,3 +39,15 @@ struct RatingDisplay: Equatable {
     ].joined(separator: Words.listSeparator)
   }
 }
+
+struct RatingFrame: Equatable {
+  let rating: Int
+  let delta: Int
+
+  init(previous: Int, change: Int, amount: Double) {
+    let range = min(0, change)...max(0, change)
+    let bounded = min(Double(range.upperBound), max(Double(range.lowerBound), amount))
+    delta = Int(exactly: bounded.rounded()) ?? change
+    rating = previous + delta
+  }
+}

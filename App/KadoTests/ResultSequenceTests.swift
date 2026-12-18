@@ -39,6 +39,21 @@ struct ResultSequenceTests {
     #expect(finish.time < 2_000)
   }
 
+  @Test(arguments: [-23, -1, 0, 1, 18])
+  func rollingThroughADigitBoundaryAlwaysShowsTheSameChangeAsTheTotal(_ change: Int) {
+    let previous = change < 0 ? 1_002 : 997
+    let frames = (0...120).map { step in
+      RatingFrame(previous: previous, change: change, amount: Double(change) * Double(step) / 100)
+    }
+    #expect(frames.first?.rating == previous)
+    #expect(frames.last?.rating == previous + change)
+    #expect(frames.allSatisfy { $0.rating - previous == $0.delta })
+    #expect(
+      zip(frames, frames.dropFirst()).allSatisfy { a, b in
+        change < 0 ? a.rating >= b.rating : a.rating <= b.rating
+      })
+  }
+
   @Test func measuringAndResignationNeverRevealAnUnpublishedRatingOrImaginaryScores() {
     let steps = ResultSequence(standings: [], won: false, change: nil).beats
     #expect(steps.map(\.cue) == [.finish])
