@@ -6,7 +6,7 @@ struct ResultView: View {
   let model: GameModel
   let match: Match
   let finish: Finish
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.reduceGameMotion) private var reduceMotion
   @Environment(\.dynamicTypeSize) private var typeSize
   @State private var revealed = Set<Player>()
   @State private var counted = Set<Player>()
@@ -211,7 +211,7 @@ private struct ScoreRow: View {
   let score: Int
   let compact: Bool
   let counted: Bool
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.reduceGameMotion) private var reduceMotion
   @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {

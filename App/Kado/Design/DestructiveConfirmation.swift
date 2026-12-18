@@ -55,7 +55,6 @@ struct DestructiveConfirmation: View {
     }
     .scrollBounceBehavior(.basedOnSize)
     .presentationDetents(size.isAccessibilitySize ? [.large] : [.height(height)])
-    .presentationDragIndicator(.visible)
-    .presentationBackground(Palette.paper)
+    .panelSurface()
   }
 }

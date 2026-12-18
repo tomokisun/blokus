@@ -13,7 +13,7 @@ struct PlayBoard: View {
   var model: GameModel?
   var litCorners = 4
   private var planning: Bool { model?.planning == true }
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.reduceGameMotion) private var reduceMotion
 
   @Environment(\.colorSchemeContrast) private var contrast
 
@@ -208,7 +208,7 @@ private struct StartSquare: View {
   let player: Player
   let size: CGFloat
   let lit: Bool
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
     ZStack {

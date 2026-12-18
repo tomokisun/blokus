@@ -21,7 +21,8 @@ struct KadoApp: App {
 
 private struct RootView: View {
   @Bindable var model: GameModel
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Namespace private var shortcuts
+  @Environment(\.reduceGameMotion) private var reduceMotion
   @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
@@ -30,7 +31,7 @@ private struct RootView: View {
       if let failure = model.failure {
         RecoveryView(model: model, failure: failure)
       } else if model.page == .home {
-        HomeView(model: model).transition(.opacity)
+        HomeView(model: model, shortcuts: shortcuts).transition(.opacity)
       } else if let match = model.match, model.page == .finalBoard {
         FinalBoardView(match: match, finish: model.returnToResult)
           .transition(.opacity)
@@ -66,7 +67,10 @@ private struct RootView: View {
     .tint(Palette.primaryText)
     .animation(Motion.travel.animation(reduced: reduceMotion), value: model.page)
     .animation(Motion.lift.animation(reduced: reduceMotion), value: model.clearing)
-    .sheet(item: $model.panel) { panel in PanelView(panel: panel, model: model) }
+    .sheet(item: $model.panel) { panel in
+      PanelView(panel: panel, model: model)
+        .expanding(from: panel, in: shortcuts, reduced: reduceMotion || panel == .privacy)
+    }
     .onChange(of: scenePhase, initial: true) { _, phase in model.setActive(phase == .active) }
   }
 }

@@ -7,9 +7,10 @@ struct PlayersHeader: View {
   let match: Match
   let speed: ComputerSpeed
   let compact: Bool
+  let inspector: Namespace.ID
   let details: (Player) -> Void
   let showMenu: () -> Void
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.reduceGameMotion) private var reduceMotion
   @ScaledMetric(relativeTo: .caption) private var unitSize: CGFloat = 11
 
   var body: some View {
@@ -18,6 +19,7 @@ struct PlayersHeader: View {
         seat(SeatStatus(player, in: match))
       }
       GlassControl(title: Words.menu, symbol: "ellipsis", action: showMenu)
+        .matchedTransitionSource(id: "game.menu", in: inspector)
         .accessibilityIdentifier("game.menu")
         .disabled(match.isOver)
     }
@@ -66,6 +68,7 @@ struct PlayersHeader: View {
       .foregroundStyle(status.activity == .blocked ? Palette.muted : Palette.ink)
     }
     .buttonStyle(.plain)
+    .matchedTransitionSource(id: DetailDestination.player(player), in: inspector)
     .accessibilityLabel(match.table.name(for: player))
     .accessibilityValue(status.value)
     .accessibilityHint(Words.showDetails)
@@ -108,7 +111,7 @@ struct PlayersHeader: View {
 private struct SeatLight: View {
   let player: Player
   let thinking: Bool
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
   @State private var inhaling = false
 
   var body: some View {
@@ -127,7 +130,7 @@ private struct SeatLight: View {
 
 struct ProgressTrack: View {
   let status: SeatStatus
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
   @Environment(\.displayScale) private var displayScale
   var body: some View {
     GeometryReader { proxy in

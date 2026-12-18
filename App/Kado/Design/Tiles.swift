@@ -148,7 +148,7 @@ struct Emblem: View {
   let side: CGFloat
   var assembling = false
   @State private var assembled = false
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
     ZStack {

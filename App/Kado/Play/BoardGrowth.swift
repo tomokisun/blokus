@@ -5,7 +5,7 @@ struct BoardGrowth: ViewModifier {
   let board: CGRect
   let screen: CGRect
   let open: Bool
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
 
   func body(content: Content) -> some View {
     let collapsed = !open && !reduced && entry?.grows == true

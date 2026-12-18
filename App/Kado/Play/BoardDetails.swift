@@ -49,12 +49,14 @@ struct BoardDetails: View {
           .padding(Spacing.regular)
         }
         .id(explorer.section)
+        .transition(.opacity)
         .task(id: explorer.section) {
           await Task.yield()
           guard !Task.isCancelled, explorer.section == destination.section else { return }
           focus = destination
         }
       }
+      .animation(Motion.dissolve.animation, value: explorer.section)
       .background(Palette.paper)
       .navigationTitle(Words.details)
       .navigationBarTitleDisplayMode(.inline)
@@ -69,7 +71,7 @@ struct BoardDetails: View {
     .accessibilityDefaultFocus($focus, destination)
     .fontDesign(.rounded)
     .tint(Palette.primaryText)
-    .presentationBackground(Palette.paper)
+    .panelSurface()
   }
 
   private var tabs: some View {

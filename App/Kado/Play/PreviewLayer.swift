@@ -23,7 +23,7 @@ struct PreviewLayer: View {
   let match: Match
   let unit: CGFloat
   let planning: Bool
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
     ZStack(alignment: .topLeading) {
@@ -65,7 +65,7 @@ private struct ReleasedPlan: View {
   let human: Player
   let unit: CGFloat
   @State private var released = false
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
     PieceTile(

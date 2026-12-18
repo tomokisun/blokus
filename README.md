@@ -151,6 +151,8 @@ The scheme includes Swift Testing application tests and XCUITests for input, res
 | `-reset-state` | Clear local games, profile, coaching progress, recovery copies and preferences |
 | `-skip-coach` | Hide introductory prompts |
 | `-fast` | Use the fast computer pace |
+| `-reduce-motion` | Exercise the same in-app crossfades as Reduce Motion |
+| `-motion-trace` | Record frame intervals, transitions and tactile requests in a per-launch JSONL file in the simulator app’s Caches directory |
 | `-human-color green` | Fix the human in new games or isolated captures. Accepts blue, yellow, red or green. Resume preserves a saved match. |
 | `-neural-table` | Two level-25 opponents and a level-26 rival |
 | `-mixed-long-table` | Two level-27 opponents and a level-28 rival |

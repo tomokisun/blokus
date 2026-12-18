@@ -6,6 +6,7 @@ struct GameView: View {
   let match: Match
   @State private var draft: PlacementModel
   @State private var menu = false
+  @Namespace private var inspector
   @State private var details: DetailDestination?
   @State private var confirming = false
   @State private var animatedFrom: Int
@@ -14,7 +15,7 @@ struct GameView: View {
   @State private var entry: BoardEntry?
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.scenePhase) private var scenePhase
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.reduceGameMotion) private var reduceMotion
 
   init(model: GameModel, match: Match) {
     self.model = model
@@ -35,8 +36,13 @@ struct GameView: View {
         if !boardOnly {
           PlayersHeader(
             model: model, match: match, speed: model.preferences.speed, compact: layout.width < 370,
-            details: { details = .player($0) }
+            inspector: inspector,
+            details: { player in
+              model.haptics.play(.panel)
+              details = .player(player)
+            }
           ) {
+            model.haptics.play(.panel)
             menu = true
           }
           .frame(height: layout.header)
@@ -66,6 +72,7 @@ struct GameView: View {
               .frame(height: layout.controls + layout.gap + layout.tray)
           } else {
             ActionStrip(model: model, match: match, draft: draft, layout: layout) {
+              model.haptics.play(.panel)
               details = match.latestSoloMove.map { .move($0.id) } ?? .moves
             }
             .opacity(entered && !model.clearing ? 1 : 0)
@@ -129,6 +136,8 @@ struct GameView: View {
     .onChange(of: menu || confirming || details != nil) { _, presented in model.setMenu(presented) }
     .sheet(item: $details) { section in
       BoardDetails(match: match, draft: draft, destination: section)
+        .expanding(
+          from: section, in: inspector, reduced: reduceMotion || section.selectedPlayer == nil)
     }
     .confirmationDialog(Words.menu, isPresented: $menu) {
       Button(Words.home) { model.home() }
@@ -140,7 +149,9 @@ struct GameView: View {
     .sheet(isPresented: $confirming) {
       DestructiveConfirmation(
         title: Words.resignTitle, message: Words.resignBody,
-        action: Words.resign, confirm: model.resign)
+        action: Words.resign, confirm: model.resign
+      )
+      .expanding(from: "game.menu", in: inspector, reduced: reduceMotion)
     }
   }
 

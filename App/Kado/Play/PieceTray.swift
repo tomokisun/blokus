@@ -56,7 +56,7 @@ struct PieceSource: View {
   let layout: PlayLayout
   let selectedArea: Bool
   let available: Bool
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.reduceGameMotion) private var reduceMotion
   @GestureState private var touching = false
 
   var body: some View {

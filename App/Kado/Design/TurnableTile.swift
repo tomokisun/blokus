@@ -9,7 +9,7 @@ struct TurnableTile: View {
   var ghost: Bool?
   var showBadge = false
   var planned = false
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
     let facing = pose.facing

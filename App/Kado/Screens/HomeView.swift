@@ -4,6 +4,7 @@ import SwiftUI
 
 struct HomeView: View {
   let model: GameModel
+  let shortcuts: Namespace.ID
   @Environment(\.dynamicTypeSize) private var typeSize
   @State private var buttonFrame = CGRect.zero
 
@@ -49,8 +50,10 @@ struct HomeView: View {
     return VStack(spacing: 0) {
       HStack {
         GlassControl(title: Words.instructions, symbol: "questionmark") {
+          model.haptics.play(.panel)
           model.panel = .instructions
         }
+        .matchedTransitionSource(id: Panel.instructions, in: shortcuts)
         .accessibilityIdentifier("home.help")
         Spacer(minLength: 0)
         if large {
@@ -61,8 +64,12 @@ struct HomeView: View {
           }
           Spacer(minLength: 0)
         }
-        GlassControl(title: Words.settings, symbol: "gearshape") { model.panel = .settings }
-          .accessibilityIdentifier("home.settings")
+        GlassControl(title: Words.settings, symbol: "gearshape") {
+          model.haptics.play(.panel)
+          model.panel = .settings
+        }
+        .matchedTransitionSource(id: Panel.settings, in: shortcuts)
+        .accessibilityIdentifier("home.settings")
       }
       .padding(.top, Spacing.small)
       if !large {

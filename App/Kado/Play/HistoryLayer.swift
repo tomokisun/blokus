@@ -35,7 +35,7 @@ private struct PlayedTile: View {
   let latest: Bool
   let human: Bool
   let speed: ComputerSpeed
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
   @State private var landed = false
   @State private var rippling = false
 

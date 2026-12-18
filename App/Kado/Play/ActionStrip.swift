@@ -8,7 +8,7 @@ struct ActionStrip: View {
   let layout: PlayLayout
   let showMoves: () -> Void
   @Environment(\.dynamicTypeSize) private var textSize
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.reduceGameMotion) private var reduceMotion
 
   var body: some View {
     Group {

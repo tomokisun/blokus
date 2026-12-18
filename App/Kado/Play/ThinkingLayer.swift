@@ -28,7 +28,7 @@ struct ThinkingLayer: View {
   let player: Player
   let rival: Bool
   let unit: CGFloat
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
     let visible = CandidateDisplay.visible(model.thinkingSnapshot, choice: model.chosenReply)
@@ -74,7 +74,7 @@ struct ThinkingGauge: View {
   let size: CGFloat
   let player: Player
   @State private var showProgress = false
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
     let progress = model.thinkingSnapshot?.progress ?? 0

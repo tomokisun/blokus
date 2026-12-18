@@ -26,13 +26,15 @@ struct PanelView: View {
     .fontDesign(.rounded)
     .foregroundStyle(Palette.ink)
     .tint(Palette.primaryText)
-    .presentationBackground(Palette.paper)
+    .panelSurface()
   }
 }
 
 private struct SettingsView: View {
   @Bindable var model: GameModel
   @State private var confirming = false
+  @Namespace private var confirmation
+  @Environment(\.reduceGameMotion) private var reduced
 
   private var version: String {
     let info = Bundle.main.infoDictionary
@@ -84,11 +86,13 @@ private struct SettingsView: View {
       .listRowBackground(Palette.surface)
       Section {
         Button(role: .destructive) {
+          model.haptics.play(.panel)
           confirming = true
         } label: {
           Label(Words.reset, systemImage: "arrow.counterclockwise")
             .foregroundStyle(Palette.warning)
         }
+        .matchedTransitionSource(id: "reset", in: confirmation)
         .accessibilityIdentifier("settings.reset")
       }
       .listRowBackground(Palette.surface)
@@ -99,7 +103,9 @@ private struct SettingsView: View {
     .sheet(isPresented: $confirming) {
       DestructiveConfirmation(
         title: Words.resetTitle, message: Words.resetBody,
-        action: Words.reset, confirm: model.resetProgress)
+        action: Words.reset, confirm: model.resetProgress
+      )
+      .expanding(from: "reset", in: confirmation, reduced: reduced)
     }
   }
 }

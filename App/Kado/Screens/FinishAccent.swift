@@ -5,7 +5,7 @@ struct FinishAccent: View {
   let human: Player
   let won: Bool
   @State private var launched = false
-  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
     GeometryReader { proxy in
