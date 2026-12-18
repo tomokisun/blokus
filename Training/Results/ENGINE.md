@@ -43,6 +43,8 @@ The mixed corpus contains **202,783 nonterminal positions** plus 2,752 terminal 
 
 [Historical replay](Engine/legacy-replay.json) regenerated all 16,384 games and 1,207,257 placements in the original search campaign. The JSONL, policy/value rows and ownership labels all reproduced the three SHA-256 digests archived in [training.json](training.json). The independent replay command checks legality, completion and each seat's official score. The two checked-in reference files also contain eight complete games, 587 actions, 595 boards and 595,056 legal list entries. They passed the same differential check. Four of those games belong to the search campaign.
 
+The [second campaign](Engine/neural-replay.json) reproduced 4,096 games and 301,747 placements using CPU-only teachers and seed 271111. The current recorder writes a human colour. Omitting only this added field from the all-blue records reproduced the historical JSONL digest. The two binary hashes matched without normalization.
+
 The [validation record](Engine/validation.json) includes the fixture and result digests. On two recorded games, supplying the original Core AI outputs to Rust reproduced every one of 34,769 evaluation inputs in order and all 75 decisions per tier. Running MPS independently also matched all 150 decisions against Core AI. This test fixes the search inputs and seeds, so a disagreement cannot contaminate the following position.
 
 | Full tree on a fixed corpus of 16 games | Level 27 | Level 28 |
@@ -110,10 +112,29 @@ do
 done
 ```
 
-#
+## Fixed decision corpus
+
+The first 2,752 mixed level 21–24 games from the 271225 campaign form the corpus. The input JSONL SHA-256 is `553464e05a47e8f4ba7a72d9f1e83ce57a06e66fd5aafd8bb8bc099f5857f555`. For each successive position, cycle through levels 1–28 and draw the seed from a single stream starting at 38105. Record the chosen move, check legality, run both analysers on that move, then advance by the historical move to keep the same positions available to every build. Save nanosecond timings separately. Sorted-key JSON includes the development spread and optional forecast fields.
+
+The [full bit-exact comparison](Engine/decision-replay.json) matched every byte in all 30 blocks. It contains 50,400 decisions, 1,800 per level, and 100,800 analyses. The concatenated SHA-256 is `35b93d66b853e4d06c37b0654c037c8252c983607de6f45c774528ddef8937bd`. The first 1,680 decisions also matched on the instrumented build with serial replies. The [per-level profile](Engine/device-phases-original.json) is a diagnostic CPU-only sample under shared load. Signposts and serial execution affect the fractions. The [optimized profile](Engine/device-phases-optimized.json) uses the same cases. Use the paired Release measurements for speed comparisons.
+
+```sh
+python3 Training/Profiling/replay.py "$X/profiling/original/.build/release/KadoTraining" "$X/corpus.jsonl" "$X/before"
+"$X/profiling/original-meter/.build/release/KadoTraining" decisions 0 1680 38105 cpu "$X/corpus.jsonl" "$X/profile-before"
+cmp "$X/profile-before/decisions.jsonl" "$X/before/000000/decisions.jsonl"
+python3 Training/Profiling/phases.py "$X/profile-before/phases.csv"
+python3 Training/Profiling/prepare.py "$X/profiling" optimized
+O="$X/profiling/optimized/.build/release/KadoTraining"
+python3 Training/Profiling/replay.py "$O" "$X/corpus.jsonl" "$X/after" --reference "$X/before"
+"$X/profiling/optimized-meter/.build/release/KadoTraining" decisions 0 1680 38105 cpu "$X/corpus.jsonl" "$X/profile-after"
+cmp "$X/profile-after/decisions.jsonl" "$X/before/000000/decisions.jsonl"
+python3 Training/Profiling/phases.py "$X/profile-after/phases.csv"
+python3 Training/Profiling/device.py "$X/profiling/original/.build/release/KadoTraining" "$O" "$X/corpus.jsonl" "$X/device"
+```
+
 ## Phone gate and handoff
 
-X1 contains **zero production generations, zero size comparisons and zero new levels**. There are no new Elo estimates or confidence intervals. The current anchors remain 2,421 at 27 and 2,508 at 28. Both 48-channel, four-block networks still have 238,545 parameters each. The assets are unchanged at 976,070 and 976,072 bytes. The [previous arm64 link comparison](LONG_THINK.md) measured total growth of 2,425,201 bytes at that revision. No new model assets enter the app in this track.
+X1 contains **zero production generations, zero size comparisons and zero new levels**. There are no new Elo estimates or confidence intervals. The current anchors remain 2,421 at 27 and 2,508 at 28. Both 48-channel, four-block networks still have 238,545 parameters each. The assets are unchanged at 976,070 and 976,072 bytes. The [iOS 27 arm64 Release probe](Engine/ios-size.txt) measured 841,528 bytes of executable plus 1,952,793 bundle bytes versus 345,968 bytes for the search-only executable. Growth is **2,448,353 bytes**. This is a linked probe built with `python3 Training/size.py --baseline 02dd243`. Store signing and thinning are outside its scope. No new model assets enter the app in this track.
 
 After approval, compare widths and depths at matched estimated phone time using converted Core AI assets. For a future level, require a median of at most 1.5 seconds and a bound of at most 10 seconds including concurrent load. Each asset must stay within 4 MB and combined app growth within 15 MB. Test each finalist in 1,024 seat-rotated games through KadoCalibration, hold all existing ratings fixed in the Bradley–Terry fit and require at least +50 Elo with a 95% lower bound strictly above +25. Stop at the first failure. Add qualifying profiles only above 28 with their reference vectors and simulator parameters.
 
