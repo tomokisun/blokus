@@ -1,6 +1,10 @@
 import CoreHaptics
 import Foundation
 
+#if DEBUG
+  import QuartzCore
+#endif
+
 extension HapticScore {
   func pattern(for mode: HapticMode) throws -> CHHapticPattern {
     var curves: [CHHapticParameterCurve] = []
@@ -173,6 +177,9 @@ final class Haptics {
 
   @discardableResult
   func play(_ event: HapticCue, cells: Int = 1) -> HapticMixer.Output {
+    #if DEBUG
+      let start = CACurrentMediaTime()
+    #endif
     let score = HapticScore(event, cells: cells)
     let elapsed = origin.duration(to: .now).components
     let ms = Int(elapsed.seconds) * 1000 + Int(elapsed.attoseconds / 1_000_000_000_000_000)
@@ -180,6 +187,9 @@ final class Haptics {
     if choice == .start || choice == .replace {
       output.play(score, replacing: choice == .replace)
     }
+    #if DEBUG
+      MotionTrace.current?.haptic(score, mode: mode, decision: choice, start: start)
+    #endif
     return choice
   }
 }

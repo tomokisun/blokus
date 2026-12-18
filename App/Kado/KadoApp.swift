@@ -7,6 +7,7 @@ struct KadoApp: App {
   init() {
     #if DEBUG
       NeuralTrace.record("launch")
+      MotionTrace.current?.mark("launch")
       _model = State(initialValue: GameModel.launch(arguments: ProcessInfo.processInfo.arguments))
     #else
       _model = State(initialValue: GameModel())
@@ -45,12 +46,16 @@ private struct RootView: View {
       }
     }
     #if DEBUG
+      .onAppear { MotionTrace.current?.attach() }
+      .onChange(of: scenePhase) { _, phase in MotionTrace.current?.running(phase == .active) }
       .onChange(of: model.humanTurn, initial: true) { _, ready in
         if ready, let current = model.match {
+          MotionTrace.current?.mark("input", detail: String(current.history.count))
           NeuralTrace.record("input ready seat=\(current.human) moves=\(current.history.count)")
         }
       }
       .onChange(of: model.page, initial: true) { _, page in
+        MotionTrace.current?.mark("screen", .travel, detail: String(describing: page))
         NeuralTrace.record("screen=\(page) humanTurn=\(model.humanTurn)")
       }
     #endif
