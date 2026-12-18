@@ -342,12 +342,21 @@ final class GameModel {
       #endif
       async let answer = decide(current.position, level, current.moveSeed)
       try await wait(interval)
+      #if DEBUG
+        let wake = NeuralTrace.milliseconds(since: start)
+      #endif
       let move = try await answer
       try Task.checkCancellation()
+      #if DEBUG
+        let commit = ContinuousClock.now
+      #endif
       guard let move, apply(move) else { throw InvalidReply() }
       #if DEBUG
         NeuralTrace.record(
-          "played seed=\(current.moveSeed) seat=\(turn) level=\(level.rawValue) minimum=\(skipping ? .zero : interval) elapsed=\(NeuralTrace.milliseconds(since: start))"
+          "played seed=\(current.moveSeed) seat=\(turn) level=\(level.rawValue)"
+            + " minimum=\(paced && !skipping ? interval : .zero)"
+            + " elapsed=\(NeuralTrace.milliseconds(since: start))"
+            + " woke=\(wake) commit=\(NeuralTrace.milliseconds(since: commit))"
         )
       #endif
     }
