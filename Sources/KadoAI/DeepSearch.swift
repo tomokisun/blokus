@@ -5,6 +5,8 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   case finish
   case anticipate
   case followup
+  case maxN
+  case horizon
 
   package static let moveBudget = Duration.seconds(10)
 
@@ -37,6 +39,11 @@ package enum DeepLevel: String, CaseIterable, Sendable {
       return SearchPlan(
         width: pieces > 13 ? 6 : 12, trials: pieces > 12 ? 1 : pieces > 9 ? 2 : 4,
         prior: pieces > 13 ? 1 : pieces > 9 ? 0.5 : 0.15)
+    case .maxN, .horizon:
+      return SearchPlan(
+        width: pieces > 13 ? 6 : pieces > 8 ? 8 : 16,
+        trials: pieces > 13 ? 2 : pieces > 9 ? 3 : 6,
+        prior: pieces > 13 ? 1 : pieces > 9 ? 0.45 : 0.10)
     case .finish:
       return SearchPlan(
         width: pieces > 13 ? 6 : pieces > 10 ? 10 : 16,
@@ -58,12 +65,14 @@ extension NeuralSearch {
     }
     let plan = tier.plan(pieces: remaining)
     let width = min(candidates.count, plan.width)
-    let extended = (tier == .anticipate || tier == .followup) && remaining > 8
+    let refine = (tier == .maxN || tier == .horizon) && remaining > 8
+    let extended = refine || ((tier == .anticipate || tier == .followup) && remaining > 8)
     let proposals = min(candidates.count, tier == .breadth ? 32 : extended ? 12 : 16)
     if let reports {
       let games = plan.playoutCount(startingWith: width)
       let work = extended ? (tier == .anticipate ? 14 : 13) : 2
-      reports.budget(2 + (remaining > 19 ? 0 : proposals * work + games))
+      let extra = refine ? min(8, proposals) * (tier == .maxN ? 40 : 48) : 0
+      reports.budget(2 + (remaining > 19 ? 0 : proposals * work + extra + games))
       reports.rank(
         candidates.prefix(3).map { Choice(placement: $0.placement, priority: Double($0.prior)) },
         work: 1)
@@ -74,7 +83,7 @@ extension NeuralSearch {
       reports?.rank(priors, work: 1)
       if remaining > 19 { return selected }
       let shortlist = Array(priors.prefix(proposals))
-      let ranked: [Choice]
+      var ranked: [Choice]
       if extended {
         ranked = try await scenarios(
           shortlist, seed: seed, anticipate: tier == .anticipate, best: &selected)
@@ -86,6 +95,10 @@ extension NeuralSearch {
         }.sorted { $0.priority > $1.priority }
         selected = ranked[0].placement.move
         reports?.rank(ranked)
+      }
+      if refine {
+        ranked = try await self.refine(
+          ranked, from: shortlist, tier: tier, seed: seed, best: &selected)
       }
       if width == 1 { return selected }
       let tournament = TournamentSearch(

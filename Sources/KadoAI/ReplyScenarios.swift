@@ -73,7 +73,8 @@ extension NeuralSearch {
     return zip(branches, fallback).map { estimates[$0].max() ?? $1 }
   }
 
-  private func bestReply(in node: Position, player mover: Player, seed: UInt64) async throws
+  func bestReply(in node: Position, player mover: Player, seed: UInt64, temperature: Double = 0.22)
+    async throws
     -> Placement
   {
     let options = PolicyCandidate.ranked(in: node, for: mover).prefix(4)
@@ -92,7 +93,7 @@ extension NeuralSearch {
     return zip(options, estimates).map { candidate, score in
       Choice(
         placement: candidate.placement,
-        priority: Double(candidate.prior) + weight * score + 0.22 * random.gumbel())
+        priority: Double(candidate.prior) + weight * score + temperature * random.gumbel())
     }.max { $0.priority < $1.priority }!.placement
   }
 }
