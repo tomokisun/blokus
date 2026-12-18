@@ -121,7 +121,7 @@ struct TableTuner {
       let others = stride(from: otherRange.lowerBound, through: otherRange.upperBound, by: 10)
       for firstOther in others where firstOther < rival {
         for secondOther in others where secondOther < rival {
-          if mode != .welcome && secondOther > firstOther { continue }
+          if secondOther > firstOther { continue }
           let item = candidate(
             TableOffsets(rival: rival, firstOther: firstOther, secondOther: secondOther))
           if seen.insert(item.fixtures).inserted { results.append(item) }
@@ -133,9 +133,11 @@ struct TableTuner {
 
   static func seating(_ mode: TableMode, games: Int, seed: UInt64) -> [Seating] {
     var random = RandomStream(seed: seed)
-    var cycle = SeatCycle()
-    let welcome = cycle.deal(using: &random)
-    return (0..<games).map { _ in mode == .welcome ? welcome : cycle.deal(using: &random) }
+    if mode == .welcome {
+      return (0..<games).map { _ in SeatCycle(using: &random).next }
+    }
+    var cycle = SeatCycle(after: .blue, using: &random)
+    return (0..<games).map { _ in cycle.deal(using: &random) }
   }
 
   private func evaluate(_ input: [Fixture], mode: TableMode, games: Int, seed: UInt64)

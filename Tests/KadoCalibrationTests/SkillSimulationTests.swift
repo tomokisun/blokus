@@ -97,7 +97,7 @@ struct SkillSimulationTests {
     let step = try #require(run.steps.first)
     var random = RandomStream(seed: simulation.seed)
     var baseline = PlayerProfile()
-    let table = baseline.nextTable
+    let table = baseline.nextTable.assigning(step.seating)
     let match = Match(levels: Fixture(proxy: level, table: table).levels, seed: random.next())
     let scores = try await match.play()
     baseline.finish(scores, against: table)

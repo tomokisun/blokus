@@ -22,7 +22,8 @@ struct TableTunerTests {
       let seats = TableTuner.seating(mode, games: 96, seed: 7421)
       #expect(TableTuner.seating(mode, games: 96, seed: 7421) == seats)
       if mode == .welcome {
-        #expect(seats.allSatisfy { $0 == Seating(human: .blue) })
+        #expect(seats.allSatisfy { $0.human == .blue })
+        #expect(Set(seats).count == 6)
       } else {
         for start in stride(from: 0, to: 96, by: 4) {
           #expect(Set(seats[start..<(start + 4)].map(\.human)) == Set(Player.allCases))

@@ -40,8 +40,8 @@ struct SkillSimulation: Sendable {
     var adaptive = PlayerProfile()
     var baseline = PlayerProfile()
     var random = RandomStream(seed: seed)
-    var seats = SeatCycle()
     var deal = RandomStream(seed: seed ^ 0x72c3_0b4e_7e16_471d)
+    var seats = SeatCycle(using: &deal)
     var steps = [Step]()
     for _ in 0..<games {
       let gameSeed = random.next()
