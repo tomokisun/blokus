@@ -23,6 +23,7 @@ struct PreviewLayer: View {
   let match: Match
   let unit: CGFloat
   let planning: Bool
+  private let material = BoardMaterial()
   @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
@@ -50,6 +51,11 @@ struct PreviewLayer: View {
       }
     }
     .frame(width: 20 * unit, height: 20 * unit, alignment: .topLeading)
+    .task(id: draft.selected) {
+      if let facing = draft.selected {
+        _ = material.artwork.image(facing, for: match.human, finish: material.finish)
+      }
+    }
     .animation(Motion.dissolve.animation, value: draft.preview)
     .animation(Motion.dissolve.animation, value: planning)
     .accessibilityHidden(true)
