@@ -35,6 +35,13 @@ final class GameModel {
   private(set) var entrance: BoardEntry?
   private(set) var clearing = false
   @ObservationIgnored private var nextGame: Task<Void, Never>?
+  @ObservationIgnored private var revealedResult: UUID?
+
+  func beginReveal(for id: UUID) -> Bool {
+    guard match?.id == id, revealedResult != id else { return false }
+    revealedResult = id
+    return true
+  }
   private(set) var failure: SessionFailure?
   private(set) var recovery: Recovery?
   private(set) var recoveryNote: String?
