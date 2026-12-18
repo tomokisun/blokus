@@ -2,12 +2,18 @@ import XCTest
 
 @MainActor
 final class RecoveryFlowTests: XCTestCase {
-  func testRetryAndCancelKeepRecoveryAvailableAndRepairOnlyDiscardsTheDamagedMatch() {
+  func testRetryAndCancelKeepRecoveryAvailableAndRepairOnlyDiscardsTheDamagedMatch() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = [
-      "-scenario", "damaged-save", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-    ]
+    let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = ["-scenario", "home-progress"] + english
+    app.launch()
+    let original = app.descendants(matching: .any)["home.rating"]
+    XCTAssertTrue(original.waitForExistence(timeout: 15))
+    let expectedRating = try XCTUnwrap(original.value as? String)
+    XCTAssertFalse(expectedRating.isEmpty)
+    app.terminate()
+    app.launchArguments = ["-scenario", "damaged-save"] + english
     app.launch()
     let retry = app.buttons["recovery.retry"]
     let repair = app.buttons["recovery.repair"]
@@ -33,7 +39,7 @@ final class RecoveryFlowTests: XCTestCase {
     XCTAssertFalse(app.buttons["home.resume"].exists)
     captureScreen("evidence-repaired")
     let rating = app.descendants(matching: .any)["home.rating"]
-    XCTAssertTrue((rating.value as? String)?.contains("1,239") == true)
+    XCTAssertEqual(rating.value as? String, expectedRating)
     app.buttons["home.settings"].tap()
     let hints = app.switches["settings.hints"]
     XCTAssertTrue(hints.waitForExistence(timeout: 8))
