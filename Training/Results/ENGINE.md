@@ -1,8 +1,10 @@
 # Offline training engine
 
+**The new engine reproduced all moves in the matched games.** Median throughput improved 2.12× for the 23/24 teachers and 1.53× for the 27/28 teachers. The optimized Swift paths matched 50,400 seeded decisions and both analysers. The ladder stays at 28. No GPU was rented.
+
 ## Matched measurements
 
-The reference is `38ebda0601edb4fff5ee35b1d75334348a62dde7`. The profiling driver extracts the Swift package sources directly from that commit. Each throughput run uses a warmed Release executable. A second build emits signposts and counts nested time once. The timed interval covers playing the games, including task scheduling. Specialization, placement table construction and writing game records are outside the interval. CPU time is process-wide, so four occupied cores can consume four CPU seconds per wall second. GPU readings come from IORegistry for the entire machine. They include unrelated clients, even for CPU-only runs.
+The Mac was an 18-core M5 Max running macOS 27.0.1, Xcode 27.3 (27C47), Swift 6.4.4 and Rust 1.95.0. The reference is `38ebda0601edb4fff5ee35b1d75334348a62dde7`. The profiling driver extracts the Swift package sources directly from that commit. Each throughput run uses a warmed Release executable. A second build emits signposts and counts nested time once. The timed interval covers playing the games, including task scheduling. Specialization, placement table construction and writing game records are outside the interval. CPU time is process-wide, so four occupied cores can consume four CPU seconds per wall second. GPU readings come from IORegistry for the entire machine. They include unrelated clients, even for CPU-only runs.
 
 The new rule supersedes the original load cutoff. The absolute sweep started when load was below 12. Samples retain the one-minute load throughout the timed work, including subsequent busy intervals. No run is discarded for load. Six matched pairs use the same seeds, games, worker count and visit schedules within each pair. The order reverses every other pair. Ratios are candidate positions per wall second divided by reference positions per wall second. Report the median of the six ratios and the full minimum to maximum range. CPU ratios use CPU seconds per position. All times, digests, worker counts and load readings are recorded with their respective measurements.
 
@@ -34,6 +36,46 @@ python3 Training/Profiling/prepare.py "$X/profiling" original
 python3 Training/Profiling/blocks.py "$X"
 python3 Training/Profiling/summary.py "$X" swift
 ```
+
+## Rust versus pinned Swift
+
+**Both full comparisons produced identical moves in all six pairs**, including their signposted reruns. The [raw blocks, timestamps, digests, component totals and paired ratios](Engine/final-pairs.json) include all busy periods. Ratios below are the median and observed range of the six block ratios. They differ from the ratio of the aggregate rates.
+
+| Teachers | Workers per implementation | Matched games / positions | Wall speed ratio | CPU-time ratio |
+| --- | ---: | ---: | ---: | ---: |
+| 23/24 | 12 | 288 / 21,390 | **2.12** (1.54–2.44) | 2.12 (2.08–2.16) |
+| 27/28 | 4 | 192 / 14,153 | **1.53** (0.96–2.11) | 3.65 (3.23–3.90) |
+
+| Work and implementation | Positions/s | Games/h | Wall s | CPU s | CPU % | GPU % | Load min / mean / max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 23/24 Swift | 1,472.84 | 71,390 | 14.52 | 146.25 | 1,007.0 | 28.11 | 83.18 / 123.26 / 180.57 |
+| 23/24 Rust | 3,008.78 | 145,839 | 7.11 | 69.04 | 971.1 | 29.55 | 83.18 / 124.36 / 169.15 |
+| 27/28 Swift default | 36.58 | 1,786 | 386.96 | 1,177.28 | 304.2 | 27.52 | 14.07 / 80.55 / 198.64 |
+| 27/28 Rust MPS | 52.76 | 2,577 | 268.25 | 324.44 | 120.9 | 59.01 | 19.05 / 112.84 / 318.26 |
+
+The tree comparison runs 32 identical games per block with four game workers on both sides. Rust coalesces requests from two groups of 16. PyTorch is limited to two host threads and the normal CPU search scheduler never exceeds 12 workers. [Batch-size selection](Engine/batches.json) used an independent seed and four configurations. The best observed wall throughput used overlapping groups of 16 and a 128-position batch limit. One final pair was slower in Rust. Its Swift block ran at load 17.08 and its Rust block at 100.17.
+
+### Interpreting the tree profile
+
+In the matched tree blocks, the median share of decision time spent in inference, including queued requests, was 69.03% for Swift and 96.08% for Rust. Queueing alone accounted for 0.70% and 62.01%. The Rust clock starts when the game yields a request and ends when its result is returned. It measures the time waiting for other games to reach the batch boundary and for the earlier batches to run. The Swift clock starts before dispatch to the inference session. Summing simultaneous waits overstates the time the device spent computing. Across the six normal Rust blocks the callback ran for 231.80 s covering 3,320,075 leaf and root evaluations in 52,278 batches.
+
+| Per-decision instrumented time, including wait | Swift median ms | Rust median ms | Median ratio (range) |
+| --- | ---: | ---: | ---: |
+| Inference requests | 92.58 | 430.31 | 0.21 (0.15–0.29) |
+| Tree bookkeeping and control | 3.18 | 0.84 | 3.64 (2.93–4.39) |
+
+Batching improves games per hour while increasing the time a single game waits. The Rust scheduler is for offline play. The app retains its one-decision Swift path. The raw report also shows the effect of allocating each run's wall time in proportion to instrumented phase shares. These estimates depend on concurrency and instrumentation. Use the measured single-worker costs below for generation, evaluation, rollouts and encoding.
+
+### Absolute checks
+
+The [worker sweep](Engine/rust-workers.json) found the highest Rust rates at 12 workers for search and 8 for the policy tree. Every worker count within each group produced the same records. The following [additional measurements](Engine/absolute.json) launched with one-minute loads below 12. The CPU-only run coincided with a separate MPS precision check. They describe capacity and do not enter the paired ratios.
+
+| Work | Workers | Positions/s | Games/h | Wall s | CPU s | CPU % | GPU % | Load min / mean / max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Swift 27/28 CPU | 4 | 34.85 | 1,693 | 25.51 | 99.78 | 391.1 | 53.74 | 11.25 / 11.75 / 12.53 |
+| Swift 27/28 default | 4 | 45.83 | 2,227 | 19.40 | 62.54 | 322.4 | 40.56 | 11.49 / 11.89 / 12.33 |
+| Rust 23/24 | 12 | 3,746.72 | 183,513 | 0.47 | 5.13 | 1,089.0 | 7.50 | 11.66 / 11.66 / 11.66 |
+| Rust 27/28 MPS | 8 | 95.54 | 4,684 | 24.60 | 46.45 | 188.9 | 66.76 | 10.41 / 10.83 / 11.21 |
 
 ## Isolated engine stages
 
@@ -198,6 +240,63 @@ Every level has a positive median improvement on each specialization and lower m
 | Territory analysis | 1.23 (0.86–2.09) | 0.240 → 0.186 | 0.185 → 0.152 | 0.111 / 4.414 / 246.33 |
 
 Level 28 after optimization measured 170.68 / 516.19 / 1,610.59 ms on CPU and 188.60 / 450.07 / 1,047.17 ms on default specialization (median / p95 / maximum). The conservative estimate is 0.754 / 2.065 / 6.442 s.
+
+## Reproduce the matched runs
+
+Use the environment and freshly created output paths above. Keep one suite active at a time. `blocks.py` needs macOS IORegistry. The Rust CLI accepts an alternate target directory, but the Python benchmark also expects the separately saved profiling library at `$X/libmeter.dylib`.
+
+```sh
+"$P" Training/Profiling/batching.py "$X" tune
+"$P" Training/Profiling/pairs.py "$X" rust --search-only --stages
+"$P" Training/Profiling/pairs.py "$X" scale
+"$P" Training/Profiling/batching.py "$X" compare
+python3 Training/Profiling/summary.py "$X" final
+```
+
+Two earlier comparisons are retained to show which changes earned a retest. Use a separate fresh `X` and the same pinned Swift executables for each. To reproduce an earlier implementation inside the current worktree, extract only its training sources with `git archive "$revision" Training | tar -xf - -C "$destination"` into an empty scratch directory. Build the selected workspace and profiling library with the Cargo commands above and run its profiling scripts. The second comparison used revision `c41ea19` with the `batching.py` tuning and comparison commands above. For [the initial single-group run](Engine/initial-pairs.json), use the training sources from `ff1e9e7` and `pairs.py "$X" rust --stages`. Its 27/28 wall-time ratio was 0.98 (0.59–2.49), despite a 2.95 CPU-time ratio. The first run used 12 games per block. After reducing padding, avoiding copies of unused maps, and choosing a batching policy independently, the [32-game pairs before ARM specialization](Engine/batched-pairs.json) reached 1.85 (1.05–2.53). These are each comparisons against the pinned Swift teachers. The games per block and host load changed, so the difference between these ratios cannot be attributed solely to the batching changes.
+
+The lower-load absolute checks can be repeated after preparing the two executables. They run without polling for a particular load. Each output directory must be fresh.
+
+```sh
+PYTHONPATH=Training/Profiling "$P" - "$X" <<'PY'
+from blocks import block
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+block(root, "additional-cpu", "cpu", 4, 12, 38102)
+block(root, "additional-default", "default", 4, 12, 38102)
+block(root, "additional-search", "search", 12, 24, 38102, build="rust", lanes=24, batch=128)
+block(root, "additional-mixed", "mixed", 8, 32, 38101, build="rust", lanes=16, batch=128, overlap=True)
+block(root, "additional-forecast", "selfplay", 6, 64, 38104, build="rust", lanes=64, batch=256, encode=True)
+PY
+```
+
+### Reproduce historical records
+
+The working tree started without the ignored teacher runs. The seed and hash tables let us distinguish the old games from new games that happen to have similar scores. The neural-teacher replay deliberately uses the pinned CPU-only Swift model.
+
+```sh
+H="$X/historical"
+mkdir -p "$H"
+BASE="$X/profiling/original/.build/release/KadoTraining"
+"$BASE" neural 4096 271111 "$H/neural.jsonl"
+"$P" Training/replay.py neural "$H/neural.jsonl" --engine "$E" --encode
+"$E" replay "$X/legacy.jsonl" "$H/neural.jsonl"
+```
+
+### Validation commands
+
+```sh
+swift build -j 2
+swift build -c release -j 2
+swift test --no-parallel -j 2
+swift test --no-parallel -j 2 -c release
+(cd Training && .venv/bin/python -m unittest test_gate test_refine test_engine)
+python3 Training/Profiling/test_summary.py
+python3 Training/size.py --baseline 02dd243
+```
+
+Swift passed 204 Debug and 211 Release tests. The Rust workspace passed 12 tests in both profiles, formatting and Clippy with warnings denied. The Linux x86-64 build also linked the executable and dynamic library, including the exported `kado_run` symbol. It was cross-linked from macOS. No Linux or CUDA execution is claimed.
 
 ## Phone gate and handoff
 
