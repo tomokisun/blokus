@@ -65,7 +65,10 @@ package struct InferenceSession: PositionEvaluator {
       bufferingPolicy: .bufferingOldest(capacity))
     let session = Self(batchSize: evaluator.batchSize, requests: requests)
     return try await withThrowingTaskGroup(of: Void.self) { scope in
-      scope.addTask(priority: priority) {
+      scope.addTask {
+        if let priority {
+          withUnsafeCurrentTask { $0?.escalatePriority(to: priority) }
+        }
         await withTaskGroup(of: Void.self) { running in
           var pending = 0
           for await request in stream {
@@ -77,7 +80,7 @@ package struct InferenceSession: PositionEvaluator {
               request.abandon()
               break
             }
-            running.addTask(priority: priority) { await request.run(on: evaluator) }
+            running.addTask { await request.run(on: evaluator) }
             pending += 1
           }
         }
