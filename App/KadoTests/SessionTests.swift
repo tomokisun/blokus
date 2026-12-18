@@ -178,7 +178,7 @@ struct SessionTests {
     #expect(match.position.finalScores == nil)
     #expect(match.finish?.resigned == true)
     #expect(model.profile.placements.fourth == 1)
-    #expect(model.profile.rating < Double(PlayerProfile.startingLevel.elo))
+    #expect(model.profile.rating == Double(PlayerProfile.startingLevel.elo))
     model.resetProgress()
     #expect(model.profile == PlayerProfile())
     #expect(model.match == nil)

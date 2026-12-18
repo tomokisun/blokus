@@ -78,15 +78,31 @@ struct PlayerProfileTests {
     checkTable(profile, mode: .normal)
   }
 
-  @Test func resigningLosesToAllThreeAndATiedThirdBreaksTheFourthPlaceStreak() {
+  @Test func resigningOncePreservesTheWelcomeTableAndTwiceSwitchesToRelief() {
+    var profile = PlayerProfile()
+    let welcome = profile.nextTable
+    let start = profile.ratingEstimate
+    let first = profile.resign(against: welcome)
+    #expect(first.delta == 0)
+    #expect(profile.nextTable == welcome)
+    #expect(profile.tableMode == .welcome)
+    profile.resign(against: profile.nextTable)
+    #expect(profile.tableMode == .relief)
+    #expect(profile.ratingEstimate == start)
+    #expect(profile.consecutiveFourths == 2)
+    #expect(profile.measuringProgress == 0)
+  }
+
+  @Test func resigningAfterMeasuringLosesToAllThreeAndATiedThirdBreaksTheStreak() {
     var resigned = PlayerProfile()
+    for _ in 0..<5 { resigned.finish(win, against: resigned.nextTable) }
     var played = resigned
     let table = resigned.nextTable
     let change = resigned.resign(against: table)
     #expect(change == played.finish(loss, against: table))
     #expect(resigned.placements == played.placements)
-    #expect(resigned.measuringProgress == 0)
-    #expect(played.measuringProgress == 1)
+    #expect(resigned == played)
+    #expect(change.delta < 0)
     let third = Scores(blue: -11, yellow: -1, red: -11, green: -8)
     resigned.finish(third, against: resigned.nextTable)
     resigned.finish(loss, against: resigned.nextTable)

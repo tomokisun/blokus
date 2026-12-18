@@ -121,18 +121,40 @@ struct SkillMeasurementTests {
     #expect(adjusted.delta < 0)
   }
 
-  @Test func missingAnalysesAfterSavingKeepTheAccumulatedEvidence() throws {
-    var profile = PlayerProfile()
-    profile.finish(first, against: profile.nextTable, analyses: try evidence(strong: true))
-    let saved = try JSONEncoder().encode(profile)
-    var resumed = try JSONDecoder().decode(PlayerProfile.self, from: saved)
-    let table = profile.nextTable
-    profile.finish(fourth, against: table, analyses: [])
-    resumed.resign(against: table)
-    #expect(resumed.ratingEstimate == profile.ratingEstimate)
+  @Test(arguments: [0, 7])
+  func excludedResignationsPreserveUncertaintyAndTheFirstVisibleRating(_ decisions: Int) throws {
+    let moves = try evidence(strong: false)
+    var baseline = PlayerProfile()
+    baseline.finish(first, against: baseline.nextTable, analyses: moves)
+    var resumed = try JSONDecoder().decode(PlayerProfile.self, from: JSONEncoder().encode(baseline))
+    let change = resumed.resign(
+      against: resumed.nextTable, analyses: Array(moves.prefix(decisions)))
+    #expect(change.delta == 0)
+    #expect(resumed.ratingEstimate == baseline.ratingEstimate)
+    #expect(resumed.measurement == baseline.measurement)
+    #expect(resumed.nextTable == baseline.nextTable)
     #expect(resumed.measuringProgress == 1)
-    #expect(profile.measuringProgress == 2)
-    #expect(resumed.nextTable == profile.nextTable)
+    #expect(resumed.placements.fourth == 1)
+    #expect(resumed.consecutiveFourths == 1)
+    for _ in 1..<PlayerProfile.measuringGames {
+      let table = baseline.nextTable
+      baseline.finish(first, against: table, analyses: moves)
+      resumed.finish(first, against: table, analyses: moves)
+      #expect(resumed.measurement == baseline.measurement)
+      #expect(resumed.nextTable == baseline.nextTable)
+    }
+    #expect(resumed.shownRating == baseline.shownRating)
+  }
+
+  @Test func aMeasuredResignationUsesTheNormalFourthPlaceUpdateEvenWithFewDecisions() throws {
+    var baseline = PlayerProfile()
+    for _ in 0..<5 { baseline.finish(first, against: baseline.nextTable) }
+    var resigned = baseline
+    let moves = Array(try evidence(strong: false).prefix(7))
+    let table = baseline.nextTable
+    baseline.finish(fourth, against: table, analyses: moves)
+    resigned.resign(against: table, analyses: moves)
+    #expect(resigned == baseline)
   }
 
   @Test func earlyResignationsRecordFourthsButNeverUnlockTheRating() throws {

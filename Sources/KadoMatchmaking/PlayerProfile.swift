@@ -41,7 +41,7 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
   public private(set) var consecutiveFourths = 0
   public private(set) var measuringProgress = 0
   public private(set) var lastChange: RatingChange?
-  private var measurement: SkillMeasurement?
+  private(set) var measurement: SkillMeasurement?
 
   public init() {
     rating = Double(Self.startingLevel.elo)
@@ -106,8 +106,8 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
   public var ratingEstimate: Double { rating }
 
   public var tableMode: TableMode {
-    if gamesPlayed == 0 { return .welcome }
-    return consecutiveFourths >= 2 ? .relief : .normal
+    if consecutiveFourths >= 2 { return .relief }
+    return measuringProgress == 0 ? .welcome : .normal
   }
 
   public var nextTable: ComputerTable {
@@ -138,15 +138,17 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
   ) -> RatingChange {
     let performance = GamePerformance(analyses: analyses)
     let qualifies = (performance?.decisionCount ?? 0) >= Self.minimumResignationDecisions
-    return update(
-      placement: .fourth, against: table, performance: qualifies ? performance : nil,
-      isLast: true, countsForMeasuring: qualifies
-    ) { _ in 0 }
+    if isMeasuring && !qualifies {
+      return record(.fourth, previous: rating)
+    }
+    return update(placement: .fourth, against: table, performance: performance, isLast: true) { _ in
+      0
+    }
   }
 
   private mutating func update(
     placement: Place, against table: ComputerTable, performance: GamePerformance?,
-    isLast: Bool, countsForMeasuring: Bool = true, points: (Player) -> Double
+    isLast: Bool, points: (Player) -> Double
   ) -> RatingChange {
     let previous = rating
     if isMeasuring, performance != nil || measurement != nil {
@@ -161,13 +163,17 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
         ? 64 * evidence.residual
         : evidence.measuredChange(at: previous, performance: performance)
     }
-    if isMeasuring && countsForMeasuring { measuringProgress += 1 }
-    placements.record(placement)
+    if isMeasuring { measuringProgress += 1 }
     if !isMeasuring {
       measurement = nil
       if placement == .first { rating = max(previous, rating) }
       if isLast { rating = min(previous, rating) }
     }
+    return record(placement, previous: previous)
+  }
+
+  private mutating func record(_ placement: Place, previous: Double) -> RatingChange {
+    placements.record(placement)
     consecutiveFourths = placement == .fourth ? consecutiveFourths + 1 : 0
     let change = RatingChange(placement: placement, previous: previous, current: rating)
     lastChange = change
