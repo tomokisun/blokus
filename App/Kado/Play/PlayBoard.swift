@@ -8,6 +8,7 @@ struct PlayBoard: View {
   let enabled: Bool
   let hints: Bool
   let animatedFrom: Int
+  let explore: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   @Environment(\.colorSchemeContrast) private var contrast
@@ -44,7 +45,8 @@ struct PlayBoard: View {
     .accessibilityIdentifier("board")
     .accessibilityLabel(Words.board)
     .accessibilityValue(spokenPosition)
-    .accessibilityHint(draft.selected == nil ? Words.selectHint : Words.cycleHint)
+    .accessibilityHint(draft.selected == nil ? Words.boardHint : Words.cycleHint)
+    .accessibilityAction(named: Text(Words.explore), explore)
     .accessibilityAdjustableAction { direction in
       guard enabled else { return }
       draft.cycle(match.options, side: side, forward: direction == .increment)
@@ -68,20 +70,16 @@ struct PlayBoard: View {
 
   private var spokenPosition: String {
     if let move = draft.preview {
-      let cells = move.cells.map { Words.rowColumn($0.row + 1, $0.column + 1) }
-      return
-        ([
-          Words.label(move.piece),
-          match.position.violation(for: move).map(Words.reason) ?? Words.valid,
-        ]
-        + cells)
-        .joined(separator: ", ")
+      return match.describe(move, candidate: draft.candidate)
     }
-    if let piece = draft.selected?.piece {
-      return match.options.contains(piece)
-        ? Words.label(piece) : Words.unavailable
+    if let facing = draft.selected {
+      return [
+        Words.label(facing.piece), Words.choices(match.options[facing.piece].count),
+        Words.instruction(for: match.options.fit(of: facing)),
+      ].compactMap { $0 }.joined(separator: ", ")
     }
-    return match.position.turn.map { match.table.name(for: $0) } ?? Words.results
+    let turn = match.position.turn.map { match.table.name(for: $0) } ?? Words.results
+    return [turn, match.history.last?.spoken].compactMap { $0 }.joined(separator: ", ")
   }
 
   private var boardSurface: some View {

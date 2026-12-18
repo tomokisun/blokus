@@ -2,6 +2,22 @@ import Foundation
 import KadoRules
 
 enum Words {
+  static let boardHint = String(localized: "Explore the board or choose a piece.")
+  static let noTurns = String(localized: "No moves yet")
+  static func choices(_ number: Int) -> String { String(localized: "Legal positions · \(number)") }
+  static let tryHere = String(localized: "Preview here")
+  static func column(_ number: Int) -> String { String(localized: "Column \(number)") }
+  static func row(_ number: Int) -> String { String(localized: "Row \(number)") }
+  static let neighbors = String(localized: "Surrounding squares")
+  static let connects = String(localized: "Connects to blue at")
+  static let openCorner = String(localized: "Open blue corner")
+  static let empty = String(localized: "Empty")
+  static let explore = String(localized: "Explore the board")
+  static let squares = String(localized: "Squares")
+  static let turns = String(localized: "Moves")
+  static let players = String(localized: "Players")
+  static func moveNumber(_ number: Int) -> String { String(localized: "Move \(number)") }
+  static let recentTurns = String(localized: "Recent moves")
   static let rivalHelp = String(localized: "The star marks your strongest opponent.")
   static let headerLegend = String(
     localized: "The bar fills as you cover squares. The number shows pieces left.")

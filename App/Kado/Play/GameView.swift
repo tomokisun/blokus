@@ -6,7 +6,7 @@ struct GameView: View {
   let match: Match
   @State private var draft = PlacementModel()
   @State private var menu = false
-  @State private var details = false
+  @State private var details: DetailSection?
   @State private var confirming = false
   @State private var animatedFrom: Int
   @Environment(\.dynamicTypeSize) private var typeSize
@@ -25,14 +25,17 @@ struct GameView: View {
       let boardOnly = model.page == .result && typeSize.isAccessibilitySize
       VStack(spacing: layout.gap) {
         if !boardOnly {
-          PlayersHeader(match: match, speed: model.preferences.speed, details: { details = true }) {
+          PlayersHeader(
+            match: match, speed: model.preferences.speed, details: { details = .players }
+          ) {
             menu = true
           }
           .frame(height: layout.header)
         }
         PlayBoard(
           match: match, draft: draft, side: layout.side, enabled: model.humanTurn,
-          hints: model.preferences.hints, animatedFrom: animatedFrom)
+          hints: model.preferences.hints, animatedFrom: animatedFrom,
+          explore: { details = .squares })
         if !boardOnly {
           ActionStrip(model: model, match: match, draft: draft, layout: layout)
           Group {
@@ -79,8 +82,10 @@ struct GameView: View {
         withAnimation(reduceMotion ? nil : .slide) { draft.viewport = BoardViewport() }
       }
     }
-    .onChange(of: menu || confirming || details) { _, presented in model.setMenu(presented) }
-    .sheet(isPresented: $details) { BoardDetails(match: match) }
+    .onChange(of: menu || confirming || details != nil) { _, presented in model.setMenu(presented) }
+    .sheet(item: $details) { section in
+      BoardDetails(match: match, draft: draft, section: section)
+    }
     .confirmationDialog(Words.menu, isPresented: $menu) {
       Button(Words.home) { model.home() }
       Button(Words.resign, role: .destructive) { confirming = true }

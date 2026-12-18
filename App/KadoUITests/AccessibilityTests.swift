@@ -2,6 +2,33 @@ import XCTest
 
 @MainActor
 final class AccessibilityTests: XCTestCase {
+  func testBoardDetailsCanPreviewACellAndReturnToConfirmation() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-reset-state", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    XCTAssertTrue(app.buttons["home.play"].waitForExistence(timeout: 15))
+    app.buttons["home.play"].tap()
+    app.buttons["piece.0"].tap()
+    let selected = app.buttons["piece.selected"]
+    XCTAssertTrue(selected.label.contains("Single square"))
+    XCTAssertNotEqual(selected.label, app.buttons["piece.rotate"].label)
+    app.buttons["seat.0"].tap()
+    let cells = app.buttons["Squares"]
+    XCTAssertTrue(cells.waitForExistence(timeout: 10))
+    cells.tap()
+    let preview = app.buttons["cell.preview"]
+    XCTAssertTrue(preview.waitForExistence(timeout: 10))
+    preview.tap()
+    let confirm = app.buttons["piece.confirm"]
+    XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+    XCTAssertTrue(confirm.isEnabled)
+    confirm.tap()
+    XCTAssertTrue(app.buttons["piece.0"].waitForNonExistence(timeout: 8))
+  }
+
   func testHomeAndPreciseInputExposeLabelsAndUsableTargets() throws {
     let app = XCUIApplication()
     app.launchArguments = [

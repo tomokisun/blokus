@@ -1,0 +1,113 @@
+import KadoRules
+import Observation
+
+enum DetailSection: String, CaseIterable, Identifiable {
+  case players, moves, squares
+  var id: String { rawValue }
+  var name: String {
+    switch self {
+    case .players: Words.players
+    case .moves: Words.turns
+    case .squares: Words.squares
+    }
+  }
+}
+
+extension Cell {
+  var spoken: String { Words.rowColumn(row + 1, column + 1) }
+
+  var neighbors: [Cell] {
+    (-1...1).flatMap { dy in
+      (-1...1).compactMap { dx in
+        let next = Cell(row: row + dy, column: column + dx)
+        return next != self && next.isOnBoard ? next : nil
+      }
+    }
+  }
+}
+
+extension Orientation {
+  var arrangement: String {
+    ([Words.size(width, height)] + cells.map(\.spoken)).joined(separator: ", ")
+  }
+}
+
+extension Ply {
+  var spoken: String {
+    ([Words.moveNumber(id + 1), Words.label(player), Words.label(move.piece)]
+      + move.cells.map(\.spoken)).joined(separator: ", ")
+  }
+}
+
+extension Match {
+  var replies: [Ply] {
+    history.reversed().lazy.filter { $0.player != .blue }.prefix(3).reversed()
+  }
+
+  func connections(to move: Move) -> [Cell] {
+    let occupied = position[.blue].cells
+    var result: [Cell] = []
+    for cell in move.cells {
+      for neighbor in cell.neighbors
+      where neighbor.row != cell.row && neighbor.column != cell.column
+        && occupied.contains(neighbor) && !result.contains(neighbor)
+      {
+        result.append(neighbor)
+      }
+    }
+    return result
+  }
+
+  func describe(_ move: Move, candidate: PlacementModel.Candidate?) -> String {
+    let choices =
+      candidate.map { Words.candidateNumber($0.number, $0.count) }
+      ?? Words.choices(options[move.piece].count)
+    var parts = [Words.label(move.piece), choices]
+    if candidate?.turned == true { parts.append(Words.turnedForFit) }
+    parts.append(position.violation(for: move).map(Words.reason) ?? Words.valid)
+    parts += move.cells.map(\.spoken)
+    let links = connections(to: move)
+    if !links.isEmpty { parts += [Words.connects] + links.map(\.spoken) }
+    return parts.joined(separator: ", ")
+  }
+}
+
+@MainActor @Observable
+final class BoardExplorer {
+  let match: Match
+  private let occupants: [Cell: Ply]
+  var section: DetailSection
+  var row: Int
+  var column: Int
+
+  init(match: Match, preview: Move?, section: DetailSection) {
+    self.match = match
+    self.section = section
+    let first = preview?.cells.first ?? match.history.last?.move.cells.first ?? Player.blue.start
+    row = first.row + 1
+    column = first.column + 1
+    occupants = Dictionary(
+      uniqueKeysWithValues: match.history.flatMap { ply in
+        ply.move.cells.map { ($0, ply) }
+      })
+  }
+
+  var focus: Cell { Cell(row: row - 1, column: column - 1) }
+
+  func inspect(_ cell: Cell) {
+    guard cell.isOnBoard else { return }
+    row = cell.row + 1
+    column = cell.column + 1
+    section = .squares
+  }
+
+  func ply(at cell: Cell) -> Ply? { occupants[cell] }
+
+  func describe(_ cell: Cell) -> String {
+    if let ply = occupants[cell] {
+      return [Words.label(ply.player), Words.label(ply.move.piece), Words.moveNumber(ply.id + 1)]
+        .joined(separator: ", ")
+    }
+    return match.position[.blue].openCorners.contains(cell) ? Words.openCorner : Words.empty
+  }
+}

@@ -1,0 +1,104 @@
+import KadoRules
+import SwiftUI
+
+struct CellInspector: View {
+  @Bindable var explorer: BoardExplorer
+  let draft: PlacementModel
+  @Environment(\.dismiss) private var dismiss
+
+  var body: some View {
+    let focus = explorer.focus
+    VStack(alignment: .leading, spacing: 12) {
+      Stepper(Words.row(explorer.row), value: $explorer.row, in: 1...Cell.boardSize)
+        .accessibilityIdentifier("cell.row")
+      Stepper(Words.column(explorer.column), value: $explorer.column, in: 1...Cell.boardSize)
+        .accessibilityIdentifier("cell.column")
+      Divider()
+      Text(explorer.describe(focus))
+        .font(.headline.bold())
+        .accessibilityIdentifier("cell.occupant")
+      if let ply = explorer.ply(at: focus) {
+        Text(ply.move.cells.map(\.spoken).joined(separator: ", "))
+          .foregroundStyle(Palette.muted)
+      }
+      if draft.selected != nil, !explorer.match.isOver, explorer.match.position.turn == .blue {
+        Button(Words.tryHere) {
+          draft.target(focus, in: explorer.match.position)
+          dismiss()
+        }
+        .buttonStyle(.glass)
+        .accessibilityIdentifier("cell.preview")
+      }
+    }
+    .monospacedDigit()
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(16)
+    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18))
+    .onChange(of: focus) { _, cell in
+      AccessibilityNotification.Announcement(explorer.describe(cell)).post()
+    }
+    Text(Words.neighbors).font(.headline).accessibilityAddTraits(.isHeader)
+    ForEach(focus.neighbors, id: \.self) { cell in
+      Button {
+        explorer.inspect(cell)
+      } label: {
+        VStack(alignment: .leading, spacing: 3) {
+          Text(cell.spoken).font(.subheadline.bold())
+          Text(explorer.describe(cell)).foregroundStyle(Palette.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityHint(Words.explore)
+    }
+  }
+}
+
+struct MoveList: View {
+  let explorer: BoardExplorer
+
+  var body: some View {
+    if explorer.match.history.isEmpty {
+      Text(Words.noTurns)
+    } else {
+      if !explorer.match.replies.isEmpty {
+        Text(Words.recentTurns).font(.headline).accessibilityAddTraits(.isHeader)
+        ForEach(explorer.match.replies) { ply in
+          summary(ply)
+        }
+      }
+      Text(Words.turns).font(.headline).accessibilityAddTraits(.isHeader)
+      LazyVStack(spacing: 12) {
+        ForEach(explorer.match.history.reversed()) { ply in
+          summary(ply)
+        }
+      }
+    }
+  }
+
+  private func summary(_ ply: Ply) -> some View {
+    Button {
+      if let first = ply.move.cells.first { explorer.inspect(first) }
+    } label: {
+      HStack(spacing: 12) {
+        PieceTile(orientation: ply.move.orientation, player: ply.player, unit: 11)
+          .frame(width: 56, height: 56)
+        VStack(alignment: .leading, spacing: 5) {
+          Text(Words.moveNumber(ply.id + 1)).bold()
+          Text([Words.label(ply.player), Words.label(ply.move.piece)].joined(separator: ", "))
+          Text(ply.move.cells.map(\.spoken).joined(separator: ", ")).font(.footnote)
+            .foregroundStyle(Palette.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .padding(12)
+      .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18))
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(ply.spoken)
+    .accessibilityHint(Words.explore)
+  }
+}

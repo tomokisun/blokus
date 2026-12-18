@@ -74,10 +74,19 @@ struct PieceSource: View {
     }
     .accessibilityElement(children: .ignore)
     .accessibilityAddTraits(.isButton)
-    .accessibilityLabel(selectedArea ? Words.rotate : Words.label(facing.piece))
-    .accessibilityValue(available ? Words.size(facing.width, facing.height) : Words.unavailable)
-    .accessibilityHint(selectedArea ? Words.selected : Words.selectHint)
+    .accessibilityLabel(
+      selectedArea
+        ? [Words.selected, Words.label(facing.piece)].joined(separator: ", ")
+        : Words.label(facing.piece)
+    )
+    .accessibilityValue(description)
+    .accessibilityHint(selectedArea ? Words.rotateHelp : Words.selectHint)
     .accessibilityAction { choose() }
+  }
+
+  private var description: String {
+    guard available else { return Words.unavailable }
+    return selectedArea ? facing.arrangement : Words.size(facing.width, facing.height)
   }
 
   private func choose() {
