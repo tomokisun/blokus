@@ -105,7 +105,10 @@ struct ResultView: View {
   }
 
   private var review: some View {
-    Button(action: model.inspectFinalBoard) {
+    Button {
+      model.haptics.play(.panel)
+      model.inspectFinalBoard()
+    } label: {
       Label(Words.reviewBoard, systemImage: "square.grid.3x3")
         .font(.subheadline.bold())
         .foregroundStyle(Palette.ink)
