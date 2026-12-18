@@ -111,7 +111,29 @@ struct PlayerProfileTests {
     checkTable(resigned, mode: .normal)
   }
 
-  @Test(arguments: [(1, -1, 0), (1, 2, 3), (0, 2, 1), (Int.max, 1, 0)])
+  @Test func aFullHistoryRoundTripsAndAnotherResultCannotPartiallyMutateIt() throws {
+    let count = PlayerProfile.maximumGames - 1
+    let json = """
+      {"rating":1000,"consecutiveFourths":\(count),
+       "placements":{"first":0,"second":0,"third":0,"fourth":\(count)}}
+      """
+    var profile = try JSONDecoder().decode(PlayerProfile.self, from: Data(json.utf8))
+    #expect(profile.canRecordGame)
+    profile.resign(against: profile.nextTable)
+    let full = try JSONDecoder().decode(PlayerProfile.self, from: JSONEncoder().encode(profile))
+    #expect(profile == full)
+    #expect(profile.gamesPlayed == PlayerProfile.maximumGames)
+    #expect(profile.consecutiveFourths == PlayerProfile.maximumGames)
+    #expect(profile.canRecordGame == false)
+    #expect(profile.finish(win, against: profile.nextTable).delta == 0)
+    #expect(profile.resign(against: profile.nextTable).delta == 0)
+    #expect(profile == full)
+  }
+
+  @Test(arguments: [
+    (1, -1, 0), (1, 2, 3), (0, 2, 1), (Int.max, 1, 0), (0, Int.max - 1, Int.max - 1),
+    (PlayerProfile.maximumGames, 1, 1), (1, 1, Int.max),
+  ])
   func inconsistentSavedHistoriesCannotProduceANewTable(_ counts: (Int, Int, Int)) {
     let json = """
       {

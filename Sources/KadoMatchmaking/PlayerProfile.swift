@@ -12,7 +12,16 @@ public struct PlacementCounts: Equatable, Codable, Sendable {
   public private(set) var third = 0
   public private(set) var fourth = 0
 
-  mutating func record(_ place: Place) {
+  var validatedTotal: Int? {
+    var total = 0
+    for count in [first, second, third, fourth] {
+      guard (0...(PlayerProfile.maximumGames - total)).contains(count) else { return nil }
+      total += count
+    }
+    return total
+  }
+
+  fileprivate mutating func record(_ place: Place) {
     switch place {
     case .first: first += 1
     case .second: second += 1
@@ -34,6 +43,7 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
   public static let supportedRatings = -10_000.0...10_000.0
   public static let startingLevel = Level(rawValue: 4)!
   public static let measuringGames = 5
+  public static let maximumGames = 1_000_000
   public static let minimumResignationDecisions = 8
 
   public private(set) var rating: Double
@@ -58,13 +68,9 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
       throw DecodingError.dataCorruptedError(
         forKey: .rating, in: values, debugDescription: "Rating outside the supported range")
     }
-    var total = 0
-    for count in [placements.first, placements.second, placements.third, placements.fourth] {
-      guard count >= 0, count < Int.max - total else {
-        throw DecodingError.dataCorruptedError(
-          forKey: .placements, in: values, debugDescription: "Invalid placement history")
-      }
-      total += count
+    guard let total = placements.validatedTotal else {
+      throw DecodingError.dataCorruptedError(
+        forKey: .placements, in: values, debugDescription: "Invalid placement history")
     }
     guard (0...placements.fourth).contains(consecutiveFourths),
       placements.fourth < total || consecutiveFourths == total
@@ -101,6 +107,11 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
     placements.first + placements.second + placements.third + placements.fourth
   }
 
+  public var canRecordGame: Bool {
+    guard let total = placements.validatedTotal else { return false }
+    return total < Self.maximumGames && (0...placements.fourth).contains(consecutiveFourths)
+  }
+
   public var isMeasuring: Bool { measuringProgress < Self.measuringGames }
   public var shownRating: Double? { isMeasuring ? nil : rating }
   public var ratingEstimate: Double { rating }
@@ -123,6 +134,7 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
   public mutating func finish(
     _ scores: Scores, against table: ComputerTable, analyses: [MoveAnalysis]
   ) -> RatingChange {
+    guard canRecordGame else { return unchanged(scores.place(of: .blue)) }
     let performance = GamePerformance(analyses: analyses)
     return update(
       placement: scores.place(of: .blue), against: table, performance: performance,
@@ -136,6 +148,7 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
   public mutating func resign(
     against table: ComputerTable, analyses: [MoveAnalysis] = []
   ) -> RatingChange {
+    guard canRecordGame else { return unchanged(.fourth) }
     let performance = GamePerformance(analyses: analyses)
     let qualifies = (performance?.decisionCount ?? 0) >= Self.minimumResignationDecisions
     if isMeasuring && !qualifies {
@@ -170,6 +183,10 @@ public struct PlayerProfile: Equatable, Codable, Sendable {
       if isLast { rating = min(previous, rating) }
     }
     return record(placement, previous: previous)
+  }
+
+  private func unchanged(_ placement: Place) -> RatingChange {
+    RatingChange(placement: placement, previous: rating, current: rating)
   }
 
   private mutating func record(_ placement: Place, previous: Double) -> RatingChange {
