@@ -117,6 +117,7 @@
         store: store, archive: data,
         seed: value(after: "-seed").flatMap(UInt64.init),
         skipLessons: arguments.contains("-skip-coach"))
+      if arguments.contains("-neural-table") { model.tableOverride = .neuralTable }
       if arguments.contains("-fast") { model.preferences.speed = .fast }
       switch scenario {
       case .opening, .second, .midgame, .preview, .precise: model.play()

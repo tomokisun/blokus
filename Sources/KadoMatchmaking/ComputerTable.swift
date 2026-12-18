@@ -12,6 +12,11 @@ public struct ComputerTable: Hashable, Codable, Sendable {
   public let red: Level
   public let green: Level
 
+  #if DEBUG
+    public static let neuralTable = ComputerTable(
+      yellow: Level(rawValue: 25)!, red: Level(rawValue: 26)!, green: Level(rawValue: 25)!)
+  #endif
+
   public var rival: Level { red }
 
   public subscript(player: Player) -> Level? {

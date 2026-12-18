@@ -138,7 +138,7 @@ struct ResultView: View {
       Divider()
       VStack(spacing: compact ? 8 : 12) {
         Text(Words.nextTable).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
-        TableLine(table: model.profile.nextTable)
+        TableLine(table: model.nextTable)
       }
       if typeSize.isAccessibilitySize {
         if !match.history.isEmpty { review }

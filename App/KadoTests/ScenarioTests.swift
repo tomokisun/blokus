@@ -6,6 +6,22 @@
 
   @MainActor
   struct ScenarioTests {
+    @Test func forcingANeuralTablePreservesTheHumanOpeningAndDoesNotRewriteSavedSeats() throws {
+      let opening = GameModel.launch(arguments: ["-scenario", "opening", "-neural-table"])
+      let match = try #require(opening.match)
+      #expect(opening.humanTurn)
+      #expect(match.table == .neuralTable)
+      #expect(match.table.yellow.rawValue == 25)
+      #expect(match.table.red.rawValue == 26)
+      #expect(match.table.green.rawValue == 25)
+      #expect(opening.homeTable == match.table)
+      #expect(opening.profile.nextTable != match.table)
+      let saved = GameModel.launch(arguments: ["-scenario", "resume", "-neural-table"])
+      #expect(saved.homeTable != .neuralTable)
+      #expect(saved.homeTable == saved.match?.table)
+      #expect(saved.nextTable == .neuralTable)
+    }
+
     @Test func aFullBarMeansAllPiecesWerePlacedAndANoMovesBadgeMeansSomeRemain() throws {
       let opening = Match(table: PlayerProfile().nextTable, seed: 5)
       #expect(SeatStatus(.blue, in: opening).progress == 0)

@@ -27,6 +27,7 @@ final class GameModel {
   private(set) var recoveryNote: String?
   var panel: Panel?
   #if DEBUG
+    var tableOverride: ComputerTable?
     var previewMove: Move?
     var previewLifted = false
     @ObservationIgnored var capturePly: UInt64?
@@ -76,7 +77,14 @@ final class GameModel {
     page = loaded.match?.isOver == true ? .result : .home
   }
 
-  var homeTable: ComputerTable { match?.table ?? profile.nextTable }
+  var nextTable: ComputerTable {
+    #if DEBUG
+      if let tableOverride { return tableOverride }
+    #endif
+    return profile.nextTable
+  }
+
+  var homeTable: ComputerTable { match?.table ?? nextTable }
   var canPlay: Bool {
     page == .game && active && !menuPresented && failure == nil && match?.isOver == false
   }
@@ -100,7 +108,7 @@ final class GameModel {
   func play() {
     guard page != .game, failure == nil else { return }
     if match == nil || match?.isOver == true {
-      match = Match(table: profile.nextTable, seed: nextSeed ?? UInt64.random(in: 0...UInt64.max))
+      match = Match(table: nextTable, seed: nextSeed ?? UInt64.random(in: 0...UInt64.max))
       nextSeed = nil
       persist()
     }
