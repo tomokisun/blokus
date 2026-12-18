@@ -9,6 +9,7 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   case horizon
   case tree
   case trajectory
+  case opening
 
   package static let moveBudget = Duration.seconds(10)
 
@@ -29,6 +30,10 @@ package enum DeepLevel: String, CaseIterable, Sendable {
     let search = NeuralSearch(
       level: .reply16, evaluator: evaluator, position: position, player: player, limit: limit,
       reports: reports)
+    if self == .opening {
+      if let move = OpeningBook.select(in: position, for: player, reports: reports) { return move }
+      return try await search.select(seed: seed)
+    }
     let move = try await search.deepen(self, seed: seed)
     try Task.checkCancellation()
     return move
@@ -37,7 +42,7 @@ package enum DeepLevel: String, CaseIterable, Sendable {
   func plan(pieces: Int) -> SearchPlan {
     if pieces > 17 { return SearchPlan(width: 1, trials: 0, prior: 1) }
     switch self {
-    case .breadth, .anticipate, .followup:
+    case .breadth, .anticipate, .followup, .opening:
       return SearchPlan(
         width: pieces > 13 ? 6 : 12, trials: pieces > 12 ? 1 : pieces > 9 ? 2 : 4,
         prior: pieces > 13 ? 1 : pieces > 9 ? 0.5 : 0.15)
