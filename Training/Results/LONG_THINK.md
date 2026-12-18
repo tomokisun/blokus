@@ -2,6 +2,27 @@
 
 The [thinking interface](../../THINKING.md) was released independently at `cc84c90070341f01367360d831bd27b04cb243dd` on `renewal/v2-thinking`. The app forwards one `Opponent(level:).thinking(in:seed:)` sequence from its computer-turn driver. It consumes ranked legal placements and work progress from each snapshot, then applies the single decision. Launch-time model registration stays in the existing cancellable session.
 
+## Level 27
+
+**Adopt at 2,421 Elo.** The published policy uses the original checkpoint. The first two turns take a legal policy ranking. With 9–19 pieces left, the search estimates up to 16 root children and performs 6, 10 and 18 additional visits per surviving root in successive groups of up to 16, 8 and 4. The maximum is 264 tree positions plus the root. At each interior node, the mover selects the edge maximizing its own backed-up margin plus a policy-weighted exploration term. Each evaluation backs up a four-seat vector. Terminal leaves use the actual scores with the completion bonus capped for search utility. Seeded playouts resolve the short list in the middle game. Late turns use a broader terminal tournament and the existing solo solver.
+
+The [1,024 scorecards](LongThink/27.txt) contain 256 games per seat and 19,322 challenger decisions. Level 27 finished first 418 times including ties. Against level 26 its record was 1,293 wins, 165 ties and 846 losses. The 59.70% point rate yields +68.27 Elo (95% CI +51.21 to +85.33). The subset with three level-26 opponents gave +67.57 (CI +45.86 to +89.27) over 512 games. With levels 1–26 fixed the [independent fit](LongThink/27.json) gives +63.58 (CI +47.67 to +79.48), or 2,420.58 before rounding. The rotation bootstrap gives +49.00 to +78.63.
+
+[Release timings](LongThink/27-timing.txt) use 411 positions from six games. Times in milliseconds exclude launch specialization. CPU time measures all threads of the isolated benchmark process using the process CPU clock. Inference time is elapsed time inside the evaluator and can overlap CPU activity. The same 67 calls or fewer are made with either specialization.
+
+| Level 27 | Median | p95 | Max |
+| --- | ---: | ---: | ---: |
+| Default, wall | 109.73 | 171.61 | 270.64 |
+| Default, process CPU | 82.85 | 115.25 | 137.41 |
+| Default, inference wall | 77.53 | 129.52 | 217.70 |
+| CPU only, wall | 144.69 | 211.96 | 269.10 |
+| CPU only, process CPU | 140.67 | 199.71 | 229.81 |
+| Four simultaneous games, wall | 138.92 | 253.91 | 843.81 |
+| Phone estimate, slower single-player path at each percentile | 578.76 | 847.83 | 1,082.57 |
+| Phone estimate including concurrent game load | 555.67 | 1,015.63 | 3,375.25 |
+
+The four-worker run completed without a safety cutoff. The longest observed move across those tests gives a **3.38 second** phone estimate. The deterministic budget controls the work on every device. In live play the wall timer leaves a small reserve for returning a result. The last fully ranked root is available when a batch expires. Cancelling the caller stops its search and abandons any in-flight inference.
+
 ## Evaluation protocol
 
 A four-seat rotation uses four different game seeds. Ties count as half a point against each opponent. The challenger plays equally often from every seat. The standard error treats the entire game as a cluster, since finishing first against three rivals does not give three independent observations. The 95% interval uses the estimate plus or minus 1.96 game standard errors. A separate Python implementation resamples complete four-seat groups 5,000 times.
@@ -45,6 +66,10 @@ Run the Release executable from the package root. Each self-play process uses up
 | `16187d0` | `--cpu compare 48 271113 trajectory 26 26 26` |
 | `a0458a3` | `--cpu compare 128 271116 opening 26 26 26` |
 | `712f53b` | `--cpu gate 256 271114 tree 26` |
+| `912877b` | `gate 256 271121 compactTree 26` |
+| `80af7f9` | `benchmark 6 260403 compactTree` |
+
+Run `cd Training && uv run --frozen python gate.py Results/LongThink/27.txt` to recompute both estimates and intervals without running the engine.
 
 ## New teachers and training
 
