@@ -234,13 +234,21 @@ final class PlayTests: XCTestCase {
       let app = launch(reset: true, fast: fast, neural: true)
       XCTAssertTrue(app.buttons["home.play"].waitForExistence(timeout: 15))
       openAndPlace(app)
-      for (index, level) in [(1, 25), (2, 26), (3, 25)] {
-        XCTAssertTrue(app.buttons["seat.\(index)"].label.contains("Lv \(level)"))
+      func opponentLabels() -> [String] {
+        (1...3).map { app.buttons["seat.\($0)"].label }
+      }
+      let opponents = opponentLabels()
+      XCTAssertEqual(opponents.count { $0.contains("Rival") }, 1)
+      for label in opponents {
+        let level = label.contains("Rival") ? 26 : 25
+        XCTAssertTrue(label.contains("Lv \(level)"), label)
       }
       captureScreen("neural-opening")
       tap("game.menu", in: app)
       app.buttons["Home"].tap()
       tap("home.resume", in: app)
+      XCTAssertTrue(element("game.prompt", in: app).waitForExistence(timeout: 15))
+      XCTAssertEqual(opponentLabels(), opponents)
       XCTAssertFalse(app.buttons["piece.0"].exists)
       finishGame(app, from: 1)
       let rating = element("result.rating", in: app)
