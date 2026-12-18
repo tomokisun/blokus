@@ -48,6 +48,9 @@ private struct RootView: View {
     }
     #if DEBUG
       .onAppear { MotionTrace.current?.attach() }
+      .onChange(of: model.panel) { _, panel in
+        MotionTrace.current?.mark("sheet", .travel, detail: panel?.rawValue ?? "closed")
+      }
       .onChange(of: scenePhase) { _, phase in MotionTrace.current?.running(phase == .active) }
       .onChange(of: model.humanTurn, initial: true) { _, ready in
         if ready, let current = model.match {

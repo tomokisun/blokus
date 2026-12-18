@@ -207,6 +207,14 @@ final class PlacementModel {
     }
     align(result.orientation)
     preview = result
+    #if DEBUG
+      let destination = result.origin
+      MotionTrace.current?.mark(
+        "preview", .magnet,
+        detail:
+          "\(destination.row) \(destination.column) \(position.canPlace(result, for: human)) \(proposal != result) \(position.turn == human ? "turn" : "plan")"
+      )
+    #endif
   }
 
   private func atEdge(_ move: Move) -> Bool {

@@ -165,6 +165,9 @@ final class GameModel {
     guard page == .result, !clearing, active, failure == nil else { return }
     haptics.play(.playAgain)
     clearing = true
+    #if DEBUG
+      MotionTrace.current?.mark("clear", .travel)
+    #endif
     nextGame = Task { [weak self] in
       do { try await Task.sleep(for: Rhythm.clearing) } catch { return }
       guard let self, page == .result, clearing, active else { return }
@@ -428,7 +431,15 @@ final class GameModel {
     } else {
       haptics.play(ply.player == current.table.rivalSeat ? .rival : .computer)
     }
-    if retired { haptics.schedule(.pass, after: human ? Rhythm.lesson : Rhythm.handover) }
+    if retired {
+      #if DEBUG
+        MotionTrace.current?.mark(
+          "retired", .dissolve,
+          detail: String(
+            describing: Player.allCases.filter { !before[$0].isOut && current.board[$0].isOut }))
+      #endif
+      haptics.schedule(.pass, after: human ? Rhythm.lesson : Rhythm.handover)
+    }
     if current.isHumanTurn && !human {
       haptics.schedule(.yourTurn, after: retired ? 300 : Rhythm.handover)
     }

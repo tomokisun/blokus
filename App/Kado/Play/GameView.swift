@@ -134,6 +134,20 @@ struct GameView: View {
       }
     }
     .onChange(of: menu || confirming || details != nil) { _, presented in model.setMenu(presented) }
+    #if DEBUG
+      .onChange(of: menu) { _, open in
+        MotionTrace.current?.mark(open ? "menu-open" : "menu-close", .travel)
+      }
+      .onChange(of: confirming) { _, open in
+        MotionTrace.current?.mark(open ? "confirmation-open" : "confirmation-close", .travel)
+      }
+      .onChange(of: draft.preview) { _, move in
+        if let move, !match.contacts(at: move).isEmpty {
+          MotionTrace.current?.mark(
+            "contact", .magnet, detail: String(match.contacts(at: move).count))
+        }
+      }
+    #endif
     .sheet(item: $details) { section in
       BoardDetails(match: match, draft: draft, destination: section)
         .expanding(
