@@ -890,13 +890,13 @@
         }
       }
     },
-    "Fourth place by resignation": {
+    "4th · Resigned": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fourth place by resignation"
+            "value": "4th · Resigned"
           }
         },
         "ja": {

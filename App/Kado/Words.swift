@@ -34,7 +34,7 @@ enum Words {
   static let reviewBoard = String(localized: "View board")
   static let notMeasured = String(
     localized: "Not counted toward your rating. Fewer than 8 eligible moves were analyzed.")
-  static let resignResult = String(localized: "Fourth place by resignation")
+  static let resignResult = String(localized: "4th · Resigned")
   static let jointThird = String(localized: "Tied for third")
   static let jointSecond = String(localized: "Tied for second")
   static let jointFirst = String(localized: "Tied for first")
