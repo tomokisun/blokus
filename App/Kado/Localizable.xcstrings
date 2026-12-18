@@ -53,23 +53,6 @@
         }
       }
     },
-    "%lld left": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld left"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "残り%lld"
-          }
-        }
-      }
-    },
     "%lld pieces left": {
       "extractionState": "manual",
       "localizations": {
@@ -329,36 +312,19 @@
         }
       }
     },
-    "All in": {
+    "All 21 pieces +15": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All in"
+            "value": "All 21 pieces +15"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "完了"
-          }
-        }
-      }
-    },
-    "All pieces +15": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All pieces +15"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべて置いた +15"
+            "value": "使い切り +15"
           }
         }
       }
@@ -375,7 +341,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべての駒を置きました！"
+            "value": "駒をすべて置きました！"
           }
         }
       }
@@ -409,24 +375,24 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ボード"
+            "value": "盤面"
           }
         }
       }
     },
-    "Bring the piece back before placing": {
+    "Show the whole piece to place it": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bring the piece back before placing"
+            "value": "Show the whole piece to place it"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "候補を表示してから確定します"
+            "value": "駒全体を表示してから確定"
           }
         }
       }
@@ -482,23 +448,6 @@
         }
       }
     },
-    "Can’t place here": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Can’t place here"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ここには置けません"
-          }
-        }
-      }
-    },
     "Choose a piece": {
       "extractionState": "manual",
       "localizations": {
@@ -512,23 +461,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "駒を選ぶ"
-          }
-        }
-      }
-    },
-    "Close": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "閉じる"
           }
         }
       }
@@ -783,7 +715,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "盤までドラッグ"
+            "value": "盤にドラッグ"
           }
         }
       }
@@ -817,7 +749,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "盤を調べる"
+            "value": "盤面を調べる"
           }
         }
       }
@@ -834,7 +766,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "盤を調べるか、駒を選んでください。"
+            "value": "盤面を調べるか、駒を選んでください。"
           }
         }
       }
@@ -941,36 +873,36 @@
         }
       }
     },
-    "Flip this piece, then rotate if needed": {
+    "Flip, then rotate if needed": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flip this piece, then rotate if needed"
+            "value": "Flip, then rotate if needed"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "反転し、必要なら回転してください"
+            "value": "左右に反転してみてください"
           }
         }
       }
     },
-    "Fourth by resignation": {
+    "Fourth place by resignation": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fourth by resignation"
+            "value": "Fourth place by resignation"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "投了のため4位"
+            "value": "投了で4位"
           }
         }
       }
@@ -1140,7 +1072,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "盤の中に置こう"
+            "value": "盤からはみ出しています"
           }
         }
       }
@@ -1361,7 +1293,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "手順"
+            "value": "棋譜"
           }
         }
       }
@@ -1446,7 +1378,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだ駒が置かれていません"
+            "value": "まだ一手も打たれていません"
           }
         }
       }
@@ -1536,19 +1468,19 @@
         }
       }
     },
-    "Orientation changed": {
+    "Adjusted to fit": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Orientation changed"
+            "value": "Adjusted to fit"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "駒の向きを変えました"
+            "value": "置ける向きに変更しました"
           }
         }
       }
@@ -1583,23 +1515,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "その他の手"
-          }
-        }
-      }
-    },
-    "Out": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Out"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手詰まり"
           }
         }
       }
@@ -1910,19 +1825,19 @@
         }
       }
     },
-    "Release to place the piece": {
+    "Release to place": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Release to place the piece"
+            "value": "Release to place"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "指を離すと配置が確定します"
+            "value": "指を離して確定"
           }
         }
       }
@@ -2042,23 +1957,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "投了しますか？"
-          }
-        }
-      }
-    },
-    "Resigned": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resigned"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "投了"
           }
         }
       }
@@ -2233,19 +2131,19 @@
         }
       }
     },
-    "Select a piece, then adjust its position on the board.": {
+    "Choose a piece to preview it on the board.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Select a piece, then adjust its position on the board."
+            "value": "Choose a piece to preview it on the board."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "駒を選び、ボードで位置を調整します。"
+            "value": "駒を選んで、盤の上で位置を調整します。"
           }
         }
       }
@@ -2330,7 +2228,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "候補に戻る"
+            "value": "駒全体を表示"
           }
         }
       }
@@ -2364,7 +2262,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最後が1マスの駒 +5"
+            "value": "最後に1マス +5"
           }
         }
       }
@@ -2471,13 +2369,13 @@
         }
       }
     },
-    "Tap the board to preview a move": {
+    "Tap the board to preview": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap the board to preview a move"
+            "value": "Tap the board to preview"
           }
         },
         "ja": {
@@ -2505,36 +2403,36 @@
         }
       }
     },
-    "Tap ✓ to place the piece": {
+    "Tap ✓ to place": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap ✓ to place the piece"
+            "value": "Tap ✓ to place"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "✓で配置を確定"
+            "value": "✓で確定"
           }
         }
       }
     },
-    "The bar fills as you cover squares. The number shows pieces left.": {
+    "The bar tracks squares placed. The number counts pieces left.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The bar fills as you cover squares. The number shows pieces left."
+            "value": "The bar tracks squares placed. The number counts pieces left."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "マスを埋めるとバーが伸びます。数字は残りの駒の数です。"
+            "value": "バーは埋めたマスの割合、数字は残りの駒の数です。"
           }
         }
       }
@@ -2585,7 +2483,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "星は今回のライバルの目印です。"
+            "value": "星印が今回のライバルです。"
           }
         }
       }
@@ -2602,7 +2500,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "星は一番強い対戦相手の印です。"
+            "value": "いちばん強い相手に星印がつきます。"
           }
         }
       }
@@ -2687,7 +2585,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "同率1位"
+            "value": "1位タイ"
           }
         }
       }
@@ -2704,7 +2602,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "同率2位"
+            "value": "2位タイ"
           }
         }
       }
@@ -2721,24 +2619,24 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "同率3位"
+            "value": "3位タイ"
           }
         }
       }
     },
-    "Not measured. Fewer than 8 eligible moves were analyzed.": {
+    "Not counted toward your rating. Fewer than 8 eligible moves were analyzed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not measured. Fewer than 8 eligible moves were analyzed."
+            "value": "Not counted toward your rating. Fewer than 8 eligible moves were analyzed."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "解析できた有効な手が8手未満のため、計測には含めません。"
+            "value": "解析できた手が8手未満なので、今回は計測に含めません。"
           }
         }
       }
@@ -2845,13 +2743,13 @@
         }
       }
     },
-    "You have no moves left": {
+    "You’re out of moves": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You have no moves left"
+            "value": "You’re out of moves"
           }
         },
         "ja": {
@@ -2947,13 +2845,13 @@
         }
       }
     },
-    "Connects to your pieces at": {
+    "Touches your pieces at": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connects to your pieces at"
+            "value": "Touches your pieces at"
           }
         },
         "ja": {
@@ -2998,19 +2896,19 @@
         }
       }
     },
-    "Touch one of your corners": {
+    "Touch a corner of your own piece": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touch one of your corners"
+            "value": "Touch a corner of your own piece"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "自分の駒に角でつなげてください"
+            "value": "自分の駒と角でつなげてください"
           }
         }
       }
@@ -3027,7 +2925,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "自分の駒同士は辺を離してください"
+            "value": "自分の駒どうしは辺をつけられません"
           }
         }
       }
@@ -3078,7 +2976,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "自分の駒同士は辺を離す"
+            "value": "同じ色の辺はつけない"
           }
         }
       }
@@ -3219,13 +3117,13 @@
         }
       }
     },
-    "Release to plan": {
+    "Let go to plan": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Release to plan"
+            "value": "Let go to plan"
           }
         },
         "ja": {
@@ -3236,13 +3134,13 @@
         }
       }
     },
-    "That space was taken": {
+    "An opponent took that space": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That space was taken"
+            "value": "An opponent took that space"
           }
         },
         "ja": {
@@ -3253,19 +3151,19 @@
         }
       }
     },
-    "Your turn. Place or adjust your plan.": {
+    "Your turn. Confirm your plan or adjust it.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your turn. Place or adjust your plan."
+            "value": "Your turn. Confirm your plan or adjust it."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "あなたの番です。仮置きした駒を動かすか、確定してください。"
+            "value": "あなたの番です。仮置きした駒を調整するか、確定してください。"
           }
         }
       }
@@ -3304,13 +3202,13 @@
         }
       }
     },
-    "Hurry this round": {
+    "Speed up this round": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hurry this round"
+            "value": "Speed up this round"
           }
         },
         "ja": {
