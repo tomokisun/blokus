@@ -17,15 +17,16 @@ struct PlayLayout {
   init(size: CGSize) {
     let compact = size.height < 700
     margin = compact ? 10 : 13
-    top = compact ? 3 : 6
-    bottom = compact ? 9 : 7
-    gap = compact ? 5 : 10
-    slotGap = compact ? 4 : 5
-    header = compact ? 57 : 66
+    top = compact ? 3 : 5
+    bottom = compact ? 8 : 12
+    gap = compact ? 4 : 9
+    slotGap = compact ? 4 : 6
+    header = compact ? 60 : (size.height > 820 ? 80 : 74)
     let side = min(size.width - 2 * margin, size.height * 0.56)
     board = CGRect(x: (size.width - side) / 2, y: top + header + gap, width: side, height: side)
     let available = size.height - top - header - side - bottom - 3 * gap - 2 * slotGap
-    slotHeight = min((side - 6 * slotGap) / 7, (available - (compact ? 62 : 84)) / 3)
-    controls = available - slotHeight * 3
+    let preferredControls: CGFloat = compact ? 65 : (size.height > 820 ? 96 : 86)
+    controls = min(preferredControls, available - 3 * 44)
+    slotHeight = (available - controls) / 3
   }
 }

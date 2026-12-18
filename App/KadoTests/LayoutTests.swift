@@ -13,7 +13,9 @@ struct LayoutTests {
     #expect(layout.board.width == layout.board.height)
     #expect(layout.board.width >= size.width - 28)
     #expect(layout.slotHeight >= 44)
-    #expect(layout.controls >= 60)
+    #expect((60...100).contains(layout.controls))
+    if size.height >= 750 { #expect(layout.slotHeight >= 58) }
+    if size.height >= 840 { #expect(layout.slotHeight >= 68) }
     let total = layout.board.maxY + 2 * layout.gap + layout.controls + layout.tray + layout.bottom
     #expect(abs(total - size.height) < 0.01)
   }

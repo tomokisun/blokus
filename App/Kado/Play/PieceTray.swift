@@ -60,11 +60,11 @@ struct PieceSource: View {
 
   var body: some View {
     GeometryReader { proxy in
-      let side = min(proxy.size.width, proxy.size.height)
       let fit = min(
         (proxy.size.width - 6) / CGFloat(facing.width),
         (proxy.size.height - 6) / CGFloat(facing.height))
-      let unit = max(1, min(fit, selectedArea ? layout.side / 20 : side * 0.225))
+      let trayUnit = min(proxy.size.width * 0.285, proxy.size.height * 0.247)
+      let unit = max(1, min(fit, selectedArea ? layout.side / 20 : trayUnit))
       PieceTile(orientation: facing, player: .blue, unit: unit, mark: selectedArea)
         .opacity(draft.lift?.facing.piece == facing.piece ? 0.28 : 1)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
