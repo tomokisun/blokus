@@ -65,7 +65,12 @@ struct PlayBoard: View {
       .accessibilityHint(boardHint)
       .accessibilityAction(named: Text(Words.explore), explore)
       .accessibilityActions {
-        if planning { Button(Words.hurry) { model?.hurry() } }
+        if planning {
+          Button(Words.hurry) { model?.hurry() }
+          if draft.preview != nil {
+            Button(Words.adjust) { draft.adjusting = true }
+          }
+        }
       }
       .accessibilityAdjustableAction { direction in
         guard enabled else { return }

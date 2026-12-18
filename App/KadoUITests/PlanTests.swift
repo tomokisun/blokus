@@ -31,11 +31,18 @@ final class PlanTests: XCTestCase {
     XCTAssertTrue(app.buttons["plan.hurry"].waitForExistence(timeout: 10))
     XCTAssertEqual(board.value as? String, before)
     XCTAssertFalse(app.buttons["piece.confirm"].exists)
+    XCTAssertFalse(app.buttons["piece.locate"].exists)
+    XCTAssertFalse(app.buttons["piece.adjust"].exists)
+    for control in ["cancel", "rotate", "selected", "flip"] {
+      XCTAssertTrue(app.buttons["piece.\(control)"].isHittable)
+    }
     captureScreen("uncommitted-plan")
     app.buttons["plan.hurry"].tap()
     let confirm = app.buttons["piece.confirm"]
     XCTAssertTrue(confirm.waitForExistence(timeout: 10))
     XCTAssertTrue(confirm.isEnabled)
+    XCTAssertTrue(app.buttons["piece.locate"].isHittable)
+    XCTAssertTrue(app.buttons["piece.adjust"].isHittable)
     XCTAssertTrue(piece.exists)
     XCTAssertTrue((board.value as? String)?.contains("Row 20, column 1") == true)
     captureScreen("ready-plan")

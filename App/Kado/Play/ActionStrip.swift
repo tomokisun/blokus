@@ -168,17 +168,21 @@ struct ActionStrip: View {
       }
       .accessibilityIdentifier("piece.flip")
       Spacer(minLength: 0)
-      GlassControl(title: previewing ? Words.nextPosition : Words.cycle, symbol: "scope") {
-        draft.cycle(match.options, side: layout.side)
-      }
-      .accessibilityIdentifier("piece.locate")
-      .disabled(!match.options.contains(facing.piece))
-      if previewing {
-        GlassControl(title: Words.adjust, symbol: "arrow.up.and.down.and.arrow.left.and.right") {
-          draft.adjusting.toggle()
+      if !previewing || !model.planning {
+        GlassControl(title: previewing ? Words.nextPosition : Words.cycle, symbol: "scope") {
+          draft.cycle(match.options, side: layout.side)
         }
-        .accessibilityAddTraits(draft.adjusting ? .isSelected : [])
-        .accessibilityIdentifier("piece.adjust")
+        .accessibilityIdentifier("piece.locate")
+        .disabled(!match.options.contains(facing.piece))
+      }
+      if previewing {
+        if !model.planning {
+          GlassControl(title: Words.adjust, symbol: "arrow.up.and.down.and.arrow.left.and.right") {
+            draft.adjusting.toggle()
+          }
+          .accessibilityAddTraits(draft.adjusting ? .isSelected : [])
+          .accessibilityIdentifier("piece.adjust")
+        }
         if draft.needsReveal(side: layout.side) {
           GlassControl(title: Words.returnToPreview, symbol: "viewfinder", prominent: true) {
             withAnimation(reduceMotion ? nil : Motion.travel.animation) {
