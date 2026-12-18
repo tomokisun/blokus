@@ -65,6 +65,7 @@ struct ResultView: View {
         .frame(minHeight: 32)
     }
     .buttonStyle(.glass)
+    .background(Palette.surface.opacity(0.92), in: Capsule())
     .accessibilityIdentifier("result.board")
   }
 

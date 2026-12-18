@@ -26,11 +26,13 @@ struct FinalBoardView: View {
           match: match, draft: draft, side: side, enabled: true, hints: false,
           animatedFrom: match.history.count, speed: .normal, explore: { section = .squares })
         if let last = match.history.last {
+          let facing = last.move.orientation
+          let unit = min(28, 60 / CGFloat(max(facing.width, facing.height)))
           Button {
             section = .moves
           } label: {
             HStack(spacing: 12) {
-              PieceTile(orientation: last.move.orientation, player: last.player, unit: 12)
+              PieceTile(orientation: facing, player: last.player, unit: unit)
                 .frame(width: 60, height: 60)
               VStack(alignment: .leading, spacing: 4) {
                 Text(Words.lastMove).font(.subheadline.bold())
