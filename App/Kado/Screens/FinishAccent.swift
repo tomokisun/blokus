@@ -4,6 +4,7 @@ import SwiftUI
 struct FinishAccent: View {
   let human: Player
   let won: Bool
+  let onStart: () -> Void
   @State private var launched = false
   @Environment(\.reduceGameMotion) private var reduced
 
@@ -16,7 +17,7 @@ struct FinishAccent: View {
       let side = min(78, width * 0.19)
       let room = proxy.frame(in: .global).minY
       if won && room > 164 && !typeSize.isAccessibilitySize {
-        Emblem(side: side, entrance: .victory)
+        Emblem(side: side, entrance: .victory, onAssembly: start)
           .padding(13)
           .background(Palette.paper.opacity(0.92), in: .rect(cornerRadius: 24))
           .glassEffect(.regular, in: .rect(cornerRadius: 24))
@@ -38,15 +39,27 @@ struct FinishAccent: View {
         .opacity(fading ? 0 : launched ? 0.86 : 0)
         .animation(Motion.lift.animation(reduced: reduced), value: launched)
         .animation(Motion.travel.animation(reduced: reduced), value: fading)
+        .onAppear {
+          start()
+          #if DEBUG
+            MotionTrace.current?.mark("accent-line", .lift)
+          #endif
+        }
       }
     }
-    .task {
-      launched = true
+    .task(id: launched) {
+      guard launched else { return }
       do { try await Task.sleep(for: .milliseconds(won ? 970 : 430)) } catch { return }
       fading = true
     }
     .allowsHitTesting(false)
     .accessibilityHidden(true)
+  }
+
+  private func start() {
+    guard !launched else { return }
+    launched = true
+    onStart()
   }
 }
 

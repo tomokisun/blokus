@@ -145,6 +145,7 @@ struct Emblem: View {
   let side: CGFloat
   enum Entrance { case still, home, victory }
   var entrance: Entrance = .still
+  var onAssembly: (() -> Void)?
   @State private var assembled = false
   @Environment(\.reduceGameMotion) private var reduced
 
@@ -178,7 +179,8 @@ struct Emblem: View {
     }
     .frame(width: side, height: side)
     .onAppear {
-      guard entrance != .still else { return }
+      guard entrance != .still, !assembled else { return }
+      onAssembly?()
       #if DEBUG
         MotionTrace.current?.mark(entrance == .victory ? "crown" : "assemble", .travel)
       #endif

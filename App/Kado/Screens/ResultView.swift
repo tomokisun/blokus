@@ -11,7 +11,7 @@ struct ResultView: View {
   @State private var revealed = Set<Player>()
   @State private var counted = Set<Player>()
   @State private var rolled = 0
-  @State private var accented = false
+  @State private var accent: HapticCue?
 
   private var won: Bool { match.rank(of: match.human) == .first }
 
@@ -53,7 +53,17 @@ struct ResultView: View {
         .background(Palette.paper, in: RoundedRectangle(cornerRadius: 32))
         .clipShape(RoundedRectangle(cornerRadius: 32))
         .shadow(color: .black.opacity(0.16), radius: 18, y: 4)
-        .overlay { if accented { FinishAccent(human: match.human, won: won) } }
+        .overlay {
+          if let accent {
+            FinishAccent(human: match.human, won: won) {
+              guard model.page == .result, !model.clearing, model.match?.id == match.id else {
+                return
+              }
+              model.haptics.play(accent)
+              AccessibilityNotification.Announcement(match.resultHeading).post()
+            }
+          }
+        }
         .padding(.horizontal, 10)
         .padding(.bottom, compact ? 10 : 0)
       }
@@ -81,7 +91,7 @@ struct ResultView: View {
       do { try await Task.sleep(until: start + .milliseconds(beat.time), clock: .continuous) } catch
       { return }
       guard model.page == .result, !model.clearing, model.match?.id == match.id else { return }
-      model.haptics.play(beat.cue)
+      if beat.moment != .finish { model.haptics.play(beat.cue) }
       switch beat.moment {
       case .reveal(let player):
         #if DEBUG
@@ -93,8 +103,7 @@ struct ResultView: View {
       case .rating(let change):
         withAnimation(Motion.touch.animation(reduced: reduceMotion)) { rolled = change }
       case .finish:
-        accented = true
-        AccessibilityNotification.Announcement(match.resultHeading).post()
+        accent = beat.cue
       }
     }
   }
