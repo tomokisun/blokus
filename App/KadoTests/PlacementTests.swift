@@ -93,6 +93,19 @@ struct PlacementTests {
     }
   }
 
+  @Test func theIndicatorStaysBesideTheTopRowPieceWhenThereIsNoRoomAboveIt() throws {
+    let geometry = DragGeometry(viewport: BoardViewport(), side: 355)
+    for y in 0...75 {
+      let finger = CGPoint(x: 301, y: y)
+      let move = try #require(
+        geometry.proposal(at: finger, facing: Piece.monomino.initialOrientation))
+      let frame = geometry.viewport.frame(of: move, side: geometry.side)
+      let indicator = geometry.badge(for: move, avoiding: finger)
+      #expect(hypot(indicator.x - finger.x, indicator.y - finger.y) >= 46)
+      #expect(hypot(indicator.x - frame.midX, indicator.y - frame.midY) <= 52)
+    }
+  }
+
   @Test func crossingInvalidCellsIsSilentAndEachDeliberateNudgeGetsOneTick() {
     let position = Position()
     let draft = PlacementModel()

@@ -30,6 +30,9 @@ struct ActionStrip: View {
           {
             Text(Words.reason(violation)).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.reason")
+          } else if draft.isDragging && draft.preview == nil {
+            Text(model.lesson?.title ?? Words.dragPrompt)
+              .font(.caption.bold()).foregroundStyle(Palette.primaryText)
           } else if draft.followingTouch && draft.preview != nil {
             Text(draft.isDragging ? Words.releasePrompt : Words.valid)
               .font(.caption.bold()).foregroundStyle(Palette.primaryText)

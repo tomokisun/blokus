@@ -40,18 +40,20 @@ struct DragGeometry {
     func clipped(_ coordinate: CGFloat) -> CGFloat {
       min(side - radius, max(radius, coordinate))
     }
-    let targets = [
-      CGPoint(x: frame.midX, y: frame.minY - 19),
-      CGPoint(x: frame.maxX + 19, y: frame.midY),
-      CGPoint(x: frame.minX - 19, y: frame.midY),
-      CGPoint(x: frame.midX, y: frame.maxY + 19),
-    ]
-    for target in targets
-    where (radius...side - radius).contains(target.x)
-      && (radius...side - radius).contains(target.y)
-      && hypot(target.x - finger.x, target.y - finger.y) >= 46
-    {
-      return target
+    for gap in stride(from: CGFloat(19), through: 55, by: 4) {
+      let targets = [
+        CGPoint(x: clipped(frame.midX), y: frame.minY - gap),
+        CGPoint(x: frame.maxX + gap, y: clipped(frame.midY)),
+        CGPoint(x: frame.minX - gap, y: clipped(frame.midY)),
+        CGPoint(x: clipped(frame.midX), y: frame.maxY + gap),
+      ]
+      for target in targets
+      where (radius...side - radius).contains(target.x)
+        && (radius...side - radius).contains(target.y)
+        && hypot(target.x - finger.x, target.y - finger.y) >= 46
+      {
+        return target
+      }
     }
     let direction: CGFloat = finger.y >= side / 2 ? -1 : 1
     return CGPoint(x: clipped(frame.midX), y: clipped(finger.y + direction * 52))
