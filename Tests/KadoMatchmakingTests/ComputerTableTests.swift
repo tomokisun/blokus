@@ -28,7 +28,7 @@ struct ComputerTableTests {
     }
   }
 
-  @Test func extendingTheLadderPreservesTheOriginalRatingsAndTunedTables() {
+  @Test func theLadderKeepsAllAnchorsAndPublishesTheShuffledTableFit() {
     #expect(
       Level.allCases.prefix(20).map(\.elo) == [
         800, 852, 914, 980, 1043, 1096, 1152, 1213, 1275, 1331,
@@ -39,10 +39,11 @@ struct ComputerTableTests {
     #expect(Level.allCases[24..<26].map(\.elo) == [2307, 2357])
     #expect(Level.allCases.dropFirst(26).map(\.elo) == [2421, 2508])
     #expect(
-      TableMode.normal.offsets == TableOffsets(rival: 135, firstOther: -20, secondOther: -105))
-    #expect(TableMode.relief.offsets == TableOffsets(rival: 50, firstOther: -80, secondOther: -240))
+      TableMode.normal.offsets == TableOffsets(rival: 50, firstOther: -25, secondOther: -210))
     #expect(
-      TableMode.welcome.offsets == TableOffsets(rival: -100, firstOther: -190, secondOther: -200))
+      TableMode.relief.offsets == TableOffsets(rival: -20, firstOther: -130, secondOther: -200))
+    #expect(
+      TableMode.welcome.offsets == TableOffsets(rival: -100, firstOther: -190, secondOther: -210))
   }
 
   @Test func eachSeatUsesItsNearestMeasuredLevelAndTiesFavorTheEasierOne() throws {
@@ -88,10 +89,10 @@ struct ComputerTableTests {
     let scale = LevelScale.calibrated
     let rating = Double(Level.strongestSearch.elo)
     let normal = scale.table(at: rating, offsets: TableMode.normal.offsets)
-    #expect(normal.rival.rawValue == 26)
+    #expect(normal.rival.rawValue == 25)
     #expect(normal.rival.elo > Level.strongestSearch.elo)
     let relief = scale.table(at: rating, offsets: TableMode.relief.offsets)
-    #expect(relief.rival.rawValue == 25)
+    #expect(relief.rival.rawValue == 24)
   }
 
   @Test func eachNewStepIsAtLeastFortyEloAboveItsPredecessor() {

@@ -25,9 +25,9 @@ struct UpperTableTests {
     }
   #endif
 
-  @Test func allOriginalTuningPointsAndEveryWelcomeAndReliefOffsetAreUnchanged() {
+  @Test func onlyTheFinalIntervalOfShuffledTablesUsesCeilingTargets() {
     for level in Level.allCases {
-      for mode in TableMode.allCases where mode != .normal || level <= .strongestSearch {
+      for mode in TableMode.allCases where mode == .welcome || level < .strongest {
         #expect(mode.offsets(at: Double(level.elo)) == mode.offsets)
       }
     }
@@ -55,28 +55,27 @@ struct UpperTableTests {
     #expect(beyond == previous)
   }
 
-  @Test func theMeasuredUpperTablesReachTheRightSeatsWithoutChangingRelief() throws {
-    let samples = [
-      (25, [26, 27, 25]),
-      (26, [26, 28, 26]),
-      (27, [27, 28, 28]),
-      (28, [27, 28, 28]),
-    ]
-    for (proxy, expected) in samples {
-      let rating = Double(try #require(Level(rawValue: proxy)).elo)
-      let table = try profile(at: rating).nextTable
-      #expect([table.firstOther, table.rival, table.secondOther].map(\.rawValue) == expected)
-      #expect(TableMode.relief.offsets(at: rating) == TableMode.relief.offsets)
+  @Test func theNormalTableAlwaysOffersATougherRivalBelowTheCapAndReliefNeverRaisesItsLevel() throws
+  {
+    for rating in Level.strongestSearch.elo...Level.strongest.elo {
+      let elo = Double(rating)
+      let normal = try profile(at: elo).nextTable
+      let relief = LevelScale.calibrated.table(at: elo, offsets: TableMode.relief.offsets(at: elo))
+      #expect(relief.rival <= normal.rival)
+      #expect(relief.rival >= relief.firstOther)
+      #expect(relief.rival >= relief.secondOther)
+      #expect(normal.rival.elo > rating || normal.rival == .strongest)
     }
   }
 
-  @Test func aStrongPlayersRivalReachesTheNewCeilingBeforeTheyDo() throws {
-    let top = Double(Level.strongest.elo)
-    let below = try profile(at: top - 1).nextTable
-    #expect(below.rival == .strongest)
-    let level25 = try profile(at: 2307).nextTable
-    #expect(level25.firstOther.rawValue == 26)
-    #expect(level25.secondOther.rawValue == 25)
-    #expect(level25.rival.rawValue == 27)
+  @Test func aLevelTwentyFiveHumanCanMeetAnotherNeuralPlayerInAnySeat() throws {
+    let player = try profile(at: 2307)
+    for human in Player.allCases {
+      let table = player.nextTable.assigning(Seating(human: human))
+      #expect(table[human] == nil)
+      #expect(table.rival.rawValue == 26)
+      #expect(table.firstOther.rawValue == 25)
+      #expect(table.secondOther.rawValue == 22)
+    }
   }
 }
