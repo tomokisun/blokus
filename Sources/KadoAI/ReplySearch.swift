@@ -1,6 +1,8 @@
 import KadoRules
 
 struct ReplySearch: Sendable {
+  private static let concurrentReplies = 6
+
   let position: Position
   let player: Player
   let forecast: FinishForecast?
@@ -56,7 +58,7 @@ struct ReplySearch: Sendable {
         reports?.scored(choices[index].placement.move, value: score)
       }
       for (index, choice) in choices.enumerated() {
-        if index >= 12, let (finished, score) = try await group.next() {
+        if index >= Self.concurrentReplies, let (finished, score) = try await group.next() {
           record(finished, score)
         }
         group.addTask { (index, try value(of: choice, solo: solo)) }
