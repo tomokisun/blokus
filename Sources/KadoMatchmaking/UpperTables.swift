@@ -11,10 +11,11 @@ extension TableMode {
       let goal = initial + (Double(target.elo) - initial) * progress
       return Int((goal - min(rating, PlayerProfile.supportedRatings.upperBound)).rounded())
     }
+    let first: Level = self == .normal ? .strongest : Level(rawValue: 26)!
     let second = Level(rawValue: self == .normal ? 27 : 26)!
     return TableOffsets(
       rival: reach(.strongest, from: offsets.rival),
-      firstOther: reach(.strongest, from: offsets.firstOther),
+      firstOther: reach(first, from: offsets.firstOther),
       secondOther: reach(second, from: offsets.secondOther))
   }
 }

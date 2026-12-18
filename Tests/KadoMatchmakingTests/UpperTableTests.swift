@@ -68,6 +68,23 @@ struct UpperTableTests {
     }
   }
 
+  @Test func reliefAtTheCeilingLeavesJustOneMaximumOpponent() {
+    for rating in [Double(Level.strongest.elo), 3000, 10000] {
+      let normal = LevelScale.calibrated.table(
+        at: rating, offsets: TableMode.normal.offsets(at: rating))
+      let relief = LevelScale.calibrated.table(
+        at: rating, offsets: TableMode.relief.offsets(at: rating))
+      #expect(normal.rival == .strongest)
+      #expect(normal.firstOther == .strongest)
+      #expect(normal.secondOther.rawValue == 27)
+      #expect(!normal.uniqueLeader)
+      #expect(relief.uniqueLeader)
+      #expect(relief.rival == .strongest)
+      #expect(relief.firstOther.rawValue == 26)
+      #expect(relief.secondOther.rawValue == 26)
+    }
+  }
+
   @Test func aLevelTwentyFiveHumanCanMeetAnotherNeuralPlayerInAnySeat() throws {
     let player = try profile(at: 2307)
     for human in Player.allCases {
