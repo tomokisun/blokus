@@ -38,6 +38,20 @@ enum Decisions {
     }
   }
 
+  #if X1_METERS
+    private static func profile<T: Sendable>(
+      _ file: FileHandle, index: Int, stage: String, run: @Sendable () async throws -> T
+    ) async throws -> T {
+      let meter = PhaseMeter()
+      let start = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+      let value = try await PhaseMeter.$current.withValue(meter) { try await run() }
+      let time = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - start
+      let numbers = (meter.read() + [time]).map(String.init).joined(separator: ",")
+      try file.write(contentsOf: Data("\(index),\(stage),\(numbers)\n".utf8))
+      return value
+    }
+  #endif
+
   static func run(_ arguments: [String]) async throws {
     let settings = try Settings(arguments)
     let network = try await KadoNetwork.prewarm(cpuOnly: settings.cpuOnly)
@@ -59,6 +73,10 @@ enum Decisions {
     let timings = try file(settings.directory.appending(path: "times.csv"))
     defer { try? timings.close() }
     try timings.write(contentsOf: Data("index,level,ply,move_ns,reference_ns,territory_ns\n".utf8))
+    #if X1_METERS
+      let phases = try file(settings.directory.appending(path: "phases.csv"))
+      defer { try? phases.close() }
+    #endif
     let decoder = JSONDecoder()
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.sortedKeys]
@@ -75,15 +93,35 @@ enum Decisions {
           let player = Opponent(level: level)
           let position = board
           let start = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
-          let choice = try await Opponent.$offlineSkillCalibration.withValue(level.rawValue > 20) {
-            try await player.chooseMove(in: position, seed: seed)
-          }
+          #if X1_METERS
+            let choice = try await profile(phases, index: index, stage: "move") {
+              try await Opponent.$offlineSkillCalibration.withValue(true) {
+                try await player.chooseMove(in: position, seed: seed)
+              }
+            }
+          #else
+            let choice = try await Opponent.$offlineSkillCalibration.withValue(level.rawValue > 20) {
+              try await player.chooseMove(in: position, seed: seed)
+            }
+          #endif
           let decided = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
           guard let move = choice, position.isLegal(move) else { throw ExportError.missingDecision }
           let before = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
-          let reference = try await MoveAnalyser.reference.analyze(move, in: position, until: nil)
+          #if X1_METERS
+            let reference = try await profile(phases, index: index, stage: "reference") {
+              try await MoveAnalyser.reference.analyze(move, in: position, until: nil)
+            }
+          #else
+            let reference = try await MoveAnalyser.reference.analyze(move, in: position, until: nil)
+          #endif
           let middle = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
-          let territory = try await MoveAnalyser.territory.analyze(move, in: position, until: nil)
+          #if X1_METERS
+            let territory = try await profile(phases, index: index, stage: "territory") {
+              try await MoveAnalyser.territory.analyze(move, in: position, until: nil)
+            }
+          #else
+            let territory = try await MoveAnalyser.territory.analyze(move, in: position, until: nil)
+          #endif
           let end = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
           let output = Output(
             game: game.index, ply: ply, level: level.rawValue, seed: seed, move: move,

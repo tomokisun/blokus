@@ -28,7 +28,7 @@ def replay(exe, games, output, device, count, stride, seed, reference):
         if reference:
             recorded = (reference / folder.name / path.name).read_bytes()
             if result != recorded:
-                for i, (a, b) in enumerate(zip(rows, recorded.splitlines(), strict=True)):
+                for i, (a, b) in enumerate(zip(rows, recorded.splitlines())):
                     if a != b:
                         left, right = json.loads(a), json.loads(b)
                         fields = [k for k in left if left[k] != right[k]]

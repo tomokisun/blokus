@@ -33,6 +33,12 @@ def instrument(base):
     inject(base, ai, "TournamentSearch", "    let territory = Territory(", "evaluation", "RootScores")
     inject(base, ai, "TournamentSearch", "    var contenders =", "playouts", "Playouts")
     inject(base, ai, "SoloSearch", "    self.reports = reports", "playouts", "Solo")
+    inject(base, ai, "Opponent", "    let field = Evaluation(", "evaluation", "Shortlist")
+    inject(base, ai, "ReplySearch", "  private func value(of choice:", "playouts", "Replies", True)
+    inject(base, ai, "ReplySearch", "    let field = Evaluation(", "evaluation", "Reply")
+    inject(base, ai, "SearchEvaluation", "    let territory = Territory(", "evaluation", "Analyser")
+    inject(base, ai, "MoveAnalyser", "    let field = Evaluation(", "evaluation", "Development")
+    inject(base, ai, "Playout", "  func principalValue(", "playouts", "Principal", True)
     path = base / "Sources/KadoAI/InferenceSession.swift"
     text = path.read_text().replace("import Synchronization", "import Darwin\nimport KadoRules\nimport Synchronization")
     text = text.replace("  let inputs: [PositionFeatures]", """  let owner = PhaseMeter.current
