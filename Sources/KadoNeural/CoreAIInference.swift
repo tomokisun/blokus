@@ -4,10 +4,38 @@
   import KadoAI
   import KadoRules
 
-  struct CoreAIInference: Sendable {
+  actor CoreAIInference {
+    private var available: [CoreAIFunctions]
+    private var queue = [CheckedContinuation<CoreAIFunctions, Never>]()
+
+    init(_ instances: [CoreAIFunctions]) {
+      precondition(!instances.isEmpty)
+      available = instances
+    }
+
+    func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
+      try Task.checkCancellation()
+      let functions: CoreAIFunctions
+      if let idle = available.popLast() {
+        functions = idle
+      } else {
+        functions = await withCheckedContinuation { queue.append($0) }
+      }
+      defer {
+        if queue.isEmpty {
+          available.append(functions)
+        } else {
+          queue.removeFirst().resume(returning: functions)
+        }
+      }
+      return try await functions.evaluate(inputs)
+    }
+  }
+
+  struct CoreAIFunctions: PositionEvaluator {
     private let single: InferenceFunction
     private let batch: InferenceFunction
-    private let batchSize = 4
+    let batchSize = 4
 
     init(url: URL, cpuOnly: Bool) async throws {
       let options: SpecializationOptions = cpuOnly ? .cpuOnly : .default
