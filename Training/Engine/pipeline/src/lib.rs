@@ -1,3 +1,4 @@
+pub mod differential;
 pub mod records;
 
 use kado_rules::{Catalog, Position};
@@ -40,7 +41,8 @@ pub fn traditional(index: u32, seed: u64, legacy: bool) -> Game {
         visits: Vec::new(),
     }
 }
-
-pub mod differential;
-pub mod tape;
 pub mod batch;
+mod bridge;
+pub mod games;
+mod probe;
+pub mod tape;
