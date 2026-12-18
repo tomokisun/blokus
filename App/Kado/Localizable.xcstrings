@@ -1255,100 +1255,6 @@
         }
       }
     },
-    "Blue edges can’t touch": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blue edges can’t touch"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "青同士の辺が接しています"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Séparez les côtés bleus"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Separa los lados azules"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "蓝色拼块不能共边"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파란 변이 맞닿았어요"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नीले किनारे अलग रखें"
-          }
-        }
-      }
-    },
-    "Blue pieces can never lie side by side, even if their corners also touch.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blue pieces can never lie side by side, even if their corners also touch."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "角がつながっていても、青い駒同士の辺が接していたら置けません。"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deux pièces bleues ne peuvent pas avoir un côté commun, même si leurs coins se touchent."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dos piezas azules no pueden compartir un lado, aunque también se toquen por las esquinas."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "蓝色拼块之间不能共边，即使它们的角也相接。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파란 조각끼리는 꼭짓점이 닿아도 변이 맞닿으면 안 돼요."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दो नीले टुकड़ों के किनारे कभी नहीं छू सकते, भले ही उनके कोने भी मिलते हों।"
-          }
-        }
-      }
-    },
     "Board": {
       "extractionState": "manual",
       "localizations": {
@@ -1819,100 +1725,6 @@
         }
       }
     },
-    "Connect to a blue corner": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect to a blue corner"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "青い駒の角につなげよう"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reliez un coin bleu"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une una esquina azul"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请连接蓝色拼块的角"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파란 꼭짓점에 이으세요"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नीले कोने से जोड़ें"
-          }
-        }
-      }
-    },
-    "Connects to blue at": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connects to blue at"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "青い駒との接点"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connexion bleue en"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conecta con el azul en"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "与蓝色拼块相接处"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파란 조각과 연결된 칸"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नीले से जुड़ाव"
-          }
-        }
-      }
-    },
     "Contact": {
       "extractionState": "manual",
       "localizations": {
@@ -2097,53 +1909,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "प्रगति सहेजी नहीं गई।"
-          }
-        }
-      }
-    },
-    "Cover the blue corner": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cover the blue corner"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "左下の青い角に置こう"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couvrez le coin bleu"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cubre la esquina azul"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "盖住蓝色角格"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파란 모서리를 덮으세요"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नीला कोना ढकें"
           }
         }
       }
@@ -2477,53 +2242,6 @@
         }
       }
     },
-    "Drag a piece to the blue corner": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drag a piece to the blue corner"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "左下の青い角に駒をドラッグ"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glissez une pièce sur le coin bleu"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrastra una pieza al rincón azul"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拖动拼块盖住左下角蓝格"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파란 모서리로 조각을 끌어 놓으세요"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "टुकड़ा नीले कोने तक खींचें"
-          }
-        }
-      }
-    },
     "Drag a piece. Release when you see a checkmark to place it.": {
       "extractionState": "manual",
       "localizations": {
@@ -2614,53 +2332,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "बोर्ड पर खींचें"
-          }
-        }
-      }
-    },
-    "Each new blue piece must touch another blue piece diagonally.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Each new blue piece must touch another blue piece diagonally."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2つ目からは、青い駒同士の角が少なくとも1か所で接するように置きます。"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chaque nouvelle pièce bleue doit toucher le coin d’une autre pièce bleue en diagonale."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cada pieza azul nueva debe tocar en diagonal a otra pieza azul."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "之后每块蓝色拼块都要与另一块蓝色拼块至少有一处角对角接触。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "두 번째 조각부터는 다른 파란 조각과 꼭짓점이 하나 이상 맞닿아야 해요."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "हर नया नीला टुकड़ा किसी नीले टुकड़े के कम से कम एक कोने से तिरछा जुड़ना चाहिए।"
           }
         }
       }
@@ -3558,53 +3229,6 @@
         }
       }
     },
-    "Kado keeps your game record, move evaluations, rating, placements, streak, tips and settings on this device. No account is needed.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kado keeps your game record, move evaluations, rating, placements, streak, tips and settings on this device. No account is needed."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "棋譜、着手の評価、レーティング、順位と連続4位の記録、ガイドの進み具合、設定をこの端末に保存します。アカウントは不要です。"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kado conserve sur cet appareil la partie, les évaluations des coups, la cote, les places, les séries, les conseils vus et les réglages. Aucun compte requis."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kado guarda en este dispositivo la partida, la valoración de las jugadas, el Elo, los puestos, la racha, las pistas vistas y los ajustes. No necesitas cuenta."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kado 在本机保存棋谱、落子评价、等级分、名次、连续末位记录、引导进度和设置。无需账号。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기보, 수 평가, 레이팅, 순위, 연속 4위 기록, 안내 진행 상황, 설정은 이 기기에 저장됩니다. 계정이 필요하지 않습니다."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kado इसी डिवाइस पर बाज़ी, चालों का मूल्यांकन, रेटिंग, स्थान, लगातार चौथे स्थान का रिकॉर्ड, सुझावों की प्रगति और सेटिंग्स रखता है। खाता ज़रूरी नहीं है।"
-          }
-        }
-      }
-    },
     "Kado works offline. It collects no personal data, sends no game data to a server and uses no tracking, ads or analytics.": {
       "extractionState": "manual",
       "localizations": {
@@ -3648,53 +3272,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kado ऑफ़लाइन चलता है। यह निजी जानकारी इकट्ठी नहीं करता, गेम का डेटा सर्वर पर नहीं भेजता और इसमें ट्रैकिंग, विज्ञापन या विश्लेषण नहीं हैं।"
-          }
-        }
-      }
-    },
-    "Keep blue edges apart": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep blue edges apart"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "青同士の辺は離そう"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Séparez les côtés bleus"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Separa los lados azules"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "蓝色拼块不能共边"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파란 변끼리는 떨어뜨리세요"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नीले किनारे अलग रखें"
           }
         }
       }
@@ -4720,53 +4297,6 @@
         }
       }
     },
-    "Open blue corner": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open blue corner"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "青の駒をつなげる角"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coin bleu libre"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esquina azul libre"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "蓝色可连接角"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "열린 파란 꼭짓점"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "खुला नीला कोना"
-          }
-        }
-      }
-    },
     "Or tap a piece, then the board. Adjust the preview and tap ✓ to confirm.": {
       "extractionState": "manual",
       "localizations": {
@@ -5562,53 +5092,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "निजता नीति"
-          }
-        }
-      }
-    },
-    "Progress is kept until reset. In Settings, Reset progress deletes games, move evaluations, history and recovery copies, but keeps speed, haptics and hints. Delete the app to remove all its local data, including settings.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Progress is kept until reset. In Settings, Reset progress deletes games, move evaluations, history and recovery copies, but keeps speed, haptics and hints. Delete the app to remove all its local data, including settings."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "戦績はリセットするまで保存されます。設定の「戦績をリセット」で、対局、着手の評価、戦績、復旧時の退避ファイルを削除できます。速度・触覚・ヒントの設定は残ります。設定を含む全データを端末から消すには、アプリを削除してください。"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les données restent sur l’appareil jusqu’à la réinitialisation. Dans Réglages, réinitialiser la progression efface les parties, les évaluations, l’historique et les copies de récupération. La vitesse, les vibrations et les aides sont conservées. Supprimez l’app pour effacer toutes ses données locales."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los datos se conservan hasta restablecerlos. En Ajustes, restablecer el progreso elimina las partidas, evaluaciones, historial y copias de recuperación, pero mantiene velocidad, vibración y pistas. Elimina la app para borrar todos los datos locales."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "记录保留至重置。在设置中选择“重置进度”会删除对局、落子评价、战绩和恢复备份，保留速度、触感和提示设置。删除应用可清除包括设置在内的全部本机数据。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기록은 초기화할 때까지 저장됩니다. 설정의 진행 기록 초기화로 게임, 수 평가, 전적, 복구 사본을 지울 수 있습니다. 속도, 햅틱, 힌트 설정은 유지됩니다. 설정까지 모두 지우려면 앱을 삭제하세요."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "प्रगति रीसेट करने तक रहती है। सेटिंग्स में प्रगति रीसेट करने पर बाज़ी, मूल्यांकन, इतिहास और रिकवरी कॉपी मिट जाती हैं। गति, हैप्टिक और संकेत बने रहते हैं। सेटिंग्स सहित पूरा स्थानीय डेटा मिटाने के लिए ऐप हटा दें।"
           }
         }
       }
@@ -8168,53 +7651,6 @@
         }
       }
     },
-    "Touch blue at a corner": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touch blue at a corner"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "青い駒の角につなげよう"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touchez un coin bleu"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une las esquinas azules"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "与蓝色拼块角对角相连"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파란 조각의 꼭짓점에 이으세요"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नीले कोने से जोड़ें"
-          }
-        }
-      }
-    },
     "Try again": {
       "extractionState": "manual",
       "localizations": {
@@ -8685,53 +8121,6 @@
         }
       }
     },
-    "You’re blue and go first. Cover the blue square at the bottom left with your first piece.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You’re blue and go first. Cover the blue square at the bottom left with your first piece."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "あなたは青で先手です。駒で左下の青いマスを覆いましょう。"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vous jouez en bleu et commencez. Couvrez la case bleue en bas à gauche avec votre première pièce."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Juegas con el azul y empiezas tú. Cubre la casilla azul de abajo a la izquierda con tu primera pieza."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你执蓝色，先手。用第一块拼块盖住左下角的蓝色格子。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파란색이 선공이에요. 첫 조각으로 왼쪽 아래 파란 칸을 덮으세요."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आप नीले रंग से पहली चाल चलते हैं। पहले टुकड़े से नीचे बाईं ओर का नीला खाना ढकें।"
-          }
-        }
-      }
-    },
     "Zoom in": {
       "extractionState": "manual",
       "localizations": {
@@ -8826,13 +8215,234 @@
         }
       }
     },
-    "Upcoming colours": {
+    "Connects to your pieces at": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upcoming colours"
+            "value": "Connects to your pieces at"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の駒とつながるマス"
+          }
+        }
+      }
+    },
+    "Open corner for your piece": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open corner for your piece"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の駒をつなげられる角"
+          }
+        }
+      }
+    },
+    "Drag a piece to the bottom left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag a piece to the bottom left"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駒を左下の角にドラッグ"
+          }
+        }
+      }
+    },
+    "Touch one of your corners": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch one of your corners"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の駒に角でつなげてください"
+          }
+        }
+      }
+    },
+    "Your pieces can’t share an edge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your pieces can’t share an edge"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の駒同士は辺を離してください"
+          }
+        }
+      }
+    },
+    "Cover the bottom-left corner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover the bottom-left corner"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左下の角に置いてください"
+          }
+        }
+      }
+    },
+    "Join your pieces at a corner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join your pieces at a corner"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の駒と角でつなぐ"
+          }
+        }
+      }
+    },
+    "Keep your pieces’ edges apart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep your pieces’ edges apart"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の駒同士は辺を離す"
+          }
+        }
+      }
+    },
+    "Cover the bottom-left square with your first piece. Your color changes each game. Blue goes first, then yellow, red and green.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover the bottom-left square with your first piece. Your color changes each game. Blue goes first, then yellow, red and green."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初の駒は左下のマスを覆うように置きます。自分の色は対局ごとに変わり、青・黄・赤・緑の順で打ちます。"
+          }
+        }
+      }
+    },
+    "Each new piece must touch one of your pieces diagonally.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each new piece must touch one of your pieces diagonally."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2手目からは、自分の駒と角同士が接するように置きます。"
+          }
+        }
+      }
+    },
+    "Your pieces can’t share an edge, even if they also touch at a corner.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your pieces can’t share an edge, even if they also touch at a corner."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "角が接していても、自分の駒同士の辺がくっつく置き方はできません。"
+          }
+        }
+      }
+    },
+    "Kado stores games, move evaluations, ratings, placements, streaks, upcoming colors, tips and settings on this device. No account is needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kado stores games, move evaluations, ratings, placements, streaks, upcoming colors, tips and settings on this device. No account is needed."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "棋譜、着手の解析結果、レーティング、順位、連続4位の回数、次の対局の色順、ヒントの表示状況、設定をこの端末に保存します。アカウントは不要です。"
+          }
+        }
+      }
+    },
+    "In Settings, Reset progress clears games, move evaluations, history, upcoming colors and recovery copies. Speed, haptics and hints stay as set. Delete the app to remove all local data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Settings, Reset progress clears games, move evaluations, history, upcoming colors and recovery copies. Speed, haptics and hints stay as set. Delete the app to remove all local data."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定の「戦績をリセット」で、棋譜、解析結果、戦績、色順、復旧用のコピーを削除できます。速度、触覚、ヒントの設定は残ります。アプリを削除するとすべてのデータが消えます。"
+          }
+        }
+      }
+    },
+    "Upcoming colors": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upcoming colors"
           }
         },
         "ja": {

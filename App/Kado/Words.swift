@@ -6,7 +6,7 @@ enum Words {
   static let zeroDelta = String(localized: "±0")
   static let unchanged = String(localized: "No change")
   static let dragPrompt = String(localized: "Drag onto the board")
-  static let seatCycle = String(localized: "Upcoming colours")
+  static let seatCycle = String(localized: "Upcoming colors")
   static let lastMove = String(localized: "Last move")
   static let reviewBoard = String(localized: "View board")
   static let notMeasured = String(
@@ -22,8 +22,8 @@ enum Words {
   static func column(_ number: Int) -> String { String(localized: "Column \(number)") }
   static func row(_ number: Int) -> String { String(localized: "Row \(number)") }
   static let neighbors = String(localized: "Surrounding squares")
-  static let connects = String(localized: "Connects to blue at")
-  static let openCorner = String(localized: "Open blue corner")
+  static let connects = String(localized: "Connects to your pieces at")
+  static let openCorner = String(localized: "Open corner for your piece")
   static let empty = String(localized: "Empty")
   static let explore = String(localized: "Explore the board")
   static let squares = String(localized: "Squares")
@@ -55,7 +55,7 @@ enum Words {
   static let releasePrompt = String(localized: "Release to place the piece")
   static let confirmPrompt = String(localized: "Tap ✓ to place the piece")
   static let tapPrompt = String(localized: "Tap the board to preview a move")
-  static let dragStart = String(localized: "Drag a piece to the blue corner")
+  static let dragStart = String(localized: "Drag a piece to the bottom left")
   static let flipToFit = String(localized: "Flip this piece, then rotate if needed")
   static let turnToFit = String(localized: "Rotate this piece to make it fit")
   static let firstUnavailable = String(localized: "This piece can’t start the game")
@@ -67,15 +67,15 @@ enum Words {
   static let nextPosition = String(localized: "Next position")
   static let offscreen = String(localized: "Bring the piece back before placing")
   static let returnToPreview = String(localized: "Show the whole piece")
-  static let needsCorner = String(localized: "Connect to a blue corner")
-  static let blockedEdge = String(localized: "Blue edges can’t touch")
+  static let needsCorner = String(localized: "Touch one of your corners")
+  static let blockedEdge = String(localized: "Your pieces can’t share an edge")
   static let outside = String(localized: "Keep the piece on the board")
   static let overlap = String(localized: "Overlaps another piece")
   static let supportAddress = "developertomokisun@gmail.com"
   static let contact = String(localized: "Contact")
   static let deletionBody = String(
     localized:
-      "Progress is kept until reset. In Settings, Reset progress deletes games, move evaluations, history and recovery copies, but keeps speed, haptics and hints. Delete the app to remove all its local data, including settings."
+      "In Settings, Reset progress clears games, move evaluations, history, upcoming colors and recovery copies. Speed, haptics and hints stay as set. Delete the app to remove all local data."
   )
   static let retention = String(localized: "Keeping and deleting data")
   static let repairFailed = String(
@@ -158,9 +158,9 @@ enum Words {
   static let selectHint = String(
     localized: "Select a piece, then adjust its position on the board.")
   static let selected = String(localized: "Selected piece")
-  static let startHint = String(localized: "Cover the blue corner")
-  static let cornerHint = String(localized: "Touch blue at a corner")
-  static let edgeHint = String(localized: "Keep blue edges apart")
+  static let startHint = String(localized: "Cover the bottom-left corner")
+  static let cornerHint = String(localized: "Join your pieces at a corner")
+  static let edgeHint = String(localized: "Keep your pieces’ edges apart")
   static let zoomReset = String(localized: "Reset zoom")
   static let single = String(localized: "Single square")
   static let domino = String(localized: "Domino")
@@ -181,7 +181,7 @@ enum Words {
   static let local = String(localized: "On this device")
   static let localBody = String(
     localized:
-      "Kado keeps your game record, move evaluations, rating, placements, streak, tips and settings on this device. No account is needed."
+      "Kado stores games, move evaluations, ratings, placements, streaks, upcoming colors, tips and settings on this device. No account is needed."
   )
   static let offline = String(localized: "Offline play")
   static let offlineBody = String(
@@ -191,13 +191,14 @@ enum Words {
   static let lessonStart = String(localized: "Start in your corner")
   static let startBody = String(
     localized:
-      "You’re blue and go first. Cover the blue square at the bottom left with your first piece.")
+      "Cover the bottom-left square with your first piece. Your color changes each game. Blue goes first, then yellow, red and green."
+  )
   static let lessonCorner = String(localized: "Meet at a corner")
   static let cornerBody = String(
-    localized: "Each new blue piece must touch another blue piece diagonally.")
+    localized: "Each new piece must touch one of your pieces diagonally.")
   static let lessonEdge = String(localized: "No shared edges")
   static let edgeBody = String(
-    localized: "Blue pieces can never lie side by side, even if their corners also touch.")
+    localized: "Your pieces can’t share an edge, even if they also touch at a corner.")
   static let lessonOthers = String(localized: "Other colors can touch")
   static let othersBody = String(
     localized:

@@ -91,7 +91,7 @@ struct BoardDetails: View {
         Text(match.table.name(for: status.player)).font(.headline.bold())
       }
       ProgressTrack(status: status).frame(height: 6)
-      if let action = status.action { Text(action).bold().foregroundStyle(Palette.primaryText) }
+      if let action = status.action { Text(action).bold().foregroundStyle(status.player.accent) }
       Text(Words.squaresLeft(status.inventory.squaresLeft))
       Text(Words.piecesLeft(status.inventory.piecesLeft))
     }

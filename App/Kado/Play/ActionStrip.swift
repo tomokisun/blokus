@@ -32,10 +32,10 @@ struct ActionStrip: View {
               .accessibilityIdentifier("piece.reason")
           } else if draft.isDragging && draft.preview == nil {
             Text(model.lesson?.title ?? Words.dragPrompt)
-              .font(.caption.bold()).foregroundStyle(Palette.primaryText)
+              .font(.caption.bold()).foregroundStyle(match.human.accent)
           } else if draft.followingTouch && draft.preview != nil {
             Text(draft.isDragging ? Words.releasePrompt : Words.valid)
-              .font(.caption.bold()).foregroundStyle(Palette.primaryText)
+              .font(.caption.bold()).foregroundStyle(match.human.accent)
           } else if let candidate = draft.candidate {
             HStack {
               if candidate.turned {
@@ -51,16 +51,16 @@ struct ActionStrip: View {
             }.font(.caption.bold()).accessibilityElement(children: .combine)
           } else if draft.preview != nil {
             Text(model.teaches(draft.method) ? Words.confirmPrompt : Words.valid)
-              .font(.caption.bold()).foregroundStyle(Palette.primaryText)
+              .font(.caption.bold()).foregroundStyle(match.human.accent)
           } else if model.teaches(.tap) {
-            Text(Words.tapPrompt).font(.caption.bold()).foregroundStyle(Palette.primaryText)
+            Text(Words.tapPrompt).font(.caption.bold()).foregroundStyle(match.human.accent)
           } else if model.teaches(.locator) {
             Label(Words.scopePrompt, systemImage: "scope").font(.caption.bold())
-              .foregroundStyle(Palette.primaryText)
+              .foregroundStyle(match.human.accent)
           } else if let lesson = model.lesson {
-            Text(lesson.title).font(.caption.bold()).foregroundStyle(Palette.primaryText)
+            Text(lesson.title).font(.caption.bold()).foregroundStyle(match.human.accent)
           } else if model.teaches(.drag) {
-            Text(Words.dragPrompt).font(.caption.bold()).foregroundStyle(Palette.primaryText)
+            Text(Words.dragPrompt).font(.caption.bold()).foregroundStyle(match.human.accent)
           } else {
             Text(Words.label(facing.piece)).font(.caption.bold()).foregroundStyle(Palette.muted)
           }
@@ -91,7 +91,7 @@ struct ActionStrip: View {
               .minimumScaleFactor(0.78)
           }
           .font(textSize.isAccessibilitySize ? .footnote.bold() : .subheadline.bold())
-          .foregroundStyle(model.lesson == nil ? Palette.muted : Palette.primaryText)
+          .foregroundStyle(model.lesson == nil ? Palette.muted : match.human.accent)
           .accessibilityElement(children: .combine)
           .accessibilityIdentifier("game.prompt")
         }

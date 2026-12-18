@@ -2,6 +2,7 @@ import KadoRules
 import SwiftUI
 
 struct InstructionsView: View {
+  let human: Player
   @Environment(\.dynamicTypeSize) private var size
 
   var body: some View {
@@ -55,7 +56,7 @@ struct InstructionsView: View {
       ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
       : AnyLayout(HStackLayout(alignment: .center, spacing: compact ? 12 : 16))
     return layout {
-      ExampleBoard(example: example, unit: compact ? 14 : 18)
+      ExampleBoard(human: human, example: example, unit: compact ? 14 : 18)
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: compact ? 3 : 6) {
         Text(title).font(compact ? .subheadline.bold() : .headline.bold())
@@ -74,6 +75,7 @@ struct InstructionsView: View {
 private enum Example { case start, corner, edge, others, score }
 
 private struct ExampleBoard: View {
+  let human: Player
   let example: Example
   let unit: CGFloat
 
@@ -91,11 +93,11 @@ private struct ExampleBoard: View {
       case .corner:
         tile(.o4, at: 2, 0)
         tile(.v3, at: 0, 2)
-        Circle().fill(.white).stroke(Palette.primaryText, lineWidth: 1.8)
+        Circle().fill(.white).stroke(human.accent, lineWidth: 1.8)
           .frame(width: 10, height: 10).position(x: unit * 2, y: unit * 2)
       case .edge, .others:
         tile(.o4, at: 2, 0)
-        tile(.v3, at: 1, 2, player: example == .edge ? .blue : .red)
+        tile(.v3, at: 1, 2, player: example == .edge ? human : human.next.next)
         Image(systemName: example == .edge ? "xmark.circle.fill" : "checkmark.circle.fill")
           .font(.system(size: 19, weight: .bold))
           .symbolRenderingMode(.palette)
@@ -111,9 +113,9 @@ private struct ExampleBoard: View {
     .clipShape(RoundedRectangle(cornerRadius: 7))
   }
 
-  private func tile(_ piece: Piece, at row: Int, _ column: Int, player: Player = .blue) -> some View
+  private func tile(_ piece: Piece, at row: Int, _ column: Int, player: Player? = nil) -> some View
   {
-    PieceTile(orientation: piece.initialOrientation, player: player, unit: unit)
+    PieceTile(orientation: piece.initialOrientation, player: player ?? human, unit: unit)
       .offset(x: CGFloat(column) * unit, y: CGFloat(row) * unit)
   }
 }

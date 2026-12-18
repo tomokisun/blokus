@@ -9,7 +9,7 @@ struct PanelView: View {
     NavigationStack {
       Group {
         switch panel {
-        case .instructions: InstructionsView()
+        case .instructions: InstructionsView(human: model.homeTable.human)
         case .settings: SettingsView(model: model)
         case .privacy: PrivacyView()
         }
