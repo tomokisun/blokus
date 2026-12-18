@@ -75,7 +75,7 @@ struct MoveAnalysisTests {
     }
     let player = try #require(position.turn)
     let plan = SearchPlan(
-      level: Level.strongest.rawValue, pieces: position[player].inventory.piecesLeft)
+      level: Level.strongestSearch.rawValue, pieces: position[player].inventory.piecesLeft)
     let territory = Territory(position, for: player)
     let moves = position.placements()
     try #require(moves.count > 3)

@@ -12,6 +12,8 @@ struct ComputerTableTests {
         800, 852, 914, 980, 1043, 1096, 1152, 1213, 1275, 1331,
         1396, 1460, 1517, 1575, 1628, 1683, 1744, 1815, 1904, 1991,
       ])
+    #expect(Level.allCases[20..<24].map(\.elo) == [2049, 2113, 2174, 2245])
+    #expect(Level.strongestSearch.rawValue == 24)
     #expect(TableMode.normal.offsets == TableOffsets(rival: 135, yellow: -20, green: -105))
     #expect(TableMode.relief.offsets == TableOffsets(rival: 50, yellow: -80, green: -240))
     #expect(TableMode.welcome.offsets == TableOffsets(rival: -100, yellow: -190, green: -200))
@@ -53,6 +55,16 @@ struct ComputerTableTests {
     #expect(welcome.rival < PlayerProfile.startingLevel)
     #expect(welcome.yellow <= welcome.rival)
     #expect(welcome.green <= welcome.rival)
+  }
+
+  @Test func aSearchChampionCanDrawANeuralRivalWithoutChangingNearestSelection() {
+    let scale = LevelScale.calibrated
+    let rating = Double(Level.strongestSearch.elo)
+    let normal = scale.table(at: rating, offsets: TableMode.normal.offsets)
+    #expect(normal.rival == .strongest)
+    #expect(normal.rival.elo > Level.strongestSearch.elo)
+    let relief = scale.table(at: rating, offsets: TableMode.relief.offsets)
+    #expect(relief.rival.rawValue == 25)
   }
 
   @Test func eachNewStepIsAtLeastFortyEloAboveItsPredecessor() {

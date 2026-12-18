@@ -1,0 +1,131 @@
+{
+  "command": "neural benchmark 6 260403 24 forecast immediate8 immediate16 reply8 reply16 capture defend",
+  "units": "ms",
+  "phone_factor": 4,
+  "default": {
+    "prewarm_ms": 124.697,
+    "inference-1": {
+      "samples": 100,
+      "mean": 1.8862,
+      "p95": 3.4479,
+      "max": 6.7798
+    },
+    "inference-4": {
+      "samples": 100,
+      "mean": 1.6674,
+      "p95": 4.1161,
+      "max": 5.1955
+    },
+    "24": {
+      "samples": 411,
+      "mean": 11.4814,
+      "p95": 31.5391,
+      "max": 80.4496
+    },
+    "forecast": {
+      "samples": 411,
+      "mean": 17.7154,
+      "p95": 40.2801,
+      "max": 97.106
+    },
+    "immediate8": {
+      "samples": 411,
+      "mean": 11.9659,
+      "p95": 28.9664,
+      "max": 66.4255
+    },
+    "immediate16": {
+      "samples": 411,
+      "mean": 13.4581,
+      "p95": 30.3708,
+      "max": 61.781
+    },
+    "reply8": {
+      "samples": 411,
+      "mean": 16.4947,
+      "p95": 36.9469,
+      "max": 81.11
+    },
+    "reply16": {
+      "samples": 411,
+      "mean": 18.1992,
+      "p95": 39.2945,
+      "max": 76.7771
+    },
+    "capture": {
+      "samples": 411,
+      "mean": 20.8688,
+      "p95": 46.145,
+      "max": 88.4655
+    },
+    "defend": {
+      "samples": 411,
+      "mean": 21.799,
+      "p95": 49.9475,
+      "max": 102.7015
+    }
+  },
+  "cpu_only": {
+    "prewarm_ms": 12.450167,
+    "inference-1": {
+      "samples": 100,
+      "mean": 1.1432,
+      "p95": 1.1162,
+      "max": 31.1201
+    },
+    "inference-4": {
+      "samples": 100,
+      "mean": 4.3395,
+      "p95": 23.684,
+      "max": 37.3086
+    },
+    "24": {
+      "samples": 411,
+      "mean": 20.5446,
+      "p95": 83.6257,
+      "max": 214.2155
+    },
+    "forecast": {
+      "samples": 411,
+      "mean": 11.9002,
+      "p95": 25.131,
+      "max": 92.0361
+    },
+    "immediate8": {
+      "samples": 411,
+      "mean": 9.2733,
+      "p95": 19.7583,
+      "max": 90.0193
+    },
+    "immediate16": {
+      "samples": 411,
+      "mean": 10.987,
+      "p95": 22.8002,
+      "max": 90.0608
+    },
+    "reply8": {
+      "samples": 411,
+      "mean": 14.5952,
+      "p95": 33.4603,
+      "max": 94.7865
+    },
+    "reply16": {
+      "samples": 411,
+      "mean": 27.0995,
+      "p95": 90.7763,
+      "max": 138.4191
+    },
+    "capture": {
+      "samples": 411,
+      "mean": 24.4461,
+      "p95": 85.1307,
+      "max": 124.4989
+    },
+    "defend": {
+      "samples": 411,
+      "mean": 21.8473,
+      "p95": 80.764,
+      "max": 170.1985
+    }
+  }
+}

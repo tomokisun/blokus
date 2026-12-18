@@ -1,8 +1,16 @@
 import Foundation
-import KadoAI
 import Testing
 
+@testable import KadoAI
+
 struct LevelTests {
+  @Test func theTwoAdoptedLevelsUseTheirMeasuredSearchProfiles() {
+    #expect(Level.allCases.prefix(24).allSatisfy { $0.neuralLevel == nil })
+    #expect(Level(rawValue: 25)?.neuralLevel == .immediate16)
+    #expect(Level(rawValue: 26)?.neuralLevel == .reply16)
+    #expect(Level.strongest.rawValue == 26)
+  }
+
   @Test func everyLevelRoundTripsAsItsDisplayedNumber() throws {
     #expect(Level.allCases.map(\.rawValue) == Array(1...Level.strongest.rawValue))
     for level in Level.allCases {

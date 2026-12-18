@@ -21,7 +21,7 @@ private enum SearchEvaluation {
     }
     guard playToEnd, values.count > 3 else { return MoveEvaluation(values: values) }
     let pieces = decision.position[decision.player].inventory.piecesLeft
-    let plan = SearchPlan(level: Level.strongest.rawValue, pieces: pieces)
+    let plan = SearchPlan(level: Level.strongestSearch.rawValue, pieces: pieces)
     let width = plan.candidates(for: values.count)
     let shortlist = values.indices.sorted { values[$0] > values[$1] }.prefix(width)
     guard width > 1, shortlist.contains(decision.chosenIndex) else {

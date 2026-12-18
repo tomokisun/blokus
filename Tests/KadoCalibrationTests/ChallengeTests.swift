@@ -19,13 +19,15 @@ struct ChallengeTests {
   }
 
   #if !DEBUG
-    @Test func theTopLevelWinsMostComparisonsAtRotatedLevelTwentyTables() async throws {
-      let matches = SelfPlay.challenge(rounds: 6, seed: 2718)
+    @Test func theTopSearchLevelWinsMostComparisonsAtRotatedLevelTwentyTables() async throws {
+      let matches = SelfPlay.challenge(
+        rounds: 6, seed: 2718, champion: .strongestSearch, anchor: try #require(Level(rawValue: 20))
+      )
       let scores = try await SelfPlay.play(matches, workers: 4)
       var points = 0.0
       var winningTables = 0
       for (match, final) in zip(matches, scores) {
-        let seat = try #require(Player.allCases.first { match.levels[$0] == .strongest })
+        let seat = try #require(Player.allCases.first { match.levels[$0] == .strongestSearch })
         var tablePoints = 0.0
         for opponent in Player.allCases where opponent != seat {
           tablePoints += final.pairwisePoints(for: seat, against: opponent)

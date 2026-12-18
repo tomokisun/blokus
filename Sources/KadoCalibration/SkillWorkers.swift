@@ -2,7 +2,7 @@ import Foundation
 import KadoAI
 
 enum SkillWorkers {
-  static let limit = min(6, ProcessInfo.processInfo.activeProcessorCount)
+  static let limit = min(4, ProcessInfo.processInfo.activeProcessorCount)
 
   static func map<Input: Sendable, Output: Sendable>(
     _ inputs: [Input], workers: Int = limit,

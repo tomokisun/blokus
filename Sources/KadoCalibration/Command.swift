@@ -1,6 +1,7 @@
 import Foundation
 import KadoAI
 import KadoMatchmaking
+import KadoNeural
 import KadoRules
 
 enum CalibrationError: Error, CustomStringConvertible {
@@ -12,7 +13,7 @@ enum CalibrationError: Error, CustomStringConvertible {
 
   var description: String {
     switch self {
-    case .invalidArguments: RunOptions.usage
+    case .invalidArguments: RunOptions.usage + "\n" + NeuralExperiment.usage
     case .unfittedAnalyser:
       "The compiled mapping uses \(GamePerformance.analyserID). Refit for this analyser and rebuild."
     case .missingMove: "The opponent failed to produce a legal move on an active turn."
@@ -74,10 +75,23 @@ enum Command {
     let arguments = Array(CommandLine.arguments.dropFirst())
     if arguments == ["--help"] {
       print(RunOptions.usage)
+      print(NeuralExperiment.usage)
       return
     }
     do {
-      try await run(RunOptions(arguments))
+      if arguments.first == "neural" {
+        try await NeuralExperiment(Array(arguments.dropFirst())).run()
+      } else {
+        let options = try RunOptions(arguments)
+        switch options.action {
+        case .rate, .calibrate, .duel, .benchmark,
+          .fitSkill, .validateSkill, .validateMeasuring, .benchmarkSkill:
+          let model = try await KadoNetwork.prewarm()
+          try await model.withOpponents(parallelism: 4) { try await run(options) }
+        case .tune, .validate:
+          try await run(options)
+        }
+      }
     } catch {
       FileHandle.standardError.write(Data("\(error)\n".utf8))
       exit(EXIT_FAILURE)
@@ -85,7 +99,7 @@ enum Command {
   }
 
   private static func run(_ options: RunOptions) async throws {
-    let workers = SelfPlay.workerLimit
+    let workers = min(4, SelfPlay.workerLimit)
     let start = ContinuousClock.now
     let seed = options.seed
     let count = options.count
@@ -145,6 +159,7 @@ enum Command {
     print("games", matches.count, "outright first", outright, "including ties", first)
     print("pairwise W/D/L", record.wins, record.draws, record.losses)
     print("points", record.rate, "mean margin", record.meanMargin)
+    print("Elo gap", record.gap, "game SE", record.error)
   }
 
   private static func rate(rounds: Int, seed: UInt64, workers: Int) async throws -> RatingFit {

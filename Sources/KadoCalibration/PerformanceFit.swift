@@ -8,7 +8,7 @@ struct PerformanceSample: Sendable {
   let fold: Int
 
   var elo: Double { Double(level.elo) }
-  var usesTerritory: Bool { level > SelfPlay.anchors.last! }
+  var usesTerritory: Bool { level.usesTerritory }
 }
 
 struct PerformanceFit {

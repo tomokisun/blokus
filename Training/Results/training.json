@@ -1,0 +1,217 @@
+{
+  "games": 16384,
+  "positions": 1207257,
+  "split_games": {
+    "train": 14336,
+    "validation": 1024,
+    "test": 1024
+  },
+  "split_positions": {
+    "train": 1056462,
+    "validation": 75435,
+    "test": 75360
+  },
+  "positions_by_mover_level": {
+    "21": 181508,
+    "22": 183896,
+    "23": 493014,
+    "24": 348839
+  },
+  "parameters": 238545,
+  "best_epoch": 8,
+  "validation": [
+    {
+      "policy_nll": 1.11974803900403,
+      "agreement": 0.6248896564958741,
+      "territory": 0.6274227595471119,
+      "top_agreement": 0.5764406387410321,
+      "top_territory": 0.5800971997222865,
+      "policy_samples": 52110,
+      "expert_samples": 21605,
+      "margin_mae": 3.9796679260290317,
+      "margin_rmse": 5.8322106528847355,
+      "zero_rmse": 7.630807249445272,
+      "correlation": 0.6449853023241333,
+      "epoch": 1,
+      "elapsed": 231.46259999996983
+    },
+    {
+      "policy_nll": 1.1102815858280561,
+      "agreement": 0.6275954711187872,
+      "territory": 0.6274227595471119,
+      "top_agreement": 0.5813006248553576,
+      "top_territory": 0.5800971997222865,
+      "policy_samples": 52110,
+      "expert_samples": 21605,
+      "margin_mae": 3.93649799910519,
+      "margin_rmse": 5.741687387041118,
+      "zero_rmse": 7.630807249445272,
+      "correlation": 0.6618206481035092,
+      "epoch": 2,
+      "elapsed": 404.37008804199286
+    },
+    {
+      "policy_nll": 1.1025298797015928,
+      "agreement": 0.6266359623872577,
+      "territory": 0.6274227595471119,
+      "top_agreement": 0.5799120573941218,
+      "top_territory": 0.5800971997222865,
+      "policy_samples": 52110,
+      "expert_samples": 21605,
+      "margin_mae": 3.8711144114138,
+      "margin_rmse": 5.6898497158732155,
+      "zero_rmse": 7.630807249445272,
+      "correlation": 0.6683376094261123,
+      "epoch": 3,
+      "elapsed": 584.9742780420929
+    },
+    {
+      "policy_nll": 1.0990388421128383,
+      "agreement": 0.6277681826904625,
+      "territory": 0.6274227595471119,
+      "top_agreement": 0.5805137699606573,
+      "top_territory": 0.5800971997222865,
+      "policy_samples": 52110,
+      "expert_samples": 21605,
+      "margin_mae": 3.802161525651223,
+      "margin_rmse": 5.634114872603626,
+      "zero_rmse": 7.630807249445272,
+      "correlation": 0.6752522501235235,
+      "epoch": 4,
+      "elapsed": 760.573755749967
+    },
+    {
+      "policy_nll": 1.096928222749952,
+      "agreement": 0.6285741700249472,
+      "territory": 0.6274227595471119,
+      "top_agreement": 0.5827354778986346,
+      "top_territory": 0.5800971997222865,
+      "policy_samples": 52110,
+      "expert_samples": 21605,
+      "margin_mae": 3.7942082794790215,
+      "margin_rmse": 5.6342068551004445,
+      "zero_rmse": 7.630807249445272,
+      "correlation": 0.674708048874693,
+      "epoch": 5,
+      "elapsed": 940.2531235839706
+    },
+    {
+      "policy_nll": 1.0961854280608327,
+      "agreement": 0.6258491652274035,
+      "territory": 0.6274227595471119,
+      "top_agreement": 0.5791714880814626,
+      "top_territory": 0.5800971997222865,
+      "policy_samples": 52110,
+      "expert_samples": 21605,
+      "margin_mae": 3.7624652018293894,
+      "margin_rmse": 5.602886705199246,
+      "zero_rmse": 7.630807249445272,
+      "correlation": 0.6799527546330063,
+      "epoch": 6,
+      "elapsed": 1119.8194493339397
+    },
+    {
+      "policy_nll": 1.097116226492036,
+      "agreement": 0.62573402417962,
+      "territory": 0.6274227595471119,
+      "top_agreement": 0.5800046285582041,
+      "top_territory": 0.5800971997222865,
+      "policy_samples": 52110,
+      "expert_samples": 21605,
+      "margin_mae": 3.732663054285146,
+      "margin_rmse": 5.583696204383214,
+      "zero_rmse": 7.630807249445272,
+      "correlation": 0.6820832139930307,
+      "epoch": 7,
+      "elapsed": 1282.076705750078
+    },
+    {
+      "policy_nll": 1.0996591495154482,
+      "agreement": 0.6257532143542506,
+      "territory": 0.6274227595471119,
+      "top_agreement": 0.5791714880814626,
+      "top_territory": 0.5800971997222865,
+      "policy_samples": 52110,
+      "expert_samples": 21605,
+      "margin_mae": 3.7219840549811094,
+      "margin_rmse": 5.57051343275946,
+      "zero_rmse": 7.630807249445272,
+      "correlation": 0.6842248936081126,
+      "epoch": 8,
+      "elapsed": 1460.3601526250131
+    },
+    {
+      "policy_nll": 1.1044096922375743,
+      "agreement": 0.6236039147956246,
+      "territory": 0.6274227595471119,
+      "top_agreement": 0.577829206202268,
+      "top_territory": 0.5800971997222865,
+      "policy_samples": 52110,
+      "expert_samples": 21605,
+      "margin_mae": 3.714031430204812,
+      "margin_rmse": 5.5636324032052675,
+      "zero_rmse": 7.630807249445272,
+      "correlation": 0.6854401826667313,
+      "epoch": 9,
+      "elapsed": 1640.9474621671252
+    },
+    {
+      "policy_nll": 1.1079774155632316,
+      "agreement": 0.6219151794281328,
+      "territory": 0.6274227595471119,
+      "top_agreement": 0.5769960657255265,
+      "top_territory": 0.5800971997222865,
+      "policy_samples": 52110,
+      "expert_samples": 21605,
+      "margin_mae": 3.7183171977530325,
+      "margin_rmse": 5.564947216941183,
+      "zero_rmse": 7.630807249445272,
+      "correlation": 0.6854221747591506,
+      "epoch": 10,
+      "elapsed": 1841.9639137501363
+    }
+  ],
+  "dataset_sha256": {
+    "teachers.jsonl": "e409c5b00056a956394e578f7df0c9868e8abb78df56f71b27d274c9c7799059",
+    "positions.bin": "3b0e9a8cb0e317f92017e41654a1f50e43cadc97aebfa38e2b9c0a282c4b8638",
+    "owners.bin": "7cade8a699faa73768131e0d70ee56a2e7961c5aeca4086356a3d86589c0d550"
+  },
+  "weights_sha256": "7f8e38afbe830dd25aa9a84a2ddd017ce02faceda33824140e97d09a5a3a555c",
+  "parity": {
+    "main": {
+      "positions": 32,
+      "scalars": 64800,
+      "max_abs": 3.874301910400391e-06,
+      "mean_abs": 1.8156184466988634e-07,
+      "policy_max": 3.874301910400391e-06,
+      "value_max": 1.7886050045490265e-06,
+      "ownership_max": 9.5367431640625e-07
+    },
+    "batch": {
+      "positions": 512,
+      "scalars": 1036800,
+      "max_abs": 5.185604095458984e-06,
+      "mean_abs": 2.3391562820052059e-07,
+      "policy_max": 5.185604095458984e-06,
+      "value_max": 1.9073486328125e-06,
+      "ownership_max": 1.996755599975586e-06
+    }
+  },
+  "held_out": {
+    "policy_nll": 1.1080697944042663,
+    "agreement": 0.620384047267356,
+    "territory": 0.6254292236566978,
+    "top_agreement": 0.5747297109182868,
+    "top_territory": 0.5768641826365366,
+    "policy_samples": 52129,
+    "expert_samples": 21551,
+    "margin_mae": 3.7948609175955412,
+    "margin_rmse": 5.696450073640679,
+    "zero_rmse": 8.009825524710617,
+    "correlation": 0.703007525816726
+  },
+  "batch_sizes": [
+    1,
+    4
+  ]
+}
