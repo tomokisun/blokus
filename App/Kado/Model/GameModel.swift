@@ -579,7 +579,11 @@ final class GameModel {
       #if DEBUG
         try await pauseForCapture(current.moveSeed)
       #endif
-      try await wait(pace().readingTime(after: .now - start))
+      let reading = pace()
+      try await wait(reading.readingTime(after: .now - start))
+      if pace() != reading {
+        try await wait(pace().readingTime(after: .now - start))
+      }
       chosenReply = current.perspective.screen(move)
       #if DEBUG
         MotionTrace.current?.mark("resolve", .magnet, detail: "\(current.moveSeed) \(move.piece)")

@@ -7,7 +7,7 @@ struct TurnPace: Equatable, Sendable {
       interval = .milliseconds(100)
       resolution = .milliseconds(35)
     } else if hurrying {
-      interval = .milliseconds(145)
+      interval = opening ? Rhythm.openingDelay : .milliseconds(145)
       resolution = .milliseconds(55)
     } else {
       switch speed {
@@ -26,6 +26,6 @@ struct TurnPace: Equatable, Sendable {
   }
 
   func decisionTime(after elapsed: Duration) -> Duration {
-    min(resolution, max(.zero, interval - elapsed))
+    min(resolution, max(.zero, .milliseconds(9_900) - elapsed))
   }
 }

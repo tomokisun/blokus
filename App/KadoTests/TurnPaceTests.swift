@@ -21,9 +21,30 @@ struct TurnPaceTests {
     for pace in [normal, rival, turn(.fast), turn(.fast, rushed: true)] {
       for spent in [Duration.zero, .milliseconds(122), .milliseconds(868), .seconds(2)] {
         let elapsed = spent + pace.readingTime(after: spent)
-        #expect(elapsed + pace.decisionTime(after: elapsed) == max(spent, pace.interval))
+        #expect(
+          elapsed + pace.decisionTime(after: elapsed) == max(spent + pace.resolution, pace.interval)
+        )
       }
       #expect(pace.decisionTime(after: .seconds(10)) == .zero)
+    }
+  }
+
+  @Test func anExtendedSearchStillShowsTheWinnerAndLeavesTimeForDelivery() {
+    for rushing in [false, true] {
+      let pace = TurnPace(speed: .normal, rival: true, hurrying: rushing, playingOut: false)
+      #expect(pace.readingTime(after: .seconds(2)) == .zero)
+      #expect(pace.decisionTime(after: .seconds(2)) >= .milliseconds(55))
+      #expect(pace.decisionTime(after: .milliseconds(9_880)) == .milliseconds(20))
+      #expect(pace.decisionTime(after: .milliseconds(9_900)) == .zero)
+    }
+  }
+
+  @Test func theFirstComputerLetsTheFourCornersLightEvenWhenThePlayerHurries() {
+    for speed in [ComputerSpeed.normal, .fast] {
+      let pace = TurnPace(
+        speed: speed, rival: false, hurrying: true, playingOut: false, opening: true)
+      #expect(pace.readingTime(after: .zero) > .milliseconds(Rhythm.openingCorner(3)))
+      #expect(pace.interval == Rhythm.openingDelay)
     }
   }
 
