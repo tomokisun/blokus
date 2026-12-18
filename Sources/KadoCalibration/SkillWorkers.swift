@@ -2,7 +2,12 @@ import Foundation
 import KadoAI
 
 enum SkillWorkers {
-  static let limit = min(4, ProcessInfo.processInfo.activeProcessorCount)
+  static let limit = concurrencyLimit(
+    requested: ProcessInfo.processInfo.environment["KADO_SKILL_WORKERS"].flatMap(Int.init))
+
+  static func concurrencyLimit(requested: Int?) -> Int {
+    min(4, ProcessInfo.processInfo.activeProcessorCount, max(1, requested ?? 4))
+  }
 
   static func map<Input: Sendable, Output: Sendable>(
     _ inputs: [Input], workers: Int = limit,

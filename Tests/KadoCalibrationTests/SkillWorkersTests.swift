@@ -5,6 +5,13 @@ import Testing
 @testable import KadoCalibration
 
 struct SkillWorkersTests {
+  @Test func concurrentRunsCanShareTheBudgetWithoutOverfillingTheInferenceQueue() {
+    #expect(SkillWorkers.concurrencyLimit(requested: 0) == 1)
+    #expect(SkillWorkers.concurrencyLimit(requested: 2) <= 2)
+    #expect(SkillWorkers.concurrencyLimit(requested: 20) <= 4)
+    #expect(SkillWorkers.concurrencyLimit(requested: nil) <= 4)
+  }
+
   @Test func workersKeepInputOrderAndNeverFanOutWideSearches() async throws {
     let inputs = Array(0..<19)
     let concurrency = Concurrency()
