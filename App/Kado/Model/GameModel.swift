@@ -288,11 +288,16 @@ final class GameModel {
     let seed = current.seed
     analysisWorker = Task(priority: .utility) { [weak self, analyser] in
       while !Task.isCancelled, let decision = self?.match?.decisions.pending.first {
-        let result = try? await analyser.analyze(decision.move, in: decision.before)
+        let result: Result<MoveAnalysis, DecisionFailure>
+        do {
+          result = try await decision.evaluate(using: analyser)
+        } catch {
+          return
+        }
         guard !Task.isCancelled, let self, self.page == .game, self.active,
           self.match?.seed == seed, self.match?.finish == nil
         else { return }
-        self.match?.resolveDecision(decision.index, analysis: result)
+        self.match?.resolveDecision(decision.index, result: result)
         self.persist()
         if self.failure != nil { break }
       }

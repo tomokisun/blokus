@@ -31,16 +31,23 @@ struct DecisionTests {
     try #require(pending.count == 3)
     let item = pending[0]
     let score = try await MoveAnalysis.analyze(item.move, in: item.before, until: nil)
-    match.resolveDecision(0, analysis: score)
-    match.resolveDecision(0, analysis: score)
-    match.resolveDecision(1, analysis: nil)
+    match.resolveDecision(0, result: .success(score))
+    match.resolveDecision(0, result: .success(score))
+    match.resolveDecision(1, result: .failure(.timeout))
     let encoded = try JSONEncoder().encode(match)
     let copy = try JSONDecoder().decode(Match.self, from: encoded)
     #expect(copy.decisions.completed == [score])
-    #expect(copy.decisions.expired == [1])
+    #expect(copy.decisions.failures == [1: .timeout])
     #expect(copy.decisions.pending.map(\.index) == [2])
     #expect(copy.decisions.pending.first?.before == pending[2].before)
     var object = try #require(try JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+    var legacy = object
+    legacy["analysisFailures"] = nil
+    legacy["expired"] = [1]
+    let old = try JSONDecoder().decode(
+      Match.self, from: JSONSerialization.data(withJSONObject: legacy))
+    #expect(old.decisions.failures == [1: .legacyUnknown])
+    #expect(old.decisions.hasTimeouts == false)
     object["analyses"] = "unreadable"
     let malformed = try JSONSerialization.data(withJSONObject: object)
     let repaired = try JSONDecoder().decode(Match.self, from: malformed)
@@ -91,7 +98,7 @@ struct DecisionTests {
     #expect(try store.load().match?.decisions.completed == decisions.completed)
   }
 
-  @Test func anExpiredEvaluationIsNotRetriedOrCountedAsEvidence() async throws {
+  @Test func aTimeoutStaysDeferredWhileTheGameIsPlayable() async throws {
     let expired = MoveAnalyser(identifier: GamePerformance.analyserID) { _ in
       throw MoveAnalysis.AnalysisError.deadlineExceeded
     }
@@ -102,7 +109,7 @@ struct DecisionTests {
     try #require(model.place(try #require(Position().legalMoves().last)))
     await model.waitForTurns()
     try await waitUntilResolved(model)
-    #expect(model.match?.decisions.expired == [0])
+    #expect(model.match?.decisions.failures == [0: .timeout])
     #expect(model.match?.decisions.completed.isEmpty == true)
     #expect(model.failure == nil)
     #expect(model.humanTurn)
@@ -115,7 +122,7 @@ struct DecisionTests {
       for move in sample.record.moves { try match.play(move) }
       let first = try #require(match.decisions.pending.first)
       let analysis = try await MoveAnalysis.analyze(first.move, in: first.before, until: nil)
-      match.resolveDecision(0, analysis: analysis)
+      match.resolveDecision(0, result: .success(analysis))
       let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
       defer { try? FileManager.default.removeItem(at: folder) }
       let store = ArchiveStore(file: folder.appending(path: "session.json"))

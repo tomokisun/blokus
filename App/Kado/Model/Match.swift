@@ -47,9 +47,9 @@ struct Match: Sendable {
     history.append(Ply(id: history.count, player: player, move: move))
   }
 
-  mutating func resolveDecision(_ index: Int, analysis: MoveAnalysis?) {
+  mutating func resolveDecision(_ index: Int, result: Result<MoveAnalysis, DecisionFailure>) {
     guard !isOver else { return }
-    decisions.resolve(index, result: analysis)
+    decisions.resolve(index, result: result)
   }
 
   mutating func settle(profile: inout PlayerProfile, resigning: Bool = false) {
@@ -87,6 +87,7 @@ struct Match: Sendable {
 extension Match: Codable {
   private enum CodingKeys: CodingKey {
     case table, seed, record, finish, analyses, expired, analyserID, settling
+    case analysisFailures, recoveredTimeouts
   }
 
   init(from decoder: any Decoder) throws {
@@ -111,8 +112,12 @@ extension Match: Codable {
     }
     if (try? fields.decode(String.self, forKey: .analyserID)) == GamePerformance.analyserID {
       let results = (try? fields.decode([MoveAnalysis].self, forKey: .analyses)) ?? []
-      let expired = (try? fields.decode(Set<Int>.self, forKey: .expired)) ?? []
-      decisions.restore(results, expired: expired)
+      let legacy = (try? fields.decode(Set<Int>.self, forKey: .expired)) ?? []
+      var failures =
+        (try? fields.decode([Int: DecisionFailure].self, forKey: .analysisFailures)) ?? [:]
+      for index in legacy where failures[index] == nil { failures[index] = .legacyUnknown }
+      let recovered = (try? fields.decode(Set<Int>.self, forKey: .recoveredTimeouts)) ?? []
+      decisions.restore(results, failures: failures, recovered: recovered)
     }
   }
 
@@ -125,6 +130,7 @@ extension Match: Codable {
     if position.isFinished && finish == nil { try fields.encode(true, forKey: .settling) }
     try fields.encode(GamePerformance.analyserID, forKey: .analyserID)
     try fields.encode(decisions.completed, forKey: .analyses)
-    try fields.encode(decisions.expired.sorted(), forKey: .expired)
+    try fields.encode(decisions.failures, forKey: .analysisFailures)
+    try fields.encode(decisions.recoveredTimeouts.sorted(), forKey: .recoveredTimeouts)
   }
 }
