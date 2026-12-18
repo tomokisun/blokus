@@ -1,3 +1,4 @@
+import KadoAI
 import KadoRules
 
 public struct Seating: Hashable, Codable, Sendable {
@@ -46,6 +47,13 @@ public struct SeatCycle: Equatable, Codable, Sendable {
   public init(using random: inout some RandomNumberGenerator) {
     next = Seating(human: .blue, using: &random)
   }
+
+  #if DEBUG
+    public init(previewSeed: UInt64) {
+      var random = RandomStream(seed: previewSeed)
+      self.init(using: &random)
+    }
+  #endif
 
   public init(after last: Player, using random: inout some RandomNumberGenerator) {
     let first = Player.allCases.filter { $0 != last }.randomElement(using: &random)!

@@ -7,6 +7,13 @@
 
   @MainActor
   struct ScenarioTests {
+    @Test func repeatedIsolatedCapturesStartWithTheSameWelcomeDeal() throws {
+      let first = try Scenario.opening.state()
+      let repeated = try Scenario.opening.state()
+      #expect(first.seatCycle == repeated.seatCycle)
+      #expect(first.seatCycle.next.human == .blue)
+    }
+
     @Test(arguments: Player.allCases)
     func theMixedLongThinkTableLeavesTheForcedSeatFree(_ human: Player) throws {
       let model = GameModel.launch(arguments: [
