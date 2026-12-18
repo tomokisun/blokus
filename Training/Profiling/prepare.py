@@ -19,9 +19,14 @@ def build(output, revision, measured):
     subprocess.run(["tar", "-xf", "-", "-C", output], input=archive, check=True)
     export = output / "Training/Export"
     shutil.copy(tools / "Driver.swift", export)
+    shutil.copy(tools / "Decisions.swift", export)
     entry = export / "Export.swift"
     hook = '    if args == ["--help"] {'
-    dispatch = """    if args.first == "pace" {
+    dispatch = """    if args.first == "decisions" {
+      try await Decisions.run(Array(args.dropFirst()))
+      return
+    }
+    if args.first == "pace" {
       try await Driver.run(Array(args.dropFirst()))
       return
     }
