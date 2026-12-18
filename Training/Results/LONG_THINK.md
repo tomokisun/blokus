@@ -108,6 +108,14 @@ cd ..
 
 The previous pipeline's checkpoint can be placed at `Training/runs/verified/kado.pt` or passed by its actual path. The logged hashes identify this run. Retraining on MPS can introduce floating-point differences.
 
+## First challenger against level 27
+
+**Do not adopt the model trained on levels 25 and 26.** The favorable 224-game screening result did not carry over to the [independent 1,024 games](LongThink/refined-gate.txt). With all ratings through 2,421 fixed, it measured 2,458.12, a gap of +37.12 (95% CI +21.41 to +52.83). Against 27 it recorded 1,187 wins, 176 draws and 941 losses, or 55.34% and +37.24 (CI +20.10 to +54.37). The [separate calculation](LongThink/refined-gate.json) agrees. Against three copies of 27 alone it scored +31.30 over 512 games.
+
+The [411-position timing check](LongThink/refined-timing.txt) measured median / p95 / max of 142.93 / 231.10 / 315.05 ms by default and 198.38 / 289.71 / 379.82 ms on CPU. The slowest of 19,204 decisions in the validation games was 1,811.49 ms. The earlier screening run reached 1,987.01 ms, or 7.95 seconds at 4×. The decision failed on strength. The Mac thermal state was nominal on all 822 benchmark reads. A temporary arm64 client containing both models added 2,424,492 bytes over the pre-neural baseline.
+
+At revision `aaa4301`, use `KADO_SKILL_WORKERS=3 .build/release/KadoCalibration neural --model Training/runs/deep/Refined.aimodel gate 256 271125 tree 27`. The screen at `81da978` used the same arguments through the model path followed by `compare 56 271122 deepTree tree 27 26`. The timing command at `95343cd` used `benchmark 6 260403 tree`.
+
 ## Simulator check
 
 The [probe](../Simulator/prepare.py) exports the committed package and the app snapshot at `74ab3a0` to a temporary project. The source worktree's app remains unchanged. The debug-only `-long-think-table` option in that copy resumes a recorded game at ply 33 with all three computers at the current strongest level. A small HUD reads the actual sequence on the main actor. It records progress, candidate legality, network work, display-link callbacks and the menu event. The app session still owns the visual treatment of the candidates.
