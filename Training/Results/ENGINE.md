@@ -298,6 +298,53 @@ python3 Training/size.py --baseline 02dd243
 
 Swift passed 204 Debug and 211 Release tests. The Rust workspace passed 12 tests in both profiles, formatting and Clippy with warnings denied. The Linux x86-64 build also linked the executable and dynamic library, including the exported `kado_run` symbol. It was cross-linked from macOS. No Linux or CUDA execution is claimed.
 
+## RunPod readiness
+
+**Spend was USD 0.00. No Pod was created, started or resumed.** The [ledger and Pod check](Engine/runpod-ledger.md) record the read-only inventory. The [upload list](../RunPod/upload.txt) plus a verified, reserialized level-28 input produced a local context of 38 files, 1,133,214 bytes. No upload or registry push occurred. The [job instructions](../RunPod/README.md) cover mounting durable storage, changing the production plan after approval and checking deletion. The Pod supervisor removes the key from the child environment and attempts termination on normal completion, failure, timeout and catchable shutdown signals. Actual cloud termination is untested. A hard kill, failed host or loss of API access can defeat in-Pod cleanup.
+
+The pinned Linux image uses the official [PyTorch 2.8.0 CUDA 12.8 cuDNN 9 runtime](https://hub.docker.com/v2/repositories/pytorch/pytorch/tags/2.8.0-cuda12.8-cudnn9-runtime), NumPy 2.2.6 and a Rust 1.91.1 build stage. The [Dockerfile](../RunPod/Dockerfile) pins both base digests. The standalone CPU and MPS recovery checks reproduced 32,400 recorded output scalars on 16 positions per checkpoint within tolerance. For 28 the maximum error was 3.37e−5 on CPU and 6.62e−6 on MPS. The ignored original PyTorch files were absent. The dry run used parameters recovered from the fused model. It preserves inference, freezes reconstructed normalization statistics and starts a fresh optimizer. An original unfused checkpoint is preferable for continuing training.
+
+### Local smoke test
+
+The [MPS smoke run](Engine/smoke.json) used the allowlisted sources and a freshly built library. It generated 12 games and 880 positions, checked the existing binary formats, trained for one epoch on root visits, margins and ownership, then played and replayed one four-game rotation. The split was 294 / 294 / 292 positions. The test challenger recorded 5 wins, 0 draws and 7 losses in 12 pairwise comparisons. No winner was promoted. A second invocation validated the checkpoint and skipped the completed directory.
+
+The test candidate converted to a 976,070-byte Core AI asset. The maximum absolute differences against PyTorch were 9.42e−6 over 32 single inputs and 1.12e−5 over 512 batch inputs. The latter resampled the 292 test positions. The generated simulator parameter shapes and offsets were identical to the existing ones. The test asset remains outside the app.
+
+```sh
+C=$("$P" Training/RunPod/pack.py --checkpoint restored)
+CARGO_TARGET_DIR="$X/pack-final" cargo build --release --locked --manifest-path "$C/Training/Engine/Cargo.toml"
+CARGO_TARGET_DIR="$X/pack-final" cargo test --release --locked --manifest-path "$C/Training/Engine/Cargo.toml" -- --test-threads=1
+for invocation in 1 2
+do
+  CARGO_TARGET_DIR="$X/pack-final" "$P" "$C/Training/RunPod/job.py" --dry-run --output "$X/smoke"
+done
+D="$X/smoke/g0000"
+"$P" Training/convert.py "$D/candidate.pt" "$D/data/positions.bin" "$D/data/teachers.jsonl" "$X/Smoke.aimodel" "$X/reference.json"
+"$P" Training/simulator.py "$D/candidate.pt" "$X/Smoke.aimodel" "$X/Parameters.swift"
+USE_OS_COREAI=1 "$P" Training/verify.py "$D/candidate.pt" "$D/data/positions.bin" "$X/Smoke.aimodel"
+```
+
+### Cost per approved generation
+
+The [lower-load input](Engine/low-load-input.json) measured 64 games at the published phone visit budget with six workers, 64 simultaneous games and a 256-position batch limit. It counted 4,723 decisions, 1,433,589 evaluations and 5,682 batches. [Load](Engine/low-load-block.json) averaged 9.85 (9.29–10.58). Search took 49.87 s wall and 83.98 s CPU, including 35.45 s of shared model callbacks. The rate was 94.71 positions/s. Export took 0.15 s. A [second measurement](Engine/forecast-input.json) of the identical games at mean load 15.55 took 60.77 s wall and 98.60 s CPU. Neither measurement ran teacher-strength iteration.
+
+The [central projection and sensitivity cases](Engine/low-load-estimate.json) use [Secure Cloud quotes](Engine/prices.json), checked against [RunPod pricing](https://www.runpod.io/pricing). **RTX 4090 has the highest projected self-play per dollar.** These are estimates on a common six-worker allocation. They exclude separate storage, egress and tax. The USD 100 column counts complete generations from unrounded compute costs. GPU speed, host congestion and availability on an actual Pod are unknown.
+
+| GPU | USD/h | Hours | USD/generation | Fast–slow USD | Teacher games/USD | Generations/USD 100 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| RTX 4090 | 0.89 | 1.54 | 1.37 | 0.80–2.66 | 1,703 | 73 |
+| RTX 5090 | 1.39 | 1.37 | 1.90 | 1.14–3.69 | 1,233 | 52 |
+| H100 SXM | 4.39 | 1.72 | 7.56 | 4.36–14.74 | 306 | 13 |
+
+The [estimator](../RunPod/estimate.py) retains measured non-inference wall and export time, then replaces MPS callbacks with an arithmetic and dispatch estimate. It counts 143,118,592 floating-point operations per forward pass in the convolutions and dense layers. At 12% of each GPU's published FP32 peak plus 0.5 ms per batch, the base scenario scales the full search by four for 2,048 teachers, conservatively scaling even non-tree work. It adds 512 phone-budget arena games, a second dispatch allowance for two models, six training epochs with backward work estimated at twice forward cost, validation and 300 s of startup plus measured smoke overhead. It does not assume peak tensor-core speeds. The fast case uses 25% utilization, a 0.7× host-time factor and 0.25 ms per batch. The slow case uses 6%, 2× host time and 1 ms per batch. The range reflects those assumptions and has no statistical confidence level. Using the [busier Mac run](Engine/estimate.json) gives USD 1.46, 2.05 and 8.02 respectively, or 68, 48 and 12 complete generations.
+
+```sh
+runpodctl pod list --all -o json
+runpodctl gpu list --include-unavailable -o json
+"$P" Training/RunPod/estimate.py Training/Results/Engine/low-load-input.json Training/Results/Engine/smoke.json
+"$P" Training/RunPod/estimate.py Training/Results/Engine/forecast-input.json Training/Results/Engine/smoke.json
+```
+
 ## Phone gate and handoff
 
 X1 contains **zero production generations, zero size comparisons and zero new levels**. There are no new Elo estimates or confidence intervals. The current anchors remain 2,421 at 27 and 2,508 at 28. Both 48-channel, four-block networks still have 238,545 parameters each. The assets are unchanged at 976,070 and 976,072 bytes. The [iOS 27 arm64 Release probe](Engine/ios-size.txt) measured 841,528 bytes of executable plus 1,952,793 bundle bytes versus 345,968 bytes for the search-only executable. Growth is **2,448,353 bytes**. This is a linked probe built with `python3 Training/size.py --baseline 02dd243`. Store signing and thinning are outside its scope. No new model assets enter the app in this track.

@@ -1,0 +1,40 @@
+{
+  "mode": "selfplay",
+  "workers": 6,
+  "games": 64,
+  "seed": 38104,
+  "build": "rust",
+  "profile": false,
+  "load": [
+    9.28515625,
+    9.850466532478166,
+    10.58056640625
+  ],
+  "gpu_pct": 70.1353711790393,
+  "samples": 229,
+  "utc": "2026-12-18T19:25:08+00:00",
+  "lanes": 64,
+  "batch": 256,
+  "overlap": false,
+  "export_ns": 152561916,
+  "callback_ns": 35452000317,
+  "evaluated": 1433589,
+  "batches": 5682,
+  "phase_ns": [
+    0,
+    0,
+    0,
+    0,
+    2719382182971,
+    0
+  ],
+  "queued_ns": 907076690242,
+  "total_ns": 50022217958,
+  "digest": "cd374eded5cdc601ba540a98602e34dcd251458a3ad1cca824163a60ca89fe5d",
+  "positions": 4723,
+  "wall_s": 49.866082583,
+  "cpu_s": 83.978451,
+  "cpu_pct": 168.40795717253584,
+  "pps": 94.71367621747237,
+  "games_hour": 4620.374973640828
+}
