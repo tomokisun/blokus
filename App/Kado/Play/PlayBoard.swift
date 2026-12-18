@@ -74,12 +74,16 @@ struct PlayBoard: View {
         if enabled { draft.cycle(match.options, side: side) }
       }
       .accessibilityAction(named: Text(Words.zoom)) {
+        if draft.viewport.scale < 2.5 { draft.haptics?.play(.zoomLimit) }
         let focus = draft.preview.map { draft.viewport.frame(of: $0, side: side) }
         let anchor = CGPoint(x: focus?.midX ?? side / 2, y: focus?.midY ?? side / 2)
         draft.viewport = draft.viewport.zoomed(to: 2.5, around: anchor, now: anchor, side: side)
         draft.reveal(side: side)
       }
-      .accessibilityAction(named: Text(Words.zoomReset)) { draft.viewport = BoardViewport() }
+      .accessibilityAction(named: Text(Words.zoomReset)) {
+        if draft.viewport.scale > 1 { draft.haptics?.play(.zoomLimit) }
+        draft.viewport = BoardViewport()
+      }
       .onChange(of: draft.preview) { _, preview in
         if let preview, !draft.followingTouch {
           draft.viewport = draft.viewport.revealing(preview, side: side)
@@ -94,6 +98,13 @@ struct PlayBoard: View {
   }
 
   private var spokenPosition: String {
+    guard draft.viewport.scale > 1 else { return spokenMove }
+    let magnification = Double(draft.viewport.scale).formatted(
+      .percent.precision(.fractionLength(0)))
+    return [spokenMove, Words.zoomLevel(magnification)].joined(separator: ", ")
+  }
+
+  private var spokenMove: String {
     if let move = draft.preview {
       let state = match.describe(move, candidate: draft.candidate)
       return planning ? [Words.planning, state].joined(separator: ", ") : state

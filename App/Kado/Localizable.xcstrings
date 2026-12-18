@@ -3320,6 +3320,23 @@
           }
         }
       }
+    },
+    "Zoom %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示倍率 %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

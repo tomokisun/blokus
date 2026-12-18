@@ -81,6 +81,9 @@ enum Words {
     String(localized: "Position \(index) of \(count)")
   }
   static let zoom = String(localized: "Zoom in")
+  static func zoomLevel(_ value: String) -> String {
+    String(localized: "Zoom \(value)")
+  }
   static let turnedForFit = String(localized: "Adjusted to fit")
   static let nextPosition = String(localized: "Next position")
   static let offscreen = String(localized: "Show the whole piece to place it")
