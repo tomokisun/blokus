@@ -102,6 +102,7 @@ public struct Position: Equatable, Sendable {
   package func placements() -> [Placement] {
     guard let turn else { return [] }
     var result: [Placement] = []
+    result.reserveCapacity(players[turn].inventory.piecesLeft * 8)
     players[turn].visitPlacements(occupied: occupied) {
       result.append($0)
       return false
