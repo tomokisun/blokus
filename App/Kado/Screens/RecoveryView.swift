@@ -59,6 +59,11 @@ extension Recovery {
       case .seatCycle: Words.seatCycle
       case .preferences: Words.settings
       case .match: Words.gameData
+      case .orientations: Words.orientations
+      case .hand: Words.draggingHand
+      case .lift: Words.dragHeight
+      case .tempo: Words.playingTempo
+      case .guidance: Words.reminders
       }
     }.joined(separator: "\n")
   }

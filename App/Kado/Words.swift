@@ -107,6 +107,11 @@ enum Words {
     localized: "Still can’t open the save. The original is unchanged.")
   static let recordData = String(localized: "Rating and results")
   static let gameData = String(localized: "Saved game")
+  static let orientations = String(localized: "Piece orientations")
+  static let draggingHand = String(localized: "Dragging hand")
+  static let dragHeight = String(localized: "Drag height")
+  static let playingTempo = String(localized: "Playing tempo")
+  static let reminders = String(localized: "Rule reminders")
   static let repair = String(localized: "Reset affected items")
   static let discardMatch = String(localized: "Discard this game")
   static let backupNotice = String(

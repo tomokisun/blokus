@@ -136,7 +136,8 @@ final class GameModel {
     profile = loaded.profile
     savedMatch = loaded.match
     draft = PlacementModel(
-      human: loaded.match?.human ?? loaded.seatCycle.next.human, haptics: haptics)
+      human: loaded.match?.human ?? loaded.seatCycle.next.human, haptics: haptics,
+      habits: loaded.habits)
     preferences = loaded.preferences
     page = loaded.match?.isOver == true ? .result : .home
   }
@@ -222,7 +223,7 @@ final class GameModel {
     nextGame = nil
     clearing = false
     if newGame {
-      draft = PlacementModel(human: nextTable.human, haptics: haptics)
+      draft = PlacementModel(human: nextTable.human, haptics: haptics, habits: draft.habits)
       match = Match(table: nextTable, seed: nextSeed ?? UInt64.random(in: 0...UInt64.max))
       nextSeed = nil
       var random = SystemRandomNumberGenerator()
@@ -333,7 +334,8 @@ final class GameModel {
         profile = restored.profile
         match = restored.match
         draft = PlacementModel(
-          human: restored.match?.human ?? seatCycle.next.human, haptics: haptics)
+          human: restored.match?.human ?? seatCycle.next.human, haptics: haptics,
+          habits: restored.habits)
         page = match?.isOver == true ? .result : .home
         preferences = restored.preferences
         recovery = nil
@@ -423,7 +425,7 @@ final class GameModel {
       try store.save(
         Archive(
           profile: profile, preferences: preferences, match: match, coaching: coaching,
-          seatCycle: seatCycle))
+          seatCycle: seatCycle, habits: draft.habits))
     } catch {
       panel = nil
       failure = .save

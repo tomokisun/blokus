@@ -33,7 +33,10 @@ final class PlacementModel {
 
   let haptics: Haptics?
 
-  init(human: Player = .blue, haptics: Haptics? = nil) {
+  @ObservationIgnored var habits: PlayerHabits
+
+  init(human: Player = .blue, haptics: Haptics? = nil, habits: PlayerHabits = PlayerHabits()) {
+    self.habits = habits
     self.human = human
     self.haptics = haptics
   }

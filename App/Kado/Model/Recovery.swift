@@ -2,7 +2,10 @@ import Foundation
 import KadoMatchmaking
 
 struct Recovery: Sendable {
-  enum Part: CaseIterable { case match, profile, preferences, seatCycle }
+  enum Part: CaseIterable {
+    case match, profile, preferences, seatCycle
+    case orientations, hand, lift, tempo, guidance
+  }
   let original: Data
   let readable: Archive
   let damaged: Set<Part>
@@ -15,8 +18,9 @@ struct Recovery: Sendable {
     readable = Archive(
       profile: profile ?? PlayerProfile(),
       preferences: parts?.preferences ?? Preferences(), match: parts?.match,
-      coaching: parts?.coaching, seatCycle: parts?.seatCycle ?? SeatCycle())
-    var damage: Set<Part> = []
+      coaching: parts?.coaching, seatCycle: parts?.seatCycle ?? SeatCycle(),
+      habits: parts?.habits ?? PlayerHabits())
+    var damage: Set<Part> = parts?.unreadable ?? Set(Part.allCases)
     if profile == nil { damage.insert(.profile) }
     if parts?.preferences == nil { damage.insert(.preferences) }
     if parts?.seatCycle == nil { damage.insert(.seatCycle) }
@@ -31,8 +35,12 @@ struct Recovery: Sendable {
     let coaching: Coaching?
     let seatCycle: SeatCycle?
     let brokenGame: Bool
+    var habits = PlayerHabits()
+    var unreadable: Set<Part> = []
 
-    private enum CodingKeys: CodingKey { case profile, preferences, match, coaching, seatCycle }
+    private enum CodingKeys: CodingKey {
+      case profile, preferences, match, coaching, seatCycle, habits
+    }
 
     init(from decoder: any Decoder) throws {
       let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -48,6 +56,24 @@ struct Recovery: Sendable {
       } catch {
         match = nil
         brokenGame = true
+      }
+      if container.contains(.habits) {
+        let saved = try? container.nestedContainer(
+          keyedBy: PlayerHabits.CodingKeys.self, forKey: .habits)
+        func read<Value: Decodable>(
+          _ key: PlayerHabits.CodingKeys, _ part: Part, into value: inout Value
+        ) {
+          if let item = try? saved?.decode(Value.self, forKey: key) {
+            value = item
+          } else {
+            unreadable.insert(part)
+          }
+        }
+        read(.orientations, .orientations, into: &habits.orientations)
+        read(.hand, .hand, into: &habits.hand)
+        read(.lift, .lift, into: &habits.lift)
+        read(.tempo, .tempo, into: &habits.tempo)
+        read(.guidance, .guidance, into: &habits.guidance)
       }
     }
   }
