@@ -153,69 +153,77 @@ struct ActionStrip: View {
   }
 
   private func placementButtons(for facing: Orientation) -> some View {
-    let previewing = draft.preview != nil && !draft.isDragging
+    let tools = PlacementTool.row(
+      thumb: draft.controlSide, previewing: draft.preview != nil && !draft.isDragging,
+      planning: model.planning, offscreen: draft.needsReveal(side: layout.side))
     return HStack(spacing: layout.side < 370 ? 2 : 4) {
+      ForEach(tools, id: \.self) { tool in
+        control(tool, facing: facing)
+      }
+    }
+    .disabled(!model.canPrepare)
+  }
+
+  @ViewBuilder
+  private func control(_ tool: PlacementTool, facing: Orientation) -> some View {
+    switch tool {
+    case .cancel:
       PlacementControl(title: Words.cancel, symbol: "xmark") { draft.cancel() }
         .accessibilityIdentifier("piece.cancel")
-      Spacer(minLength: 0)
+    case .rotate:
       PlacementControl(title: Words.rotate, symbol: "rotate.right") {
         withAnimation(Motion.turn.animation(reduced: reduceMotion)) {
           draft.rotate(in: match.board)
         }
       }
       .accessibilityIdentifier("piece.rotate")
+    case .selected:
       PieceSource(
         facing: facing, model: model, draft: draft,
         layout: layout, selectedArea: true,
         available: match.options.contains(facing.piece)
       )
       .frame(maxWidth: 110, maxHeight: 92)
+      .frame(maxWidth: .infinity)
       .accessibilityIdentifier("piece.selected")
+    case .flip:
       PlacementControl(
         title: Words.flip, symbol: "arrow.left.and.right.righttriangle.left.righttriangle.right"
       ) {
         withAnimation(Motion.turn.animation(reduced: reduceMotion)) { draft.flip(in: match.board) }
       }
       .accessibilityIdentifier("piece.flip")
-      Spacer(minLength: 0)
-      if !previewing || !model.planning {
-        PlacementControl(title: previewing ? Words.nextPosition : Words.cycle, symbol: "scope") {
-          draft.cycle(match.options, side: layout.side)
-        }
-        .accessibilityIdentifier("piece.locate")
-        .disabled(!match.options.contains(facing.piece))
+    case .locate:
+      let browsing = draft.preview != nil && !draft.isDragging
+      PlacementControl(title: browsing ? Words.nextPosition : Words.cycle, symbol: "scope") {
+        draft.cycle(match.options, side: layout.side)
       }
-      if previewing {
-        if !model.planning {
-          PlacementControl(
-            title: Words.adjust, symbol: "arrow.up.and.down.and.arrow.left.and.right"
-          ) {
-            draft.adjusting.toggle()
-          }
-          .accessibilityAddTraits(draft.adjusting ? .isSelected : [])
-          .accessibilityIdentifier("piece.adjust")
-        }
-        if draft.needsReveal(side: layout.side) {
-          PlacementControl(title: Words.returnToPreview, symbol: "viewfinder", prominent: true) {
-            withAnimation(reduceMotion ? nil : Motion.travel.animation) {
-              draft.reveal(side: layout.side)
-            }
-          }
-          .accessibilityIdentifier("piece.reveal")
-        } else if model.planning {
-          PlacementControl(title: Words.hurry, symbol: "forward.fill", action: model.hurry)
-            .accessibilityIdentifier("plan.hurry")
-        } else {
-          let legal = draft.preview.map(match.board.isLegal) == true
-          PlacementControl(title: Words.place, symbol: "checkmark", prominent: legal) {
-            draft.commit(to: model, side: layout.side)
-          }
-          .accessibilityIdentifier("piece.confirm")
-          .disabled(!legal)
+      .accessibilityIdentifier("piece.locate")
+      .disabled(!match.options.contains(facing.piece))
+    case .adjust:
+      PlacementControl(title: Words.adjust, symbol: "arrow.up.and.down.and.arrow.left.and.right") {
+        draft.adjusting.toggle()
+      }
+      .accessibilityAddTraits(draft.adjusting ? .isSelected : [])
+      .accessibilityIdentifier("piece.adjust")
+    case .reveal:
+      PlacementControl(title: Words.returnToPreview, symbol: "viewfinder", prominent: true) {
+        withAnimation(reduceMotion ? nil : Motion.travel.animation) {
+          draft.reveal(side: layout.side)
         }
       }
+      .accessibilityIdentifier("piece.reveal")
+    case .hurry:
+      PlacementControl(title: Words.hurry, symbol: "forward.fill", action: model.hurry)
+        .accessibilityIdentifier("plan.hurry")
+    case .confirm:
+      let legal = draft.preview.map(match.board.isLegal) == true
+      PlacementControl(title: Words.place, symbol: "checkmark", prominent: legal) {
+        draft.commit(to: model, side: layout.side)
+      }
+      .accessibilityIdentifier("piece.confirm")
+      .disabled(!legal)
     }
-    .disabled(!model.canPrepare)
   }
 }
 
