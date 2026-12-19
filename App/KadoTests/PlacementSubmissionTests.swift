@@ -73,6 +73,43 @@ struct PlacementSubmissionTests {
     session.home()
   }
 
+  @Test(arguments: [true, false])
+  func anInterruptedConfirmationCannotLandAfterTheSameTurnReturns(_ menu: Bool) async throws {
+    let session = opening()
+    defer { session.home() }
+    let draft = session.draft
+    let target = try #require(draft.preview)
+    let commit = try #require(draft.submit(.confirm(side: 360), to: session))
+    if menu {
+      session.setMenu(true)
+      session.setMenu(false)
+    } else {
+      session.setActive(false)
+      session.setActive(true)
+    }
+    await commit.value
+    #expect(commit.isCancelled)
+    #expect(session.match?.history.isEmpty == true)
+    #expect(draft.preview == target)
+    let next = try #require(draft.submit(.confirm(side: 360), to: session))
+    await next.value
+    #expect(session.match?.game.record.moves == [target])
+  }
+
+  @Test func aRejectedDropStartsItsReturnWithoutWaitingForAnotherFrame() {
+    let session = opening()
+    defer { session.home() }
+    let draft = session.draft
+    let board = CGRect(x: 0, y: 0, width: 360, height: 360)
+    let target = CGPoint(x: 182, y: 224)
+    draft.drag(
+      facing: Piece.monomino.initialOrientation, source: .zero, finger: target, board: board,
+      position: Position())
+    #expect(draft.submit(.drop(at: target, board: board), to: session) == nil)
+    #expect(draft.lift?.returning == true && draft.rejections == 1)
+    #expect(session.match?.history.isEmpty == true)
+  }
+
   @Test func aPlanIsReadyImmediatelyButCannotQueueConfirmation() async throws {
     let table = PlayerProfile().nextTable.assigning(Seating(human: .yellow))
     let session = GameModel(

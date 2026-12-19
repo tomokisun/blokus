@@ -282,7 +282,7 @@ final class GameModel {
     syncHaptics()
     if !active {
       cancelRematch()
-      if draft.followingTouch { draft.cancel() }
+      draft.interruptInput()
       stopAnalysis()
     }
     restartDriver()
@@ -290,7 +290,10 @@ final class GameModel {
 
   func setMenu(_ presented: Bool) {
     guard menuPresented != presented else { return }
-    if presented { haptics.cancelPending() }
+    if presented {
+      draft.interruptInput()
+      haptics.cancelPending()
+    }
     menuPresented = presented
     restartDriver()
   }

@@ -126,9 +126,17 @@ final class PlacementModel {
     candidate = nil
   }
 
-  func cancel() {
+  func interruptInput() {
+    if followingTouch { cancel() } else { cancelSubmission() }
+  }
+
+  private func cancelSubmission() {
     submission?.cancel()
     submission = nil
+  }
+
+  func cancel() {
+    cancelSubmission()
     adjusting = false
     method = .tap
     endTour()
@@ -404,13 +412,16 @@ final class PlacementModel {
   @discardableResult
   func submit(_ release: Release, to model: GameModel) -> Task<Void, Never>? {
     guard submission == nil || submission?.isCancelled == true, model.canPrepare,
-      model.draft === self,
-      let id = model.match?.id, let seed = model.match?.moveSeed
+      model.draft === self, let match = model.match
     else { return nil }
+    let id = match.id
+    let seed = match.moveSeed
     switch release {
     case .drop(let finger, let board):
       guard isDragging else { return nil }
-      if !model.humanTurn || lift?.beganWhilePlanning == true {
+      guard model.humanTurn, lift?.beganWhilePlanning == false, let preview,
+        match.board.canPlace(preview, for: human)
+      else {
         drop(at: finger, board: board, to: model)
         return nil
       }
@@ -423,6 +434,7 @@ final class PlacementModel {
       MotionTrace.current?.mark("released")
     #endif
     submission = Task { [weak self, weak model] in
+      await DisplayPulses.nextFrame()
       guard !Task.isCancelled, let self else { return }
       self.submission = nil
       guard let model, model.humanTurn, model.draft === self, model.match?.id == id,

@@ -18,6 +18,14 @@ final class DisplayPulses: NSObject {
     return CAFrameRateRange(minimum: min(60, rate), maximum: rate, preferred: rate)
   }
 
+  static func nextFrame() async {
+    guard !Task.isCancelled else { return }
+    let display = DisplayPulses()
+    defer { display.stop() }
+    var frames = display.start().makeAsyncIterator()
+    _ = await frames.next()
+  }
+
   func start() -> AsyncStream<Double> {
     let display = CADisplayLink(target: self, selector: #selector(sample(_:)))
     link = display
