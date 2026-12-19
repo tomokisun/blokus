@@ -46,9 +46,13 @@ struct AdaptiveLiftTests {
   }
 
   #if DEBUG
-    @Test(arguments: [true, false])
-    func onlyConfirmedCorrectionsAfterARetryOrAnAdjustedPlanTeachTheLift(_ plan: Bool) async throws
+    enum Retry: CaseIterable { case plan, drag, tap }
+
+    @Test(arguments: Retry.allCases)
+    func onlyConfirmedCorrectionsAfterARetryOrAnAdjustedPlanTeachTheLift(_ input: Retry)
+      async throws
     {
+      let plan = input == .plan
       var saved = try (plan ? Scenario.thinking : Scenario.midgame).state()
       let match = try #require(saved.match)
       let geometry = DragGeometry(viewport: BoardViewport(), side: board.width)
@@ -95,7 +99,13 @@ struct AdaptiveLiftTests {
       } else {
         #expect(draft.lift?.returning == true)
         draft.returned()
-        release(final)
+        if input == .tap {
+          draft.select(final.piece, in: match.board)
+          draft.show(final, in: match.board)
+          draft.commit(to: model, side: board.width)
+        } else {
+          release(final)
+        }
       }
       #expect(model.match?.history.last?.move == final)
       #expect(draft.habits.lift.extraClearance == 2)

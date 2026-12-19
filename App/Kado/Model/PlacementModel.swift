@@ -153,7 +153,9 @@ final class PlacementModel {
     if selected?.piece == piece && lift?.returning != true {
       rotate(in: position)
     } else {
+      let retry = selected == nil || lift?.returning == true ? recentDrop : nil
       cancel()
+      if retry?.move.piece == piece { recentDrop = retry }
       haptics?.play(.lift)
       align(trayFacing(piece))
     }
