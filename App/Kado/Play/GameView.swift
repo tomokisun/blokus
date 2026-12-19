@@ -123,6 +123,13 @@ struct GameView: View {
         AccessibilityNotification.Announcement(Words.planReady).post()
       }
     }
+    .task(id: draft.reminder) {
+      guard let notice = draft.reminder else { return }
+      AccessibilityNotification.Announcement(Words.reason(notice.problem)).post()
+      do { try await Task.sleep(until: notice.issued + Rhythm.reminder, clock: .continuous) } catch
+      { return }
+      draft.dismissReminder(notice)
+    }
     .task(id: draft.blocked) {
       guard draft.blocked != nil else { return }
       AccessibilityNotification.Announcement(Words.planBlocked).post()

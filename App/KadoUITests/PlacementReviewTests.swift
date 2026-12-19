@@ -39,7 +39,12 @@ final class PlacementReviewTests: XCTestCase {
           dx: (CGFloat(column) + 0.5) / 20, dy: (CGFloat(row) + 0.5) / 20)
       ).tap()
       XCTAssertFalse(confirm.isEnabled)
-      XCTAssertEqual(app.staticTexts["piece.reason"].label, "Overlaps another piece")
+      if player == "blue" {
+        XCTAssertEqual(app.staticTexts["piece.invalid"].label, "Can’t place here")
+        XCTAssertFalse(app.staticTexts["piece.reason"].exists)
+      } else {
+        XCTAssertEqual(app.staticTexts["piece.reason"].label, "Overlaps another piece")
+      }
       captureScreen("overlap-" + player)
     }
     board.coordinate(withNormalizedOffset: .init(dx: 0.225, dy: 0.525)).tap()
@@ -56,7 +61,8 @@ final class PlacementReviewTests: XCTestCase {
     captureScreen("zoomed-adjustment")
     app.buttons["Move right"].tap()
     XCTAssertFalse(confirm.isEnabled)
-    XCTAssertTrue(app.staticTexts["piece.reason"].exists)
+    XCTAssertFalse(app.staticTexts["piece.reason"].exists)
+    XCTAssertTrue(app.staticTexts["piece.invalid"].exists)
     captureScreen("zoomed-adjustment-invalid")
   }
 

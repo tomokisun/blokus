@@ -103,13 +103,19 @@ extension Match {
     return result
   }
 
-  func describe(_ move: Move, candidate: PlacementModel.Candidate?) -> String {
+  func describe(_ move: Move, candidate: PlacementModel.Candidate?, reminder: RuleViolation? = nil)
+    -> String
+  {
     let choices =
       candidate.map { Words.candidateNumber($0.number, $0.count) }
       ?? Words.choices(options[move.piece].count)
     var parts = [Words.label(move.piece), choices]
     if candidate?.turned == true { parts.append(Words.turnedForFit) }
-    parts.append(board.violation(for: move, as: human).map(Words.reason) ?? Words.valid)
+    if let violation = board.violation(for: move, as: human) {
+      parts.append(violation == reminder ? Words.reason(violation) : Words.invalid)
+    } else {
+      parts.append(Words.valid)
+    }
     parts += move.cells.map(\.spoken)
     let links = connections(to: move)
     if !links.isEmpty { parts += [Words.connects] + links.map(\.spoken) }

@@ -21,18 +21,29 @@ struct ActionStrip: View {
         Label(Words.planBlocked, systemImage: "clock.badge.xmark")
           .foregroundStyle(Palette.muted).font(.subheadline.weight(.medium))
           .lineLimit(2).minimumScaleFactor(0.8).accessibilityIdentifier("plan.blocked")
+      } else if let reminder = draft.reminder,
+        draft.selected == nil || draft.lift?.returning == true
+      {
+        Text(Words.reason(reminder.problem))
+          .font(.subheadline.bold()).foregroundStyle(Palette.warning)
+          .multilineTextAlignment(.center).accessibilityIdentifier("piece.reason")
       } else if let facing = draft.selected, draft.lift?.returning != true {
         VStack(spacing: 2) {
           if draft.needsReveal(side: layout.side) {
             Text(Words.offscreen).font(.caption.bold())
+          } else if let reminder = draft.reminder, let preview = draft.preview,
+            match.board.violation(for: preview, as: match.human) == reminder.problem
+          {
+            Text(Words.reason(reminder.problem)).font(.caption.bold()).foregroundStyle(
+              Palette.warning
+            )
+            .accessibilityIdentifier("piece.reason")
           } else if let help = Words.instruction(for: match.options.fit(of: facing)) {
             Text(help).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.reason")
-          } else if let preview = draft.preview,
-            let violation = match.board.violation(for: preview, as: match.human)
-          {
-            Text(Words.reason(violation)).font(.caption.bold()).foregroundStyle(Palette.warning)
-              .accessibilityIdentifier("piece.reason")
+          } else if let preview = draft.preview, !match.board.canPlace(preview, for: match.human) {
+            Text(Words.invalid).font(.caption.bold()).foregroundStyle(Palette.warning)
+              .accessibilityIdentifier("piece.invalid")
           } else if model.planning {
             Label(
               draft.preview == nil
@@ -117,6 +128,7 @@ struct ActionStrip: View {
     .animation(Motion.dissolve.animation, value: draft.selected != nil)
     .animation(Motion.dissolve.animation, value: draft.lift?.returning ?? false)
     .animation(Motion.dissolve.animation, value: draft.blocked)
+    .animation(Motion.dissolve.animation, value: draft.reminder?.problem)
     .animation(Motion.dissolve.animation, value: model.thinking)
     .animation(Motion.dissolve.animation, value: announcing)
     .task(id: match.history.count) {

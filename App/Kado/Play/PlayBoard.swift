@@ -112,7 +112,8 @@ struct PlayBoard: View {
 
   private var spokenMove: String {
     if let move = draft.preview {
-      let state = match.describe(move, candidate: draft.candidate)
+      let state = match.describe(
+        move, candidate: draft.candidate, reminder: draft.reminder?.problem)
       return planning ? [Words.planning, state].joined(separator: Words.listSeparator) : state
     }
     if let facing = draft.selected {

@@ -3456,6 +3456,23 @@
           }
         }
       }
+    },
+    "Can’t place here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t place here"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここには置けません"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -176,6 +176,7 @@ enum Words {
   static let left = String(localized: "Move left")
   static let right = String(localized: "Move right")
   static let valid = String(localized: "Can place here")
+  static let invalid = String(localized: "Can’t place here")
   static let unavailable = String(localized: "No legal positions")
   static let cycle = String(localized: "Find a position")
   static let cycleHint = String(
