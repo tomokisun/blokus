@@ -546,6 +546,6 @@ final class PlacementModel {
       reject()
       return
     }
-    cancel()
+    if model.draft !== self { cancel() }
   }
 }
