@@ -38,7 +38,9 @@ struct ActionStrip: View {
               Palette.warning
             )
             .accessibilityIdentifier("piece.reason")
-          } else if let help = Words.instruction(for: match.options.fit(of: facing)) {
+          } else if draft.preview == nil,
+            let help = Words.instruction(for: match.options.fit(of: facing))
+          {
             Text(help).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.reason")
           } else if let preview = draft.preview, !match.board.canPlace(preview, for: match.human) {
