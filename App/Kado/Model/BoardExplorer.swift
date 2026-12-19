@@ -106,11 +106,11 @@ extension Match {
   func describe(_ move: Move, candidate: PlacementModel.Candidate?, reminder: RuleViolation? = nil)
     -> String
   {
-    let choices =
-      candidate.map { Words.candidateNumber($0.number, $0.count) }
-      ?? Words.choices(options[move.piece].count)
-    var parts = [Words.label(move.piece), choices]
-    if candidate?.turned == true { parts.append(Words.turnedForFit) }
+    var parts = [Words.label(move.piece)]
+    if let candidate {
+      parts.append(Words.candidateNumber(candidate.number, candidate.count))
+      if candidate.turned { parts.append(Words.turnedForFit) }
+    }
     if let violation = board.violation(for: move, as: human) {
       parts.append(violation == reminder ? Words.reason(violation) : Words.invalid)
     } else {
@@ -119,6 +119,7 @@ extension Match {
     parts += move.cells.map(\.spoken)
     let links = connections(to: move)
     if !links.isEmpty { parts += [Words.connects] + links.map(\.spoken) }
+    if candidate == nil { parts.append(Words.choices(options[move.piece].count)) }
     return parts.joined(separator: Words.listSeparator)
   }
 }

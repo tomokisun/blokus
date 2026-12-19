@@ -23,6 +23,20 @@ struct BoardExplorerTests {
     #expect(PlayerProfile().nextTable.rivalLegend == Words.rivalHelp)
   }
 
+  @Test func aPreviewSpeaksThePlacementAndCellsBeforeTheNumberOfOtherOptions() throws {
+    let match = Match(table: PlayerProfile().nextTable, seed: 12)
+    let moves = match.options[.v5]
+    let move = try #require(moves.first)
+    let placement = [Words.label(move.piece), Words.valid] + move.cells.map(\.spoken)
+    let spoken = match.describe(move, candidate: nil)
+    #expect(spoken.hasPrefix(placement.joined(separator: Words.listSeparator)))
+    #expect(spoken.hasSuffix(Words.choices(moves.count)))
+    let position = PlacementModel.Candidate(number: 1, count: moves.count, turned: false)
+    let browsing = match.describe(move, candidate: position)
+    let heading = [Words.label(move.piece), Words.candidateNumber(1, moves.count), Words.valid]
+    #expect(browsing.hasPrefix(heading.joined(separator: Words.listSeparator)))
+  }
+
   @Test func rowsAndColumnsDescribeRealPiecesNeighborsAndBlueContactsInPlayOrder() throws {
     var match = Match(table: PlayerProfile().nextTable, seed: 12)
     for player in Player.allCases {
