@@ -1,0 +1,76 @@
+{
+  "reference": {
+    "commit": "46cb1fda25c9f2fa40bcf96cf8f7ae63aa788973",
+    "sources_tree": "a298d44d56d7a139e18a89c1c33d78b9064464f3",
+    "app_tree": "92d1d8a44032b221423c26a56091f6ca9d135571"
+  },
+  "candidate": {
+    "commit": "b02d9249b97bb170f10dba89caf87ce5bd22908c",
+    "sources_tree": "15b3fa987539272a070ae3e05301317ffc26bd84",
+    "app_tree": "e95f64f8f1a14d58e55cd7191a49ba08ea4aeb74"
+  },
+  "engine": "78ce61d98b2a948dfa21a4961efafdc8cb737c7d",
+  "corpus": {
+    "legacy_games": 768,
+    "seed": 271225,
+    "games_sampled": 684,
+    "sha256": "a1169f133049dbd9a75ca929c79c304519f9e3b29b291618fda76bb2f8c230d2"
+  },
+  "tool": "Training/Profiling/replay.py",
+  "device": "cpu",
+  "seed": 38105,
+  "block_size": 1680,
+  "decisions": 50400,
+  "decisions_per_level": {
+    "1": 1800,
+    "2": 1800,
+    "3": 1800,
+    "4": 1800,
+    "5": 1800,
+    "6": 1800,
+    "7": 1800,
+    "8": 1800,
+    "9": 1800,
+    "10": 1800,
+    "11": 1800,
+    "12": 1800,
+    "13": 1800,
+    "14": 1800,
+    "15": 1800,
+    "16": 1800,
+    "17": 1800,
+    "18": 1800,
+    "19": 1800,
+    "20": 1800,
+    "21": 1800,
+    "22": 1800,
+    "23": 1800,
+    "24": 1800,
+    "25": 1800,
+    "26": 1800,
+    "27": 1800,
+    "28": 1800
+  },
+  "analyses": 100800,
+  "byte_mismatches": 0,
+  "reference_sha256": "35b93d66b853e4d06c37b0654c037c8252c983607de6f45c774528ddef8937bd",
+  "candidate_sha256": "35b93d66b853e4d06c37b0654c037c8252c983607de6f45c774528ddef8937bd",
+  "field_sha256": {
+    "move": "77e25fdb4647c1fc0eefc6f0c34afbde3e27b30cd7961ef47eb604aff6e64a90",
+    "reference": "9317ed65a43e3be791ab6459d10b2c268fdeace0862e7ca03834b8e73984cf8d",
+    "territory": "51c5dc5e8e5fc3655661277f803cd8db6cb78889757d3c7acbfbaf09afe3d810"
+  },
+  "x1_blocks_matched": 30,
+  "package_tests": {
+    "debug": {
+      "tests": 205,
+      "suites": 43,
+      "failures": 0
+    },
+    "release": {
+      "tests": 212,
+      "suites": 43,
+      "failures": 0
+    }
+  }
+}
