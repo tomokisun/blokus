@@ -13,7 +13,9 @@ struct ActionStrip: View {
 
   var body: some View {
     ZStack {
-      if let reason = match.skippableExit {
+      if draft.departingPiece != nil {
+        Color.clear.allowsHitTesting(false).accessibilityHidden(true)
+      } else if let reason = match.skippableExit {
         PlayoutNotice(model: model, reason: reason, stacked: false)
           .transition(.stripExchange)
       } else if match.isOver || match.board.isFinished {
@@ -80,6 +82,7 @@ struct ActionStrip: View {
     }
     .frame(maxWidth: .infinity)
     .frame(height: layout.controls)
+    .animation(Motion.dissolve.animation, value: draft.departingPiece)
     .animation(Motion.dissolve.animation, value: draft.selected != nil)
     .animation(Motion.dissolve.animation, value: draft.lift?.returning ?? false)
     .animation(Motion.dissolve.animation, value: draft.blocked)

@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import KadoRules
 import Observation
 
@@ -45,6 +46,12 @@ final class PlacementModel {
     self.human = human
     self.haptics = haptics
   }
+  private struct Confirmation: Equatable {
+    let id = UUID()
+    let piece: Piece
+  }
+  private var confirmation: Confirmation?
+  var departingPiece: Piece? { confirmation?.piece }
   @ObservationIgnored private var submission: Task<Void, Never>?
   @ObservationIgnored private var recentDrop: (move: Move, expires: ContinuousClock.Instant)?
   @ObservationIgnored private var lastDragProposal: Move?
@@ -133,6 +140,7 @@ final class PlacementModel {
   private func cancelSubmission() {
     submission?.cancel()
     submission = nil
+    confirmation = nil
   }
 
   func cancel() {
@@ -416,6 +424,7 @@ final class PlacementModel {
     else { return nil }
     let id = match.id
     let seed = match.moveSeed
+    let pending: Confirmation?
     switch release {
     case .drop(let finger, let board):
       guard isDragging else { return nil }
@@ -425,9 +434,14 @@ final class PlacementModel {
         drop(at: finger, board: board, to: model)
         return nil
       }
-    case .confirm:
-      guard model.humanTurn, !followingTouch, preview != nil else { return nil }
+      pending = nil
+    case .confirm(let side):
+      guard model.humanTurn, !followingTouch, let preview else { return nil }
+      pending =
+        !needsReveal(side: side) && match.board.canPlace(preview, for: human)
+        ? Confirmation(piece: preview.piece) : nil
     }
+    confirmation = pending
     let target = preview
     let pickup = lift
     #if DEBUG
@@ -435,7 +449,9 @@ final class PlacementModel {
     #endif
     submission = Task { [weak self, weak model] in
       await DisplayPulses.nextFrame()
-      guard !Task.isCancelled, let self else { return }
+      guard let self else { return }
+      if self.confirmation == pending { self.confirmation = nil }
+      guard !Task.isCancelled else { return }
       self.submission = nil
       guard let model, model.humanTurn, model.draft === self, model.match?.id == id,
         model.match?.moveSeed == seed, self.preview == target, self.lift == pickup

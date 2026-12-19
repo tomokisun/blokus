@@ -24,9 +24,43 @@ struct PlacementSubmissionTests {
     let first = try #require(draft.submit(.confirm(side: 360), to: session))
     #expect(draft.submit(.confirm(side: 360), to: session) == nil)
     #expect(session.match?.history.isEmpty == true)
+    #expect(draft.departingPiece == move.piece)
+    #expect(draft.preview == move)
+    #expect(session.match?.humanState.inventory.contains(move.piece) == true)
+    #expect(draft.habits == PlayerHabits())
     await first.value
+    #expect(draft.departingPiece == nil)
     #expect(session.match?.game.record.moves == [move])
     #expect(draft.preview == nil)
+  }
+
+  @Test func cancelingAConfirmationRestoresTheSlotWithoutChangingInventoryOrMemory() async throws {
+    let session = opening()
+    defer { session.home() }
+    let draft = session.draft
+    let preview = try #require(draft.preview)
+    let pending = try #require(draft.submit(.confirm(side: 360), to: session))
+    #expect(draft.departingPiece == preview.piece)
+    pending.cancel()
+    await pending.value
+    #expect(draft.departingPiece == nil)
+    #expect(draft.preview == preview)
+    #expect(session.match?.humanState.inventory.contains(preview.piece) == true)
+    #expect(draft.habits == PlayerHabits())
+  }
+
+  @Test func anIllegalConfirmationKeepsTheOriginalSlotAndThePreview() async throws {
+    let session = opening()
+    defer { session.home() }
+    let draft = session.draft
+    draft.step(.right)
+    let move = try #require(draft.preview)
+    let pending = try #require(draft.submit(.confirm(side: 360), to: session))
+    #expect(draft.departingPiece == nil)
+    await pending.value
+    #expect(draft.departingPiece == nil)
+    #expect(draft.preview == move)
+    #expect(session.match?.history.isEmpty == true)
   }
 
   @Test func cancelingAScheduledTapAllowsAReplacementWithoutLosingTheTarget() async throws {
@@ -89,6 +123,7 @@ struct PlacementSubmissionTests {
     }
     await commit.value
     #expect(commit.isCancelled)
+    #expect(draft.departingPiece == nil)
     #expect(session.match?.history.isEmpty == true)
     #expect(draft.preview == target)
     let next = try #require(draft.submit(.confirm(side: 360), to: session))
@@ -124,6 +159,7 @@ struct PlacementSubmissionTests {
       position: try #require(session.match).board)
     #expect(draft.submit(.drop(at: target, board: board), to: session) == nil)
     #expect(draft.preview != nil && draft.lift == nil)
+    #expect(draft.departingPiece == nil)
     #expect(draft.submit(.confirm(side: 360), to: session) == nil)
     #expect(session.match?.history.isEmpty == true)
   }

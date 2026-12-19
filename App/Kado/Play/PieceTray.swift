@@ -18,7 +18,8 @@ struct PieceTray: View {
     LazyVGrid(columns: columns, spacing: layout.slotGap) {
       ForEach(Piece.allCases, id: \.self) { piece in
         let selected = active?.facing.piece == piece
-        let pose = inventory.contains(piece) ? draft.pose(for: draft.trayFacing(piece)) : nil
+        let occupied = inventory.contains(piece) && draft.departingPiece != piece
+        let pose = occupied ? draft.pose(for: draft.trayFacing(piece)) : nil
         TraySlot(
           pose: pose, selected: selected, lifted: lifted == piece,
           available: playable.contains(piece), hints: hints, model: model, draft: draft,
