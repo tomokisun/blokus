@@ -1,0 +1,666 @@
+{
+  "commit": "b02d9249b97bb170f10dba89caf87ce5bd22908c",
+  "app_tree": "e95f64f8f1a14d58e55cd7191a49ba08ea4aeb74",
+  "package": {
+    "debug": {
+      "tests": 205,
+      "suites": 43,
+      "failures": 0
+    },
+    "release": {
+      "tests": 212,
+      "suites": 43,
+      "failures": 0
+    }
+  },
+  "xcodebuild": {
+    "pro-max": {
+      "unit": 160,
+      "suites": 41,
+      "ui": 42,
+      "passed": 202,
+      "failed": 0,
+      "skipped": 0,
+      "expectedFailures": 0,
+      "runtime": "27.2"
+    },
+    "se": {
+      "unit": 160,
+      "suites": 41,
+      "ui": 42,
+      "passed": 202,
+      "failed": 0,
+      "skipped": 0,
+      "expectedFailures": 0,
+      "runtime": "27.0"
+    }
+  },
+  "simulatorRelease": {
+    "state": "Release (iOS Simulator)",
+    "appBytes": 15053196,
+    "plist": {
+      "CADisableMinimumFrameDurationOnPhone": true,
+      "CFBundleShortVersionString": "2.0.0",
+      "CFBundleVersion": "2",
+      "CFBundleDisplayName": "Kado",
+      "ITSAppUsesNonExemptEncryption": false,
+      "MinimumOSVersion": "27.0"
+    },
+    "localizations": [
+      "en",
+      "ja"
+    ],
+    "keys": 200,
+    "models": {
+      "Kado.aimodel": 976070,
+      "KadoTree.aimodel": 976072
+    },
+    "debugSwitches": false,
+    "trainingArtifacts": false
+  },
+  "interactions": {
+    "pro-max": {
+      "fullGames": {
+        "blue": {
+          "onDeviceMoves": 63,
+          "humanMoves": 17,
+          "scores": [
+            -18,
+            -30,
+            -24,
+            -30
+          ],
+          "sharedPlace": false
+        },
+        "yellow": {
+          "onDeviceMoves": 62,
+          "humanMoves": 18,
+          "scores": [
+            -35,
+            -15,
+            -45,
+            -15
+          ],
+          "sharedPlace": true
+        },
+        "red": {
+          "onDeviceMoves": 62,
+          "humanMoves": 15,
+          "scores": [
+            -30,
+            -15,
+            -30,
+            -35
+          ],
+          "sharedPlace": true
+        },
+        "green": {
+          "onDeviceMoves": 57,
+          "humanMoves": 15,
+          "scores": [
+            -35,
+            -33,
+            -35,
+            -29
+          ],
+          "sharedPlace": false
+        }
+      },
+      "normalRoundMS": {
+        "reference": 3092.5,
+        "adapted": 2633.0,
+        "impulses": 5,
+        "firstMS": 940,
+        "adaptedMS": 810
+      },
+      "corrections": 10,
+      "extraClearancePT": 16,
+      "restoredPlies": 57,
+      "resumeChangedPixels": 0,
+      "speech": {
+        "ja": {
+          "coordinate": true,
+          "planStops": 1,
+          "earlyConfirmation": false,
+          "resultHeadingFirst": true
+        },
+        "en": {
+          "coordinate": true,
+          "planStops": 1,
+          "earlyConfirmation": false,
+          "resultHeadingFirst": true
+        }
+      }
+    },
+    "se": {
+      "fullGames": {
+        "blue": {
+          "onDeviceMoves": 63,
+          "humanMoves": 17,
+          "scores": [
+            -18,
+            -30,
+            -24,
+            -30
+          ],
+          "sharedPlace": false
+        },
+        "yellow": {
+          "onDeviceMoves": 62,
+          "humanMoves": 18,
+          "scores": [
+            -35,
+            -15,
+            -45,
+            -15
+          ],
+          "sharedPlace": true
+        },
+        "red": {
+          "onDeviceMoves": 62,
+          "humanMoves": 15,
+          "scores": [
+            -30,
+            -15,
+            -30,
+            -35
+          ],
+          "sharedPlace": true
+        },
+        "green": {
+          "onDeviceMoves": 57,
+          "humanMoves": 15,
+          "scores": [
+            -35,
+            -33,
+            -35,
+            -29
+          ],
+          "sharedPlace": false
+        }
+      },
+      "normalRoundMS": {
+        "reference": 3023.9,
+        "adapted": 2589.0,
+        "impulses": 5,
+        "firstMS": 940,
+        "adaptedMS": 810
+      },
+      "corrections": 10,
+      "extraClearancePT": 16,
+      "restoredPlies": 57,
+      "resumeChangedPixels": 0,
+      "speech": {
+        "ja": {
+          "coordinate": true,
+          "planStops": 1,
+          "earlyConfirmation": false,
+          "resultHeadingFirst": true
+        },
+        "en": {
+          "coordinate": true,
+          "planStops": 1,
+          "earlyConfirmation": false,
+          "resultHeadingFirst": true
+        }
+      }
+    }
+  },
+  "timing": {
+    "computers": {
+      "levels": [
+        1,
+        2,
+        1
+      ],
+      "resolutionMS": {
+        "min": 145.68,
+        "mean": 150.051,
+        "max": 155.46
+      },
+      "turnMS": {
+        "min": 950.98,
+        "mean": 994.498,
+        "max": 1076.82
+      },
+      "roundMS": {
+        "min": 2980.56,
+        "mean": 2983.495,
+        "max": 2989.44
+      }
+    },
+    "real": {
+      "levels": [
+        8,
+        10,
+        4
+      ],
+      "resolutionMS": {
+        "min": 148.1,
+        "mean": 151.613,
+        "max": 155.83
+      },
+      "turnMS": {
+        "min": 912.98,
+        "mean": 963.605,
+        "max": 1068.81
+      },
+      "roundMS": {
+        "min": 2867.58,
+        "mean": 2890.815,
+        "max": 2925.43
+      }
+    },
+    "fast": {
+      "levels": [
+        1,
+        2,
+        1
+      ],
+      "resolutionMS": {
+        "min": 80.55,
+        "mean": 83.06,
+        "max": 85.59
+      },
+      "turnMS": {
+        "min": 282.59,
+        "mean": 287.613,
+        "max": 293.7
+      },
+      "roundMS": {
+        "min": 857.35,
+        "mean": 862.837,
+        "max": 868.83
+      }
+    },
+    "think": {
+      "levels": [
+        27,
+        28,
+        27
+      ],
+      "resolutionMS": {
+        "min": 145.63,
+        "mean": 150.896,
+        "max": 154.97
+      },
+      "turnMS": {
+        "min": 946.39,
+        "mean": 994.264,
+        "max": 1082.36
+      },
+      "roundMS": {
+        "min": 2974.7,
+        "mean": 2982.793,
+        "max": 2998.09
+      }
+    },
+    "search": {
+      "levels": [
+        27,
+        28,
+        27
+      ],
+      "resolutionMS": {
+        "min": 55.46,
+        "mean": 57.713,
+        "max": 60.85
+      }
+    },
+    "hurriedFollowupsMS": {
+      "min": 149.21,
+      "mean": 153.727,
+      "max": 155.98
+    }
+  },
+  "haptics": {
+    "requests": 1122,
+    "cues": 30,
+    "policies": {
+      "merged": 13,
+      "muted": 8,
+      "replace": 49,
+      "start": 1014,
+      "throttled": 38
+    },
+    "paired": {
+      "board": 16,
+      "candidate": 29,
+      "computer": 113,
+      "finish": 10,
+      "place": 56,
+      "playAgain": 4,
+      "rank": 94,
+      "rival": 65,
+      "win": 13
+    },
+    "dispatchMS": {
+      "count": 1122,
+      "p50": 0.0041,
+      "p95": 0.3164,
+      "max": 1.3365
+    },
+    "differencesMS": {
+      "settle": {
+        "count": 240,
+        "p50": 1.3828,
+        "p95": 2.6339,
+        "max": 5.604
+      },
+      "row": {
+        "count": 94,
+        "p50": 0.0274,
+        "p95": 0.0387,
+        "max": 0.0479
+      },
+      "accent-line": {
+        "count": 10,
+        "p50": 0.0209,
+        "p95": 0.0274,
+        "max": 0.0277
+      },
+      "clear": {
+        "count": 4,
+        "p50": 0.2505,
+        "p95": 0.256,
+        "max": 0.2565
+      },
+      "unfold": {
+        "count": 16,
+        "p50": 0.019,
+        "p95": 0.0333,
+        "max": 0.0446
+      },
+      "crown": {
+        "count": 13,
+        "p50": 0.0186,
+        "p95": 0.0222,
+        "max": 0.0226
+      },
+      "corner": {
+        "count": 64,
+        "p50": 2.3501,
+        "p95": 10.7075,
+        "max": 16.3136
+      }
+    },
+    "rateViolations": 0
+  },
+  "media": {
+    "sheets": 189,
+    "sampledFrames": 2648,
+    "rawCaptures": 77,
+    "stills": 432
+  },
+  "dynamicType": {
+    "screens": 144,
+    "buttonActions": 96,
+    "heightPT": {
+      "min": 66.0,
+      "mean": 71.285,
+      "max": 93.5
+    }
+  },
+  "orientationAudit": {
+    "humanMoves": 130,
+    "orientationVotes": 114,
+    "orientationCountersChecked": 728
+  },
+  "previews": {
+    "en-US": {
+      "allDecodedStereoSamplesZero": true,
+      "audio": "aac",
+      "audioBitrate": 256202,
+      "bitrate": 10950367,
+      "bytes": 30658038,
+      "checkedFrames": 656,
+      "coded": "h264",
+      "dimensions": [
+        886,
+        1920
+      ],
+      "firstPTS": "0.000000",
+      "frameRate": 30,
+      "lastPTS": "21.833333",
+      "layout": "stereo",
+      "level": 4.0,
+      "locale": "en-US",
+      "posterFrame": 293,
+      "posterPixelsVerified": true,
+      "posterTime": 9.7667,
+      "profile": "High",
+      "sampleRate": 48000,
+      "scan": "progressive",
+      "seconds": 21.866667,
+      "sha256": "fa1f1af3be01b866eafea39c21c0fb65edf6be80f734ef975be6ba7feb191f9b",
+      "sheetFrames": [
+        3,
+        37,
+        135,
+        148,
+        186,
+        250,
+        301,
+        322,
+        361,
+        390,
+        451,
+        474,
+        516,
+        557,
+        607,
+        653
+      ],
+      "subtitleTracks": 0
+    },
+    "ja": {
+      "allDecodedStereoSamplesZero": true,
+      "audio": "aac",
+      "audioBitrate": 256202,
+      "bitrate": 10950370,
+      "bytes": 30658006,
+      "checkedFrames": 656,
+      "coded": "h264",
+      "dimensions": [
+        886,
+        1920
+      ],
+      "firstPTS": "0.000000",
+      "frameRate": 30,
+      "lastPTS": "21.833333",
+      "layout": "stereo",
+      "level": 4.0,
+      "locale": "ja",
+      "posterFrame": 293,
+      "posterPixelsVerified": true,
+      "posterTime": 9.7667,
+      "profile": "High",
+      "sampleRate": 48000,
+      "scan": "progressive",
+      "seconds": 21.866667,
+      "sha256": "86ef49af1a74ee470640fd98c020929b85d78d50c887f6141cdd246cf2b5119d",
+      "sheetFrames": [
+        3,
+        38,
+        136,
+        149,
+        187,
+        250,
+        301,
+        322,
+        361,
+        390,
+        452,
+        475,
+        517,
+        557,
+        607,
+        653
+      ],
+      "subtitleTracks": 0
+    }
+  },
+  "handoff": {
+    "sampleKey": [
+      "trace_sha256",
+      "impact_frame"
+    ],
+    "windowMS": 340,
+    "limitMS": 16.7,
+    "placements": 157,
+    "intervals": 3170,
+    "maxMS": 16.666667,
+    "overLimit": 0
+  },
+  "supplementaryAudit": {
+    "notices": 30,
+    "longerSpokenLabels": 8,
+    "contrast": 22,
+    "withoutElementLocation": 21
+  },
+  "afterThreeReplies": {
+    "regular": {
+      "label": "First query after 3160 ms",
+      "seatMsAfterPlacement": 3336.787,
+      "seatAndLevelSeeds": [
+        [
+          "714710",
+          "1"
+        ],
+        [
+          "714711",
+          "2"
+        ],
+        [
+          "714712",
+          "1"
+        ]
+      ],
+      "fiveSquareMs": {
+        "count": 20,
+        "p50": 16.6667,
+        "p95": 16.6667,
+        "max": 16.6667
+      },
+      "returnMs": {
+        "count": 28,
+        "p50": 16.6667,
+        "p95": 72.7941,
+        "max": 80.2141
+      },
+      "misses": 8,
+      "samples": [
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        33.333333,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        39.030792,
+        75.312333,
+        60.398792,
+        80.214083,
+        58.732167,
+        19.645167,
+        68.117417,
+        15.215917,
+        16.666667
+      ],
+      "sourceSHA256": "20a21b8422e4f9ad05ee1933985fc63db9de6abef0c6e2eac5a92fc3072866fe",
+      "traceSHA256": "77cab23a4231ce8ce4bfcfcc94b725ba71b4c3d47f592c756c91a605b080f2b1"
+    },
+    "later": {
+      "label": "First query after 4450 ms",
+      "seatMsAfterPlacement": 3333.068,
+      "seatAndLevelSeeds": [
+        [
+          "714710",
+          "1"
+        ],
+        [
+          "714711",
+          "2"
+        ],
+        [
+          "714712",
+          "1"
+        ]
+      ],
+      "fiveSquareMs": {
+        "count": 21,
+        "p50": 16.6667,
+        "p95": 16.6667,
+        "max": 16.6667
+      },
+      "returnMs": {
+        "count": 45,
+        "p50": 16.6667,
+        "p95": 16.6667,
+        "max": 33.7647
+      },
+      "misses": 1,
+      "samples": [
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        33.764667,
+        16.235333,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667,
+        16.666667
+      ],
+      "sourceSHA256": "cb829fd021a2f676e7992d60a08b0a60495bc5185107aafd3aaa8ba7d8e398ef",
+      "traceSHA256": "8555fefe5e9c4216dcc243fad6ddc68b3c88712db1c2f992956eb4c4de9f9547"
+    }
+  }
+}
