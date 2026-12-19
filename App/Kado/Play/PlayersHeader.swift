@@ -9,10 +9,8 @@ struct PlayersHeader: View {
   let speed: ComputerSpeed
   let compact: Bool
   let inspector: Namespace.ID
-  let details: (Player) -> Void
+  @Binding var details: DetailDestination?
   let showMenu: () -> Void
-  @Environment(\.reduceGameMotion) private var reduceMotion
-  @ScaledMetric(relativeTo: .caption) private var unitSize: CGFloat = 11
 
   private var match: Match {
     if let previousTurn, live.history.last?.player == live.human,
@@ -24,9 +22,14 @@ struct PlayersHeader: View {
   }
 
   var body: some View {
+    let display = match
     HStack(spacing: 3) {
       ForEach(Player.allCases, id: \.self) { player in
-        seat(SeatStatus(player, in: match))
+        let status = SeatStatus(player, in: display)
+        SeatButton(
+          model: model, table: display.table, status: status, speed: speed,
+          thinkingTurn: status.activity == .thinking ? display.history.count : nil,
+          compact: compact, inspector: inspector, details: $details)
       }
       GlassControl(title: Words.menu, symbol: "ellipsis", action: showMenu)
         .matchedTransitionSource(id: "game.menu", in: inspector)
@@ -42,15 +45,31 @@ struct PlayersHeader: View {
       }
     }
   }
+}
 
-  private func seat(_ status: SeatStatus) -> some View {
+private struct SeatButton: View {
+  let model: GameModel
+  let table: ComputerTable
+  let status: SeatStatus
+  let speed: ComputerSpeed
+  let thinkingTurn: Int?
+  let compact: Bool
+  let inspector: Namespace.ID
+  @Binding var details: DetailDestination?
+  @Environment(\.reduceGameMotion) private var reduceMotion
+  @ScaledMetric(relativeTo: .caption) private var unitSize: CGFloat = 11
+
+  var body: some View {
     let player = status.player
-    return Button(action: { details(player) }) {
+    Button {
+      model.haptics.play(.panel)
+      details = .player(player)
+    } label: {
       VStack(spacing: compact ? 3 : 4) {
         HStack(spacing: 3) {
           ColorMark(player: player, size: compact ? 12 : 15)
             .opacity(status.activity == .blocked ? 0.78 : 1)
-          if let level = match.table[player] {
+          if let level = table[player] {
             Text(Words.levelUnit)
               .font(.system(size: min(unitSize, compact ? 14 : 16), weight: .semibold))
               .fixedSize()
@@ -66,7 +85,7 @@ struct PlayersHeader: View {
           .opacity(status.activity == .blocked ? 0.78 : 1)
           .frame(height: compact ? 5 : 6)
           .padding(.horizontal, 4)
-        remaining(status)
+        remaining
           .frame(maxHeight: .infinity)
       }
       .font(compact ? .footnote.bold() : .subheadline.bold())
@@ -88,14 +107,14 @@ struct PlayersHeader: View {
     }
     .buttonStyle(.plain)
     .matchedTransitionSource(id: DetailDestination.player(player), in: inspector)
-    .accessibilityLabel(match.table.name(for: player))
+    .accessibilityLabel(table.name(for: player))
     .accessibilityValue(status.value)
     .accessibilityHint(Words.showDetails)
     .accessibilityIdentifier("seat.\(player.rawValue)")
     .accessibilityAddTraits(status.active ? .isSelected : [])
   }
 
-  private func remaining(_ status: SeatStatus) -> some View {
+  private var remaining: some View {
     let symbol =
       switch status.activity {
       case .blocked: "lock.fill"
@@ -106,7 +125,7 @@ struct PlayersHeader: View {
     return HStack(spacing: 4) {
       if status.activity == .thinking {
         ThinkingGauge(model: model, size: compact ? 13 : 15, player: status.player)
-          .id(match.history.count)
+          .id(thinkingTurn)
       } else {
         Image(systemName: symbol)
           .font(.system(size: compact ? 11 : 13, weight: .bold))
@@ -118,7 +137,7 @@ struct PlayersHeader: View {
         .animation(
           (speed == .fast ? Motion.touch : .lift).animation(reduced: reduceMotion),
           value: status.inventory.piecesLeft)
-      if status.player == match.table.rivalSeat {
+      if status.player == table.rivalSeat {
         Image(systemName: "star.fill")
           .font(.system(size: compact ? 11 : 13, weight: .bold))
           .foregroundStyle(Palette.medal)

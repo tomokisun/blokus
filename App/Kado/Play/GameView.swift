@@ -36,11 +36,7 @@ struct GameView: View {
         if !boardOnly {
           PlayersHeader(
             model: model, live: match, speed: model.preferences.speed, compact: layout.width < 370,
-            inspector: inspector,
-            details: { player in
-              model.haptics.play(.panel)
-              details = .player(player)
-            }
+            inspector: inspector, details: $details
           ) {
             model.haptics.play(.panel)
             menu = true

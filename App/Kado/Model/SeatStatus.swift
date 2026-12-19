@@ -1,7 +1,7 @@
 import CoreGraphics
 import KadoRules
 
-struct SeatStatus {
+struct SeatStatus: Equatable {
   enum Activity { case moving, thinking, waiting, blocked, complete }
   let player: Player
   let inventory: Inventory
