@@ -23,6 +23,38 @@ struct CandidateDisplay: Equatable, Identifiable {
   }
 }
 
+struct CandidateTile: View {
+  let item: CandidateDisplay
+  let player: Player
+  let rival: Bool
+  let unit: CGFloat
+  var increasedContrast: Bool?
+
+  var body: some View {
+    let facing = item.move.orientation
+    PieceTile(
+      orientation: facing, player: player, unit: unit, mark: item.id == 0,
+      increasedContrast: increasedContrast
+    )
+    .overlay {
+      if !item.resolving {
+        TileShape.piece(facing, unit: unit)
+          .stroke(player.accent, lineWidth: max(1, unit * 0.065))
+      }
+    }
+    .overlay(alignment: .topTrailing) {
+      if item.id == 0 && rival {
+        Image(systemName: "star.fill")
+          .font(.system(size: min(13, unit * 0.54), weight: .bold))
+          .foregroundStyle(Palette.medal)
+          .padding(2).background(Palette.paper, in: Circle())
+          .offset(x: -2, y: 2)
+          .opacity(item.resolving ? 0 : 1)
+      }
+    }
+  }
+}
+
 struct ThinkingLayer: View {
   let model: GameModel
   let player: Player
@@ -36,23 +68,7 @@ struct ThinkingLayer: View {
       ForEach(visible.reversed()) { item in
         let facing = item.move.orientation
         let origin = item.move.origin
-        PieceTile(orientation: facing, player: player, unit: unit, mark: item.id == 0)
-          .overlay {
-            if !item.resolving {
-              TileShape.piece(facing, unit: unit)
-                .stroke(player.accent, lineWidth: max(1, unit * 0.065))
-            }
-          }
-          .overlay(alignment: .topTrailing) {
-            if item.id == 0 && rival {
-              Image(systemName: "star.fill")
-                .font(.system(size: min(13, unit * 0.54), weight: .bold))
-                .foregroundStyle(Palette.medal)
-                .padding(2).background(Palette.paper, in: Circle())
-                .offset(x: -2, y: 2)
-                .opacity(item.resolving ? 0 : 1)
-            }
-          }
+        CandidateTile(item: item, player: player, rival: rival, unit: unit)
           .id(reduced ? AnyHashable(item.move) : AnyHashable(facing))
           .opacity(item.opacity)
           .offset(x: CGFloat(origin.column) * unit, y: CGFloat(origin.row) * unit)
