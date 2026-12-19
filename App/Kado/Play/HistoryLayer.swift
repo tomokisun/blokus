@@ -50,7 +50,7 @@ final class PiecesView: UIView {
     if self.finish != finish || unit != history.unit || !moves.starts(with: drawn) {
       self.finish = finish
       unit = history.unit
-      stamps.forEach { $0.removeFromSuperlayer() }
+      for stamp in stamps { stamp.removeFromSuperlayer() }
       stamps.removeAll(keepingCapacity: true)
       outline = nil
       drawn = []
