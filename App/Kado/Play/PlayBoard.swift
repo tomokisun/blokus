@@ -12,6 +12,7 @@ struct PlayBoard: View {
   let explore: () -> Void
   var model: GameModel?
   var litCorners = 4
+  @State private var candidatesReady: Int?
   private var planning: Bool { model?.planning == true }
   @Environment(\.reduceGameMotion) private var reduceMotion
 
@@ -59,6 +60,11 @@ struct PlayBoard: View {
     board
       .contentShape([.interaction, .accessibility], Rectangle())
       .accessibilityElement(children: .ignore)
+      .task(id: match.history.count) {
+        guard model != nil, match.history.last?.player == match.human else { return }
+        do { try await Task.sleep(for: Rhythm.firstCandidates) } catch { return }
+        candidatesReady = match.history.count
+      }
       .accessibilityIdentifier("board")
       .accessibilityLabel(Words.board)
       .accessibilityValue(spokenPosition)
@@ -150,13 +156,15 @@ struct PlayBoard: View {
         speed: speed, clearing: model?.clearing == true
       )
       .equatable()
-      if let model, let player = model.thinking, !model.skipping, litCorners == 4 {
+      if let model, let player = model.thinking, !model.skipping, litCorners == 4,
+        match.history.last?.player != match.human || candidatesReady == match.history.count
+          || model.hurrying || model.chosenReply != nil
+      {
         ThinkingLayer(
-          model: model, player: player, rival: match.table.rivalSeat == player, unit: step,
-          followsHuman: match.history.last?.player == match.human
+          model: model, player: player, rival: match.table.rivalSeat == player, unit: step
         )
         .id(match.history.count)
-        .transition(.opacity)
+        .transition(.opacity.animation(Motion.magnet.animation(reduced: reduceMotion)))
       }
       if enabled {
         PreviewLayer(draft: draft, match: match, unit: step, planning: planning)
