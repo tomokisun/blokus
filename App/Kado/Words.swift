@@ -98,7 +98,7 @@ enum Words {
   static let contact = String(localized: "Contact")
   static let deletionBody = String(
     localized:
-      "Choose Reset progress in Settings to clear all game data and recovery copies. Your speed, haptics and hint settings stay the same. Deleting the app removes all local data."
+      "Reset progress in Settings clears your game data, learned preferences and recovery copies. Speed, haptics and hint settings stay the same. Delete the app to remove all data."
   )
   static let retention = String(localized: "Deleting your data")
   static let repairFailed = String(
@@ -199,14 +199,14 @@ enum Words {
   static let resetTitle = String(localized: "Reset progress?")
   static let resetBody = String(
     localized:
-      "This will delete your games, rating, results and recovery copies. Your settings will stay the same. You can’t undo this."
+      "This deletes your games, rating, results, learned preferences and recovery copies. Your settings stay the same. You can’t undo this."
   )
   static let privacy = String(localized: "Privacy policy")
   static let version = String(localized: "Version")
   static let local = String(localized: "Stored on this iPhone")
   static let localBody = String(
     localized:
-      "Kado keeps your game, move analyses, rating, results, fourth-place streak, upcoming colors, tutorial progress and settings on this iPhone. No account needed."
+      "Kado saves your game, move analysis, rating, results, fourth-place streak, upcoming colors, tutorial progress and settings here. It also learns your preferred piece orientations, dragging hand, lift height, pace and which rules to remind you of. It doesn’t save touch coordinates."
   )
   static let offline = String(localized: "Offline play")
   static let offlineBody = String(

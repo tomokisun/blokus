@@ -601,19 +601,19 @@
         }
       }
     },
-    "This will delete your games, rating, results and recovery copies. Your settings will stay the same. You can’t undo this.": {
+    "This deletes your games, rating, results, learned preferences and recovery copies. Your settings stay the same. You can’t undo this.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This will delete your games, rating, results and recovery copies. Your settings will stay the same. You can’t undo this."
+            "value": "This deletes your games, rating, results, learned preferences and recovery copies. Your settings stay the same. You can’t undo this."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "対局データ、レーティング、戦績、復旧用のコピーを削除します。設定は残ります。この操作は取り消せません。"
+            "value": "対局データ、レーティング、戦績、覚えた操作の傾向、復旧用のコピーを削除します。設定は残ります。この操作は取り消せません。"
           }
         }
       }
@@ -3032,36 +3032,36 @@
         }
       }
     },
-    "Kado keeps your game, move analyses, rating, results, fourth-place streak, upcoming colors, tutorial progress and settings on this iPhone. No account needed.": {
+    "Kado saves your game, move analysis, rating, results, fourth-place streak, upcoming colors, tutorial progress and settings here. It also learns your preferred piece orientations, dragging hand, lift height, pace and which rules to remind you of. It doesn’t save touch coordinates.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kado keeps your game, move analyses, rating, results, fourth-place streak, upcoming colors, tutorial progress and settings on this iPhone. No account needed."
+            "value": "Kado saves your game, move analysis, rating, results, fourth-place streak, upcoming colors, tutorial progress and settings here. It also learns your preferred piece orientations, dragging hand, lift height, pace and which rules to remind you of. It doesn’t save touch coordinates."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "棋譜と各手の分析結果、レーティング、戦績、4位が続いた回数、次回以降の自分の色、遊び方ガイドの進み具合、設定をこのiPhoneに保存します。アカウントは不要です。"
+            "value": "棋譜と各手の分析結果、レーティング、戦績、連続4位の回数、今後の色の順番、ガイドの進み具合、設定を保存します。よく使う駒の向きや操作する手、駒を持ち上げる高さ、対局のテンポ、迷いやすいルールもこのiPhoneで覚えます。指で触れた位置は保存しません。"
           }
         }
       }
     },
-    "Choose Reset progress in Settings to clear all game data and recovery copies. Your speed, haptics and hint settings stay the same. Deleting the app removes all local data.": {
+    "Reset progress in Settings clears your game data, learned preferences and recovery copies. Speed, haptics and hint settings stay the same. Delete the app to remove all data.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose Reset progress in Settings to clear all game data and recovery copies. Your speed, haptics and hint settings stay the same. Deleting the app removes all local data."
+            "value": "Reset progress in Settings clears your game data, learned preferences and recovery copies. Speed, haptics and hint settings stay the same. Delete the app to remove all data."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定の「戦績をリセット」で、棋譜や戦績などの対局データと復旧用のコピーを削除できます。テンポ、振動、ヒントの設定は残ります。アプリを削除するとすべてのデータが消えます。"
+            "value": "設定の「戦績をリセット」で対局データ、覚えた操作の傾向、復旧用のコピーを削除できます。テンポ、振動、ヒントの設定は残ります。アプリを削除すると、すべてのデータが消えます。"
           }
         }
       }
