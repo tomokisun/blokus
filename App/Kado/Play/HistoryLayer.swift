@@ -99,7 +99,7 @@ final class PiecesView: UIView {
       x: CGFloat(ply.move.origin.column) * unit, y: CGFloat(ply.move.origin.row) * unit,
       width: CGFloat(facing.width) * unit, height: CGFloat(facing.height) * unit)
     if let stamp = artwork.image(facing, for: ply.player, finish: finish) {
-      let margin = BoardArtwork.border * unit / BoardArtwork.step
+      let margin = BoardArtwork.margin(for: unit)
       let image = CALayer()
       image.frame = tile.bounds.insetBy(dx: -margin, dy: -margin)
       image.contents = stamp

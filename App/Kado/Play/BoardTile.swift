@@ -16,6 +16,16 @@ final class BoardArtwork {
 
   static let step: CGFloat = 24
   static let border: CGFloat = 4
+  private let marked: Bool
+
+  init(marked: Bool = true) {
+    self.marked = marked
+  }
+
+  static func margin(for unit: CGFloat) -> CGFloat {
+    border * unit / step
+  }
+
   @ObservationIgnored private var finish: Finish?
   @ObservationIgnored private var images = [Key: CGImage]()
 
@@ -33,7 +43,7 @@ final class BoardArtwork {
       defer { interval?.end() }
     #endif
     let tile = PieceTile(
-      orientation: orientation, player: player, unit: Self.step,
+      orientation: orientation, player: player, unit: Self.step, mark: marked,
       increasedContrast: finish.contrast == .increased
     )
     .padding(Self.border)

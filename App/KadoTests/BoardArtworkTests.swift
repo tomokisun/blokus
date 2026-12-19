@@ -6,6 +6,22 @@ import Testing
 
 @MainActor
 struct BoardArtworkTests {
+  @Test func candidatesWithoutMarksKeepTheSameBoundsButUseSeparateInk() throws {
+    let regular = BoardArtwork()
+    let alternatives = BoardArtwork(marked: false)
+    let facing = Piece.v5.initialOrientation
+    let day = BoardArtwork.Finish(scheme: .light, contrast: .standard, scale: 3)
+    let leader = try #require(regular.image(facing, for: .yellow, finish: day))
+    let other = try #require(alternatives.image(facing, for: .yellow, finish: day))
+    #expect(leader.width == other.width)
+    #expect(leader.height == other.height)
+    let a = try #require(leader.dataProvider?.data)
+    let b = try #require(other.dataProvider?.data)
+    #expect(!CFEqual(a, b))
+    #expect(regular.image(facing, for: .yellow, finish: day) === leader)
+    #expect(alternatives.image(facing, for: .yellow, finish: day) === other)
+  }
+
   @Test func settledTilesReuseTheSameImageUntilAppearanceOrSessionChanges() throws {
     let artwork = BoardArtwork()
     let facing = Piece.l4.initialOrientation
