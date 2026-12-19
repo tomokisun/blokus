@@ -274,7 +274,8 @@ private struct ScoreRow: View {
     VStack(alignment: .leading, spacing: 3) {
       HStack(spacing: Spacing.small) {
         Text(Words.rank(rank)).font(.caption.bold())
-          .foregroundStyle(Palette.muted).frame(width: stacked ? nil : 36)
+          .foregroundStyle(player == match.human ? Palette.ink : Palette.muted).frame(
+            width: stacked ? nil : 36)
         if !typeSize.isAccessibilitySize { SeatName(player: player, table: match.table) }
         Spacer(minLength: 0)
         if bonus && !stacked {
@@ -314,6 +315,6 @@ private struct ScoreRow: View {
       Text(Words.allBonus)
       if inventory.lastPiece == .monomino { Text(Words.lastBonus) }
     }
-    .font(.caption2.weight(.medium)).foregroundStyle(Palette.muted)
+    .font(.caption2.weight(.medium)).foregroundStyle(Palette.ink)
   }
 }
