@@ -6,7 +6,8 @@ struct Lift: Equatable {
   let facing: Orientation
   let source: CGPoint
   let beganWhilePlanning: Bool
-  var thumb: ThumbSide?
+  let thumb: ThumbSide?
+  let preference: LiftPreference
   var returning = false
 }
 
@@ -44,6 +45,7 @@ final class PlacementModel {
     self.human = human
     self.haptics = haptics
   }
+  @ObservationIgnored private var recentDrop: (move: Move, expires: ContinuousClock.Instant)?
   @ObservationIgnored private var lastDragProposal: Move?
   @ObservationIgnored private var lastContact: ContinuousClock.Instant?
   @ObservationIgnored private var lastMagnet: ContinuousClock.Instant?
@@ -115,6 +117,7 @@ final class PlacementModel {
     endTour()
     ghostDrag = nil
     pose = nil
+    recentDrop = nil
     blocked = nil
     preview = nil
     lift = nil
@@ -349,8 +352,10 @@ final class PlacementModel {
       lastDragProposal = nil
       blocked = nil
       haptics?.play(.lift)
+      if recentDrop?.move.orientation != facing { recentDrop = nil }
       lift = Lift(
-        facing: facing, source: source, beganWhilePlanning: position.turn != human, thumb: thumb)
+        facing: facing, source: source, beganWhilePlanning: position.turn != human, thumb: thumb,
+        preference: habits.lift)
       align(facing)
     }
     trace.point = CGPoint(x: finger.x - board.minX, y: finger.y - board.minY)
@@ -373,8 +378,16 @@ final class PlacementModel {
     defer {
       if selected != nil, previousHand != habits.hand { saveHabits?() }
     }
-    if lift?.beganWhilePlanning == true || !model.humanTurn {
-      guard match.board.canPlace(visible, for: human), !needsReveal(side: board.width) else {
+    let planning = lift?.beganWhilePlanning == true || !model.humanTurn
+    let legal = match.board.canPlace(visible, for: human)
+    if !legal || planning {
+      let measurable = geometry(side: board.width).canMeasureLift(of: visible, at: trace.point)
+      recentDrop =
+        measurable && (legal || !planning)
+        ? (visible, .now + .seconds(planning ? 45 : 12)) : nil
+    }
+    if planning {
+      guard legal, !needsReveal(side: board.width) else {
         reject()
         return
       }
@@ -387,6 +400,10 @@ final class PlacementModel {
     commit(to: model, side: board.width)
   }
 
+  func geometry(side: CGFloat) -> DragGeometry {
+    DragGeometry(viewport: viewport, side: side, preference: lift?.preference ?? habits.lift)
+  }
+
   func followFinger(board: CGRect, position: Position, elapsed: Double? = nil) {
     guard let lift, !lift.returning else { return }
     let point = trace.point
@@ -395,7 +412,7 @@ final class PlacementModel {
       let edge = CGPoint(x: point.x, y: min(side, point.y))
       viewport = viewport.following(edge, side: side, elapsed: elapsed)
     }
-    let geometry = DragGeometry(viewport: viewport, side: side)
+    let geometry = geometry(side: side)
     guard let move = geometry.proposal(at: point, facing: lift.facing) else {
       if lastDragProposal != nil { haptics?.play(.edge) }
       lastDragProposal = nil
@@ -416,7 +433,17 @@ final class PlacementModel {
   }
 
   func returned() {
-    if lift?.returning == true { cancel() }
+    guard lift?.returning == true else { return }
+    let retry = recentDrop
+    cancel()
+    recentDrop = retry
+  }
+
+  func learnPlacement(_ move: Move, using method: PlacementMethod) {
+    habits.orientations.record(move.orientation)
+    if let recentDrop, .now <= recentDrop.expires, method != .locator, viewport.scale == 1 {
+      habits.lift.recordCorrection(from: recentDrop.move, to: move)
+    }
   }
 
   func needsReveal(side: CGFloat) -> Bool {

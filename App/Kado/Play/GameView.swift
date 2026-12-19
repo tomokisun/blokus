@@ -224,7 +224,7 @@ struct GameView: View {
         }
         return
       }
-      let geometry = DragGeometry(viewport: draft.viewport, side: layout.side)
+      let geometry = draft.geometry(side: layout.side)
       let contact = geometry.touchForPreview(of: move)
       let finger = CGPoint(x: layout.board.minX + contact.x, y: layout.board.minY + contact.y)
       draft.drag(
@@ -243,7 +243,7 @@ private struct DragLayer: View {
 
   var body: some View {
     if let lift = draft.lift {
-      let geometry = DragGeometry(viewport: draft.viewport, side: layout.side)
+      let geometry = draft.geometry(side: layout.side)
       let center =
         draft.preview.map { move in
           let frame = geometry.viewport.frame(of: move, side: layout.side)

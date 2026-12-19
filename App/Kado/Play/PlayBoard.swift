@@ -43,7 +43,7 @@ struct PlayBoard: View {
       if enabled, draft.followingTouch, let move = draft.preview {
         DragBadge(
           human: match.human,
-          geometry: DragGeometry(viewport: draft.viewport, side: side),
+          geometry: draft.geometry(side: side),
           move: move, legal: match.board.canPlace(move, for: match.human), planning: planning,
           trace: draft.trace)
       }

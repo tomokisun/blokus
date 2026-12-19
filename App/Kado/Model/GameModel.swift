@@ -456,7 +456,7 @@ final class GameModel {
     do { try current.play(move) } catch { return false }
     if let method {
       draft.habits.tempo.record(turnClock.finish())
-      draft.habits.orientations.record(current.perspective.screen(move).orientation)
+      draft.learnPlacement(current.perspective.screen(move), using: method)
       coaching.placed(remaining: current.humanState.inventory.piecesLeft, using: method)
       draft.cancel()
     } else {

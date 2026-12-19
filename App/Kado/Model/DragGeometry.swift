@@ -4,8 +4,17 @@ import KadoRules
 struct DragGeometry {
   let viewport: BoardViewport
   let side: CGFloat
+  var preference = LiftPreference()
   var unit: CGFloat { viewport.unit(side) }
-  var clearance: CGFloat { max(28, unit + 8) }
+  var clearance: CGFloat { max(28, unit + 8) + preference.extraClearance }
+
+  func canMeasureLift(of move: Move, at touch: CGPoint) -> Bool {
+    guard viewport.scale == 1, proposal(at: touch, facing: move.orientation) == move else {
+      return false
+    }
+    let frame = viewport.frame(of: move, side: side)
+    return frame.minY > 0 && abs(touch.y - frame.maxY - clearance) <= unit / 2 + 0.01
+  }
 
   func proposal(at point: CGPoint, facing: Orientation) -> Move? {
     guard (0...side).contains(point.x), (0...side).contains(point.y) else { return nil }
