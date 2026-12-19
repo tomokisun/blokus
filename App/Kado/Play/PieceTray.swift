@@ -8,38 +8,22 @@ struct PieceTray: View {
   let layout: PlayLayout
 
   var body: some View {
-    let state = match.humanState
+    let inventory = match.humanState.inventory
     let playable = match.options
+    let active = draft.pose
+    let lifted = draft.lift?.facing.piece
+    let hints = model.preferences.hints
     let columns = Array(
       repeating: GridItem(.flexible(), spacing: layout.slotGap), count: PlayLayout.columns)
     LazyVGrid(columns: columns, spacing: layout.slotGap) {
       ForEach(Piece.allCases, id: \.self) { piece in
-        Group {
-          if state.inventory.contains(piece) {
-            let chosen = draft.selected?.piece == piece
-            PieceSource(
-              pose: draft.pose(for: draft.trayFacing(piece)),
-              lifted: draft.lift?.facing.piece == piece,
-              model: model, draft: draft,
-              layout: layout, selectedArea: false, available: playable.contains(piece)
-            )
-            .opacity(model.preferences.hints && !playable.contains(piece) ? 0.32 : 1)
-            .background {
-              RoundedRectangle(cornerRadius: 11)
-                .fill(chosen ? match.human.pigment.opacity(0.13) : Palette.surface)
-                .strokeBorder(
-                  chosen ? match.human.pigment : Palette.line.opacity(0.62),
-                  lineWidth: chosen ? 1.5 : 0.55)
-            }
-            .animation(Motion.dissolve.animation, value: chosen)
-            .accessibilityAddTraits(chosen ? .isSelected : [])
-            .accessibilityIdentifier("piece.\(piece.rawValue)")
-          } else {
-            RoundedRectangle(cornerRadius: 11)
-              .fill(Palette.ink.opacity(0.028))
-              .accessibilityHidden(true)
-          }
-        }
+        let selected = active?.facing.piece == piece
+        let pose = inventory.contains(piece) ? draft.pose(for: draft.trayFacing(piece)) : nil
+        TraySlot(
+          pose: pose, selected: selected, lifted: lifted == piece,
+          available: playable.contains(piece), hints: hints, model: model, draft: draft,
+          layout: layout
+        )
         .frame(height: layout.slotHeight)
       }
     }
@@ -47,6 +31,41 @@ struct PieceTray: View {
     .allowsHitTesting(model.canPrepare)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Words.tray)
+  }
+}
+
+private struct TraySlot: View {
+  let pose: PiecePose?
+  let selected: Bool
+  let lifted: Bool
+  let available: Bool
+  let hints: Bool
+  let model: GameModel
+  let draft: PlacementModel
+  let layout: PlayLayout
+
+  var body: some View {
+    if let pose {
+      PieceSource(
+        pose: pose, lifted: lifted, model: model, draft: draft,
+        layout: layout, selectedArea: false, available: available
+      )
+      .opacity(hints && !available ? 0.32 : 1)
+      .background {
+        RoundedRectangle(cornerRadius: 11)
+          .fill(selected ? draft.human.pigment.opacity(0.13) : Palette.surface)
+          .strokeBorder(
+            selected ? draft.human.pigment : Palette.line.opacity(0.62),
+            lineWidth: selected ? 1.5 : 0.55)
+      }
+      .animation(Motion.dissolve.animation, value: selected)
+      .accessibilityAddTraits(selected ? .isSelected : [])
+      .accessibilityIdentifier("piece.\(pose.facing.piece.rawValue)")
+    } else {
+      RoundedRectangle(cornerRadius: 11)
+        .fill(Palette.ink.opacity(0.028))
+        .accessibilityHidden(true)
+    }
   }
 }
 
