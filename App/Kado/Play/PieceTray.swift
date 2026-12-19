@@ -122,6 +122,7 @@ struct PieceSource: View {
       .onEnded { event in
         guard model.canPrepare else { return }
         if draft.isDragging {
+          guard draft.lift?.facing.piece == facing.piece else { return }
           draft.drop(at: event.location, board: layout.board, to: model)
         } else if hypot(event.translation.width, event.translation.height) < 5 {
           choose()

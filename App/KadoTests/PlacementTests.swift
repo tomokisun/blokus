@@ -6,6 +6,29 @@ import Testing
 
 @MainActor
 struct PlacementTests {
+  @Test func aSecondTouchCannotChangeThePoseOrLocationOfALiveDrag() {
+    let model = PlacementModel()
+    let board = CGRect(x: 10, y: 80, width: 360, height: 360)
+    let position = Position()
+    let facing = Piece.l4.initialOrientation
+    model.drag(
+      facing: facing, source: .zero, finger: CGPoint(x: 19, y: 431), board: board,
+      position: position)
+    let point = model.trace.point
+    let proposal = model.preview
+    model.select(.domino, in: position)
+    model.rotate(in: position)
+    model.flip(in: position)
+    model.cycle(PlayOptions(position), side: board.width)
+    model.drag(
+      facing: Piece.v5.initialOrientation, source: .zero, finger: CGPoint(x: 160, y: 290),
+      board: board, position: position)
+    #expect(model.isDragging)
+    #expect(model.selected == facing)
+    #expect(model.trace.point == point)
+    #expect(model.preview == proposal)
+  }
+
   @Test func edgeTravelMatchesAtSixtyAndOneHundredTwentyHertzAndNeverJumpsAfterAStall() {
     let point = CGPoint(x: 0, y: 180)
     let base = BoardViewport().zoomed(to: 2.5, around: point, now: point, side: 360)

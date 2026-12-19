@@ -147,7 +147,9 @@ final class PlacementModel {
   }
 
   func select(_ piece: Piece, in position: Position) {
-    guard !position[human].isOut, position[human].inventory.contains(piece) else { return }
+    guard !followingTouch, !position[human].isOut, position[human].inventory.contains(piece) else {
+      return
+    }
     if selected?.piece == piece && lift?.returning != true {
       rotate(in: position)
     } else {
@@ -158,14 +160,14 @@ final class PlacementModel {
   }
 
   func rotate(in position: Position) {
-    guard pose != nil else { return }
+    guard pose != nil, !followingTouch else { return }
     haptics?.play(.rotate)
     pose?.rotate()
     centerPreview(in: position)
   }
 
   func flip(in position: Position) {
-    guard pose != nil else { return }
+    guard pose != nil, !followingTouch else { return }
     haptics?.play(.flip)
     pose?.mirror()
     centerPreview(in: position)
@@ -294,7 +296,7 @@ final class PlacementModel {
   }
 
   func cycle(_ options: PlayOptions, side: CGFloat, forward: Bool = true) {
-    guard let selected else { return }
+    guard let selected, !followingTouch else { return }
     if itinerary.isEmpty {
       var buckets = Array(repeating: [Move](), count: 4)
       for move in options[selected.piece] {
@@ -370,7 +372,7 @@ final class PlacementModel {
     thumb: ThumbSide? = nil
   ) {
     guard !position[human].isOut, position[human].inventory.contains(facing.piece),
-      !movingPreview
+      !movingPreview, !isDragging || lift?.facing == facing
     else { return }
     if !isDragging {
       endTour()
