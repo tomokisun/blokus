@@ -75,7 +75,7 @@ final class PiecesView: UIView {
         #endif
         let human = ply.player == history.human
         let motion: Motion = !human && history.speed == .fast ? .touch : .settle
-        tile.land(motion: motion, unit: unit, reduced: reduced)
+        tile.land(motion: motion, unit: unit, reduced: reduced, human: human)
         tile.ripple(
           facing: ply.move.orientation, unit: unit, contour: contour, human: human, reduced: reduced
         )
@@ -133,7 +133,7 @@ final class PiecesView: UIView {
 }
 
 extension CALayer {
-  fileprivate func fade(to target: Float, delay: Double = 0) {
+  func fade(to target: Float, delay: Double = 0) {
     let fade = CABasicAnimation(keyPath: "opacity")
     fade.fromValue = presentation()?.opacity ?? opacity
     fade.toValue = target
@@ -145,8 +145,8 @@ extension CALayer {
     add(fade, forKey: "fade")
   }
 
-  fileprivate func land(motion: Motion, unit: CGFloat, reduced: Bool) {
-    opacity = reduced ? 0.45 : 0.88
+  fileprivate func land(motion: Motion, unit: CGFloat, reduced: Bool, human: Bool) {
+    opacity = reduced && human ? 0.45 : 0.88
     fade(to: 1)
     guard !reduced else { return }
     let spring = Spring(duration: motion.seconds, bounce: motion.bounce ?? 0)

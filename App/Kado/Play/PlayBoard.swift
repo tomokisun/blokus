@@ -164,7 +164,7 @@ struct PlayBoard: View {
           model: model, player: player, rival: match.table.rivalSeat == player, unit: step
         )
         .id(match.history.count)
-        .transition(.opacity.animation(Motion.magnet.animation(reduced: reduceMotion)))
+        .transition(reduceMotion ? .identity : .opacity.animation(Motion.magnet.animation))
       }
       if enabled {
         PreviewLayer(draft: draft, match: match, unit: step, planning: planning)

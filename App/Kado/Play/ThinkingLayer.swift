@@ -64,19 +64,25 @@ struct ThinkingLayer: View {
 
   var body: some View {
     let visible = CandidateDisplay.visible(model.thinkingSnapshot, choice: model.chosenReply)
-    ZStack(alignment: .topLeading) {
-      ForEach(visible.reversed()) { item in
-        let facing = item.move.orientation
-        let origin = item.move.origin
-        CandidateTile(item: item, player: player, rival: rival, unit: unit)
-          .id(reduced ? AnyHashable(item.move) : AnyHashable(facing))
-          .opacity(item.opacity)
-          .offset(x: CGFloat(origin.column) * unit, y: CGFloat(origin.row) * unit)
-          .transition(.opacity)
+    Group {
+      if reduced {
+        CandidateFade(items: visible, player: player, rival: rival, unit: unit)
+      } else {
+        ZStack(alignment: .topLeading) {
+          ForEach(visible.reversed()) { item in
+            let facing = item.move.orientation
+            let origin = item.move.origin
+            CandidateTile(item: item, player: player, rival: rival, unit: unit)
+              .id(facing)
+              .opacity(item.opacity)
+              .offset(x: CGFloat(origin.column) * unit, y: CGFloat(origin.row) * unit)
+              .transition(.opacity)
+          }
+        }
+        .animation(Motion.magnet.animation, value: visible)
       }
     }
     .frame(width: 20 * unit, height: 20 * unit, alignment: .topLeading)
-    .animation(Motion.magnet.animation(reduced: reduced), value: visible)
     .onChange(of: visible.first?.move, initial: true) { previous, leader in
       guard let leader, !model.humanOut, !model.skipping else { return }
       #if DEBUG
