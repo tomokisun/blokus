@@ -193,7 +193,8 @@ struct ActionStrip: View {
       .accessibilityIdentifier("piece.rotate")
     case .selected:
       PieceSource(
-        facing: facing, model: model, draft: draft,
+        pose: draft.pose(for: facing), lifted: draft.lift?.facing.piece == facing.piece,
+        model: model, draft: draft,
         layout: layout, selectedArea: true,
         available: match.options.contains(facing.piece)
       )

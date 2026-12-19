@@ -18,7 +18,9 @@ struct PieceTray: View {
           if state.inventory.contains(piece) {
             let chosen = draft.selected?.piece == piece
             PieceSource(
-              facing: draft.trayFacing(piece), model: model, draft: draft,
+              pose: draft.pose(for: draft.trayFacing(piece)),
+              lifted: draft.lift?.facing.piece == piece,
+              model: model, draft: draft,
               layout: layout, selectedArea: false, available: playable.contains(piece)
             )
             .opacity(model.preferences.hints && !playable.contains(piece) ? 0.32 : 1)
@@ -49,7 +51,9 @@ struct PieceTray: View {
 }
 
 struct PieceSource: View {
-  let facing: Orientation
+  let pose: PiecePose
+  let lifted: Bool
+  private var facing: Orientation { pose.facing }
   let model: GameModel
   let draft: PlacementModel
   let layout: PlayLayout
@@ -62,10 +66,10 @@ struct PieceSource: View {
     GeometryReader { proxy in
       let unit = layout.unit(for: facing, in: proxy.size, selectedArea: selectedArea)
       TurnableTile(
-        pose: draft.pose(for: facing), player: draft.human, unit: unit, mark: selectedArea
+        pose: pose, player: draft.human, unit: unit, mark: selectedArea
       )
-      .opacity(draft.lift?.facing.piece == facing.piece ? 0.28 : 1)
-      .animation(Motion.dissolve.animation, value: draft.lift?.facing.piece)
+      .opacity(lifted ? 0.28 : 1)
+      .animation(Motion.dissolve.animation, value: lifted)
       .scaleEffect(touching && !reduceMotion ? 0.94 : 1)
       .opacity(touching && reduceMotion ? 0.72 : 1)
       .animation(Motion.touch.animation(reduced: reduceMotion), value: touching)
