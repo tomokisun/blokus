@@ -12,6 +12,7 @@ struct ResultView: View {
   @State private var counted = Set<Player>()
   @State private var rolled = 0
   @State private var reviewReady = false
+  @AccessibilityFocusState(for: .voiceOver) private var focusedHeading: Bool
   @State private var accent: HapticCue?
 
   private var won: Bool { match.rank(of: match.human) == .first }
@@ -61,7 +62,7 @@ struct ResultView: View {
                 return
               }
               model.haptics.play(accent)
-              AccessibilityNotification.Announcement(match.resultHeading).post()
+              focusedHeading = true
             }
           }
         }
@@ -136,6 +137,7 @@ struct ResultView: View {
     .opacity(reviewReady ? 1 : 0)
     .allowsHitTesting(reviewReady)
     .accessibilityHidden(!reviewReady)
+    .accessibilitySortPriority(-1)
     .accessibilityIdentifier("result.board")
   }
 
@@ -177,6 +179,7 @@ struct ResultView: View {
           }
           Text(match.resultHeading)
             .accessibilityAddTraits(.isHeader)
+            .accessibilityFocused($focusedHeading)
             .accessibilityIdentifier("result.placement")
         }
         .opacity(finish.resigned || revealed.contains(match.human) ? 1 : 0)
