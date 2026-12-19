@@ -37,6 +37,14 @@ Tap a seat to inspect counts, numbered moves or neighboring squares. While a pie
 
 Use [the motion and haptic values](Training/Results/E1.md#motion-and-touch) when adding interactions. `Haptics` manages the engine and applies the Full, Subtle or Off setting from `Preferences`. The optional Debug trace records frame numbers and pattern decisions. See the [trace check](Training/Results/E1.md#core-haptics) for inspecting a finished capture.
 
+### Learning on the device
+
+`PlayerHabits` travels with the atomic save across games and changes of seat. The tray stays in catalogue order. A piece starts facing its most frequent on-screen direction after three uses with a clear leader. Five consistent touches can change the thumb side for the next selection. An active drag keeps its original clearance. Nearby corrections after rejected drops and adjusted plans influence the next lift only when the placement succeeds.
+
+Normal and Fast remain the base speeds. Active human turns and hurry taps influence presentation. Pauses, long absences, opponent search time and ignored taps add no samples. Two consecutive attempts with the same rule error show a three-second reminder. Passing over cells during a drag does not count.
+
+The archive stores bounded summaries. Touch positions and turn timestamps stay in memory. Each learner can be repaired separately. Reset progress clears all five along with recovery copies.
+
 ## Measuring skill
 
 Capture the position immediately before each human move. After the move succeeds, start a task alongside the computer turns. Keep the task handle with the active game.
@@ -161,6 +169,7 @@ The scheme includes Swift Testing application tests and XCUITests for input, res
 | `-fast` | Use the fast computer pace |
 | `-reduce-motion` | Exercise the same in-app crossfades as Reduce Motion |
 | `-motion-trace` | Record frame intervals, transitions and tactile requests in a per-launch JSONL file in the simulator app’s Caches directory |
+| `-turn-signposts` | Pair with `-motion-trace` to correlate main-loop work, input, saving, tile preparation, feedback and search reports in the Turn category |
 | `-human-color green` | Fix the human in new games or isolated captures. Accepts blue, yellow, red or green. Resume preserves a saved match. |
 | `-neural-table` | Two level-25 opponents and a level-26 rival |
 | `-mixed-long-table` | Two level-27 opponents and a level-28 rival |
@@ -169,7 +178,7 @@ The scheme includes Swift Testing application tests and XCUITests for input, res
 | `-seed 7039` | Fix the seed of the next new game |
 | `-hold-reply` | Hold the first computed reply in a seeded computer opening until a hurry tap |
 | `-scenario NAME` | Replay an isolated capture without altering the player’s save |
-| `-run-scenario` | Let isolated scenarios play at normal pacing without polling from a test runner. Continue computer turns or confirm the recorded, unmodified legal preview in `precise`, `last-turn` and `before-pass` after a second. |
+| `-run-scenario` | Let isolated scenarios play at normal pacing without polling from a test runner. Continue computer turns or confirm a legal preview after a second. Use `opening` for a fresh five-square V and `precise`, `last-turn` or `before-pass` for a move from the recorded game. |
 
 Use `-scenario opening -human-color green -long-think-table` for three maximum-strength replies immediately after launch. For an isolated colour-specific capture, use `-scenario midgame -human-color yellow`. Filter the unified log by subsystem `Kado` and category `Neural` to see readiness, accepted prediction counts, fallback, decision time and the time from turn start to save. A forced placement or unopposed finish can need zero predictions. A decision can also run out of time for a new batch. Only Debug builds include this trace.
 
