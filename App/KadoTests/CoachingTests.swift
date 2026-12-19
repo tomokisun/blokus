@@ -21,6 +21,21 @@ struct CoachingTests {
     #expect(coaching.teaches(first == .tap ? .locator : .tap))
   }
 
+  @Test func theOldGuideSetsLoadAndRepeatedSuccessesNeverGrowTheChecklist() throws {
+    let legacy = Data(#"{"lessons":["corner","start"],"methods":["drag"]}"#.utf8)
+    var guide = try JSONDecoder().decode(Coaching.self, from: legacy)
+    #expect(guide.lesson(for: 21) == nil)
+    #expect(guide.lesson(for: 20) == nil)
+    #expect(guide.lesson(for: 19) == .edge)
+    for _ in 0..<100 {
+      for method in PlacementMethod.allCases { guide.placed(remaining: 18, using: method) }
+    }
+    let encoded = try JSONEncoder().encode(guide)
+    let fields = try JSONDecoder().decode([String: [String]].self, from: encoded)
+    #expect(fields["methods"]?.count == PlacementMethod.allCases.count)
+    #expect(fields["lessons"]?.count == Lesson.allCases.count)
+  }
+
   @Test func adjustingALocatedPieceStillCountsAsTheLocatorAndATapStartsAFreshPath() throws {
     let position = Position()
     let draft = PlacementModel()

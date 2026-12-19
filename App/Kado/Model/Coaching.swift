@@ -9,8 +9,8 @@ enum PlacementMethod: String, CaseIterable, Codable, Sendable {
 }
 
 struct Coaching: Codable, Sendable {
-  private var lessons: Set<Lesson> = []
-  private var methods: Set<PlacementMethod> = []
+  private var lessons: [Lesson] = []
+  private var methods: [PlacementMethod] = []
 
   init() {}
 
@@ -18,9 +18,9 @@ struct Coaching: Codable, Sendable {
     if let saved = archive.coaching {
       self = saved
     } else if archive.profile.measuringProgress > 0 {
-      lessons = Set(Lesson.allCases)
+      lessons = Lesson.allCases
     } else if let match = archive.match {
-      lessons = Set(Lesson.allCases.prefix(match.history.count { $0.player == match.human }))
+      lessons = Array(Lesson.allCases.prefix(match.history.count { $0.player == match.human }))
     }
   }
 
@@ -36,7 +36,7 @@ struct Coaching: Codable, Sendable {
   }
 
   mutating func placed(remaining: Int, using method: PlacementMethod) {
-    if let rule = lesson(for: remaining + 1) { lessons.insert(rule) }
-    methods.insert(method)
+    if let rule = lesson(for: remaining + 1) { lessons.append(rule) }
+    if teaches(method) { methods.append(method) }
   }
 }
