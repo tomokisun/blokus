@@ -41,7 +41,8 @@ private struct RootView: View {
         ZStack {
           GameView(model: model, match: match)
             .id(match.id)
-            .transition(.identity)
+            .id(reduceMotion && model.page == .result)
+            .transition(reduceMotion ? .opacity : .identity)
         }
         .transition(.asymmetric(insertion: .identity, removal: .opacity))
         .accessibilityHidden(model.page == .result)

@@ -31,7 +31,7 @@ struct GameView: View {
   var body: some View {
     GeometryReader { proxy in
       let layout = PlayLayout(size: proxy.size, expanded: typeSize.isAccessibilitySize)
-      let boardOnly = model.page == .result && typeSize.isAccessibilitySize
+      let boardOnly = model.page == .result
       VStack(spacing: layout.gap) {
         if !boardOnly {
           PlayersHeader(
@@ -54,6 +54,7 @@ struct GameView: View {
           .opacity(model.clearing || !entered ? 0 : 1)
           .animation(Motion.turn.animation(reduced: reduceMotion), value: model.clearing)
           .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
+          .transition(.opacity.animation(Motion.dissolve.animation))
         }
         PlayBoard(
           match: match, draft: draft, side: layout.side, enabled: model.canPrepare,
@@ -75,8 +76,8 @@ struct GameView: View {
               model.haptics.play(.panel)
               details = match.latestSoloMove.map { .move($0.id) } ?? .moves
             }
-            .opacity(entered && !model.clearing && model.page == .game ? 1 : 0)
-            .animation(Motion.dissolve.animation, value: model.page)
+            .opacity(entered && !model.clearing ? 1 : 0)
+            .transition(.opacity.animation(Motion.dissolve.animation))
             .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
             ZStack {
               if draft.adjusting, draft.preview != nil, model.canPrepare {
@@ -88,8 +89,8 @@ struct GameView: View {
             .frame(height: layout.tray)
             .animation(Motion.dissolve.animation, value: draft.adjusting)
             .offset(y: !entered && !reduceMotion ? 16 : 0)
-            .opacity(entered && !model.clearing && model.page == .game ? 1 : 0)
-            .animation(Motion.dissolve.animation, value: model.page)
+            .opacity(entered && !model.clearing ? 1 : 0)
+            .transition(.opacity.animation(Motion.dissolve.animation))
             .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
           }
         }
