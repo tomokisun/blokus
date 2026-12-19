@@ -13,7 +13,6 @@ struct PlayBoard: View {
   var model: GameModel?
   var litCorners = 4
   @State private var candidatesReady: Int?
-  @State private var previousCorners: CellSet?
   private var planning: Bool { model?.planning == true }
   @Environment(\.reduceGameMotion) private var reduceMotion
 
@@ -62,19 +61,9 @@ struct PlayBoard: View {
       .contentShape([.interaction, .accessibility], Rectangle())
       .accessibilityElement(children: .ignore)
       .task(id: match.history.count) {
-        guard model != nil else { return }
-        if match.isHumanTurn {
-          previousCorners = match.humanState.openCorners
-          return
-        }
-        guard match.history.last?.player == match.human else { return }
-        let start = ContinuousClock.now
-        do {
-          try await Task.sleep(until: start + Rhythm.seatChange, clock: .continuous)
-          previousCorners = nil
-          try await Task.sleep(until: start + Rhythm.firstCandidates, clock: .continuous)
-          candidatesReady = match.history.count
-        } catch { return }
+        guard model != nil, match.history.last?.player == match.human else { return }
+        do { try await Task.sleep(for: Rhythm.firstCandidates) } catch { return }
+        candidatesReady = match.history.count
       }
       .accessibilityIdentifier("board")
       .accessibilityLabel(Words.board)
@@ -137,12 +126,9 @@ struct PlayBoard: View {
       separator: Words.listSeparator)
   }
 
-  private var cornerHints: [Cell] {
-    let current = match.humanState.openCorners
-    guard planning, match.history.last?.player == match.human, draft.selected == nil,
-      let previousCorners
-    else { return Array(current) }
-    return previousCorners.filter { current.contains($0) }
+  private var cornerHints: CellSet? {
+    guard enabled, hints, !match.humanState.cells.isEmpty else { return nil }
+    return match.humanState.openCorners
   }
 
   private var boardSurface: some View {
@@ -155,25 +141,9 @@ struct PlayBoard: View {
             .offset(x: CGFloat(corner.column) * step, y: CGFloat(corner.row) * step)
         }
       }
-      if enabled && hints {
-        let corners = cornerHints
-        ZStack(alignment: .topLeading) {
-          ForEach(corners, id: \.self) { corner in
-            Circle().fill(match.human.accent.opacity(contrast == .increased ? 1 : 0.70))
-              .scaleEffect(contrast == .increased ? 1.4 : 1)
-              .frame(width: step * 0.26, height: step * 0.26)
-              .offset(
-                x: (CGFloat(corner.column) + 0.37) * step, y: (CGFloat(corner.row) + 0.37) * step
-              )
-              .transition(.opacity)
-          }
-        }
-        .frame(width: step * 20, height: step * 20, alignment: .topLeading)
-        .animation(Rhythm.shortFade, value: corners)
-      }
       HistoryLayer(
         moves: match.history, human: match.human, unit: step, animatedFrom: animatedFrom,
-        speed: speed, clearing: model?.clearing == true
+        speed: speed, clearing: model?.clearing == true, hints: cornerHints
       )
       .equatable()
       if let model {

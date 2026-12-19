@@ -8,6 +8,7 @@ struct HistoryLayer: View, Equatable {
   let animatedFrom: Int
   let speed: ComputerSpeed
   var clearing = false
+  var hints: CellSet?
 
   var body: some View {
     PlayedPieces(history: self)
@@ -32,6 +33,7 @@ private struct PlayedPieces: UIViewRepresentable {
 }
 
 final class PiecesView: UIView {
+  private let corners = CornerLights()
   private var drawn: [Ply] = []
   private var stamps: [CALayer] = []
   private var outline: CALayer?
@@ -50,6 +52,7 @@ final class PiecesView: UIView {
     if self.finish != finish || unit != history.unit || !moves.starts(with: drawn) {
       self.finish = finish
       unit = history.unit
+      corners.clear()
       for stamp in stamps { stamp.removeFromSuperlayer() }
       stamps.removeAll(keepingCapacity: true)
       outline = nil
@@ -81,6 +84,10 @@ final class PiecesView: UIView {
         )
       }
     }
+    corners.update(
+      history.hints, in: layer, player: history.human, unit: unit,
+      increased: finish.contrast == .increased, traits: traitCollection,
+      arriving: newFrom < moves.count && moves.last?.player == history.human)
     drawn = moves
     if clearing != history.clearing {
       clearing = history.clearing
@@ -133,14 +140,14 @@ final class PiecesView: UIView {
 }
 
 extension CALayer {
-  func fade(to target: Float, delay: Double = 0) {
+  func fade(to target: Float, delay: Double = 0, duration: Double = Motion.dissolve.seconds) {
     let fade = CABasicAnimation(keyPath: "opacity")
     fade.fromValue = presentation()?.opacity ?? opacity
     fade.toValue = target
     fade.beginTime = convertTime(CACurrentMediaTime(), from: nil) + delay
     fade.fillMode = .backwards
     fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-    fade.duration = Motion.dissolve.seconds
+    fade.duration = duration
     opacity = target
     add(fade, forKey: "fade")
   }
