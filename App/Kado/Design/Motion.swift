@@ -53,6 +53,9 @@ enum Rhythm {
   static func clearDelay(for cell: Cell) -> Double {
     Double(cell.row + Cell.boardSize - 1 - cell.column) * 0.0045
   }
+  static let seatChange = Duration.milliseconds(ripple(0))
+  static let firstCandidates = Duration.milliseconds(ripple(1))
+  static let hurryControl = Duration.milliseconds(ripple(2))
   static let handover = 108
   static let lesson = 238
   static let clearing = Duration.milliseconds(370)

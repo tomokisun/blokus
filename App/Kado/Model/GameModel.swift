@@ -563,15 +563,10 @@ final class GameModel {
         defer { interval?.end() }
       #endif
       let projected = snapshot.viewed(from: current.perspective)
-      if let leader = self.thinkingSnapshot?.candidates.first?.move,
-        leader != projected.candidates.first?.move, !self.skipping, !self.humanOut
-      {
-        self.haptics.play(.candidate)
-      }
       self.thinkingSnapshot = projected
       #if DEBUG
         MotionTrace.current?.mark(
-          "leaders", .magnet,
+          "searchReport", .magnet,
           detail:
             "\(current.moveSeed) \(level.rawValue) \(projected.progress) \(projected.candidates.map { $0.move.origin })"
         )

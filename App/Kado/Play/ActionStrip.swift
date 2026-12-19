@@ -7,6 +7,7 @@ struct ActionStrip: View {
   let draft: PlacementModel
   let layout: PlayLayout
   let showMoves: () -> Void
+  @State private var announcing: Int?
   @Environment(\.dynamicTypeSize) private var textSize
   @Environment(\.reduceGameMotion) private var reduceMotion
 
@@ -81,7 +82,9 @@ struct ActionStrip: View {
         .multilineTextAlignment(.center)
         .minimumScaleFactor(0.75)
       } else if let thinker = model.thinking {
-        thinking(thinker)
+        if match.history.last?.player != match.human || announcing == match.history.count {
+          thinking(thinker)
+        }
       } else {
         let solo = match.latestSoloMove
         let inline = solo != nil && layout.controls < 90
@@ -115,6 +118,12 @@ struct ActionStrip: View {
     .animation(Motion.dissolve.animation, value: draft.lift?.returning ?? false)
     .animation(Motion.dissolve.animation, value: draft.blocked)
     .animation(Motion.dissolve.animation, value: model.thinking)
+    .animation(Motion.dissolve.animation, value: announcing)
+    .task(id: match.history.count) {
+      guard match.history.last?.player == match.human, !match.isHumanTurn else { return }
+      do { try await Task.sleep(for: Rhythm.hurryControl) } catch { return }
+      announcing = match.history.count
+    }
     .animation(Motion.dissolve.animation, value: match.skippableExit)
   }
 

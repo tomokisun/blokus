@@ -158,7 +158,8 @@ struct PlayBoard: View {
       .equatable()
       if let model, let player = model.thinking, !model.skipping, litCorners == 4 {
         ThinkingLayer(
-          model: model, player: player, rival: match.table.rivalSeat == player, unit: step
+          model: model, player: player, rival: match.table.rivalSeat == player, unit: step,
+          followsHuman: match.history.last?.player == match.human
         )
         .id(match.history.count)
         .transition(.opacity)

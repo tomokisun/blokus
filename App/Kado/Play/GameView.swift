@@ -35,7 +35,7 @@ struct GameView: View {
       VStack(spacing: layout.gap) {
         if !boardOnly {
           PlayersHeader(
-            model: model, match: match, speed: model.preferences.speed, compact: layout.width < 370,
+            model: model, live: match, speed: model.preferences.speed, compact: layout.width < 370,
             inspector: inspector,
             details: { player in
               model.haptics.play(.panel)

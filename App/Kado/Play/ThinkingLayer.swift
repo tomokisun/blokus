@@ -28,10 +28,14 @@ struct ThinkingLayer: View {
   let player: Player
   let rival: Bool
   let unit: CGFloat
+  let followsHuman: Bool
+  @State private var introduced = false
   @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
-    let visible = CandidateDisplay.visible(model.thinkingSnapshot, choice: model.chosenReply)
+    let visible =
+      introduced || !followsHuman || model.hurrying || model.chosenReply != nil
+      ? CandidateDisplay.visible(model.thinkingSnapshot, choice: model.chosenReply) : []
     ZStack(alignment: .topLeading) {
       ForEach(visible.reversed()) { item in
         let facing = item.move.orientation
@@ -61,6 +65,18 @@ struct ThinkingLayer: View {
     }
     .frame(width: 20 * unit, height: 20 * unit, alignment: .topLeading)
     .animation(Motion.magnet.animation(reduced: reduced), value: visible)
+    .onChange(of: visible.first?.move) { previous, leader in
+      guard let leader, !model.humanOut, !model.skipping else { return }
+      #if DEBUG
+        MotionTrace.current?.mark("leaders", .magnet, detail: "\(player) \(leader.origin)")
+      #endif
+      if previous != nil { model.haptics.play(.candidate) }
+    }
+    .task {
+      guard followsHuman else { return }
+      do { try await Task.sleep(for: Rhythm.firstCandidates) } catch { return }
+      introduced = true
+    }
     .accessibilityHidden(true)
     .allowsHitTesting(false)
   }

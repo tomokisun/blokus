@@ -4,7 +4,8 @@ import SwiftUI
 
 struct PlayersHeader: View {
   let model: GameModel
-  let match: Match
+  let live: Match
+  @State private var previousTurn: Match?
   let speed: ComputerSpeed
   let compact: Bool
   let inspector: Namespace.ID
@@ -12,6 +13,15 @@ struct PlayersHeader: View {
   let showMenu: () -> Void
   @Environment(\.reduceGameMotion) private var reduceMotion
   @ScaledMetric(relativeTo: .caption) private var unitSize: CGFloat = 11
+
+  private var match: Match {
+    if let previousTurn, live.history.last?.player == live.human,
+      live.history.count == previousTurn.history.count + 1 && model.planning
+    {
+      return previousTurn
+    }
+    return live
+  }
 
   var body: some View {
     HStack(spacing: 3) {
@@ -21,7 +31,15 @@ struct PlayersHeader: View {
       GlassControl(title: Words.menu, symbol: "ellipsis", action: showMenu)
         .matchedTransitionSource(id: "game.menu", in: inspector)
         .accessibilityIdentifier("game.menu")
-        .disabled(match.isOver)
+        .disabled(live.isOver)
+    }
+    .task(id: live.history.count) {
+      if live.isHumanTurn {
+        previousTurn = live
+      } else if live.history.last?.player == live.human {
+        do { try await Task.sleep(for: Rhythm.seatChange) } catch { return }
+        previousTurn = nil
+      }
     }
   }
 

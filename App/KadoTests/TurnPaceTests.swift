@@ -29,6 +29,14 @@ struct TurnPaceTests {
     }
   }
 
+  @Test func theHandOffShowsTheSeatThenTheLeaderAndHurryControlBeforeAFastDecision() {
+    let fast = TurnPace(speed: .fast, rival: false, hurrying: false, playingOut: false)
+    #expect(.zero < Rhythm.seatChange)
+    #expect(Rhythm.seatChange < Rhythm.firstCandidates)
+    #expect(Rhythm.firstCandidates < Rhythm.hurryControl)
+    #expect(Rhythm.hurryControl < fast.readingTime(after: .zero))
+  }
+
   @Test func anExtendedSearchStillShowsTheWinnerAndLeavesTimeForDelivery() {
     for rushing in [false, true] {
       let pace = TurnPace(speed: .normal, rival: true, hurrying: rushing, playingOut: false)
