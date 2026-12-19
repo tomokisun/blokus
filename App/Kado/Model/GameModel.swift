@@ -102,6 +102,7 @@ final class GameModel {
   @ObservationIgnored private var driver: Task<Void, Never>?
   @ObservationIgnored private var presentationDelay: Task<Void, Never>?
   @ObservationIgnored private var nextSeed: UInt64?
+  @ObservationIgnored private var turnClock = TurnClock()
   private var active = true
   private var menuPresented = false
   private let skipLessons: Bool
@@ -223,6 +224,7 @@ final class GameModel {
     nextGame = nil
     clearing = false
     if newGame {
+      turnClock = TurnClock()
       draft = PlacementModel(human: nextTable.human, haptics: haptics, habits: draft.habits)
       match = Match(table: nextTable, seed: nextSeed ?? UInt64.random(in: 0...UInt64.max))
       nextSeed = nil
@@ -259,6 +261,7 @@ final class GameModel {
       capturePly = nil
     #endif
     draft.cancel()
+    turnClock = TurnClock()
     if match?.isOver == true { match = nil }
     page = .home
     menuPresented = false
@@ -297,6 +300,7 @@ final class GameModel {
       return
     }
     profile = PlayerProfile()
+    turnClock = TurnClock()
     seatCycle = SeatCycle()
     draft = PlacementModel(human: seatCycle.next.human, haptics: haptics)
     coaching = Coaching()
@@ -395,6 +399,8 @@ final class GameModel {
     guard thinking != nil, !hurrying, !humanOut else { return }
     hurrying = true
     haptics.play(.hurry)
+    draft.habits.tempo.hurry()
+    persist()
     #if DEBUG
       releaseCapture()
     #endif
@@ -442,6 +448,7 @@ final class GameModel {
     let lessonCompleted = method.map { lesson != nil || teaches($0) } ?? false
     do { try current.play(move) } catch { return false }
     if let method {
+      draft.habits.tempo.record(turnClock.finish())
       draft.habits.orientations.record(current.perspective.screen(move).orientation)
       coaching.placed(remaining: current.humanState.inventory.piecesLeft, using: method)
       draft.cancel()
@@ -456,6 +463,7 @@ final class GameModel {
         lessonCompleted: lessonCompleted)
     }
     persist()
+    turnClock.running(humanTurn)
     return true
   }
 
@@ -522,6 +530,7 @@ final class GameModel {
   }
 
   private func stopDriver() {
+    turnClock.running(false)
     driver?.cancel()
     #if DEBUG
       releaseCapture()
@@ -537,6 +546,7 @@ final class GameModel {
   private func restartDriver() {
     stopDriver()
     guard page == .game, active, !menuPresented, failure == nil else { return }
+    turnClock.running(humanTurn)
     defer { analyzePendingMoves() }
     guard !humanTurn else { return }
     driver = Task { [weak self] in
@@ -616,8 +626,12 @@ final class GameModel {
         TurnPace(
           speed: preferences.speed, rival: turn == current.table.rivalSeat,
           hurrying: hurrying, playingOut: humanOut,
-          opening: current.history.isEmpty && entrance?.lightsCorners == true)
+          opening: current.history.isEmpty && entrance?.lightsCorners == true,
+          tempo: draft.habits.tempo)
       }
+      #if DEBUG
+        MotionTrace.current?.mark("tempo", detail: "\(preferences.speed) \(pace().interval)")
+      #endif
       guard let move = try await reply(to: current, level: level) else { throw InvalidReply() }
       try Task.checkCancellation()
       #if DEBUG

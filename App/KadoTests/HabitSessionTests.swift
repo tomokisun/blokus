@@ -7,6 +7,34 @@ import Testing
 
 @MainActor
 struct HabitSessionTests {
+  @Test func oneHurryPerRoundPersistsImmediatelyAndOnlyHumanMovesTeachPersonalTempo() async throws {
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let store = ArchiveStore(file: folder.appending(path: "session.json"))
+    let model = GameModel(store: store, paced: false) { position, _, _ in
+      position.legalMoves().first
+    }
+    model.play()
+    model.hurry()
+    #expect(model.draft.habits.tempo == PlayingTempo())
+    try #require(model.place(try #require(Position().legalMoves().first)))
+    let afterMove = try store.load().habits.tempo
+    #expect(afterMove.interval(for: .normal) < ComputerSpeed.normal.interval)
+    var expected = afterMove
+    expected.hurry()
+    model.hurry()
+    model.hurry()
+    #expect(try store.load().habits.tempo == expected)
+    await model.waitForTurns()
+    #expect(model.humanTurn)
+    #expect(model.draft.habits.tempo == expected)
+    model.home()
+    let restored = GameModel(store: store)
+    #expect(restored.draft.habits.tempo == expected)
+    restored.preferences.speed = .fast
+    #expect(restored.draft.habits.tempo.interval(for: .fast) < ComputerSpeed.fast.interval)
+  }
+
   @Test(arguments: Player.allCases)
   func onlyAConfirmedHumanPlacementCountsAndTheFacingIsRememberedAsSeenFromEverySeat(_ seat: Player)
     throws
