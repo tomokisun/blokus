@@ -1,5 +1,10 @@
 import KadoRules
 
+struct RuleReminder: Equatable {
+  let problem: RuleViolation
+  let issued = ContinuousClock.now
+}
+
 enum RuleMemory: String, Codable, Sendable {
   case clear, opening, edge, corner, overlap
 

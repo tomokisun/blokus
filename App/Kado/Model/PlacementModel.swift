@@ -68,6 +68,18 @@ final class PlacementModel {
   }
   private(set) var preview: Move?
   private(set) var blocked: Move?
+  private(set) var reminder: RuleReminder?
+
+  func dismissReminder(_ notice: RuleReminder) {
+    if reminder == notice { reminder = nil }
+  }
+
+  private func attempted(_ move: Move, in position: Position) {
+    let previous = habits.guidance
+    let mistake = position.violation(for: move, as: human)
+    reminder = habits.guidance.attempt(mistake).map { RuleReminder(problem: $0) }
+    if previous != habits.guidance { saveHabits?() }
+  }
 
   func reconcile(from before: Position, to after: Position) {
     endTour()
@@ -118,6 +130,7 @@ final class PlacementModel {
     ghostDrag = nil
     pose = nil
     recentDrop = nil
+    reminder = nil
     blocked = nil
     preview = nil
     lift = nil
@@ -159,13 +172,19 @@ final class PlacementModel {
   private func centerPreview(in position: Position) {
     endTour()
     guard let preview else { return }
-    let center = Cell(
+    let middle = Cell(
       row: preview.origin.row + preview.orientation.height / 2,
       column: preview.origin.column + preview.orientation.width / 2)
-    target(center, in: position, using: method)
+    center(on: middle, in: position, using: method)
   }
 
   func target(_ cell: Cell, in position: Position, using method: PlacementMethod = .tap) {
+    guard selected != nil, cell.isOnBoard else { return }
+    center(on: cell, in: position, using: method)
+    if let preview { attempted(preview, in: position) }
+  }
+
+  private func center(on cell: Cell, in position: Position, using method: PlacementMethod) {
     guard let selected, cell.isOnBoard else { return }
     self.method = method
     let origin = Cell(
@@ -192,6 +211,7 @@ final class PlacementModel {
       method = .locator
       show(proposed, in: position, assist: false)
     }
+    attempted(proposed, in: position)
     return true
   }
 
@@ -260,6 +280,7 @@ final class PlacementModel {
     if move.isOnBoard {
       endTour()
       self.preview = move
+      if let position { attempted(move, in: position) }
       if let position, !position.canPlace(move, for: human) {
         haptics?.play(.illegal)
       } else {
@@ -287,6 +308,8 @@ final class PlacementModel {
     let next = (index + (forward ? 1 : -1) + count) % count
     let move = itinerary[next]
     method = .locator
+    reminder = nil
+    recentDrop = nil
     candidate = Candidate(number: next + 1, count: count, turned: selected != move.orientation)
     align(move.orientation)
     if preview != move { snap() }
@@ -319,7 +342,8 @@ final class PlacementModel {
     show(Move(orientation: selected, origin: origin), in: position)
   }
 
-  func endPreviewDrag() {
+  func endPreviewDrag(in position: Position? = nil) {
+    if ghostDrag != nil, let position, let preview { attempted(preview, in: position) }
     ghostDrag = nil
     lastDragProposal = nil
   }
@@ -381,6 +405,7 @@ final class PlacementModel {
     let planning = lift?.beganWhilePlanning == true || !model.humanTurn
     let legal = match.board.canPlace(visible, for: human)
     if !legal || planning {
+      attempted(visible, in: match.board)
       let measurable = geometry(side: board.width).canMeasureLift(of: visible, at: trace.point)
       recentDrop =
         measurable && (legal || !planning)
@@ -435,11 +460,14 @@ final class PlacementModel {
   func returned() {
     guard lift?.returning == true else { return }
     let retry = recentDrop
+    let notice = reminder
     cancel()
     recentDrop = retry
+    reminder = notice
   }
 
   func learnPlacement(_ move: Move, using method: PlacementMethod) {
+    habits.guidance = .clear
     habits.orientations.record(move.orientation)
     if let recentDrop, .now <= recentDrop.expires, method != .locator, viewport.scale == 1 {
       habits.lift.recordCorrection(from: recentDrop.move, to: move)

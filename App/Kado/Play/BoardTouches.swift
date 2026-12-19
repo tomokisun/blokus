@@ -100,7 +100,7 @@ struct BoardTouches: UIViewRepresentable {
       }
       if board.draft.movingPreview {
         board.draft.dragPreview(to: sender.location(in: view), side: side, position: board.position)
-        if sender.state == .ended { board.draft.endPreviewDrag() }
+        if sender.state == .ended { board.draft.endPreviewDrag(in: board.position) }
       } else {
         board.draft.viewport = initial.panned(by: delta, side: side)
       }
