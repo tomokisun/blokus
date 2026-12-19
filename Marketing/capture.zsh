@@ -18,13 +18,16 @@ for locale in en-US ja; do
     region=en_US
   fi
   mkdir -p "$output/$locale"
-  while read -r id scenario color; do
+  while read -r id scenario color table; do
     flags=(-AppleLanguages "($language)" -AppleLocale "$region" -scenario "$scenario" -skip-coach)
-    if [[ -n "$color" ]]; then
+    if [[ "$color" != "-" ]]; then
       flags+=(-human-color "$color")
     fi
+    if [[ "$table" == mixed-long ]]; then
+      flags+=(-mixed-long-table)
+    fi
     simlock simctl launch --terminate-running-process "$device" "$bundle" "${flags[@]}"
-    sleep 3
+    sleep 4
     simlock simctl io "$device" screenshot --type=png --mask=black "$output/$locale/$id.png"
-  done < <(jq -r '.[] | [.id, .scenario, (.color // "")] | @tsv' "$scenes")
+  done < <(jq -r '.[] | [.id, .scenario, (.color // "-"), (.table // "-")] | @tsv' "$scenes")
 done

@@ -18,10 +18,11 @@
   {
     "id": "03-opponents",
     "scenario": "thinking",
-    "color": "green",
+    "color": "yellow",
+    "table": "mixed-long",
     "theme": "green",
-    "en-US": ["Rivals at your level", "Your rating sets the challenge."],
-    "ja": ["腕に合う相手", "レーティングに合わせて、3人の強さが決まる。"]
+    "en-US": ["Watch them think", "Plan your next move as they weigh theirs."],
+    "ja": ["相手の番も、作戦タイム", "候補手を見ながら、次の一手を仮置き。"]
   },
   {
     "id": "04-rating",
