@@ -35,6 +35,17 @@ private struct SettingsView: View {
   @State private var confirming = false
   @Namespace private var confirmation
   @Environment(\.reduceGameMotion) private var reduced
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  @ViewBuilder private func setting(_ title: String, symbol: String) -> some View {
+    if typeSize.isAccessibilitySize {
+      Text(title)
+        .lineLimit(nil)
+        .fixedSize(horizontal: false, vertical: true)
+    } else {
+      Label(title, systemImage: symbol)
+    }
+  }
 
   private var version: String {
     let info = Bundle.main.infoDictionary
@@ -50,7 +61,7 @@ private struct SettingsView: View {
           Text(Words.normal).tag(ComputerSpeed.normal)
           Text(Words.fast).tag(ComputerSpeed.fast)
         } label: {
-          Label(Words.speed, systemImage: "speedometer")
+          setting(Words.speed, symbol: "speedometer")
         }
         .accessibilityIdentifier("settings.speed")
         Picker(selection: $model.preferences.haptics) {
@@ -58,11 +69,11 @@ private struct SettingsView: View {
           Text(Words.subtleHaptics).tag(HapticMode.subtle)
           Text(Words.off).tag(HapticMode.off)
         } label: {
-          Label(Words.haptics, systemImage: "waveform")
+          setting(Words.haptics, symbol: "waveform")
         }
         .accessibilityIdentifier("settings.haptics")
         Toggle(isOn: $model.preferences.hints) {
-          Label(Words.hints, systemImage: "lightbulb")
+          setting(Words.hints, symbol: "lightbulb")
         }
         .tint(Palette.tint)
         .accessibilityIdentifier("settings.hints")
@@ -74,13 +85,13 @@ private struct SettingsView: View {
         NavigationLink {
           PrivacyView()
         } label: {
-          Label(Words.privacy, systemImage: "hand.raised")
+          setting(Words.privacy, symbol: "hand.raised")
         }
         .accessibilityIdentifier("settings.privacy")
         LabeledContent {
           Text(version).monospacedDigit()
         } label: {
-          Label(Words.version, systemImage: "info.circle")
+          setting(Words.version, symbol: "info.circle")
         }
       }
       .listRowBackground(Palette.surface)
@@ -89,7 +100,7 @@ private struct SettingsView: View {
           model.haptics.play(.panel)
           confirming = true
         } label: {
-          Label(Words.reset, systemImage: "arrow.counterclockwise")
+          setting(Words.reset, symbol: "arrow.counterclockwise")
             .foregroundStyle(Palette.warning)
         }
         .matchedTransitionSource(id: "reset", in: confirmation)
@@ -119,6 +130,9 @@ private struct PrivacyView: View {
         section(Words.offline, Words.offlineBody)
         section(Words.contact, Words.supportAddress)
           .textSelection(.enabled)
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Words.contact)
+          .accessibilityValue(Text(verbatim: Words.supportAddress))
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(Spacing.large)
@@ -131,6 +145,7 @@ private struct PrivacyView: View {
     VStack(alignment: .leading, spacing: 8) {
       Text(title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
       Text(body).foregroundStyle(Palette.muted).lineSpacing(4)
+        .fixedSize(horizontal: false, vertical: true)
     }
   }
 }
