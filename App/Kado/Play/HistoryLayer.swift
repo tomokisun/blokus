@@ -10,126 +10,200 @@ struct HistoryLayer: View, Equatable {
   var clearing = false
 
   var body: some View {
-    ZStack(alignment: .topLeading) {
-      ForEach(moves) { ply in
-        PlayedTile(
-          ply: ply, unit: unit, animate: ply.id >= animatedFrom,
-          latest: ply.id == moves.last?.id, human: human == ply.player, speed: speed
-        )
-        .offset(x: CGFloat(ply.move.origin.column) * unit, y: CGFloat(ply.move.origin.row) * unit)
-        .opacity(clearing ? 0 : 1)
-        .animation(
-          Motion.dissolve.animation.delay(clearing ? Rhythm.clearDelay(for: ply.move.origin) : 0),
-          value: clearing)
-      }
-    }
-    .frame(width: unit * 20, height: unit * 20, alignment: .topLeading)
-    .accessibilityHidden(true)
+    PlayedPieces(history: self)
+      .frame(width: unit * 20, height: unit * 20)
+      .accessibilityHidden(true)
+      .allowsHitTesting(false)
   }
 }
 
-private struct PlayedTile: View {
-  let ply: Ply
-  let unit: CGFloat
-  let animate: Bool
-  let latest: Bool
-  let human: Bool
-  let speed: ComputerSpeed
+private struct PlayedPieces: UIViewRepresentable {
+  let history: HistoryLayer
   @Environment(\.reduceGameMotion) private var reduced
-  @State private var landed = false
-  @State private var rippling = false
+  private let material = BoardMaterial()
 
-  var body: some View {
-    BoardTile(orientation: ply.move.orientation, player: ply.player, unit: unit, outlined: latest)
-      .animation(Motion.dissolve.animation, value: latest)
-      .overlay(alignment: .topLeading) {
-        if rippling {
-          CellWave(facing: ply.move.orientation, unit: unit, human: human, reduced: reduced)
-        }
+  func makeUIView(context: Context) -> PiecesView {
+    PiecesView()
+  }
+
+  func updateUIView(_ view: PiecesView, context: Context) {
+    view.update(history, artwork: material.artwork, finish: material.finish, reduced: reduced)
+  }
+}
+
+final class PiecesView: UIView {
+  private var drawn: [Ply] = []
+  private var stamps: [CALayer] = []
+  private var outline: CALayer?
+  private var finish: BoardArtwork.Finish?
+  private var unit = CGFloat.zero
+  private var clearing = false
+
+  func update(
+    _ history: HistoryLayer, artwork: BoardArtwork, finish: BoardArtwork.Finish, reduced: Bool
+  ) {
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+    defer { CATransaction.commit() }
+    let moves = history.moves
+    let newFrom = max(history.animatedFrom, drawn.count)
+    if self.finish != finish || unit != history.unit || !moves.starts(with: drawn) {
+      self.finish = finish
+      unit = history.unit
+      stamps.forEach { $0.removeFromSuperlayer() }
+      stamps.removeAll(keepingCapacity: true)
+      outline = nil
+      drawn = []
+      clearing = false
+    }
+    for ply in moves.dropFirst(drawn.count) {
+      let tile = makeTile(ply, artwork: artwork, finish: finish)
+      layer.addSublayer(tile)
+      stamps.append(tile)
+      guard ply.id == moves.last?.id else { continue }
+      if let outline {
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { outline.removeFromSuperlayer() }
+        outline.fade(to: 0)
+        CATransaction.commit()
       }
-      .modifier(Landing(progress: !animate || landed ? 1 : 0, unit: unit, reduced: reduced))
-      .task {
-        guard animate, !landed else { return }
+      let contour = outlineLatest(ply, on: tile, scale: finish.scale)
+      if ply.id >= newFrom {
         #if DEBUG
           MotionTrace.current?.mark(
             "settle", .settle, detail: "\(ply.id) \(ply.player) \(ply.move.piece)")
         #endif
-        rippling = true
-        let motion: Motion = !human && speed == .fast ? .touch : .settle
-        withAnimation(motion.animation(reduced: reduced)) { landed = true }
-        do { try await Task.sleep(for: Motion.travel.duration) } catch { return }
-        rippling = false
-      }
-  }
-}
-
-private nonisolated struct Landing: ViewModifier, Animatable {
-  var progress: Double
-  let unit: CGFloat
-  let reduced: Bool
-
-  var animatableData: Double {
-    get { progress }
-    set { progress = newValue }
-  }
-
-  func body(content: Content) -> some View {
-    let time = min(1, max(0, progress))
-    let pressure = sin(.pi * time) * (1 - time)
-    content
-      .scaleEffect(
-        x: reduced ? 1 : 0.98 + 0.02 * time + 0.09 * pressure,
-        y: reduced ? 1 : 1 - 0.13 * pressure
-      )
-      .offset(y: reduced ? 0 : -unit * 0.17 * pow(1 - time, 4))
-      .opacity(1 - (1 - time) * (reduced ? 0.55 : 0.12))
-  }
-}
-
-private struct CellWave: View {
-  let facing: Orientation
-  let unit: CGFloat
-  let human: Bool
-  let reduced: Bool
-  @State private var finished = false
-
-  var body: some View {
-    let center = TileGeometry.all[facing]!.center
-    let cells = facing.cells.sorted { distance($0, to: center) < distance($1, to: center) }
-    ZStack(alignment: .topLeading) {
-      ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
-        let delay = index == 0 ? 0.0 : Double(Rhythm.ripple(index - 1)) / 1000
-        Circle().fill(.white)
-          .frame(width: unit, height: unit)
-          .scaleEffect(reduced ? 0.82 : finished ? 1.32 : 0.36)
-          .modifier(Glint(progress: finished ? 1 : 0, human: human))
-          .offset(x: CGFloat(cell.column) * unit, y: CGFloat(cell.row) * unit)
-          .animation(Motion.dissolve.animation.delay(delay), value: finished)
+        let human = ply.player == history.human
+        let motion: Motion = !human && history.speed == .fast ? .touch : .settle
+        tile.land(motion: motion, unit: unit, reduced: reduced)
+        tile.ripple(
+          facing: ply.move.orientation, unit: unit, contour: contour, human: human, reduced: reduced
+        )
       }
     }
-    .frame(
-      width: CGFloat(facing.width) * unit, height: CGFloat(facing.height) * unit,
-      alignment: .topLeading
-    )
-    .clipShape(
-      TileShape.piece(facing, unit: unit)
-    )
-    .onAppear { finished = true }
+    drawn = moves
+    if clearing != history.clearing {
+      clearing = history.clearing
+      for (ply, tile) in zip(moves, stamps) {
+        let delay = clearing && !reduced ? Rhythm.clearDelay(for: ply.move.origin) : 0
+        tile.fade(to: clearing ? 0 : 1, delay: delay)
+      }
+    }
   }
 
-  private func distance(_ cell: Cell, to center: Cell) -> Int {
-    abs(cell.row - center.row) + abs(cell.column - center.column)
+  private func makeTile(_ ply: Ply, artwork: BoardArtwork, finish: BoardArtwork.Finish) -> CALayer {
+    let facing = ply.move.orientation
+    let tile = CALayer()
+    tile.contentsScale = finish.scale
+    tile.frame = CGRect(
+      x: CGFloat(ply.move.origin.column) * unit, y: CGFloat(ply.move.origin.row) * unit,
+      width: CGFloat(facing.width) * unit, height: CGFloat(facing.height) * unit)
+    if let stamp = artwork.image(facing, for: ply.player, finish: finish) {
+      let margin = BoardArtwork.border * unit / BoardArtwork.step
+      let image = CALayer()
+      image.frame = tile.bounds.insetBy(dx: -margin, dy: -margin)
+      image.contents = stamp
+      tile.addSublayer(image)
+    } else {
+      let fallback = CAShapeLayer()
+      fallback.path = TileShape.piece(facing, unit: unit).path(in: tile.bounds).cgPath
+      fallback.fillColor = UIColor(ply.player.pigment).resolvedColor(with: traitCollection).cgColor
+      tile.addSublayer(fallback)
+    }
+    return tile
+  }
+
+  private func outlineLatest(_ ply: Ply, on tile: CALayer, scale: CGFloat) -> CGPath {
+    let contour = TileShape.piece(ply.move.orientation, unit: unit).path(in: tile.bounds).cgPath
+    let ring = CAShapeLayer()
+    ring.frame = tile.bounds
+    ring.path = contour
+    ring.contentsScale = scale
+    ring.fillColor = nil
+    ring.lineWidth = min(2, unit * 0.085)
+    ring.strokeColor = UIColor.white.withAlphaComponent(0.98).cgColor
+    ring.shadowColor = UIColor(ply.player.pigment).resolvedColor(with: traitCollection).cgColor
+    ring.shadowOffset = .zero
+    ring.shadowOpacity = 0.84
+    ring.shadowRadius = 2
+    tile.addSublayer(ring)
+    outline = ring
+    return contour
   }
 }
 
-private nonisolated struct Glint: ViewModifier, Animatable {
-  var progress: Double
-  let human: Bool
-  var animatableData: Double {
-    get { progress }
-    set { progress = newValue }
+extension CALayer {
+  fileprivate func fade(to target: Float, delay: Double = 0) {
+    let fade = CABasicAnimation(keyPath: "opacity")
+    fade.fromValue = presentation()?.opacity ?? opacity
+    fade.toValue = target
+    fade.beginTime = convertTime(CACurrentMediaTime(), from: nil) + delay
+    fade.fillMode = .backwards
+    fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+    fade.duration = Motion.dissolve.seconds
+    opacity = target
+    add(fade, forKey: "fade")
   }
-  func body(content: Content) -> some View {
-    content.opacity(sin(progress * .pi) * (human ? 0.52 : 0.24))
+
+  fileprivate func land(motion: Motion, unit: CGFloat, reduced: Bool) {
+    opacity = reduced ? 0.45 : 0.88
+    fade(to: 1)
+    guard !reduced else { return }
+    let spring = Spring(duration: motion.seconds, bounce: motion.bounce ?? 0)
+    let settle = CAKeyframeAnimation(keyPath: "transform")
+    settle.duration = motion.seconds
+    settle.values = (0...40).map { index in
+      let elapsed = motion.seconds * Double(index) / 40
+      let time = min(1, max(0, spring.value(target: 1.0, time: elapsed)))
+      let pressure = sin(.pi * time) * (1 - time)
+      var transform = CATransform3DMakeScale(
+        0.98 + 0.02 * time + 0.09 * pressure, 1 - 0.13 * pressure, 1)
+      transform.m42 = -unit * 0.17 * pow(1 - time, 4)
+      return NSValue(caTransform3D: transform)
+    }
+    add(settle, forKey: "settle")
+  }
+
+  fileprivate func ripple(
+    facing: Orientation, unit: CGFloat, contour: CGPath, human: Bool, reduced: Bool
+  ) {
+    let center = TileGeometry.all[facing]!.center
+    func distance(_ cell: Cell) -> Int {
+      abs(cell.column - center.column) + abs(cell.row - center.row)
+    }
+    let wave = CALayer()
+    wave.frame = bounds
+    let clip = CAShapeLayer()
+    clip.contentsScale = contentsScale
+    clip.frame = bounds
+    clip.path = contour
+    wave.mask = clip
+    addSublayer(wave)
+    let now = convertTime(CACurrentMediaTime(), from: nil)
+    CATransaction.begin()
+    CATransaction.setCompletionBlock { wave.removeFromSuperlayer() }
+    for (index, cell) in facing.cells.sorted(by: { distance($0) < distance($1) }).enumerated() {
+      let light = CALayer()
+      light.frame = CGRect(
+        x: CGFloat(cell.column) * unit, y: CGFloat(cell.row) * unit, width: unit, height: unit)
+      light.cornerRadius = unit / 2
+      light.opacity = 0
+      light.backgroundColor = UIColor.white.cgColor
+      wave.addSublayer(light)
+      let pulse = CAKeyframeAnimation(keyPath: "opacity")
+      pulse.values = [0, human ? 0.52 : 0.24, 0]
+      pulse.duration = Motion.dissolve.seconds
+      let size = CABasicAnimation(keyPath: "transform.scale")
+      size.fromValue = 0.36
+      size.toValue = 1.32
+      size.duration = pulse.duration
+      let group = CAAnimationGroup()
+      group.animations = reduced ? [pulse] : [pulse, size]
+      group.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+      group.duration = pulse.duration
+      group.beginTime = now + (index == 0 ? 0 : Double(Rhythm.ripple(index - 1)) / 1000)
+      light.add(group, forKey: "ripple")
+    }
+    CATransaction.commit()
   }
 }

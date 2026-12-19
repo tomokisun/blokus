@@ -72,36 +72,3 @@ struct BoardMaterial: DynamicProperty {
     .init(scheme: scheme, contrast: contrast, scale: scale)
   }
 }
-
-struct BoardTile: View {
-  let orientation: Orientation
-  let player: Player
-  let unit: CGFloat
-  let outlined: Bool
-  private let material = BoardMaterial()
-
-  var body: some View {
-    let finish = material.finish
-    Group {
-      if let raster = material.artwork.image(orientation, for: player, finish: finish) {
-        let margin = BoardArtwork.border * unit / BoardArtwork.step
-        Image(decorative: raster, scale: finish.scale)
-          .resizable()
-          .frame(
-            width: unit * CGFloat(orientation.width) + margin * 2,
-            height: unit * CGFloat(orientation.height) + margin * 2
-          )
-          .padding(-margin)
-      } else {
-        PieceTile(orientation: orientation, player: player, unit: unit)
-      }
-    }
-    .overlay {
-      if outlined {
-        TileShape.piece(orientation, unit: unit)
-          .stroke(.white.opacity(0.98), lineWidth: min(2, unit * 0.085))
-          .shadow(color: player.pigment.opacity(0.84), radius: 2)
-      }
-    }
-  }
-}
