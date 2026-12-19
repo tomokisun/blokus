@@ -1,0 +1,351 @@
+{
+  "baseline": "a2b68b6bd29788b9d16f283f5ca14c2ee2c7e194",
+  "candidate": "b02d9249b97bb170f10dba89caf87ce5bd22908c",
+  "app_tree": "e95f64f8f1a14d58e55cd7191a49ba08ea4aeb74",
+  "clock": "CADisplayLink.timestamp",
+  "window_ms": 340,
+  "limit_ms": 16.7,
+  "refresh_hz": 60,
+  "seed": 714709,
+  "immediate_dispatch_revision": "04bdfcb6d094811467d5817692847299342d4daa",
+  "devices": {
+    "iPhone 17 Pro Max": {
+      "runtime": "27.2",
+      "recorded_midgame_before": {
+        "impacts": 3,
+        "intervals": 58,
+        "median_ms": 16.666667,
+        "p95_ms": 26.5427,
+        "max_ms": 41.322333,
+        "above_16_7_ms": 4
+      },
+      "recorded_midgame_after": {
+        "impacts": 3,
+        "intervals": 60,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "every_recorded_motion_before": {
+        "impacts": 11,
+        "intervals": 214,
+        "median_ms": 16.666667,
+        "p95_ms": 28.7329,
+        "max_ms": 59.937625,
+        "above_16_7_ms": 17
+      },
+      "every_recorded_motion_after": {
+        "impacts": 19,
+        "intervals": 388,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "isolated_midgame_before": {
+        "impacts": 8,
+        "intervals": 160,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 36.766,
+        "above_16_7_ms": 4
+      },
+      "isolated_midgame_after": {
+        "impacts": 12,
+        "intervals": 246,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "isolated_opening_after": {
+        "impacts": 6,
+        "intervals": 124,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "profile_before": {
+        "impacts": 4,
+        "intervals": 83,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 38.214125,
+        "above_16_7_ms": 3,
+        "launches": 4,
+        "median": {
+          "impact_run_loop_ms": 16.8742,
+          "release_handler_to_feedback_ms": 15.1845,
+          "apply_ms": 0.6042,
+          "save_on_main_ms": 0.0182,
+          "stamp_raster_ms": 0.4283,
+          "run_loops_starting_minus25_to_plus35_ms": 28.5041,
+          "candidates_ms": 0.7418
+        }
+      },
+      "profile_after": {
+        "impacts": 6,
+        "intervals": 122,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0,
+        "launches": 6,
+        "median": {
+          "impact_run_loop_ms": 8.5329,
+          "release_handler_to_feedback_ms": 7.1578,
+          "apply_ms": 0.1593,
+          "save_on_main_ms": 0.0249,
+          "stamp_raster_ms": 0.0,
+          "run_loops_starting_minus25_to_plus35_ms": 18.661,
+          "candidates_ms": 0.0342
+        }
+      },
+      "red_position_recheck": {
+        "impacts": 8,
+        "intervals": 160,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "orientation_drills": {
+        "impacts": 3,
+        "intervals": 60,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "full_games_with_interaction_tests": {
+        "impacts": 32,
+        "intervals": 640,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "from_release": {
+        "immediate": {
+          "moves": 24,
+          "sampled": 502,
+          "above": 6,
+          "maxMS": 37.39675,
+          "releaseMS": {
+            "count": 24,
+            "p50": 12.2505,
+            "p95": 14.1711,
+            "max": 14.4186
+          },
+          "queueMS": {
+            "count": 6,
+            "p50": 0.0594,
+            "p95": 0.0728,
+            "max": 0.0744
+          },
+          "handlingMS": {
+            "count": 6,
+            "p50": 12.1859,
+            "p95": 13.0774,
+            "max": 13.3219
+          }
+        },
+        "paced": {
+          "moves": 24,
+          "sampled": 515,
+          "above": 0,
+          "maxMS": 16.666667,
+          "releaseMS": {
+            "count": 24,
+            "p50": 15.466,
+            "p95": 25.549,
+            "max": 26.7203
+          },
+          "queueMS": {
+            "count": 6,
+            "p50": 10.7951,
+            "p95": 16.6721,
+            "max": 17.0727
+          },
+          "handlingMS": {
+            "count": 6,
+            "p50": 7.1578,
+            "p95": 8.1147,
+            "max": 8.3199
+          }
+        }
+      }
+    },
+    "iPhone SE (3rd generation)": {
+      "runtime": "27.0",
+      "recorded_midgame_before": {
+        "impacts": 2,
+        "intervals": 39,
+        "median_ms": 16.666667,
+        "p95_ms": 29.5426,
+        "max_ms": 37.54525,
+        "above_16_7_ms": 3
+      },
+      "recorded_midgame_after": {
+        "impacts": 2,
+        "intervals": 40,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "every_recorded_motion_before": {
+        "impacts": 4,
+        "intervals": 78,
+        "median_ms": 16.666667,
+        "p95_ms": 29.7532,
+        "max_ms": 61.942625,
+        "above_16_7_ms": 7
+      },
+      "every_recorded_motion_after": {
+        "impacts": 4,
+        "intervals": 82,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "isolated_midgame_before": {
+        "impacts": 8,
+        "intervals": 159,
+        "median_ms": 16.666667,
+        "p95_ms": 24.7694,
+        "max_ms": 44.252417,
+        "above_16_7_ms": 10
+      },
+      "isolated_midgame_after": {
+        "impacts": 12,
+        "intervals": 243,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "isolated_opening_after": {
+        "impacts": 6,
+        "intervals": 124,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "profile_before": {
+        "impacts": 5,
+        "intervals": 101,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0,
+        "launches": 5,
+        "median": {
+          "impact_run_loop_ms": 16.4456,
+          "release_handler_to_feedback_ms": 15.0652,
+          "apply_ms": 0.6473,
+          "save_on_main_ms": 0.0212,
+          "stamp_raster_ms": 0.4063,
+          "run_loops_starting_minus25_to_plus35_ms": 28.173,
+          "candidates_ms": 0.7675
+        }
+      },
+      "profile_after": {
+        "impacts": 6,
+        "intervals": 121,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0,
+        "launches": 6,
+        "median": {
+          "impact_run_loop_ms": 7.8577,
+          "release_handler_to_feedback_ms": 6.3608,
+          "apply_ms": 0.18,
+          "save_on_main_ms": 0.0238,
+          "stamp_raster_ms": 0.0,
+          "run_loops_starting_minus25_to_plus35_ms": 16.9063,
+          "candidates_ms": 0.0387
+        }
+      },
+      "red_position_recheck": {
+        "impacts": 8,
+        "intervals": 160,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "orientation_drills": {
+        "impacts": 3,
+        "intervals": 60,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "full_games_with_interaction_tests": {
+        "impacts": 32,
+        "intervals": 640,
+        "median_ms": 16.666667,
+        "p95_ms": 16.6667,
+        "max_ms": 16.666667,
+        "above_16_7_ms": 0
+      },
+      "from_release": {
+        "immediate": {
+          "moves": 24,
+          "sampled": 500,
+          "above": 2,
+          "maxMS": 33.333333,
+          "releaseMS": {
+            "count": 24,
+            "p50": 8.9252,
+            "p95": 13.4877,
+            "max": 13.6857
+          },
+          "queueMS": {
+            "count": 6,
+            "p50": 0.0467,
+            "p95": 0.0778,
+            "max": 0.0782
+          },
+          "handlingMS": {
+            "count": 6,
+            "p50": 9.1734,
+            "p95": 12.8192,
+            "max": 13.3669
+          }
+        },
+        "paced": {
+          "moves": 24,
+          "sampled": 512,
+          "above": 0,
+          "maxMS": 16.666667,
+          "releaseMS": {
+            "count": 24,
+            "p50": 16.2575,
+            "p95": 22.4594,
+            "max": 23.3533
+          },
+          "queueMS": {
+            "count": 6,
+            "p50": 7.8412,
+            "p95": 14.8508,
+            "max": 15.0075
+          },
+          "handlingMS": {
+            "count": 6,
+            "p50": 6.3608,
+            "p95": 7.7238,
+            "max": 7.889
+          }
+        }
+      }
+    }
+  }
+}
