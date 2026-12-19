@@ -49,6 +49,7 @@ struct PlayersHeader: View {
       VStack(spacing: compact ? 3 : 4) {
         HStack(spacing: 3) {
           ColorMark(player: player, size: compact ? 12 : 15)
+            .opacity(status.activity == .blocked ? 0.78 : 1)
           if let level = match.table[player] {
             Text(Words.levelUnit)
               .font(.system(size: min(unitSize, compact ? 14 : 16), weight: .semibold))
@@ -62,6 +63,7 @@ struct PlayersHeader: View {
         .frame(maxHeight: .infinity)
         .padding(.horizontal, 3)
         ProgressTrack(status: status)
+          .opacity(status.activity == .blocked ? 0.78 : 1)
           .frame(height: compact ? 5 : 6)
           .padding(.horizontal, 4)
         remaining(status)
@@ -80,7 +82,6 @@ struct PlayersHeader: View {
             .transition(.opacity)
         }
       }
-      .opacity(status.activity == .blocked ? 0.78 : 1)
       .animation(Motion.dissolve.animation, value: status.activity)
       .contentShape(Rectangle())
       .foregroundStyle(status.activity == .blocked ? Palette.muted : Palette.ink)

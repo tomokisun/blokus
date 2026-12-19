@@ -18,7 +18,7 @@ extension Color {
 enum Palette {
   static let paper = Color("Paper")
   static let ink = Color(day: 0x19263c, night: 0xf4f5fa)
-  static let muted = Color(day: 0x606b7c, night: 0xadb8c9)
+  static let muted = Color(day: 0x536175, night: 0xadb8c9)
   static let line = Color(day: 0xdddcd5, night: 0x303949)
   static let surface = Color(day: 0xfffefa, night: 0x1c2331)
   static let board = Color(day: 0xefeee8, night: 0x1c2431)
@@ -28,7 +28,7 @@ enum Palette {
   static let primaryText = Color(day: 0x1858c5, night: 0x92baff)
   static let warning = Color(day: 0xc1323a, night: 0xff776f)
   static let gain = Color(day: 0x087558, night: 0x56dbb4)
-  static let medal = Color(day: 0xb5760b, night: 0xf5c451)
+  static let medal = Color(day: 0x955d00, night: 0xf5c451)
 
   static func delta(_ change: Int) -> Color {
     if change == 0 { return muted }
