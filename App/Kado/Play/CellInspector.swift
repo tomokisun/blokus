@@ -26,7 +26,10 @@ struct CellInspector: View {
         Button(Words.tryHere) {
           if draft.inspect(focus, in: explorer.match.board) { dismiss() }
         }
-        .buttonStyle(.glass)
+        .buttonStyle(.glassProminent)
+        .controlSize(.large)
+        .tint(Palette.tint)
+        .foregroundStyle(.white)
         .disabled(!fits)
         .accessibilityIdentifier("cell.preview")
         if !fits {
