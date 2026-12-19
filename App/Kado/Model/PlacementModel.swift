@@ -118,6 +118,11 @@ final class PlacementModel {
     lastDragProposal = nil
   }
 
+  func trayFacing(_ piece: Piece) -> Orientation {
+    if let selected, selected.piece == piece { return selected }
+    return habits.orientations.preferred(for: piece)
+  }
+
   func select(_ piece: Piece, in position: Position) {
     guard !position[human].isOut, position[human].inventory.contains(piece) else { return }
     if selected?.piece == piece && lift?.returning != true {
@@ -125,7 +130,7 @@ final class PlacementModel {
     } else {
       cancel()
       haptics?.play(.lift)
-      align(piece.initialOrientation)
+      align(trayFacing(piece))
     }
   }
 

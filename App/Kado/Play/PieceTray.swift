@@ -17,10 +17,8 @@ struct PieceTray: View {
         Group {
           if state.inventory.contains(piece) {
             let chosen = draft.selected?.piece == piece
-            let facing =
-              chosen ? draft.selected ?? piece.initialOrientation : piece.initialOrientation
             PieceSource(
-              facing: facing, model: model, draft: draft,
+              facing: draft.trayFacing(piece), model: model, draft: draft,
               layout: layout, selectedArea: false, available: playable.contains(piece)
             )
             .opacity(model.preferences.hints && !playable.contains(piece) ? 0.32 : 1)

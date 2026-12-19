@@ -1,0 +1,50 @@
+import Foundation
+import KadoMatchmaking
+import KadoRules
+import Testing
+
+@testable import Kado
+
+@MainActor
+struct HabitSessionTests {
+  @Test(arguments: Player.allCases)
+  func onlyAConfirmedHumanPlacementCountsAndTheFacingIsRememberedAsSeenFromEverySeat(_ seat: Player)
+    throws
+  {
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let store = ArchiveStore(file: folder.appending(path: "session.json"))
+    let table = PlayerProfile().nextTable.assigning(Seating(human: seat))
+    var match = Match(table: table, seed: 17)
+    while !match.isHumanTurn { try match.play(try #require(match.position.legalMoves().last)) }
+    let move = try #require(
+      match.options[.l4].first { $0.orientation != Piece.l4.initialOrientation })
+    var habits = PlayerHabits()
+    habits.orientations.record(move.orientation)
+    habits.orientations.record(move.orientation)
+    try store.save(Archive(match: match, habits: habits))
+    let model = GameModel(store: store)
+    model.play()
+    let draft = model.draft
+    draft.select(.l4, in: match.board)
+    draft.rotate(in: match.board)
+    draft.show(move, in: match.board)
+    draft.cancel()
+    #expect(!model.place(Move(orientation: move.orientation, origin: Cell(row: 6, column: 6))))
+    #expect(draft.habits == habits)
+    #expect(model.place(move))
+    #expect(!model.place(move))
+    model.home()
+    habits.orientations.record(move.orientation)
+    let saved = try store.load()
+    #expect(saved.habits.orientations == habits.orientations)
+    let next = PlacementModel(human: .green, habits: saved.habits)
+    #expect(next.trayFacing(.l4) == move.orientation)
+    next.select(.l4, in: Position().viewed(from: BoardPerspective(.green)))
+    #expect(next.selected == move.orientation)
+    next.flip(in: match.board)
+    #expect(next.trayFacing(.l4) == move.orientation.flippedHorizontally())
+    next.cancel()
+    #expect(next.trayFacing(.l4) == move.orientation)
+  }
+}

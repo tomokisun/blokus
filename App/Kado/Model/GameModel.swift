@@ -442,6 +442,7 @@ final class GameModel {
     let lessonCompleted = method.map { lesson != nil || teaches($0) } ?? false
     do { try current.play(move) } catch { return false }
     if let method {
+      draft.habits.orientations.record(current.perspective.screen(move).orientation)
       coaching.placed(remaining: current.humanState.inventory.piecesLeft, using: method)
       draft.cancel()
     } else {
