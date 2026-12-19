@@ -47,6 +47,8 @@ The archive stores bounded summaries. Touch positions and turn timestamps stay i
 
 A confirmed tap starts the tray animation while its ghost stays visible. Only a successful placement updates the record, inventory and learned orientation. Each active-game save submits a complete snapshot to a serial writer for atomic replacement. Deactivation and reads wait for pending writes. Returning Home, settling a game, retrying and resetting save synchronously. If the latest write fails, play pauses with the current position available for retry.
 
+See the [E2 verification results](Training/Results/E2.md) for the learning exercises, five-square placement timings, accessibility review and level-by-level decision replay.
+
 ## Measuring skill
 
 Capture the position immediately before each human move. After the move succeeds, start a task alongside the computer turns. Keep the task handle with the active game.
