@@ -116,15 +116,30 @@ struct TableLine: View {
   @Environment(\.dynamicTypeSize) private var size
 
   var body: some View {
-    let stacked = size.isAccessibilitySize
-    let layout =
-      stacked ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(spacing: 0))
-    layout {
+    HStack(spacing: size.isAccessibilitySize ? 14 : 0) {
       ForEach(table.computers, id: \.self) { player in
-        SeatName(player: player, table: table)
-          .frame(maxWidth: .infinity, minHeight: 44)
-          .accessibilityElement(children: .combine)
-          .accessibilityAddTraits(.isStaticText)
+        Group {
+          if size.isAccessibilitySize, let level = table[player] {
+            VStack(spacing: 4) {
+              HStack(spacing: 6) {
+                ColorMark(player: player, size: 24)
+                if player == table.rivalSeat {
+                  Image(systemName: "star.fill")
+                    .font(.system(size: 23, weight: .bold))
+                    .foregroundStyle(Palette.medal)
+                }
+              }
+              Text(Words.level(level.rawValue)).font(.subheadline.bold()).compactLine()
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(table.name(for: player))
+          } else {
+            SeatName(player: player, table: table)
+          }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isStaticText)
       }
     }
   }

@@ -111,7 +111,7 @@ struct HomeView: View {
         .multilineTextAlignment(.center)
         TableLine(table: model.homeTable)
       }
-      .padding(.bottom, compact ? Spacing.large : Spacing.roomy)
+      .padding(.bottom, large ? Spacing.small : compact ? Spacing.large : Spacing.roomy)
     }
     .padding(.horizontal, Spacing.large)
     .frame(maxWidth: .infinity)
@@ -125,7 +125,7 @@ private struct RecordLine: View {
   var body: some View {
     let layout =
       size.isAccessibilitySize
-      ? AnyLayout(VStackLayout(spacing: 18)) : AnyLayout(HStackLayout(spacing: 14))
+      ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 14))
     let rating = RatingDisplay(profile)
     layout {
       VStack(spacing: Spacing.hair) {
@@ -176,11 +176,16 @@ private struct RecordLine: View {
   }
 
   private func count(_ place: Place, _ value: Int) -> some View {
-    VStack(spacing: Spacing.hair) {
+    let inline = size.isAccessibilitySize
+    let layout =
+      inline ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: Spacing.hair))
+    let rank = Text(Words.rank(place)).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
+    return layout {
+      if inline { rank }
       Text(value, format: .number)
-        .font(.title2.bold()).monospacedDigit()
+        .font(inline ? .headline.bold() : .title2.bold()).monospacedDigit()
         .contentTransition(.numericText())
-      Text(Words.rank(place)).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
+      if !inline { rank }
     }
     .compactLine()
     .frame(maxWidth: .infinity, minHeight: 48)
