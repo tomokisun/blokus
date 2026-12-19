@@ -228,7 +228,7 @@ struct GameView: View {
           guard draft.preview == move, !draft.followingTouch, model.match?.id == match.id else {
             return
           }
-          draft.commit(to: model, side: layout.side)
+          draft.submit(.confirm(side: layout.side), to: model)
         }
         return
       }

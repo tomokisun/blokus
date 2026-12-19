@@ -45,6 +45,7 @@ final class PlacementModel {
     self.human = human
     self.haptics = haptics
   }
+  @ObservationIgnored private var submission: Task<Void, Never>?
   @ObservationIgnored private var recentDrop: (move: Move, expires: ContinuousClock.Instant)?
   @ObservationIgnored private var lastDragProposal: Move?
   @ObservationIgnored private var lastContact: ContinuousClock.Instant?
@@ -126,6 +127,8 @@ final class PlacementModel {
   }
 
   func cancel() {
+    submission?.cancel()
+    submission = nil
     adjusting = false
     method = .tap
     endTour()
@@ -355,6 +358,7 @@ final class PlacementModel {
   }
 
   func followEdge(board: CGRect, position: Position, elapsed: Double = 1.0 / 60) {
+    guard submission == nil else { return }
     if movingPreview {
       let point = trace.point
       let edge = CGPoint(
@@ -390,6 +394,49 @@ final class PlacementModel {
     }
     trace.point = CGPoint(x: finger.x - board.minX, y: finger.y - board.minY)
     followFinger(board: board, position: position)
+  }
+
+  enum Release {
+    case drop(at: CGPoint, board: CGRect)
+    case confirm(side: CGFloat)
+  }
+
+  @discardableResult
+  func submit(_ release: Release, to model: GameModel) -> Task<Void, Never>? {
+    guard submission == nil || submission?.isCancelled == true, model.canPrepare,
+      model.draft === self,
+      let id = model.match?.id, let seed = model.match?.moveSeed
+    else { return nil }
+    switch release {
+    case .drop(let finger, let board):
+      guard isDragging else { return nil }
+      if !model.humanTurn || lift?.beganWhilePlanning == true {
+        drop(at: finger, board: board, to: model)
+        return nil
+      }
+    case .confirm:
+      guard model.humanTurn, !followingTouch, preview != nil else { return nil }
+    }
+    let target = preview
+    let pickup = lift
+    #if DEBUG
+      MotionTrace.current?.mark("released")
+    #endif
+    submission = Task { [weak self, weak model] in
+      guard !Task.isCancelled, let self else { return }
+      self.submission = nil
+      guard let model, model.humanTurn, model.draft === self, model.match?.id == id,
+        model.match?.moveSeed == seed, self.preview == target, self.lift == pickup
+      else {
+        if self.isDragging && self.lift == pickup { self.cancel() }
+        return
+      }
+      switch release {
+      case .drop(let finger, let board): self.drop(at: finger, board: board, to: model)
+      case .confirm(let side): self.commit(to: model, side: side)
+      }
+    }
+    return submission
   }
 
   func drop(at finger: CGPoint, board: CGRect, to model: GameModel) {

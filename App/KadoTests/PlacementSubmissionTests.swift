@@ -1,0 +1,93 @@
+import CoreGraphics
+import KadoMatchmaking
+import KadoRules
+import Testing
+
+@testable import Kado
+
+@MainActor
+struct PlacementSubmissionTests {
+  private func opening() -> GameModel {
+    let session = GameModel(store: .temporary, seed: 108)
+    session.play()
+    let draft = session.draft
+    draft.select(.monomino, in: Position())
+    draft.target(Player.blue.start, in: Position())
+    return session
+  }
+
+  @Test func aSecondTapCannotQueueASecondPlacement() async throws {
+    let session = opening()
+    defer { session.home() }
+    let draft = session.draft
+    let move = try #require(draft.preview)
+    let first = try #require(draft.submit(.confirm(side: 360), to: session))
+    #expect(draft.submit(.confirm(side: 360), to: session) == nil)
+    #expect(session.match?.history.isEmpty == true)
+    await first.value
+    #expect(session.match?.game.record.moves == [move])
+    #expect(draft.preview == nil)
+  }
+
+  @Test func cancelingAScheduledTapAllowsAReplacementWithoutLosingTheTarget() async throws {
+    let session = opening()
+    defer { session.home() }
+    let draft = session.draft
+    let first = try #require(draft.submit(.confirm(side: 360), to: session))
+    first.cancel()
+    let replacement = try #require(draft.submit(.confirm(side: 360), to: session))
+    await first.value
+    await replacement.value
+    #expect(session.match?.history.count == 1)
+  }
+
+  @Test func canceledOrMovedPreviewsNeverCommitInTheNextUpdate() async throws {
+    let session = opening()
+    defer { session.home() }
+    let draft = session.draft
+    let moved = try #require(draft.submit(.confirm(side: 360), to: session))
+    draft.step(.right)
+    await moved.value
+    #expect(session.match?.history.isEmpty == true)
+    draft.step(.left)
+    let canceled = try #require(draft.submit(.confirm(side: 360), to: session))
+    draft.cancel()
+    await canceled.value
+    #expect(session.match?.history.isEmpty == true)
+  }
+
+  @Test func leavingBeforeAnImpactCancelsTheReleasedLiftEvenIfTheMatchResumes() async throws {
+    let session = opening()
+    let draft = session.draft
+    let board = CGRect(x: 0, y: 0, width: 360, height: 360)
+    let target = CGPoint(x: 9, y: 351)
+    draft.drag(
+      facing: Piece.monomino.initialOrientation, source: .zero, finger: target, board: board,
+      position: Position())
+    let release = try #require(draft.submit(.drop(at: target, board: board), to: session))
+    session.home()
+    session.play()
+    await release.value
+    #expect(session.match?.history.isEmpty == true)
+    #expect(draft.lift == nil)
+    session.home()
+  }
+
+  @Test func aPlanIsReadyImmediatelyButCannotQueueConfirmation() async throws {
+    let table = PlayerProfile().nextTable.assigning(Seating(human: .yellow))
+    let session = GameModel(
+      store: .temporary, archive: Archive(match: Match(table: table, seed: 37)))
+    session.play()
+    defer { session.home() }
+    let draft = session.draft
+    let board = CGRect(x: 0, y: 0, width: 360, height: 360)
+    let target = CGPoint(x: 9, y: 351)
+    draft.drag(
+      facing: Piece.monomino.initialOrientation, source: .zero, finger: target, board: board,
+      position: try #require(session.match).board)
+    #expect(draft.submit(.drop(at: target, board: board), to: session) == nil)
+    #expect(draft.preview != nil && draft.lift == nil)
+    #expect(draft.submit(.confirm(side: 360), to: session) == nil)
+    #expect(session.match?.history.isEmpty == true)
+  }
+}

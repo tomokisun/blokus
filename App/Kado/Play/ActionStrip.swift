@@ -242,7 +242,7 @@ struct ActionStrip: View {
     case .confirm:
       let legal = draft.preview.map(match.board.isLegal) == true
       PlacementControl(title: Words.place, symbol: "checkmark", prominent: legal) {
-        draft.commit(to: model, side: layout.side)
+        draft.submit(.confirm(side: layout.side), to: model)
       }
       .accessibilityRemoveTraits(.isSelected)
       .accessibilityIdentifier("piece.confirm")
