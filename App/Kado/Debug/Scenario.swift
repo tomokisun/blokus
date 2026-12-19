@@ -219,6 +219,11 @@
       case .privacy: model.panel = .privacy
       default: break
       }
+      if scenario == .opening, model.runningScenario, model.humanTurn {
+        model.previewMove = model.match?.options[.v5].first {
+          $0.orientation == Piece.v5.initialOrientation
+        }
+      }
       if scenario == .plan, let match = model.match {
         model.previewMove = match.options[.monomino].first
       }

@@ -48,6 +48,20 @@
       #expect(paused.match?.position == before.position)
     }
 
+    @Test func theFirstHandoffProbeRequiresAnExplicitRunFlagAndUsesThePlayersStartingCorner() throws
+    {
+      let idle = GameModel.launch(arguments: ["-scenario", "opening"])
+      defer { idle.home() }
+      #expect(idle.previewMove == nil)
+      let running = GameModel.launch(arguments: ["-scenario", "opening", "-run-scenario"])
+      defer { running.home() }
+      let preview = try #require(running.previewMove)
+      #expect(preview.piece == .v5)
+      #expect(preview.cells.contains(Player.blue.start))
+      #expect(running.match?.board.isLegal(preview) == true)
+      #expect(running.match?.history.isEmpty == true)
+    }
+
     @Test func repeatedIsolatedCapturesStartWithTheSameWelcomeDeal() throws {
       let first = try Scenario.opening.state()
       let repeated = try Scenario.opening.state()
