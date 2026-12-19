@@ -26,6 +26,8 @@
         if output.utterance.contains("Flip horizontally") { break }
       }
       XCTAssertTrue(spoken.contains { $0.contains("Planned") && $0.contains("Row 1, column 12") })
+      XCTAssertEqual(
+        spoken.filter { $0.contains("Planned") }.count, 1, spoken.joined(separator: "\n"))
       XCTAssertTrue(spoken.contains { $0.contains("Speed up this round") })
       XCTAssertTrue(spoken.contains { $0.contains("Rotate right") })
       XCTAssertTrue(spoken.contains { $0.contains("Flip horizontally") })

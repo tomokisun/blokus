@@ -49,15 +49,17 @@ struct ActionStrip: View {
             Text(Words.invalid).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.invalid")
           } else if model.planning {
-            let message =
-              draft.preview == nil
-              ? Words.planPrompt : draft.isDragging ? Words.planRelease : Words.planning
-            Label(message, systemImage: "clock")
-              .font(.caption.bold()).foregroundStyle(match.human.accent)
-              .accessibilityElement(children: .ignore)
-              .accessibilityLabel(message)
-              .accessibilityHidden(draft.preview != nil)
-              .accessibilityIdentifier("plan.status")
+            Group {
+              if draft.preview == nil {
+                Label(Words.planPrompt, systemImage: "clock")
+                  .accessibilityElement(children: .ignore)
+                  .accessibilityLabel(Words.planPrompt)
+              } else {
+                Label(draft.isDragging ? Words.planRelease : Words.planning, systemImage: "clock")
+                  .accessibilityRepresentation { EmptyView() }
+              }
+            }
+            .font(.caption.bold()).foregroundStyle(match.human.accent)
           } else if draft.isDragging && draft.preview == nil {
             Text(model.lesson?.title ?? Words.dragPrompt)
               .font(.caption.bold()).foregroundStyle(match.human.accent)
