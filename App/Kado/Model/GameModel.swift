@@ -97,6 +97,7 @@ final class GameModel {
   }
 
   @ObservationIgnored private let store: ArchiveStore
+  @ObservationIgnored private var latestSave: UUID?
   @ObservationIgnored private let decide: Decision?
   @ObservationIgnored private let paced: Bool
   @ObservationIgnored private let analyser: MoveAnalyser
@@ -284,6 +285,7 @@ final class GameModel {
       cancelRematch()
       draft.interruptInput()
       stopAnalysis()
+      store.waitForWrites()
     }
     restartDriver()
   }
@@ -364,7 +366,7 @@ final class GameModel {
       }
     case .save:
       failure = nil
-      persist()
+      persist(wait: true)
     case .reset: resetProgress()
     case .computer: failure = nil
     case nil: return
@@ -431,21 +433,33 @@ final class GameModel {
 
   func waitForTurns() async { await driver?.value }
 
-  private func persist() {
+  private func persist(wait: Bool = false) {
     #if DEBUG
       let interval = TurnSignposts.begin("Save")
       defer { interval?.end() }
     #endif
     guard failure != .load, failure != .reset else { return }
-    do {
-      try store.save(
-        Archive(
-          profile: profile, preferences: preferences, match: match, coaching: coaching,
-          seatCycle: seatCycle, habits: draft.habits))
-    } catch {
-      panel = nil
-      failure = .save
+    let snapshot = Archive(
+      profile: profile, preferences: preferences, match: match, coaching: coaching,
+      seatCycle: seatCycle, habits: draft.habits)
+    if page == .game && active && !wait && failure == nil {
+      let id = UUID()
+      latestSave = id
+      store.enqueue(snapshot) { [weak self] in
+        guard let self, self.latestSave == id, self.failure == nil else { return }
+        self.saveFailed()
+      }
+      return
     }
+    latestSave = nil
+    do { try store.save(snapshot) } catch { saveFailed() }
+  }
+
+  private func saveFailed() {
+    stopDriver()
+    stopAnalysis()
+    panel = nil
+    failure = .save
   }
 
   private func apply(_ move: Move, using method: PlacementMethod? = nil) -> Bool {
