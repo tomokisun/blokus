@@ -102,6 +102,10 @@ struct ArchiveStore: Sendable {
   }
 
   private func write(_ archive: Archive, to file: URL) throws {
+    #if DEBUG
+      let finish = TurnSignposts.startArchiveWrite()
+      defer { finish?() }
+    #endif
     try FileManager.default.createDirectory(
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
     let data = try JSONEncoder().encode(archive)

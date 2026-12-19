@@ -4,8 +4,9 @@
 
   @MainActor
   enum TurnSignposts {
-    private static let enabled = ProcessInfo.processInfo.arguments.contains("-turn-signposts")
-    private static let poster = OSSignposter(subsystem: "Kado", category: "Turn")
+    nonisolated private static let enabled = ProcessInfo.processInfo.arguments.contains(
+      "-turn-signposts")
+    nonisolated private static let poster = OSSignposter(subsystem: "Kado", category: "Turn")
 
     @MainActor struct Interval {
       let name: StaticString
@@ -21,6 +22,12 @@
       guard enabled else { return nil }
       MotionTrace.current?.mark("begin", detail: name.description)
       return Interval(name: name, state: poster.beginInterval(name, id: poster.makeSignpostID()))
+    }
+
+    nonisolated static func startArchiveWrite() -> (() -> Void)? {
+      guard enabled else { return nil }
+      let state = poster.beginInterval("Atomic write", id: poster.makeSignpostID())
+      return { poster.endInterval("Atomic write", state) }
     }
 
     static func watchMainLoop() {
