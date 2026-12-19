@@ -3473,6 +3473,23 @@
           }
         }
       }
+    },
+    "Choose “Place piece” to confirm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose “Place piece” to confirm."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「ここに置く」で確定します。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

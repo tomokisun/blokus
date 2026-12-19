@@ -74,6 +74,7 @@ enum Words {
   static let scopePrompt = String(localized: "Find a legal position")
   static let releasePrompt = String(localized: "Release to place")
   static let confirmPrompt = String(localized: "Tap ✓ to place")
+  static let spokenConfirm = String(localized: "Choose “Place piece” to confirm.")
   static let tapPrompt = String(localized: "Tap the board to preview")
   static let dragStart = String(localized: "Drag a piece to the bottom left")
   static let flipToFit = String(localized: "Flip, then rotate if needed")

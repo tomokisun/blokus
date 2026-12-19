@@ -19,6 +19,8 @@ struct ActionStrip: View {
         Text(match.humanExit ?? Words.results).font(.headline).multilineTextAlignment(.center)
       } else if draft.blocked != nil {
         Label(Words.planBlocked, systemImage: "clock.badge.xmark")
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Words.planBlocked)
           .foregroundStyle(Palette.muted).font(.subheadline.weight(.medium))
           .lineLimit(2).minimumScaleFactor(0.8).accessibilityIdentifier("plan.blocked")
       } else if let reminder = draft.reminder,
@@ -47,13 +49,15 @@ struct ActionStrip: View {
             Text(Words.invalid).font(.caption.bold()).foregroundStyle(Palette.warning)
               .accessibilityIdentifier("piece.invalid")
           } else if model.planning {
-            Label(
+            let message =
               draft.preview == nil
-                ? Words.planPrompt : draft.isDragging ? Words.planRelease : Words.planning,
-              systemImage: "clock"
-            )
-            .font(.caption.bold()).foregroundStyle(match.human.accent)
-            .accessibilityIdentifier("plan.status")
+              ? Words.planPrompt : draft.isDragging ? Words.planRelease : Words.planning
+            Label(message, systemImage: "clock")
+              .font(.caption.bold()).foregroundStyle(match.human.accent)
+              .accessibilityElement(children: .ignore)
+              .accessibilityLabel(message)
+              .accessibilityHidden(draft.preview != nil)
+              .accessibilityIdentifier("plan.status")
           } else if draft.isDragging && draft.preview == nil {
             Text(model.lesson?.title ?? Words.dragPrompt)
               .font(.caption.bold()).foregroundStyle(match.human.accent)
@@ -65,7 +69,7 @@ struct ActionStrip: View {
               if candidate.turned {
                 Text(Words.turnedForFit)
               } else if model.teaches(draft.method) {
-                Text(Words.confirmPrompt)
+                Text(Words.confirmPrompt).accessibilityLabel(Words.spokenConfirm)
               }
               Text(
                 textSize.isAccessibilitySize
@@ -76,10 +80,14 @@ struct ActionStrip: View {
           } else if draft.preview != nil {
             Text(model.teaches(draft.method) ? Words.confirmPrompt : Words.valid)
               .font(.caption.bold()).foregroundStyle(match.human.accent)
+              .accessibilityLabel(model.teaches(draft.method) ? Words.spokenConfirm : Words.valid)
+              .accessibilityIdentifier("piece.confirmHint")
           } else if model.teaches(.tap) {
             Text(Words.tapPrompt).font(.caption.bold()).foregroundStyle(match.human.accent)
           } else if model.teaches(.locator) {
             Label(Words.scopePrompt, systemImage: "scope").font(.caption.bold())
+              .accessibilityElement(children: .ignore)
+              .accessibilityLabel(Words.scopePrompt)
               .foregroundStyle(match.human.accent)
           } else if let lesson = model.lesson {
             Text(lesson.title).font(.caption.bold()).foregroundStyle(match.human.accent)
@@ -236,6 +244,7 @@ struct ActionStrip: View {
       PlacementControl(title: Words.place, symbol: "checkmark", prominent: legal) {
         draft.commit(to: model, side: layout.side)
       }
+      .accessibilityRemoveTraits(.isSelected)
       .accessibilityIdentifier("piece.confirm")
       .disabled(!legal)
     }

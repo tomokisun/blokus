@@ -75,7 +75,9 @@ final class InputRegressionTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Tap the board to preview"].waitForExistence(timeout: 6))
     captureScreen("drag-only-tap")
     cell(x: 9.5, y: 17.5).tap()
-    XCTAssertTrue(app.staticTexts["Tap ✓ to place"].waitForExistence(timeout: 6))
+    let confirmationHint = app.staticTexts["piece.confirmHint"]
+    XCTAssertTrue(confirmationHint.waitForExistence(timeout: 6))
+    XCTAssertEqual(confirmationHint.label, "Choose “Place piece” to confirm.")
     captureScreen("drag-only-confirm")
     tap("piece.cancel")
     tap("game.menu")
