@@ -49,7 +49,8 @@ private struct RootView: View {
         .allowsHitTesting(model.page == .game)
         if model.page == .result, !model.clearing, let finish = match.finish {
           ResultView(model: model, match: match, finish: finish)
-            .appear(reduced: reduceMotion)
+            .resultTransition(reduced: reduceMotion)
+            .zIndex(2)
         }
       }
     }

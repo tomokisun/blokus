@@ -74,7 +74,12 @@ enum Rhythm {
 }
 
 extension View {
-  func appear(reduced: Bool, from edge: Edge = .bottom) -> some View {
-    transition(reduced ? .opacity : .move(edge: edge).combined(with: .opacity))
+  func resultTransition(reduced: Bool) -> some View {
+    transition(
+      reduced
+        ? .opacity
+        : .asymmetric(
+          insertion: .move(edge: .bottom).combined(with: .opacity),
+          removal: .offset(y: Spacing.large).combined(with: .opacity)))
   }
 }
