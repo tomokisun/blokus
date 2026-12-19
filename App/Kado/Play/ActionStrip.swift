@@ -15,32 +15,40 @@ struct ActionStrip: View {
     ZStack {
       if let reason = match.skippableExit {
         PlayoutNotice(model: model, reason: reason, stacked: false)
+          .transition(.stripExchange)
       } else if match.isOver || match.board.isFinished {
         Text(match.humanExit ?? Words.results).font(.headline).multilineTextAlignment(.center)
+          .transition(.stripExchange)
       } else if draft.blocked != nil {
         Label(Words.planBlocked, systemImage: "clock.badge.xmark")
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(Words.planBlocked)
           .foregroundStyle(Palette.muted).font(.subheadline.weight(.medium))
           .lineLimit(2).minimumScaleFactor(0.8).accessibilityIdentifier("plan.blocked")
+          .transition(.stripExchange)
       } else if let reminder = draft.reminder,
         draft.selected == nil || draft.lift?.returning == true
       {
         Text(Words.reason(reminder.problem))
           .font(.subheadline.bold()).foregroundStyle(Palette.warning)
           .multilineTextAlignment(.center).accessibilityIdentifier("piece.reason")
+          .transition(.stripExchange)
       } else if let facing = draft.selected, draft.lift?.returning != true {
         VStack(spacing: 2) {
           selectionTitle(for: facing)
+            .id(model.planning)
+            .transition(.stripExchange)
           controls(for: facing)
             .frame(minHeight: 44, maxHeight: textSize.isAccessibilitySize ? 54 : layout.controls)
         }
         .lineLimit(2)
         .multilineTextAlignment(.center)
         .minimumScaleFactor(0.75)
+        .transition(.stripExchange)
       } else if let thinker = model.thinking {
         if match.history.last?.player != match.human || announcing == match.history.count {
           thinking(thinker)
+            .transition(.stripExchange)
         }
       } else {
         let solo = match.latestSoloMove
@@ -67,6 +75,7 @@ struct ActionStrip: View {
           .accessibilityElement(children: .combine)
           .accessibilityIdentifier("game.prompt")
         }
+        .transition(.stripExchange)
       }
     }
     .frame(maxWidth: .infinity)
@@ -188,6 +197,7 @@ struct ActionStrip: View {
     return HStack(spacing: layout.side < 370 ? 2 : 4) {
       ForEach(tools, id: \.self) { tool in
         control(tool, facing: facing)
+          .transition(.stripExchange)
       }
     }
     .disabled(!model.canPrepare)

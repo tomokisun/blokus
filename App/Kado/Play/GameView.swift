@@ -71,13 +71,14 @@ struct GameView: View {
           if let reason = match.skippableExit, typeSize >= .xxLarge {
             PlayoutNotice(model: model, reason: reason, stacked: true)
               .frame(height: layout.controls + layout.gap + layout.tray)
+              .transition(.stripExchange)
           } else {
             ActionStrip(model: model, match: match, draft: draft, layout: layout) {
               model.haptics.play(.panel)
               details = match.latestSoloMove.map { .move($0.id) } ?? .moves
             }
             .opacity(entered && !model.clearing ? 1 : 0)
-            .transition(.opacity.animation(Motion.dissolve.animation))
+            .transition(.stripExchange)
             .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
             ZStack {
               if draft.adjusting, draft.preview != nil, model.canPrepare {
@@ -90,7 +91,7 @@ struct GameView: View {
             .animation(Motion.dissolve.animation, value: draft.adjusting)
             .offset(y: !entered && !reduceMotion ? 16 : 0)
             .opacity(entered && !model.clearing ? 1 : 0)
-            .transition(.opacity.animation(Motion.dissolve.animation))
+            .transition(.stripExchange)
             .animation(Motion.travel.animation(reduced: reduceMotion), value: entered)
           }
         }
