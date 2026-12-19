@@ -168,7 +168,11 @@ struct ActionStrip: View {
   private func thinking(_ player: Player) -> some View {
     Button(action: model.hurry) {
       HStack(spacing: 10) {
-        ColorMark(player: player)
+        ZStack {
+          ColorMark(player: player)
+            .id(player)
+            .transition(.opacity)
+        }
         Text(Words.thinking).font(.subheadline.weight(.medium))
         Image(systemName: "forward.fill").font(.caption.bold())
       }
