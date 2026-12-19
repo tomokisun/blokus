@@ -64,14 +64,7 @@ struct PlayBoard: View {
       .accessibilityValue(spokenPosition)
       .accessibilityHint(boardHint)
       .accessibilityAction(named: Text(Words.explore), explore)
-      .accessibilityActions {
-        if planning {
-          Button(Words.hurry) { model?.hurry() }
-          if draft.preview != nil {
-            Button(Words.adjust) { draft.adjusting = true }
-          }
-        }
-      }
+      .planningActions(model: model, draft: draft)
       .accessibilityAdjustableAction { direction in
         guard enabled else { return }
         draft.cycle(match.options, side: side, forward: direction == .increment)
@@ -170,6 +163,15 @@ struct PlayBoard: View {
       }
     }
     .allowsHitTesting(false)
+  }
+}
+
+extension ModifiedContent where Modifier == AccessibilityAttachmentModifier {
+  @MainActor fileprivate func planningActions(model: GameModel?, draft: PlacementModel) -> Self {
+    guard let model, model.planning else { return self }
+    let board = accessibilityAction(named: Text(Words.hurry)) { model.hurry() }
+    guard draft.preview != nil else { return board }
+    return board.accessibilityAction(named: Text(Words.adjust)) { draft.adjusting = true }
   }
 }
 
