@@ -6,6 +6,7 @@ struct Lift: Equatable {
   let facing: Orientation
   let source: CGPoint
   let beganWhilePlanning: Bool
+  var thumb: ThumbSide?
   var returning = false
 }
 
@@ -34,9 +35,12 @@ final class PlacementModel {
   let haptics: Haptics?
 
   @ObservationIgnored var habits: PlayerHabits
+  @ObservationIgnored var saveHabits: (() -> Void)?
+  private(set) var controlSide: ThumbSide
 
   init(human: Player = .blue, haptics: Haptics? = nil, habits: PlayerHabits = PlayerHabits()) {
     self.habits = habits
+    controlSide = habits.hand.side
     self.human = human
     self.haptics = haptics
   }
@@ -57,6 +61,7 @@ final class PlacementModel {
   }
 
   private func align(_ facing: Orientation) {
+    if pose == nil { controlSide = habits.hand.side }
     if selected != facing { pose = PiecePose(facing) }
   }
   private(set) var preview: Move?
@@ -332,7 +337,8 @@ final class PlacementModel {
   }
 
   func drag(
-    facing: Orientation, source: CGPoint, finger: CGPoint, board: CGRect, position: Position
+    facing: Orientation, source: CGPoint, finger: CGPoint, board: CGRect, position: Position,
+    thumb: ThumbSide? = nil
   ) {
     guard !position[human].isOut, position[human].inventory.contains(facing.piece),
       !movingPreview
@@ -343,7 +349,8 @@ final class PlacementModel {
       lastDragProposal = nil
       blocked = nil
       haptics?.play(.lift)
-      lift = Lift(facing: facing, source: source, beganWhilePlanning: position.turn != human)
+      lift = Lift(
+        facing: facing, source: source, beganWhilePlanning: position.turn != human, thumb: thumb)
       align(facing)
     }
     trace.point = CGPoint(x: finger.x - board.minX, y: finger.y - board.minY)
@@ -360,6 +367,11 @@ final class PlacementModel {
     guard let visible, visible == preview else {
       reject()
       return
+    }
+    let previousHand = habits.hand
+    if let thumb = lift?.thumb { habits.hand.record(thumb) }
+    defer {
+      if selected != nil, previousHand != habits.hand { saveHabits?() }
     }
     if lift?.beganWhilePlanning == true || !model.humanTurn {
       guard match.board.canPlace(visible, for: human), !needsReveal(side: board.width) else {

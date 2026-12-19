@@ -35,6 +35,36 @@ struct HabitSessionTests {
     #expect(restored.draft.habits.tempo.interval(for: .fast) < ComputerSpeed.fast.interval)
   }
 
+  @Test func dragSamplesVoteOncePerDropAndControlsStayStillUntilTheNextSelection() throws {
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let store = ArchiveStore(file: folder.appending(path: "session.json"))
+    let model = GameModel(store: store)
+    model.play()
+    let draft = model.draft
+    let board = CGRect(x: 10, y: 70, width: 360, height: 360)
+    let origin = CGPoint(x: 42, y: 480)
+    let finger = CGPoint(x: board.midX, y: board.midY)
+    for _ in 0..<5 {
+      for _ in 0..<12 {
+        draft.drag(
+          facing: Piece.domino.initialOrientation, source: origin, finger: finger,
+          board: board, position: Position(), thumb: .left)
+      }
+      #expect(draft.controlSide == .right)
+      #expect(draft.habits.hand.side == .right)
+      draft.drop(at: finger, board: board, to: model)
+      #expect(draft.controlSide == .right)
+      draft.returned()
+    }
+    #expect(try store.load().habits.hand.side == .left)
+    draft.select(.v3, in: Position())
+    #expect(draft.controlSide == .left)
+    let resumed = GameModel(store: store)
+    #expect(resumed.draft.controlSide == .left)
+    #expect(resumed.match?.history.isEmpty == true)
+  }
+
   @Test(arguments: Player.allCases)
   func onlyAConfirmedHumanPlacementCountsAndTheFacingIsRememberedAsSeenFromEverySeat(_ seat: Player)
     throws

@@ -112,7 +112,8 @@ struct PieceSource: View {
         let slot = selectedArea ? layout.slot(for: facing.piece) : source
         draft.drag(
           facing: facing, source: .init(x: slot.midX, y: slot.midY),
-          finger: event.location, board: layout.board, position: live.board)
+          finger: event.location, board: layout.board, position: live.board,
+          thumb: ThumbSide(touch: event.startLocation, in: source, board: layout.board))
       }
       .onEnded { event in
         guard model.canPrepare else { return }

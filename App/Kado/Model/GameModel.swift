@@ -30,7 +30,9 @@ final class GameModel {
       withMutation(keyPath: \.match) { savedMatch = newValue }
     }
   }
-  private(set) var draft: PlacementModel
+  private(set) var draft: PlacementModel {
+    didSet { bindDraft() }
+  }
   private(set) var page: Page {
     didSet {
       landing = nil
@@ -141,6 +143,11 @@ final class GameModel {
       habits: loaded.habits)
     preferences = loaded.preferences
     page = loaded.match?.isOver == true ? .result : .home
+    bindDraft()
+  }
+
+  private func bindDraft() {
+    draft.saveHabits = { [weak self] in self?.persist() }
   }
 
   func syncHaptics() {
