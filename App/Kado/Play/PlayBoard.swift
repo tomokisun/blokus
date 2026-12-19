@@ -68,9 +68,13 @@ struct PlayBoard: View {
           return
         }
         guard match.history.last?.player == match.human else { return }
-        do { try await Task.sleep(for: Rhythm.firstCandidates) } catch { return }
-        candidatesReady = match.history.count
-        previousCorners = nil
+        let start = ContinuousClock.now
+        do {
+          try await Task.sleep(until: start + Rhythm.seatChange, clock: .continuous)
+          previousCorners = nil
+          try await Task.sleep(until: start + Rhythm.firstCandidates, clock: .continuous)
+          candidatesReady = match.history.count
+        } catch { return }
       }
       .accessibilityIdentifier("board")
       .accessibilityLabel(Words.board)
@@ -165,7 +169,7 @@ struct PlayBoard: View {
           }
         }
         .frame(width: step * 20, height: step * 20, alignment: .topLeading)
-        .animation(Motion.dissolve.animation, value: corners)
+        .animation(Rhythm.shortFade, value: corners)
       }
       HistoryLayer(
         moves: match.history, human: match.human, unit: step, animatedFrom: animatedFrom,

@@ -4,9 +4,19 @@ import Testing
 
 struct MotionTests {
   @Test func theToolsClearBeforeTheNoticeUsesTheSecondHalfOfTheDissolve() {
-    #expect(Rhythm.stripChange * 2 == Motion.dissolve.seconds)
+    #expect(Rhythm.shortFadeSeconds * 2 == Motion.dissolve.seconds)
     #expect(Motion.dissolve.duration * 2 < Rhythm.review)
     #expect(Motion.dissolve.duration < .milliseconds(Rhythm.planNotice))
+  }
+
+  @Test func freshCornersFinishFadingBeforeEvenAHurriedOpponentCanLand() {
+    var tempo = PlayingTempo()
+    for _ in 0..<5 { tempo.hurry() }
+    for hurry in [true, false] {
+      let reply = TurnPace(
+        speed: .fast, rival: false, hurrying: hurry, playingOut: false, tempo: tempo)
+      #expect(Rhythm.seatChange + .seconds(Rhythm.shortFadeSeconds) < reply.interval)
+    }
   }
 
   @Test func theMagnetTracksFasterThanTheLiftAndTheBoardHasTimeToSettle() {
