@@ -31,73 +31,7 @@ struct ActionStrip: View {
           .multilineTextAlignment(.center).accessibilityIdentifier("piece.reason")
       } else if let facing = draft.selected, draft.lift?.returning != true {
         VStack(spacing: 2) {
-          if draft.needsReveal(side: layout.side) {
-            Text(Words.offscreen).font(.caption.bold())
-          } else if let reminder = draft.reminder, let preview = draft.preview,
-            match.board.violation(for: preview, as: match.human) == reminder.problem
-          {
-            Text(Words.reason(reminder.problem)).font(.caption.bold()).foregroundStyle(
-              Palette.warning
-            )
-            .accessibilityIdentifier("piece.reason")
-          } else if draft.preview == nil,
-            let help = Words.instruction(for: match.options.fit(of: facing))
-          {
-            Text(help).font(.caption.bold()).foregroundStyle(Palette.warning)
-              .accessibilityIdentifier("piece.reason")
-          } else if let preview = draft.preview, !match.board.canPlace(preview, for: match.human) {
-            Text(Words.invalid).font(.caption.bold()).foregroundStyle(Palette.warning)
-              .accessibilityIdentifier("piece.invalid")
-          } else if model.planning {
-            Group {
-              if draft.preview == nil {
-                Label(Words.planPrompt, systemImage: "clock")
-                  .accessibilityElement(children: .ignore)
-                  .accessibilityLabel(Words.planPrompt)
-              } else {
-                Label(draft.isDragging ? Words.planRelease : Words.planning, systemImage: "clock")
-                  .accessibilityRepresentation { EmptyView() }
-              }
-            }
-            .font(.caption.bold()).foregroundStyle(match.human.accent)
-          } else if draft.isDragging && draft.preview == nil {
-            Text(model.lesson?.title ?? Words.dragPrompt)
-              .font(.caption.bold()).foregroundStyle(match.human.accent)
-          } else if draft.followingTouch && draft.preview != nil {
-            Text(draft.isDragging ? Words.releasePrompt : Words.valid)
-              .font(.caption.bold()).foregroundStyle(match.human.accent)
-          } else if let candidate = draft.candidate {
-            HStack {
-              if candidate.turned {
-                Text(Words.turnedForFit)
-              } else if model.teaches(draft.method) {
-                Text(Words.confirmPrompt).accessibilityLabel(Words.spokenConfirm)
-              }
-              Text(
-                textSize.isAccessibilitySize
-                  ? Words.progress(candidate.number, candidate.count)
-                  : Words.candidateNumber(candidate.number, candidate.count)
-              ).monospacedDigit()
-            }.font(.caption.bold()).accessibilityElement(children: .combine)
-          } else if draft.preview != nil {
-            Text(model.teaches(draft.method) ? Words.confirmPrompt : Words.valid)
-              .font(.caption.bold()).foregroundStyle(match.human.accent)
-              .accessibilityLabel(model.teaches(draft.method) ? Words.spokenConfirm : Words.valid)
-              .accessibilityIdentifier("piece.confirmHint")
-          } else if model.teaches(.tap) {
-            Text(Words.tapPrompt).font(.caption.bold()).foregroundStyle(match.human.accent)
-          } else if model.teaches(.locator) {
-            Label(Words.scopePrompt, systemImage: "scope").font(.caption.bold())
-              .accessibilityElement(children: .ignore)
-              .accessibilityLabel(Words.scopePrompt)
-              .foregroundStyle(match.human.accent)
-          } else if let lesson = model.lesson {
-            Text(lesson.title).font(.caption.bold()).foregroundStyle(match.human.accent)
-          } else if model.teaches(.drag) {
-            Text(Words.dragPrompt).font(.caption.bold()).foregroundStyle(match.human.accent)
-          } else {
-            Text(Words.label(facing.piece)).font(.caption.bold()).foregroundStyle(Palette.muted)
-          }
+          selectionTitle(for: facing)
           controls(for: facing)
             .frame(minHeight: 44, maxHeight: textSize.isAccessibilitySize ? 54 : layout.controls)
         }
@@ -149,6 +83,77 @@ struct ActionStrip: View {
       announcing = match.history.count
     }
     .animation(Motion.dissolve.animation, value: match.skippableExit)
+  }
+
+  @ViewBuilder
+  private func selectionTitle(for facing: Orientation) -> some View {
+    if draft.needsReveal(side: layout.side) {
+      Text(Words.offscreen).font(.caption.bold())
+    } else if let reminder = draft.reminder, let preview = draft.preview,
+      match.board.violation(for: preview, as: match.human) == reminder.problem
+    {
+      Text(Words.reason(reminder.problem)).font(.caption.bold()).foregroundStyle(
+        Palette.warning
+      )
+      .accessibilityIdentifier("piece.reason")
+    } else if draft.preview == nil,
+      let help = Words.instruction(for: match.options.fit(of: facing))
+    {
+      Text(help).font(.caption.bold()).foregroundStyle(Palette.warning)
+        .accessibilityIdentifier("piece.reason")
+    } else if let preview = draft.preview, !match.board.canPlace(preview, for: match.human) {
+      Text(Words.invalid).font(.caption.bold()).foregroundStyle(Palette.warning)
+        .accessibilityIdentifier("piece.invalid")
+    } else if model.planning {
+      Group {
+        if draft.preview == nil {
+          Label(Words.planPrompt, systemImage: "clock")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Words.planPrompt)
+        } else {
+          Label(draft.isDragging ? Words.planRelease : Words.planning, systemImage: "clock")
+            .accessibilityRepresentation { EmptyView() }
+        }
+      }
+      .font(.caption.bold()).foregroundStyle(match.human.accent)
+    } else if draft.isDragging && draft.preview == nil {
+      Text(model.lesson?.title ?? Words.dragPrompt)
+        .font(.caption.bold()).foregroundStyle(match.human.accent)
+    } else if draft.followingTouch && draft.preview != nil {
+      Text(draft.isDragging ? Words.releasePrompt : Words.valid)
+        .font(.caption.bold()).foregroundStyle(match.human.accent)
+    } else if let candidate = draft.candidate {
+      HStack {
+        if candidate.turned {
+          Text(Words.turnedForFit)
+        } else if model.teaches(draft.method) {
+          Text(Words.confirmPrompt).accessibilityLabel(Words.spokenConfirm)
+        }
+        Text(
+          textSize.isAccessibilitySize
+            ? Words.progress(candidate.number, candidate.count)
+            : Words.candidateNumber(candidate.number, candidate.count)
+        ).monospacedDigit()
+      }.font(.caption.bold()).accessibilityElement(children: .combine)
+    } else if draft.preview != nil {
+      Text(model.teaches(draft.method) ? Words.confirmPrompt : Words.valid)
+        .font(.caption.bold()).foregroundStyle(match.human.accent)
+        .accessibilityLabel(model.teaches(draft.method) ? Words.spokenConfirm : Words.valid)
+        .accessibilityIdentifier("piece.confirmHint")
+    } else if model.teaches(.tap) {
+      Text(Words.tapPrompt).font(.caption.bold()).foregroundStyle(match.human.accent)
+    } else if model.teaches(.locator) {
+      Label(Words.scopePrompt, systemImage: "scope").font(.caption.bold())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Words.scopePrompt)
+        .foregroundStyle(match.human.accent)
+    } else if let lesson = model.lesson {
+      Text(lesson.title).font(.caption.bold()).foregroundStyle(match.human.accent)
+    } else if model.teaches(.drag) {
+      Text(Words.dragPrompt).font(.caption.bold()).foregroundStyle(match.human.accent)
+    } else {
+      Text(Words.label(facing.piece)).font(.caption.bold()).foregroundStyle(Palette.muted)
+    }
   }
 
   private func thinking(_ player: Player) -> some View {
