@@ -139,16 +139,17 @@ struct ActionStrip: View {
   }
 
   private func controls(for facing: Orientation) -> some View {
-    GlassEffectContainer(spacing: 0) { placementButtons(for: facing) }
+    placementButtons(for: facing)
+      .glassEffect(.regular, in: .rect(cornerRadius: 23))
   }
 
   private func placementButtons(for facing: Orientation) -> some View {
     let previewing = draft.preview != nil && !draft.isDragging
     return HStack(spacing: layout.side < 370 ? 2 : 4) {
-      GlassControl(title: Words.cancel, symbol: "xmark") { draft.cancel() }
+      PlacementControl(title: Words.cancel, symbol: "xmark") { draft.cancel() }
         .accessibilityIdentifier("piece.cancel")
       Spacer(minLength: 0)
-      GlassControl(title: Words.rotate, symbol: "rotate.right") {
+      PlacementControl(title: Words.rotate, symbol: "rotate.right") {
         withAnimation(Motion.turn.animation(reduced: reduceMotion)) {
           draft.rotate(in: match.board)
         }
@@ -161,7 +162,7 @@ struct ActionStrip: View {
       )
       .frame(maxWidth: 110, maxHeight: 92)
       .accessibilityIdentifier("piece.selected")
-      GlassControl(
+      PlacementControl(
         title: Words.flip, symbol: "arrow.left.and.right.righttriangle.left.righttriangle.right"
       ) {
         withAnimation(Motion.turn.animation(reduced: reduceMotion)) { draft.flip(in: match.board) }
@@ -169,7 +170,7 @@ struct ActionStrip: View {
       .accessibilityIdentifier("piece.flip")
       Spacer(minLength: 0)
       if !previewing || !model.planning {
-        GlassControl(title: previewing ? Words.nextPosition : Words.cycle, symbol: "scope") {
+        PlacementControl(title: previewing ? Words.nextPosition : Words.cycle, symbol: "scope") {
           draft.cycle(match.options, side: layout.side)
         }
         .accessibilityIdentifier("piece.locate")
@@ -177,25 +178,27 @@ struct ActionStrip: View {
       }
       if previewing {
         if !model.planning {
-          GlassControl(title: Words.adjust, symbol: "arrow.up.and.down.and.arrow.left.and.right") {
+          PlacementControl(
+            title: Words.adjust, symbol: "arrow.up.and.down.and.arrow.left.and.right"
+          ) {
             draft.adjusting.toggle()
           }
           .accessibilityAddTraits(draft.adjusting ? .isSelected : [])
           .accessibilityIdentifier("piece.adjust")
         }
         if draft.needsReveal(side: layout.side) {
-          GlassControl(title: Words.returnToPreview, symbol: "viewfinder", prominent: true) {
+          PlacementControl(title: Words.returnToPreview, symbol: "viewfinder", prominent: true) {
             withAnimation(reduceMotion ? nil : Motion.travel.animation) {
               draft.reveal(side: layout.side)
             }
           }
           .accessibilityIdentifier("piece.reveal")
         } else if model.planning {
-          GlassControl(title: Words.hurry, symbol: "forward.fill", action: model.hurry)
+          PlacementControl(title: Words.hurry, symbol: "forward.fill", action: model.hurry)
             .accessibilityIdentifier("plan.hurry")
         } else {
           let legal = draft.preview.map(match.board.isLegal) == true
-          GlassControl(title: Words.place, symbol: "checkmark", prominent: legal) {
+          PlacementControl(title: Words.place, symbol: "checkmark", prominent: legal) {
             draft.commit(to: model, side: layout.side)
           }
           .accessibilityIdentifier("piece.confirm")
@@ -204,6 +207,27 @@ struct ActionStrip: View {
       }
     }
     .disabled(!model.canPrepare)
+  }
+}
+
+private struct PlacementControl: View {
+  let title: String
+  let symbol: String
+  var prominent = false
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Image(systemName: symbol)
+        .font(.system(size: 17, weight: .semibold, design: .rounded))
+        .foregroundStyle(prominent ? Color.white : Palette.ink)
+        .frame(width: 38, height: 38)
+        .background(prominent ? Palette.tint : Color.clear, in: Circle())
+        .frame(width: 44, height: 44)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(title)
   }
 }
 
