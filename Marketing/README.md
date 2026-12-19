@@ -1,6 +1,6 @@
 # Kado store screenshots
 
-The five scenes in `Scenes.json` use the app’s Debug scenarios. Each scene selects a real game state, a player color when needed, a poster palette and one headline and caption per language.
+The five scenes in `Scenes.json` use the app’s Debug scenarios. Each scene selects a real game state, a player color when needed, a poster palette and one headline and caption per language. The thinking scene uses the mixed long-think table. Its Debug pause holds the computer’s reply so the real candidate pieces remain visible.
 
 ## Capture on macOS
 
@@ -13,15 +13,12 @@ destination=(-destination "platform=iOS Simulator,id=$device")
 if [[ -n "$deviceSet" ]]; then
   destination+=("-DVTSimulatorSetLocation=$deviceSet")
 fi
-packageName=$(basename "$PWD" | tr '[:upper:]-' '[:lower:]_')
 xcodebuild build -project App/Kado.xcodeproj -scheme Kado -configuration Debug \
-  "${destination[@]}" -derivedDataPath "$WORK/DerivedData" "SWIFT_PACKAGE_NAME=$packageName"
+  "${destination[@]}" -derivedDataPath "$WORK/DerivedData"
 zsh Marketing/capture.zsh "$GRANT" "$WORK/DerivedData/Build/Products/Debug-iphonesimulator/Kado.app" "$WORK/captures"
 simlock simctl status_bar "$device" clear
 simlock release "$(jq -er .lease.id "$GRANT")"
 ```
-
-The package name lets the Debug scenario use the package-scoped seeded random stream. This override is only for the simulator capture build.
 
 ## Compose and verify
 
@@ -29,8 +26,10 @@ The package name lets the Debug scenario use the package-scoped seeded random st
 swiftc Marketing/Compose.swift -o "$WORK/compose"
 "$WORK/compose" Marketing/Scenes.json "$WORK/captures" "$WORK/store-shots"
 for locale in en-US ja; do
-  asc screenshots validate --path "$WORK/store-shots/$locale" --device-type IPHONE_69
+  mkdir -p "$WORK/staging/$locale"
+  cp "$WORK/store-shots/$locale"/0[1-5]-*.png "$WORK/staging/$locale/"
+  asc screenshots validate --path "$WORK/staging/$locale" --device-type IPHONE_69
 done
 ```
 
-Inspect the ten opaque 1320 × 2868 PNGs before upload. The compositor checks text bounds and scales each complete capture uniformly. The device mask comes from the simulator. Generated files stay outside Git.
+Review each language’s `contact-sheet.png`, then inspect the ten opaque 1320 × 2868 PNGs. Upload only the five numbered files in each staging directory. The compositor checks text bounds and scales each complete capture uniformly. The device mask comes from the simulator. Generated files stay outside Git.

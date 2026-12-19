@@ -151,7 +151,14 @@ func device(_ context: CGContext, _ image: CGImage) {
     context.restoreGState()
 }
 
-func render(_ scene: Scene, locale: String, source: URL, destination: URL) throws {
+func writePNG(_ image: CGImage, to output: URL) throws {
+    try FileManager.default.createDirectory(at: output.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let writer = CGImageDestinationCreateWithURL(output as CFURL, UTType.png.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(writer, image, nil)
+    precondition(CGImageDestinationFinalize(writer))
+}
+
+func render(_ scene: Scene, locale: String, source: URL) -> CGImage {
     let name = locale + "/" + scene.id + ".png"
     let capture = CGImageSourceCreateWithURL(source.appendingPathComponent(name) as CFURL, nil)!
     let image = CGImageSourceCreateImageAtIndex(capture, 0, nil)!
@@ -164,12 +171,37 @@ func render(_ scene: Scene, locale: String, source: URL, destination: URL) throw
     label(text[0], in: context, y: 159, title: true, japanese: japanese, ink: ink)
     label(text[1], in: context, y: 302, title: false, japanese: japanese, ink: ink)
     device(context, image)
-    let output = destination.appendingPathComponent(name)
-    try FileManager.default.createDirectory(at: output.deletingLastPathComponent(), withIntermediateDirectories: true)
-    let writer = CGImageDestinationCreateWithURL(output as CFURL, UTType.png.identifier as CFString, 1, nil)!
-    CGImageDestinationAddImage(writer, context.makeImage()!, nil)
-    precondition(CGImageDestinationFinalize(writer))
-    print(name)
+    return context.makeImage()!
+}
+
+func renderSet(_ scenes: [Scene], locale: String, source: URL, destination: URL) throws {
+    let folder = destination.appendingPathComponent(locale)
+    let thumbnail = CGSize(width: 550, height: 1195)
+    let gap: CGFloat = 32
+    let width = (thumbnail.width + gap) * CGFloat(scenes.count) + gap
+    let height = thumbnail.height + gap + 100
+    let sheet = CGContext(data: nil, width: Int(width), height: Int(height), bitsPerComponent: 8,
+                          bytesPerRow: 0, space: colorSpace, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    sheet.setFillColor(color(0x111620))
+    sheet.fill(CGRect(x: 0, y: 0, width: width, height: height))
+    sheet.interpolationQuality = .high
+    for (index, scene) in scenes.enumerated() {
+        try autoreleasepool {
+            let poster = render(scene, locale: locale, source: source)
+            let file = folder.appendingPathComponent(scene.id + ".png")
+            try writePNG(poster, to: file)
+            let x = gap + CGFloat(index) * (thumbnail.width + gap)
+            sheet.draw(poster, in: CGRect(origin: CGPoint(x: x, y: gap), size: thumbnail))
+            let title = NSAttributedString(string: locale + "   /   " + scene.id, attributes: [
+                .font: NSFont.monospacedSystemFont(ofSize: 30, weight: .medium),
+                .foregroundColor: NSColor(cgColor: color(0xF7F6F1))!
+            ])
+            sheet.textPosition = CGPoint(x: x, y: height - 65)
+            CTLineDraw(CTLineCreateWithAttributedString(title), sheet)
+            print(file.path)
+        }
+    }
+    try writePNG(sheet.makeImage()!, to: folder.appendingPathComponent("contact-sheet.png"))
 }
 
 precondition(CommandLine.arguments.count == 4, "Usage: compose Scenes.json captures output")
@@ -177,7 +209,5 @@ let paths = CommandLine.arguments.dropFirst().map { URL(fileURLWithPath: $0) }
 let scenes = try JSONDecoder().decode([Scene].self, from: Data(contentsOf: paths[0]))
 precondition(scenes.count == 5 && Set(scenes.map(\.id)).count == 5)
 for locale in ["en-US", "ja"] {
-    for scene in scenes {
-        try autoreleasepool { try render(scene, locale: locale, source: paths[1], destination: paths[2]) }
-    }
+    try renderSet(scenes, locale: locale, source: paths[1], destination: paths[2])
 }
