@@ -62,5 +62,10 @@ struct CandidateFadeTests {
     #expect(blue !== yellow)
     let dark = try render(.yellow, finish: .init(scheme: .dark, contrast: .increased, scale: 3))
     #expect(dark !== yellow)
+    view.clear()
+    #expect(view.layer.sublayers?.isEmpty != false)
+    #expect(dark.superlayer == nil)
+    let returned = try render(.blue, finish: day)
+    #expect(returned !== blue)
   }
 }

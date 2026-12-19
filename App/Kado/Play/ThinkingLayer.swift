@@ -91,18 +91,26 @@ struct CandidateTile: View {
 }
 
 struct ThinkingLayer: View {
+  private struct Leader: Equatable {
+    let player: Player
+    let move: Move
+  }
+
   let model: GameModel
-  let player: Player
+  let player: Player?
   let rival: Bool
   let unit: CGFloat
   @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
-    let visible = CandidateDisplay.visible(model.thinkingSnapshot, choice: model.chosenReply)
+    let visible =
+      player == nil
+      ? [] : CandidateDisplay.visible(model.thinkingSnapshot, choice: model.chosenReply)
+    let lead = player.flatMap { seat in visible.first.map { Leader(player: seat, move: $0.move) } }
     Group {
       if reduced {
         CandidateFade(items: visible, player: player, rival: rival, unit: unit)
-      } else {
+      } else if let player {
         ZStack(alignment: .topLeading) {
           ForEach(visible.reversed()) { item in
             let facing = item.move.orientation
@@ -118,13 +126,16 @@ struct ThinkingLayer: View {
       }
     }
     .frame(width: 20 * unit, height: 20 * unit, alignment: .topLeading)
-    .onChange(of: visible.first?.move, initial: true) { previous, leader in
+    .onChange(of: lead, initial: true) { previous, leader in
       guard let leader, !model.humanOut, !model.skipping else { return }
       #if DEBUG
         MotionTrace.current?.mark(
-          "leaders", .magnet, detail: "\(player) \(leader.origin.row),\(leader.origin.column)")
+          "leaders", .magnet,
+          detail: "\(leader.player) \(leader.move.origin.row),\(leader.move.origin.column)")
       #endif
-      if let previous, previous != leader { model.haptics.play(.candidate) }
+      if previous?.player == leader.player, previous?.move != leader.move {
+        model.haptics.play(.candidate)
+      }
     }
     .accessibilityHidden(true)
     .allowsHitTesting(false)

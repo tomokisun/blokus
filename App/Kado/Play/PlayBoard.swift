@@ -156,15 +156,18 @@ struct PlayBoard: View {
         speed: speed, clearing: model?.clearing == true
       )
       .equatable()
-      if let model, let player = model.thinking, !model.skipping, litCorners == 4,
-        match.history.last?.player != match.human || candidatesReady == match.history.count
+      if let model {
+        let ready =
+          match.history.last?.player != match.human || candidatesReady == match.history.count
           || model.hurrying || model.chosenReply != nil
-      {
-        ThinkingLayer(
-          model: model, player: player, rival: match.table.rivalSeat == player, unit: step
-        )
-        .id(match.history.count)
-        .transition(reduceMotion ? .identity : .opacity.animation(Motion.magnet.animation))
+        let player = !model.skipping && litCorners == 4 && ready ? model.thinking : nil
+        if reduceMotion || player != nil {
+          ThinkingLayer(
+            model: model, player: player, rival: match.table.rivalSeat == player, unit: step
+          )
+          .id(reduceMotion ? nil : match.history.count)
+          .transition(reduceMotion ? .identity : .opacity.animation(Motion.magnet.animation))
+        }
       }
       if enabled {
         PreviewLayer(draft: draft, match: match, unit: step, planning: planning)

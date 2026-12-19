@@ -3,7 +3,7 @@ import SwiftUI
 
 struct CandidateFade: UIViewRepresentable {
   let items: [CandidateDisplay]
-  let player: Player
+  let player: Player?
   let rival: Bool
   let unit: CGFloat
   private let material = BoardMaterial()
@@ -11,6 +11,7 @@ struct CandidateFade: UIViewRepresentable {
   func makeUIView(context: Context) -> CandidateLayers { CandidateLayers() }
 
   func updateUIView(_ view: CandidateLayers, context: Context) {
+    guard let player else { return view.clear() }
     view.update(
       items, player: player, rival: rival, unit: unit, finish: material.finish,
       artwork: material.artwork)
@@ -40,6 +41,13 @@ final class CandidateLayers: UIView {
   private let alternatives = BoardArtwork(marked: false)
   private var stamps: [Stamp: CALayer] = [:]
 
+  func clear() {
+    guard style != nil else { return }
+    for stamp in layer.sublayers ?? [] { stamp.removeFromSuperlayer() }
+    stamps.removeAll(keepingCapacity: true)
+    style = nil
+  }
+
   func update(
     _ items: [CandidateDisplay], player: Player, rival: Bool, unit: CGFloat,
     finish: BoardArtwork.Finish, artwork: BoardArtwork
@@ -50,9 +58,8 @@ final class CandidateLayers: UIView {
 
     let next = Style(player: player, rival: rival, unit: unit, finish: finish)
     if style != next {
+      clear()
       style = next
-      for stamp in layer.sublayers ?? [] { stamp.removeFromSuperlayer() }
-      stamps = [:]
     }
     for (key, stamp) in stamps where !items.contains(where: { Stamp($0) == key }) {
       CATransaction.begin()
