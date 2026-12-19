@@ -8,6 +8,8 @@ struct CandidateDisplay: Equatable, Identifiable {
   let opacity: Double
   let resolving: Bool
 
+  static func lineWidth(for unit: CGFloat) -> CGFloat { max(1, unit * 0.065) }
+
   static func visible(_ report: ThinkingSnapshot?, choice: Move?) -> [Self] {
     if let choice { return [Self(id: 0, move: choice, opacity: 0.92, resolving: true)] }
     guard let report else { return [] }
@@ -23,32 +25,65 @@ struct CandidateDisplay: Equatable, Identifiable {
   }
 }
 
+struct RivalMark: View {
+  let unit: CGFloat
+
+  private let symbol = "star.fill"
+  private var pointSize: CGFloat { min(13, unit * 0.54) }
+
+  var body: some View {
+    Image(systemName: symbol)
+      .font(.system(size: pointSize, weight: .bold))
+      .foregroundStyle(Palette.medal)
+      .padding(2).background(Palette.paper, in: Circle())
+      .offset(x: -2, y: 2)
+  }
+
+  func badge(in area: CGRect, traits: UITraitCollection) -> CALayer? {
+    let config = UIImage.SymbolConfiguration(pointSize: pointSize, weight: .bold)
+    let gold = UIColor(Palette.medal).resolvedColor(with: traits)
+    guard
+      let star = UIImage(systemName: symbol, withConfiguration: config)?
+        .withTintColor(gold, renderingMode: .alwaysOriginal)
+    else { return nil }
+    let diameter = max(star.size.width, star.size.height) + 4
+    let size = CGSize(width: diameter, height: diameter)
+    let format = UIGraphicsImageRendererFormat(for: traits)
+    let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+      context.cgContext.setFillColor(UIColor(Palette.paper).resolvedColor(with: traits).cgColor)
+      context.cgContext.fillEllipse(in: CGRect(origin: .zero, size: size))
+      star.draw(
+        at: CGPoint(x: (diameter - star.size.width) / 2, y: (diameter - star.size.height) / 2))
+    }
+    let layer = CALayer()
+    layer.contents = image.cgImage
+    layer.contentsScale = image.scale
+    layer.frame = CGRect(
+      x: area.maxX - diameter - 2, y: area.minY + 2, width: diameter, height: diameter)
+    return layer
+  }
+}
+
 struct CandidateTile: View {
   let item: CandidateDisplay
   let player: Player
   let rival: Bool
   let unit: CGFloat
-  var increasedContrast: Bool?
 
   var body: some View {
     let facing = item.move.orientation
     PieceTile(
-      orientation: facing, player: player, unit: unit, mark: item.id == 0,
-      increasedContrast: increasedContrast
+      orientation: facing, player: player, unit: unit, mark: item.id == 0
     )
     .overlay {
       if !item.resolving {
         TileShape.piece(facing, unit: unit)
-          .stroke(player.accent, lineWidth: max(1, unit * 0.065))
+          .stroke(player.accent, lineWidth: CandidateDisplay.lineWidth(for: unit))
       }
     }
     .overlay(alignment: .topTrailing) {
       if item.id == 0 && rival {
-        Image(systemName: "star.fill")
-          .font(.system(size: min(13, unit * 0.54), weight: .bold))
-          .foregroundStyle(Palette.medal)
-          .padding(2).background(Palette.paper, in: Circle())
-          .offset(x: -2, y: 2)
+        RivalMark(unit: unit)
           .opacity(item.resolving ? 0 : 1)
       }
     }

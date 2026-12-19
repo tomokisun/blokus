@@ -11,7 +11,9 @@ struct CandidateFade: UIViewRepresentable {
   func makeUIView(context: Context) -> CandidateLayers { CandidateLayers() }
 
   func updateUIView(_ view: CandidateLayers, context: Context) {
-    view.update(items, player: player, rival: rival, unit: unit, finish: material.finish)
+    view.update(
+      items, player: player, rival: rival, unit: unit, finish: material.finish,
+      artwork: material.artwork)
   }
 }
 
@@ -28,7 +30,6 @@ final class CandidateLayers: UIView {
     }
   }
 
-  private var stamps: [Stamp: CALayer] = [:]
   private struct Style: Equatable {
     let player: Player
     let rival: Bool
@@ -36,10 +37,12 @@ final class CandidateLayers: UIView {
     let finish: BoardArtwork.Finish
   }
   private var style: Style?
+  private let alternatives = BoardArtwork(marked: false)
+  private var stamps: [Stamp: CALayer] = [:]
 
   func update(
     _ items: [CandidateDisplay], player: Player, rival: Bool, unit: CGFloat,
-    finish: BoardArtwork.Finish
+    finish: BoardArtwork.Finish, artwork: BoardArtwork
   ) {
     CATransaction.begin()
     CATransaction.setDisableActions(true)
@@ -64,26 +67,33 @@ final class CandidateLayers: UIView {
         if stamp.opacity != Float(item.opacity) { stamp.fade(to: Float(item.opacity)) }
         continue
       }
-      let tile = CandidateTile(
-        item: item, player: player, rival: rival, unit: unit,
-        increasedContrast: finish.contrast == .increased)
-      let padding = unit * BoardArtwork.border / BoardArtwork.step
-      let renderer = ImageRenderer(
-        content: tile.padding(padding)
-          .environment(\.colorScheme, finish.scheme)
-          .environment(\.displayScale, finish.scale))
-      renderer.scale = finish.scale
-      guard let image = renderer.cgImage else { continue }
-
+      let palette = item.id == 0 ? artwork : alternatives
+      let facing = item.move.orientation
+      guard let image = palette.image(facing, for: player, finish: finish) else { continue }
+      let padding = BoardArtwork.margin(for: unit)
       let stamp = CALayer()
       let origin = item.move.origin
-      let facing = item.move.orientation
       stamp.frame = CGRect(
         x: CGFloat(origin.column) * unit, y: CGFloat(origin.row) * unit,
         width: CGFloat(facing.width) * unit, height: CGFloat(facing.height) * unit
       ).insetBy(dx: -padding, dy: -padding)
       stamp.contents = image
       stamp.contentsScale = finish.scale
+      if !item.resolving {
+        let rim = CAShapeLayer()
+        rim.frame = stamp.bounds.insetBy(dx: padding, dy: padding)
+        rim.contentsScale = finish.scale
+        rim.path = TileShape.piece(facing, unit: unit).path(in: rim.bounds).cgPath
+        rim.fillColor = nil
+        rim.strokeColor = UIColor(player.accent).resolvedColor(with: traitCollection).cgColor
+        rim.lineWidth = CandidateDisplay.lineWidth(for: unit)
+        stamp.addSublayer(rim)
+        if item.id == 0 && rival,
+          let badge = RivalMark(unit: unit).badge(in: rim.frame, traits: traitCollection)
+        {
+          stamp.addSublayer(badge)
+        }
+      }
       stamp.zPosition = -CGFloat(item.id)
       stamp.opacity = 0
       layer.addSublayer(stamp)
