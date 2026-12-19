@@ -88,6 +88,7 @@ extension ArchiveStore {
 
   func inspect(reservingGame: Bool = false) -> Reading {
     guard let file else { return .ready(Archive()) }
+    waitForWrites()
     do {
       let raw = try Data(contentsOf: file)
       guard let archive = try? JSONDecoder().decode(Archive.self, from: raw),
@@ -106,6 +107,7 @@ extension ArchiveStore {
   }
 
   func repair(_ recovery: Recovery) throws {
+    waitForWrites()
     guard let file, let backups, try Data(contentsOf: file) == recovery.original else {
       throw CocoaError(.fileWriteFileExists)
     }
@@ -117,6 +119,7 @@ extension ArchiveStore {
 
   func removeBackups() throws {
     guard let backups else { return }
+    waitForWrites()
     do { try FileManager.default.removeItem(at: backups) } catch CocoaError.fileNoSuchFile {
       return
     }

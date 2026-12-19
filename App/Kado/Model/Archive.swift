@@ -69,13 +69,19 @@ extension Archive {
 
 struct ArchiveStore: Sendable {
   let file: URL?
+  private let writer = DispatchQueue(label: "Kado.Archive", qos: .userInitiated)
 
   static let live = ArchiveStore(
     file: URL.applicationSupportDirectory.appending(path: "Kado/session.json"))
   static let temporary = ArchiveStore(file: nil)
 
+  func waitForWrites() {
+    if file != nil { writer.sync {} }
+  }
+
   func load() throws -> Archive {
     guard let file else { return Archive() }
+    waitForWrites()
     do {
       return try JSONDecoder().decode(Archive.self, from: Data(contentsOf: file))
     } catch CocoaError.fileReadNoSuchFile {
@@ -83,8 +89,19 @@ struct ArchiveStore: Sendable {
     }
   }
 
+  func enqueue(_ archive: Archive, onFailure: @escaping @MainActor @Sendable () -> Void) {
+    guard let file else { return }
+    writer.async {
+      do { try write(archive, to: file) } catch { DispatchQueue.main.async { onFailure() } }
+    }
+  }
+
   func save(_ archive: Archive) throws {
     guard let file else { return }
+    try writer.sync { try write(archive, to: file) }
+  }
+
+  private func write(_ archive: Archive, to file: URL) throws {
     try FileManager.default.createDirectory(
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
     let data = try JSONEncoder().encode(archive)
