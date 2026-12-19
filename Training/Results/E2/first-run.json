@@ -1,0 +1,371 @@
+{
+  "candidate": "b02d9249b97bb170f10dba89caf87ce5bd22908c",
+  "app_tree": "e95f64f8f1a14d58e55cd7191a49ba08ea4aeb74",
+  "measurement": "60 Hz display link, from the placement of a five-cell piece after 54 plies in the red seat",
+  "locale": "ja",
+  "appearance": "light",
+  "fast": true,
+  "reduce_motion": true,
+  "limit_ms": 16.7,
+  "window_ms": 340,
+  "long_window_ms": 1000,
+  "aggregate_busy_window_ms": 850,
+  "shader_count": "Metal Compiling Shader activities in the app log over a two-second interval including the first impact, if available",
+  "position": {
+    "human": "red",
+    "seed": 41208,
+    "prior_plies": 54,
+    "canonical_record_sha256": "48b2f7ffcd737d99484303335b51107215766128145ebfd3120fa48e370bf749",
+    "settings_pace": -77,
+    "canonical_moves_from_impact": [
+      {
+        "orientation": {
+          "piece": 11,
+          "index": 5
+        },
+        "origin": {
+          "column": 6,
+          "row": 5
+        }
+      },
+      {
+        "orientation": {
+          "piece": 0,
+          "index": 0
+        },
+        "origin": {
+          "column": 19,
+          "row": 16
+        }
+      },
+      {
+        "orientation": {
+          "piece": 0,
+          "index": 0
+        },
+        "origin": {
+          "column": 7,
+          "row": 9
+        }
+      },
+      {
+        "orientation": {
+          "piece": 16,
+          "index": 2
+        },
+        "origin": {
+          "column": 8,
+          "row": 7
+        }
+      }
+    ]
+  },
+  "series": [
+    {
+      "change": "candidate-raster",
+      "device": "iPhone 17 Pro Max",
+      "new_lease": false,
+      "firstMaxMS": 207.810041,
+      "intervals": 108,
+      "overLimit": 2,
+      "maxMS": 207.810041,
+      "firstSecondLong": 3,
+      "firstSecondFrames": 347,
+      "firstSecondMaxMS": 207.810041,
+      "saveOnMainMaxMS": 1.047,
+      "medianMainLoopTotalMS": 135.476,
+      "firstLogCompilingShader": 6,
+      "first_trace_sha256": "efca7209865c2ad95685725eba0276b35141e0e7bbd52dc5b9d74949308df28a",
+      "first_second_intervals_above_limit_ms": [
+        207.81,
+        25.5233
+      ],
+      "launches": 6,
+      "runtime": "27.2"
+    },
+    {
+      "change": "candidate-raster",
+      "device": "iPhone SE (3rd generation)",
+      "new_lease": false,
+      "firstMaxMS": 16.666667,
+      "intervals": 201,
+      "overLimit": 0,
+      "maxMS": 16.666667,
+      "firstSecondLong": 0,
+      "firstSecondFrames": 600,
+      "firstSecondMaxMS": 16.666667,
+      "saveOnMainMaxMS": 1.111,
+      "medianMainLoopTotalMS": 122.607,
+      "first_trace_sha256": "8e2d928dcb4fb3d448d9a1d3f990d95f1396a9476de9fd05be048b6d066ac4fd",
+      "first_second_intervals_above_limit_ms": [],
+      "launches": 10,
+      "runtime": "27.0"
+    },
+    {
+      "change": "shared-board-image",
+      "device": "iPhone 17 Pro Max",
+      "new_lease": true,
+      "firstMaxMS": 72.309416,
+      "intervals": 155,
+      "overLimit": 3,
+      "maxMS": 72.309416,
+      "firstSecondLong": 10,
+      "firstSecondFrames": 461,
+      "firstSecondMaxMS": 88.622417,
+      "saveOnMainMaxMS": 1.095,
+      "medianMainLoopTotalMS": 153.297,
+      "firstLogCompilingShader": 17,
+      "first_trace_sha256": "5f8403255ed4151435e148a1b9fb73ea5148272255ce37731a12113a5d44667b",
+      "first_second_intervals_above_limit_ms": [
+        72.3094,
+        27.6906
+      ],
+      "launches": 8,
+      "runtime": "27.2"
+    },
+    {
+      "change": "shared-board-image",
+      "device": "iPhone SE (3rd generation)",
+      "new_lease": true,
+      "firstMaxMS": 16.666667,
+      "intervals": 155,
+      "overLimit": 1,
+      "maxMS": 45.17825,
+      "firstSecondLong": 12,
+      "firstSecondFrames": 462,
+      "firstSecondMaxMS": 70.949125,
+      "saveOnMainMaxMS": 1.156,
+      "medianMainLoopTotalMS": 173.331,
+      "firstLogCompilingShader": 17,
+      "first_trace_sha256": "585aac6429ff5b7c2d7ae7032676c9f417150899563708d174c0390ed78da57f",
+      "first_second_intervals_above_limit_ms": [
+        70.9491,
+        29.0509,
+        52.7148
+      ],
+      "launches": 8,
+      "runtime": "27.0"
+    },
+    {
+      "change": "rival-layer",
+      "device": "iPhone 17 Pro Max",
+      "new_lease": true,
+      "firstMaxMS": 70.3985,
+      "intervals": 156,
+      "overLimit": 3,
+      "maxMS": 70.3985,
+      "firstSecondLong": 12,
+      "firstSecondFrames": 457,
+      "firstSecondMaxMS": 106.627208,
+      "saveOnMainMaxMS": 0.989,
+      "medianMainLoopTotalMS": 144.989,
+      "firstLogCompilingShader": 17,
+      "first_trace_sha256": "6aeb86f69ef9b9ca02001a26c8bb888e402e691e56edc02c830063b87545bb35",
+      "first_second_intervals_above_limit_ms": [
+        70.3985
+      ],
+      "launches": 8,
+      "runtime": "27.2"
+    },
+    {
+      "change": "rival-layer",
+      "device": "iPhone SE (3rd generation)",
+      "new_lease": true,
+      "firstMaxMS": 85.244583,
+      "intervals": 153,
+      "overLimit": 5,
+      "maxMS": 85.244583,
+      "firstSecondLong": 14,
+      "firstSecondFrames": 462,
+      "firstSecondMaxMS": 94.99725,
+      "saveOnMainMaxMS": 60.758,
+      "medianMainLoopTotalMS": 139.599,
+      "firstLogCompilingShader": 17,
+      "first_trace_sha256": "9198208d1f4c6c3827b0365446c22cb45fd204afa83e2da2e097b34741552dc4",
+      "first_second_intervals_above_limit_ms": [
+        85.2446
+      ],
+      "launches": 8,
+      "runtime": "27.0"
+    },
+    {
+      "change": "separate-colour-marks",
+      "device": "iPhone 17 Pro Max",
+      "new_lease": true,
+      "firstMaxMS": 16.666667,
+      "intervals": 100,
+      "overLimit": 0,
+      "maxMS": 16.666667,
+      "firstSecondLong": 0,
+      "firstSecondFrames": 300,
+      "firstSecondMaxMS": 16.666667,
+      "saveOnMainMaxMS": 1.028,
+      "medianMainLoopTotalMS": 103.999,
+      "firstLogCompilingShader": 0,
+      "first_trace_sha256": "76c3ea6f6d82534d77a08c30db84005aaec749d762ee96b49a92947cee684af1",
+      "first_second_intervals_above_limit_ms": [],
+      "launches": 5,
+      "runtime": "27.2"
+    },
+    {
+      "change": "separate-colour-marks",
+      "device": "iPhone SE (3rd generation)",
+      "new_lease": true,
+      "firstMaxMS": 16.666667,
+      "intervals": 100,
+      "overLimit": 0,
+      "maxMS": 16.666667,
+      "firstSecondLong": 0,
+      "firstSecondFrames": 300,
+      "firstSecondMaxMS": 16.666667,
+      "saveOnMainMaxMS": 1.001,
+      "medianMainLoopTotalMS": 106.33,
+      "firstLogCompilingShader": 0,
+      "first_trace_sha256": "300b90bf59a5eacadd6532241a0f47936bc7042b0123d661be1505f27e3dc8f7",
+      "first_second_intervals_above_limit_ms": [],
+      "launches": 5,
+      "runtime": "27.0"
+    },
+    {
+      "change": "serialized-saves",
+      "device": "iPhone 17 Pro Max",
+      "new_lease": true,
+      "firstMaxMS": 38.968125,
+      "intervals": 158,
+      "overLimit": 2,
+      "maxMS": 38.968125,
+      "firstSecondLong": 2,
+      "firstSecondFrames": 478,
+      "firstSecondMaxMS": 38.968125,
+      "saveOnMainMaxMS": 0.023,
+      "medianMainLoopTotalMS": 99.609,
+      "firstLogCompilingShader": 0,
+      "first_trace_sha256": "dd3c9a1648407e451c190f990f26f7a1def9e24ac9bf6bab3c8c16ef8642ca4c",
+      "first_second_intervals_above_limit_ms": [
+        38.9681,
+        27.6985
+      ],
+      "launches": 8,
+      "runtime": "27.2"
+    },
+    {
+      "change": "retained-surface",
+      "device": "iPhone 17 Pro Max",
+      "new_lease": true,
+      "firstMaxMS": 16.666667,
+      "intervals": 160,
+      "overLimit": 0,
+      "maxMS": 16.666667,
+      "firstSecondLong": 0,
+      "firstSecondFrames": 480,
+      "firstSecondMaxMS": 16.666667,
+      "saveOnMainMaxMS": 0.034,
+      "medianMainLoopTotalMS": 90.49,
+      "firstLogCompilingShader": 0,
+      "first_trace_sha256": "2a94bab84f2ebdbbd11f95eabe67279fcd8b289e9b4819dfb9dba8d2957ac85b",
+      "first_second_intervals_above_limit_ms": [],
+      "launches": 8,
+      "runtime": "27.2"
+    },
+    {
+      "change": "retained-surface",
+      "device": "iPhone SE (3rd generation)",
+      "new_lease": true,
+      "firstMaxMS": 16.666667,
+      "intervals": 160,
+      "overLimit": 0,
+      "maxMS": 16.666667,
+      "firstSecondLong": 0,
+      "firstSecondFrames": 480,
+      "firstSecondMaxMS": 16.666667,
+      "saveOnMainMaxMS": 0.022,
+      "medianMainLoopTotalMS": 80.381,
+      "firstLogCompilingShader": 0,
+      "first_trace_sha256": "e308c8510ea9b2dac4693b8eb34d3b4e8028b024f740ab38dee86198244968a2",
+      "first_second_intervals_above_limit_ms": [],
+      "launches": 8,
+      "runtime": "27.0"
+    },
+    {
+      "change": "confirmed-slot",
+      "device": "iPhone SE (3rd generation)",
+      "new_lease": true,
+      "firstMaxMS": 33.833708,
+      "intervals": 159,
+      "overLimit": 1,
+      "maxMS": 33.833708,
+      "firstSecondLong": 1,
+      "firstSecondFrames": 479,
+      "firstSecondMaxMS": 33.833708,
+      "saveOnMainMaxMS": 0.033,
+      "medianMainLoopTotalMS": 89.536,
+      "firstLogCompilingShader": 0,
+      "first_trace_sha256": "0368828311509151be9602f9c5ba3c75872dade90a9ee8e978ff9e8ac87a0327",
+      "first_second_intervals_above_limit_ms": [
+        33.8337
+      ],
+      "launches": 8,
+      "runtime": "27.0"
+    },
+    {
+      "change": "short-corner-fade",
+      "device": "iPhone SE (3rd generation)",
+      "new_lease": true,
+      "firstMaxMS": 41.720875,
+      "intervals": 158,
+      "overLimit": 2,
+      "maxMS": 41.720875,
+      "firstSecondLong": 2,
+      "firstSecondFrames": 478,
+      "firstSecondMaxMS": 41.720875,
+      "saveOnMainMaxMS": 0.023,
+      "medianMainLoopTotalMS": 88.239,
+      "firstLogCompilingShader": 0,
+      "first_trace_sha256": "da1ab78d2527d24d0bb35c04b75c69d0dacc90809fde077d08fd3363e50f3f27",
+      "first_second_intervals_above_limit_ms": [
+        41.7209,
+        24.9458
+      ],
+      "launches": 8,
+      "runtime": "27.0"
+    },
+    {
+      "change": "corner-layers",
+      "device": "iPhone 17 Pro Max",
+      "new_lease": true,
+      "firstMaxMS": 16.666667,
+      "intervals": 160,
+      "overLimit": 0,
+      "maxMS": 16.666667,
+      "firstSecondLong": 0,
+      "firstSecondFrames": 480,
+      "firstSecondMaxMS": 16.666667,
+      "saveOnMainMaxMS": 0.025,
+      "medianMainLoopTotalMS": 88.383,
+      "firstLogCompilingShader": 0,
+      "first_trace_sha256": "bb6df1a2e619cee179e04c8f7ced4023d82e0c9e391dd14d8018baaf28074a54",
+      "first_second_intervals_above_limit_ms": [],
+      "launches": 8,
+      "runtime": "27.2"
+    },
+    {
+      "change": "corner-layers",
+      "device": "iPhone SE (3rd generation)",
+      "new_lease": true,
+      "firstMaxMS": 16.666667,
+      "intervals": 160,
+      "overLimit": 0,
+      "maxMS": 16.666667,
+      "firstSecondLong": 0,
+      "firstSecondFrames": 480,
+      "firstSecondMaxMS": 16.666667,
+      "saveOnMainMaxMS": 0.031,
+      "medianMainLoopTotalMS": 83.481,
+      "firstLogCompilingShader": 0,
+      "first_trace_sha256": "9c1d670b245ff36a2c172c4166ad820e1c7991e0413f84e111db8b03728d9a77",
+      "first_second_intervals_above_limit_ms": [],
+      "launches": 8,
+      "runtime": "27.0"
+    }
+  ]
+}
