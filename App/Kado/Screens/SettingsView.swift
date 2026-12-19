@@ -131,6 +131,7 @@ private struct PrivacyView: View {
         VStack(alignment: .leading, spacing: 8) {
           Text(Words.contact).font(.title3.bold()).accessibilityAddTraits(.isHeader)
           Text(verbatim: Words.supportAddress)
+            .typesettingLanguage(Locale.Language(identifier: "zxx"))
             .lineLimit(nil)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
