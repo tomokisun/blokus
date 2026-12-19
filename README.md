@@ -45,6 +45,8 @@ Normal and Fast remain the base speeds. Active human turns and hurry taps influe
 
 The archive stores bounded summaries. Touch positions and turn timestamps stay in memory. Each learner can be repaired separately. Reset progress clears all five along with recovery copies.
 
+A confirmed tap starts the tray animation while its ghost stays visible. Only a successful placement updates the record, inventory and learned orientation. Each active-game save submits a complete snapshot to a serial writer for atomic replacement. Deactivation and reads wait for pending writes. Returning Home, settling a game, retrying and resetting save synchronously. If the latest write fails, play pauses with the current position available for retry.
+
 ## Measuring skill
 
 Capture the position immediately before each human move. After the move succeeds, start a task alongside the computer turns. Keep the task handle with the active game.
@@ -169,7 +171,7 @@ The scheme includes Swift Testing application tests and XCUITests for input, res
 | `-fast` | Use the fast computer pace |
 | `-reduce-motion` | Exercise the same in-app crossfades as Reduce Motion |
 | `-motion-trace` | Record frame intervals, transitions and tactile requests in a per-launch JSONL file in the simulator app’s Caches directory |
-| `-turn-signposts` | Pair with `-motion-trace` to correlate main-loop work, input, saving, tile preparation, feedback and search reports in the Turn category |
+| `-turn-signposts` | Pair with `-motion-trace` to correlate input, artwork, feedback and reports. In the Turn category, `Save` measures work on the main thread and `Atomic write` measures encoding and replacement on the writer queue. |
 | `-human-color green` | Fix the human in new games or isolated captures. Accepts blue, yellow, red or green. Resume preserves a saved match. |
 | `-neural-table` | Two level-25 opponents and a level-26 rival |
 | `-mixed-long-table` | Two level-27 opponents and a level-28 rival |
