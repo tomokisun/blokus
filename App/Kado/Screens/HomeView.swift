@@ -27,7 +27,7 @@ struct HomeView: View {
           .fixedSize(horizontal: false, vertical: true)
           .padding(.horizontal, Spacing.large)
           .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
-          .padding(.bottom, proxy.size.height < 700 ? 18 : 12)
+          .padding(.bottom, proxy.size.height < 700 && !typeSize.isAccessibilitySize ? 18 : 12)
       }
     }
     .task(id: material.finish) {
@@ -94,10 +94,11 @@ struct HomeView: View {
       RecordLine(profile: model.profile)
         .padding(.horizontal, Spacing.small)
       Spacer(minLength: large ? 12 : (compact ? 26 : 40))
-      VStack(spacing: Spacing.regular) {
+      VStack(spacing: large ? Spacing.small : Spacing.regular) {
         HStack(spacing: 12) {
           Text(model.match == nil ? Words.nextTable : Words.thisTable)
-            .font(.subheadline.weight(.medium))
+            .font(large ? .caption.weight(.medium) : .subheadline.weight(.medium))
+            .compactLine()
           if model.profile.gamesPlayed == 0 && typeSize < .xxLarge {
             Label {
               Text(Words.rival)
@@ -125,7 +126,7 @@ private struct RecordLine: View {
   var body: some View {
     let layout =
       size.isAccessibilitySize
-      ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 14))
+      ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
     let rating = RatingDisplay(profile)
     layout {
       VStack(spacing: Spacing.hair) {
@@ -156,7 +157,7 @@ private struct RecordLine: View {
       }
       Group {
         if size.isAccessibilitySize {
-          LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 12) {
+          LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 6) {
             counts
           }
         } else {

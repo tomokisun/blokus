@@ -29,6 +29,15 @@ final class PrimaryActionTests: XCTestCase {
       XCTAssertTrue(app.frame.contains(button.frame), "\(context) \(button.frame)")
       XCTAssertGreaterThanOrEqual(button.frame.height, 44, context)
       XCTAssertFalse(button.label.isEmpty, context)
+      if home, size.hasPrefix("Accessibility") {
+        for seat in 1...3 {
+          let opponent = app.descendants(matching: .any)["table.opponent.\(seat)"]
+          XCTAssertTrue(opponent.exists, context)
+          XCTAssertTrue(app.frame.contains(opponent.frame), context)
+          XCTAssertLessThanOrEqual(opponent.frame.maxY, button.frame.minY, context)
+          XCTAssertTrue(opponent.label.contains(seat == 2 ? "26" : "25"), opponent.label)
+        }
+      }
       print("Primary", context, button.frame, button.label)
       captureScreen(context)
       button.tap()

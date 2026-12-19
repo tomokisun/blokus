@@ -140,6 +140,7 @@ struct TableLine: View {
         .frame(maxWidth: .infinity, minHeight: 44)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isStaticText)
+        .accessibilityIdentifier("table.opponent.\(player.rawValue)")
       }
     }
   }
