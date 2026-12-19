@@ -74,11 +74,13 @@ final class PlacementModel {
     if reminder == notice { reminder = nil }
   }
 
-  private func attempted(_ move: Move, in position: Position) {
+  private func attempted(_ move: Move, in position: Position, thumb: ThumbSide? = nil) {
+    let previousHand = habits.hand
+    if let thumb { habits.hand.record(thumb) }
     let previous = habits.guidance
     let mistake = position.violation(for: move, as: human)
     reminder = habits.guidance.attempt(mistake).map { RuleReminder(problem: $0) }
-    if previous != habits.guidance { saveHabits?() }
+    if previous != habits.guidance || previousHand != habits.hand { saveHabits?() }
   }
 
   func reconcile(from before: Position, to after: Position) {
@@ -397,15 +399,10 @@ final class PlacementModel {
       reject()
       return
     }
-    let previousHand = habits.hand
-    if let thumb = lift?.thumb { habits.hand.record(thumb) }
-    defer {
-      if selected != nil, previousHand != habits.hand { saveHabits?() }
-    }
     let planning = lift?.beganWhilePlanning == true || !model.humanTurn
     let legal = match.board.canPlace(visible, for: human)
     if !legal || planning {
-      attempted(visible, in: match.board)
+      attempted(visible, in: match.board, thumb: lift?.thumb)
       let measurable = geometry(side: board.width).canMeasureLift(of: visible, at: trace.point)
       recentDrop =
         measurable && (legal || !planning)
@@ -467,6 +464,7 @@ final class PlacementModel {
   }
 
   func learnPlacement(_ move: Move, using method: PlacementMethod) {
+    if method == .drag, let thumb = lift?.thumb { habits.hand.record(thumb) }
     habits.guidance = .clear
     habits.orientations.record(move.orientation)
     if let recentDrop, .now <= recentDrop.expires, method != .locator, viewport.scale == 1 {

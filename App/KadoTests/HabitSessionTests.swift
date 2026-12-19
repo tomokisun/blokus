@@ -65,6 +65,25 @@ struct HabitSessionTests {
     #expect(resumed.match?.history.isEmpty == true)
   }
 
+  @Test func oneRejectedGestureCoalescesItsGripAndReminderIntoOneSave() {
+    let model = GameModel(store: .temporary)
+    model.play()
+    let draft = model.draft
+    var changes = [PlayerHabits]()
+    draft.saveHabits = { [weak draft] in
+      if let draft { changes.append(draft.habits) }
+    }
+    let board = CGRect(x: 10, y: 70, width: 360, height: 360)
+    let point = CGPoint(x: board.midX, y: board.midY)
+    draft.drag(
+      facing: Piece.domino.initialOrientation, source: .zero, finger: point,
+      board: board, position: Position(), thumb: .left)
+    draft.drop(at: point, board: board, to: model)
+    #expect(changes == [draft.habits])
+    #expect(changes.first?.guidance == .opening)
+    #expect(changes.first?.hand != HandPreference())
+  }
+
   @Test(arguments: Player.allCases)
   func onlyAConfirmedHumanPlacementCountsAndTheFacingIsRememberedAsSeenFromEverySeat(_ seat: Player)
     throws
