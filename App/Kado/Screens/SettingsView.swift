@@ -128,11 +128,16 @@ private struct PrivacyView: View {
         section(Words.local, Words.localBody)
         section(Words.retention, Words.deletionBody)
         section(Words.offline, Words.offlineBody)
-        section(Words.contact, Words.supportAddress)
-          .textSelection(.enabled)
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel(Words.contact)
-          .accessibilityValue(Text(verbatim: Words.supportAddress))
+        VStack(alignment: .leading, spacing: 8) {
+          Text(Words.contact).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+          Text(verbatim: Words.supportAddress)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .textSelection(.enabled)
+            .accessibilityLabel(Words.contact)
+            .accessibilityValue(Text(verbatim: Words.supportAddress))
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(Spacing.large)
