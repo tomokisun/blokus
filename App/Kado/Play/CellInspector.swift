@@ -23,13 +23,9 @@ struct CellInspector: View {
       }
       if draft.selected != nil, !explorer.match.isOver, !explorer.match.humanState.isOut {
         let fits = draft.anchoredMove(covering: focus) != nil
-        Button(Words.tryHere) {
+        PrimaryButton(title: Words.tryHere, symbol: "scope") {
           if draft.inspect(focus, in: explorer.match.board) { dismiss() }
         }
-        .buttonStyle(.glassProminent)
-        .controlSize(.large)
-        .tint(Palette.tint)
-        .foregroundStyle(.white)
         .disabled(!fits)
         .accessibilityIdentifier("cell.preview")
         if !fits {
