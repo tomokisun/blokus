@@ -587,8 +587,9 @@ final class GameModel {
       #if DEBUG
         MotionTrace.current?.mark(
           "searchReport", .magnet,
-          detail:
-            "\(current.moveSeed) \(level.rawValue) \(projected.progress) \(projected.candidates.map { $0.move.origin })"
+          detail: "\(current.moveSeed) \(level.rawValue) \(projected.progress) "
+            + projected.candidates.map { "\($0.move.origin.row),\($0.move.origin.column)" }.joined(
+              separator: " ")
         )
         NeuralTrace.record(
           "snapshot seed=\(current.moveSeed) level=\(level.rawValue) progress=\(snapshot.progress) candidates=\(snapshot.candidates.count)"
@@ -637,7 +638,11 @@ final class GameModel {
           tempo: draft.habits.tempo)
       }
       #if DEBUG
-        MotionTrace.current?.mark("tempo", detail: "\(preferences.speed) \(pace().interval)")
+        if let trace = MotionTrace.current {
+          let duration = pace().interval.components
+          let seconds = Double(duration.seconds) + Double(duration.attoseconds) / 1e18
+          trace.mark("tempo", detail: "\(preferences.speed.rawValue) \(seconds) seconds")
+        }
       #endif
       guard let move = try await reply(to: current, level: level) else { throw InvalidReply() }
       try Task.checkCancellation()
