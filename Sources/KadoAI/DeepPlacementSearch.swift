@@ -107,6 +107,18 @@ private struct VisitTree {
 
   var leader: Move { rootMoves[order[0]].move }
 
+  func drawOpening(seed: UInt64) -> Move {
+    let children = initial.compactMap { index -> OpeningChoice.Child? in
+      let id = nodes[0].branches[index].child
+      guard id >= 0 else { return nil }
+      let child = nodes[Int(id)]
+      return OpeningChoice.Child(
+        index: index, visits: child.count, q: child.total[player] / Double(child.count))
+    }
+    guard let choice = OpeningChoice.draw(children, seed: seed) else { return leader }
+    return rootMoves[choice].move
+  }
+
   mutating func select(_ index: Int) -> Int {
     var best = nodes[index].bestUnvisited()
     let node = nodes[index]
@@ -196,12 +208,14 @@ private struct VisitTree {
 struct DeepPlacementSearch: Sendable {
   enum Profile: Equatable, Sendable {
     case standard
-    case extended
+    case extended(opening: OpeningChoice)
+
+    static let extendedVisits = 4_096
 
     var visits: Int {
       switch self {
       case .standard: 512
-      case .extended: 4_096
+      case .extended: Self.extendedVisits
       }
     }
 
@@ -216,7 +230,7 @@ struct DeepPlacementSearch: Sendable {
   private let profile: Profile
   private let network: any SpatialEvaluator
 
-  init(network: any SpatialEvaluator, profile: Profile = .extended) {
+  init(network: any SpatialEvaluator, profile: Profile = .extended(opening: .leader)) {
     self.profile = profile
     self.network = network
   }
@@ -308,6 +322,11 @@ struct DeepPlacementSearch: Sendable {
       tree.rank(reports, work: paths.count)
     }
     try Task.checkCancellation()
+    if case .extended(let opening) = profile, opening.samples(board), .now < deadline {
+      let sampled = tree.drawOpening(seed: seed)
+      try Task.checkCancellation()
+      if .now < deadline { return (sampled, consumed, false) }
+    }
     return (tree.leader, consumed, .now >= deadline)
   }
 }

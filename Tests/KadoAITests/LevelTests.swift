@@ -12,7 +12,7 @@ struct LevelTests {
     #expect(Level(rawValue: 27)?.neuralLevel == .tree(.compactTree))
     #expect(Level(rawValue: 28)?.neuralLevel == .tree(.guidedTree, weights: .refined))
     #expect(Level(rawValue: 29)?.neuralLevel == .placement(.standard))
-    #expect(Level(rawValue: 30)?.neuralLevel == .placement(.extended))
+    #expect(Level(rawValue: 30)?.neuralLevel == .placement(.extended(opening: .leader)))
     #expect(Level.strongest.rawValue == 30)
     #expect(Level.allCases.dropFirst(26).allSatisfy { $0.isLongThink })
   }

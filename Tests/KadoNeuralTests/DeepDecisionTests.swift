@@ -64,3 +64,26 @@ extension ActivationTests {
     }
   #endif
 }
+
+#if !DEBUG
+  extension ActivationTests {
+    @Test func theOptionalDrawChangesTheOpeningAfterExactlyTheSameSearch() async throws {
+      var board = Position()
+      try board.play(Move(orientation: Piece.w5.orientations[3], origin: Cell(row: 17, column: 0)))
+      let position = board
+      let seed: UInt64 = 16_330_809_475_241_700_166
+      let network = try await KadoNetwork.prewarm()
+      let model = try #require(network.splitSpatialEvaluator)
+      let normal = DeepPlacementSearch(network: model)
+      let varied = DeepPlacementSearch(network: model, profile: .extended(opening: .d2))
+      let result = try await normal.select(in: position, seed: seed)
+      let alternate = try await varied.select(in: position, seed: seed)
+      #expect(result.work == 4096)
+      #expect(alternate.work == result.work)
+      #expect(!result.capped && !alternate.capped)
+      let origin = Cell(row: 0, column: 0)
+      #expect(result.move == Move(orientation: Piece.w5.orientations[2], origin: origin))
+      #expect(alternate.move == Move(orientation: Piece.v5.initialOrientation, origin: origin))
+    }
+  }
+#endif
