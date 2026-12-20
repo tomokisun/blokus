@@ -46,7 +46,7 @@ public struct Game {
     public var remainingPiecesForCurrentPlayer: [Piece] {
       let activeId = gameState.activePlayerId
       let remaining = gameState.remainingPieces[activeId] ?? []
-      return PieceLibrary.pieces.filter { remaining.contains($0.id) }
+      return PieceLibrary.pieces(for: gameState.edition).filter { remaining.contains($0.id) }
     }
 
     public var scores: [(playerId: PlayerID, score: Int)] {
@@ -86,9 +86,11 @@ public struct Game {
       }
 
       let activeId = gameState.activePlayerId
+      let geometry = gameState.geometry
       var result = Set<BoardPoint>()
-      for y in 0..<BoardConstants.boardSize {
-        for x in 0..<BoardConstants.boardSize {
+      // Triangle orientations may start one slot left of the board (their first cell is at x = 1).
+      for y in 0..<geometry.height {
+        for x in -1..<geometry.width {
           let origin = BoardPoint(x: x, y: y)
           if gameState.canPlace(
             pieceId: pieceId,
@@ -146,46 +148,24 @@ public struct Game {
         guard !state.isActivePlayerAI else { return .none }
         guard
           let pieceId = state.selectedPieceId,
-          let piece = PieceLibrary.pieceById[pieceId]
+          let piece = PieceLibrary.pieceById[pieceId],
+          let index = piece.rotatedVariantIndex(from: state.selectedVariantIndex)
         else {
           return .none
         }
-
-        let variants = piece.variants
-        guard !variants.isEmpty, state.selectedVariantIndex < variants.count else {
-          return .none
-        }
-
-        let current = variants[state.selectedVariantIndex]
-        let rotated = Self.canonicalize(current.map { BoardPoint(x: $0.y, y: -$0.x) })
-        if let index = variants.firstIndex(where: { Self.canonicalize($0) == rotated }) {
-          state.selectedVariantIndex = index
-        } else {
-          state.selectedVariantIndex = (state.selectedVariantIndex + 1) % variants.count
-        }
+        state.selectedVariantIndex = index
         return .none
 
       case .flipButtonTapped:
         guard !state.isActivePlayerAI else { return .none }
         guard
           let pieceId = state.selectedPieceId,
-          let piece = PieceLibrary.pieceById[pieceId]
+          let piece = PieceLibrary.pieceById[pieceId],
+          let index = piece.flippedVariantIndex(from: state.selectedVariantIndex)
         else {
           return .none
         }
-
-        let variants = piece.variants
-        guard !variants.isEmpty, state.selectedVariantIndex < variants.count else {
-          return .none
-        }
-
-        let current = variants[state.selectedVariantIndex]
-        let flipped = Self.canonicalize(current.map { BoardPoint(x: -$0.x, y: $0.y) })
-        if let index = variants.firstIndex(where: { Self.canonicalize($0) == flipped }) {
-          state.selectedVariantIndex = index
-        } else {
-          state.selectedVariantIndex = (state.selectedVariantIndex + 1) % variants.count
-        }
+        state.selectedVariantIndex = index
         return .none
 
       case let .boardCellTapped(point):
@@ -241,17 +221,20 @@ public struct Game {
 
   private static func computeAIMove(gameState: GameState) async -> CommandAction {
     await withCheckedContinuation { continuation in
-      let predictor = Self.loadPredictor()
-      let agent = MCTSAgent(
-        predictor: predictor,
-        config: MCTSConfiguration(
-          simulations: 160,
-          maxCandidateMoves: 48,
-          temperature: 0
-        )
+      let config = MCTSConfiguration(
+        simulations: 160,
+        maxCandidateMoves: 48,
+        temperature: 0
       )
       var rng = SplitMix64(seed: UInt64.random(in: 0...UInt64.max))
-      let decision = agent.decide(state: gameState, rng: &rng)
+      let decision: MCTSDecision
+      switch gameState.edition {
+      case .classic:
+        decision = MCTSAgent(predictor: Self.loadPredictor(), config: config).decide(state: gameState, rng: &rng)
+      case .trigon:
+        // The bundled model is trained on the classic board only.
+        decision = MCTSAgent(predictor: HeuristicPolicyValuePredictor(), config: config).decide(state: gameState, rng: &rng)
+      }
       continuation.resume(returning: decision.selectedAction)
     }
   }
@@ -290,15 +273,6 @@ public struct Game {
     return LearnedPolicyValuePredictor(model: emptyModel)
   }
 
-  private static func canonicalize(_ points: [BoardPoint]) -> [BoardPoint] {
-    guard let minX = points.map(\.x).min(), let minY = points.map(\.y).min() else {
-      return []
-    }
-    return points
-      .map { BoardPoint(x: $0.x - minX, y: $0.y - minY) }
-      .sorted { $0.x == $1.x ? $0.y < $1.y : $0.x < $1.x }
-  }
-
   private func clearSelection(state: inout State) {
     state.selectedPieceId = nil
     state.selectedVariantIndex = 0
@@ -332,10 +306,6 @@ public struct Game {
 
     for cell in variant {
       let candidateOrigin = BoardPoint(x: point.x - cell.x, y: point.y - cell.y)
-      guard candidateOrigin.x >= 0, candidateOrigin.y >= 0 else {
-        continue
-      }
-
       if state.gameState.canPlace(
         pieceId: pieceId,
         variantId: state.selectedVariantIndex,
