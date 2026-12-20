@@ -137,7 +137,7 @@ Opponent offsets are in Elo and independent of colour. The app uses the closest 
 | Relief | −20 | −130 | −220 |
 | Welcome | −100 | −190 | −210 |
 
-The normal and relief offsets apply through 2,421 Elo. Above this point the app interpolates each opponent’s target Elo between the [measured upper tables](Sources/KadoMatchmaking/UpperTables.swift) before selecting the nearest level. The normal rival stays stronger until the rating reaches 2,624. Above the ceiling the lineup stays fixed. The star identifies the featured rival when two opponents share the top level. See the [first-move verification](Training/Results/F2/REPRODUCE.md).
+The normal and relief offsets apply through 2,421 Elo. Above this point the app interpolates each opponent’s target Elo between the [measured upper tables](Sources/KadoMatchmaking/UpperTables.swift) before selecting the nearest level. The normal rival stays stronger until the rating reaches 2,624. Above the ceiling the lineup stays fixed. The star identifies the featured rival when two opponents share the top level. See the [level 30 results](Training/Results/F2.md) and [reproduction steps](Training/Results/F2/REPRODUCE.md).
 
 A new profile opens as blue at 980 Elo against levels 2, 1 and 1. Existing games retain their saved computer levels, colours and seeds through an update.
 
