@@ -15,7 +15,7 @@ private actor DelayedNetwork: PositionEvaluator {
     if id == 1 {
       firstPending = true
       defer { firstPending = false }
-      try await Task.sleep(for: .seconds(3))
+      try await Task { try await Task.sleep(for: .milliseconds(900)) }.value
     }
     let result = PositionEstimate(
       components: Array(repeating: Float(id), count: PositionEstimate.width))!
@@ -72,6 +72,7 @@ struct InferenceSessionTests {
 private actor SlowSpatialNetwork: PositionEvaluator, SpatialEvaluator {
   let batchSize = 4
   nonisolated var spatialEvaluator: (any SpatialEvaluator)? { self }
+  private(set) var cancelled = false
   private(set) var waiting = false
   private var calls = 0
 
@@ -83,14 +84,36 @@ private actor SlowSpatialNetwork: PositionEvaluator, SpatialEvaluator {
     if id == 1 {
       waiting = true
       defer { waiting = false }
-      try await Task.sleep(for: .seconds(3))
+      do {
+        try await Task.sleep(for: .seconds(3))
+      } catch {
+        cancelled = Task.isCancelled
+        throw error
+      }
     }
     return Array(repeating: [Float(id)], count: inputs.count)
   }
 }
 
 extension InferenceSessionTests {
-  @Test func aTimedOutSpatialBatchLeavesTheOtherLaneAvailable() async throws {
+  @Test func cancellingTheOnlyRunningSpatialBatchFreesThatLaneForTheNextGame() async throws {
+    let network = SlowSpatialNetwork()
+    let input = PositionFeatures(Position(), perspective: BoardPerspective(.blue))
+    try await InferenceSession.withSession(using: network, parallelism: 1) { session in
+      let spatial = try #require(session.splitSpatialEvaluator)
+      let abandoned = Task { try await spatial.predict([input], before: .now + .seconds(5)) }
+      let limit = ContinuousClock.now + .seconds(1)
+      while await !network.waiting && .now < limit { try await Task.sleep(for: .milliseconds(1)) }
+      try #require(await network.waiting)
+      abandoned.cancel()
+      await #expect(throws: CancellationError.self) { try await abandoned.value }
+      let result = try await spatial.predict([input], before: .now + .seconds(1))
+      #expect(result == [[2]])
+      #expect(await network.cancelled)
+    }
+  }
+
+  @Test func aTimedOutSpatialBatchCancelsCooperativeWork() async throws {
     let network = SlowSpatialNetwork()
     let input = PositionFeatures(Position(), perspective: BoardPerspective(.blue))
     try await InferenceSession.withSession(using: network, parallelism: 2) { session in
@@ -98,10 +121,10 @@ extension InferenceSessionTests {
       await #expect(throws: SearchLimit.Expired.self) {
         try await spatial.predict([input], before: .now + .milliseconds(200))
       }
-      try #require(await network.waiting)
       let result = try await spatial.predict([input], before: .now + .seconds(1))
       #expect(result == [[2]])
     }
     #expect(await network.waiting == false)
+    #expect(await network.cancelled)
   }
 }

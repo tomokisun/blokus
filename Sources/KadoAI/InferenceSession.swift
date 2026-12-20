@@ -8,7 +8,11 @@ private protocol InferenceWork: Sendable {
 private final class InferenceRequest<Output: Sendable>: InferenceWork {
   let evaluate: @Sendable () async throws -> Output
   let reply: AsyncThrowingStream<Output, any Error>.Continuation
-  private let abandoned = Mutex(false)
+  private enum State {
+    case waiting, running(Task<Output, any Error>), finished
+  }
+
+  private let state = Mutex(State.waiting)
 
   init(
     evaluate: @escaping @Sendable () async throws -> Output,
@@ -19,15 +23,34 @@ private final class InferenceRequest<Output: Sendable>: InferenceWork {
   }
 
   func abandon() {
-    abandoned.withLock { $0 = true }
+    let active = state.withLock { current -> Task<Output, any Error>? in
+      defer { current = .finished }
+      if case .running(let task) = current { return task }
+      return nil
+    }
+    active?.cancel()
     reply.finish(throwing: CancellationError())
   }
 
   func run() async {
-    guard !abandoned.withLock({ $0 }) else { return }
+    let active = state.withLock { current -> Task<Output, any Error>? in
+      guard case .waiting = current else { return nil }
+      let task = Task(priority: Task.currentPriority) { [evaluate] in
+        try Task.checkCancellation()
+        return try await evaluate()
+      }
+      current = .running(task)
+      return task
+    }
+    guard let active else { return }
+    defer { state.withLock { $0 = .finished } }
     do {
+      let estimates = try await withTaskCancellationHandler {
+        try await active.value
+      } onCancel: {
+        active.cancel()
+      }
       try Task.checkCancellation()
-      let estimates = try await evaluate()
       reply.yield(estimates)
       reply.finish()
     } catch {
