@@ -12,13 +12,18 @@ enum ComputerEngine {
   static func prepare() async {
     guard !Task.isCancelled else { return }
     let session = await startup.begin()
+    guard !Task.isCancelled else { return }
     _ = Position().legalMoves()
     #if DEBUG
       NeuralTrace.record("prewarm started")
     #endif
     do {
-      let network = try await KadoNetwork.prewarm()
-      try await network.serveUntilCancelled {
+      try await KadoNetwork.prepareAndServe {
+        await startup.policiesReady(session)
+        #if DEBUG
+          NeuralTrace.record("policy models ready")
+        #endif
+      } whenReady: {
         await startup.registered(session)
         #if DEBUG
           NeuralTrace.record("prewarm ready")
@@ -42,7 +47,7 @@ enum ComputerEngine {
       #if DEBUG
         let start = ContinuousClock.now
       #endif
-      try await startup.wait()
+      try await startup.wait(spatial: level.requiresSpatialModel)
       #if DEBUG
         NeuralTrace.record(
           "registration wait seed=\(seed) level=\(level.rawValue) ms=\(NeuralTrace.milliseconds(since:start))"
