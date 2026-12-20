@@ -16,7 +16,7 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 2. Preview `profile.nextTable.assigning(cycle.next)`. Deal once when creating a match with `cycle.deal(using: &random)`. Keep that table for the whole game. `table.human`, `table.rivalSeat`, `table.computers` and `table[player]` describe the actual seats.
 3. Start `Game(human: table.human)`. The official board and turn order never rotate. A move’s origin is the top left of the oriented bounding box. Passes happen automatically.
 4. Project the position with `let view = BoardPerspective(table.human)` and `game.position.viewed(from: view)`. Use the visible position for legal candidates, placement assistance, inspector cells and hints. `view.screen(_:)` maps either a move or a cell to the display. `view.canonical(_:)` maps it back. Apply a confirmed screen move with `try game.play(view.canonical(move))`.
-5. Save the record, table, profile, remaining cycle and seed together. Restore with `try Game(record: record)`. Use the seed plus the move count for each AI decision. The human seat in older records defaults to blue.
+5. Save the record, table, profile, remaining cycle and seed together. Restore with `try Game(record: record)`. Compute the turn seed with `level.decisionSeed(gameSeed:afterPlacements:)` using the saved game seed and the number of moves in the record. Levels 1–29 use the original sum. Level 30 advances the arena stream once per placement, including forced moves. The human seat in older records defaults to blue.
 6. When `position.finalScores` is available, call `profile.finish(scores, against: table, analyses: completed)` once. A resignation uses `profile.resign(against: table, analyses: completed)`. The table determines whose decisions and results are counted. Both APIs record the human colour.
 
 ## iPhone integration
@@ -96,9 +96,11 @@ Levels 25–30 wait up to two seconds for their own registration alongside their
 | 27 | 2,421 | Back up four seats' predicted scores in a policy tree with up to 265 network inputs |
 | 28 | 2,508 | Use the tree-trained checkpoint, calibrated priors and up to 497 network inputs |
 | 29 | 2,564 | G01 with 512 visits on the default model |
-| 30 | 2,630 | G01 with 4,096 visits and four CPU lanes for small batches |
+| 30 | 2,624 | G01 with 4,096 visits and a seeded draw on each level-30 seat’s first placement |
 
 Both levels use epoch six of the same 48-channel, four-block Float32 graph. The root evaluation is separate from the visit budget. A forced move needs neither. Both use max-n backup and sequential halving with up to sixteen root choices. Level 30 splits one to eight rows into contiguous groups across the CPU lanes, reassembles the predictions in input order and sends larger batches to the default model. Each decision owns and releases its own tree.
+
+Each level-30 seat draws once, after finishing its first search with time left. Among the original root children that received at least 410 visits, keep those within 0.25 of the best mean value for the mover. Weight each by visits and a softmax at temperature 0.13. The draw uses its own stream derived from the turn seed, so cancellation and resume preserve the choice. All later turns use the plain search leader. Every new game gets a fresh seed. The original root noise and ordinary search budget are unchanged.
 
 Level 26 scored 66.58% of pairwise points against level 24 in the [2,048-game integration recheck](Training/Results/README.md#integration-recheck-with-isolated-core-ai-calls), a +119.7 Elo advantage. The report preserves the original adoption study and includes the actual app archive comparison. All ratings through level 26 stay fixed. Levels 25–27 use the original weights. Only level 28 uses the new checkpoint.
 
@@ -135,7 +137,7 @@ Opponent offsets are in Elo and independent of colour. The app uses the closest 
 | Relief | −20 | −130 | −220 |
 | Welcome | −100 | −190 | −210 |
 
-The normal and relief offsets apply through 2,421 Elo. Above this point the app interpolates each opponent’s target Elo between the [measured upper tables](Sources/KadoMatchmaking/UpperTables.swift) before selecting the nearest level. The normal rival stays stronger until the rating reaches 2,630. Above the ceiling the lineup stays fixed. The star identifies the featured rival when two opponents share the top level. See the [reproduction steps](Training/Results/F1/REPRODUCE.md#tables).
+The normal and relief offsets apply through 2,421 Elo. Above this point the app interpolates each opponent’s target Elo between the [measured upper tables](Sources/KadoMatchmaking/UpperTables.swift) before selecting the nearest level. The normal rival stays stronger until the rating reaches 2,624. Above the ceiling the lineup stays fixed. The star identifies the featured rival when two opponents share the top level. See the [first-move verification](Training/Results/F2/REPRODUCE.md).
 
 A new profile opens as blue at 980 Elo against levels 2, 1 and 1. Existing games retain their saved computer levels, colours and seeds through an update.
 
