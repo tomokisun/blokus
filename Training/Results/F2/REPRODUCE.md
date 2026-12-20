@@ -47,6 +47,15 @@ python3 Training/Profiling/continuation_replay.py "$D/ReleaseReplay" "$D/inputs"
 
 [The rules check](../../Profiling/RecordedTables.swift) replays both study arms and both three-computer arms. It checks each score and identifies the actual mover after passes. The continuation check visits each recorded level 30 position after that seat's opening, using the board before that move. Progress is checkpointed in groups of 240. To resume the same run, use the same binary, input files, output directory and batch size.
 
+The continuation check writes `summary.json` and exits with a failure on any disagreement with the CUDA game records. Preserve those counts. Investigate each difference with the unmodified H30 Swift reference and the app engine on the same board and seed.
+
+```sh
+python3 Training/Profiling/continuation_reference.py "$D/ReleaseReplay" "$D/inputs/30-games.jsonl" \
+  "$D/later/summary.json" "$D/routes"
+```
+
+[The comparison](../../Profiling/continuation_reference.py) reconstructs the original search from the revision, patch list and SHA-256 values in H30. It runs both the reference and the release with the default CPU split and with CPU-only models. The comparison requires each pair of implementations to agree independently on each route. It checks that the release repeats its first answer on the default route. Read `routes.json` alongside the original differences. The CPU-only route is a diagnostic control. The shipped level continues to use the specified split.
+
 ## Independent tables
 
 ```sh
