@@ -131,11 +131,13 @@ Opponent offsets are in Elo and independent of colour. The app uses the closest 
 
 | Table | Rival | First other | Second other |
 | --- | ---: | ---: | ---: |
-| Normal | +85 | −30 | −240 |
-| Relief | −20 | −130 | −200 |
-| Welcome | −130 | −190 | −190 |
+| Normal | +85 | −31 | −210 |
+| Relief | −20 | −130 | −220 |
+| Welcome | −100 | −190 | −210 |
 
-Between levels 27 and 28, normal and relief targets move linearly toward their measured ceiling lineups. They settle at 28/28/27 and 28/26/26 respectively in the same order as the table. These lineups hold above the highest rating. The rival star identifies the featured opponent even when another player shares that level. See the [fit and validation by seat](Training/Results/SEATING.md).
+The normal and relief offsets apply through 2,421 Elo. Above this point the app interpolates each opponent’s target Elo between the [measured upper tables](Sources/KadoMatchmaking/UpperTables.swift) before selecting the nearest level. The normal rival stays stronger until the rating reaches 2,630. Above the ceiling the lineup stays fixed. The star identifies the featured rival when two opponents share the top level. See the [reproduction steps](Training/Results/F1/REPRODUCE.md#tables).
+
+A new profile opens as blue at 980 Elo against levels 2, 1 and 1. Existing games retain their saved computer levels, colours and seeds through an update.
 
 ### Earlier search comparisons
 
@@ -225,7 +227,7 @@ The original neural ratings came from the seven-candidate experiment in the [tra
 
 ### Refit and validate skill after a ladder change
 
-See the [validation results](SKILL_VALIDATION.md) for timing, held-out bias, convergence by game and normal-table rates by level.
+The [skill validation](SKILL_VALIDATION.md) covers the original 28 levels. Version 2.2 keeps that move-quality mapping and level 24 analyser. The level and table studies above measure opponent strength and placement rates separately.
 
 Run the following from the package root. Each generation step updates Swift source, so rebuild before using its output.
 
