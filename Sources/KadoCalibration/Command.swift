@@ -13,7 +13,7 @@ enum CalibrationError: Error, CustomStringConvertible {
 
   var description: String {
     switch self {
-    case .invalidArguments: RunOptions.usage + "\n" + NeuralExperiment.usage
+    case .invalidArguments: RunOptions.usage + "\n" + TableTrial.usage + "\n" + NeuralExperiment.usage
     case .unfittedAnalyser:
       "The compiled mapping uses \(GamePerformance.analyserID). Refit for this analyser and rebuild."
     case .missingMove: "The opponent failed to produce a legal move on an active turn."
@@ -81,11 +81,14 @@ enum Command {
     let arguments = Array(CommandLine.arguments.dropFirst())
     if arguments == ["--help"] {
       print(RunOptions.usage)
+      print(TableTrial.usage)
       print(NeuralExperiment.usage)
       return
     }
     do {
-      if arguments.first == "neural" {
+      if arguments.first == "table" {
+        try await TableTrial(Array(arguments.dropFirst())).run()
+      } else if arguments.first == "neural" {
         try await NeuralExperiment(Array(arguments.dropFirst())).run()
       } else {
         let options = try RunOptions(arguments)
