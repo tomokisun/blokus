@@ -1,0 +1,647 @@
+{
+  "trace_sha256": "9da75382deee5d4157109e322e531a285a819527f216105ce7cef528eb4ac5e7",
+  "record_sha256": "5f32e04b8cda4e369661f9aa1d72e33434d2ecd7d6e529bbd6ba315f9f8dce8a",
+  "moves": 73,
+  "human": "green",
+  "human_moves": 14,
+  "opponents": {
+    "blue": 21,
+    "yellow": 20,
+    "red": 18
+  },
+  "peak_resident_bytes": 648527872,
+  "peak_footprint_bytes": 133237400,
+  "first_sample_bytes": {
+    "resident": 407470080,
+    "peak_resident": 409944064,
+    "footprint": 60099056,
+    "peak_footprint": 67471856
+  },
+  "last_sample_bytes": {
+    "resident": 646578176,
+    "peak_resident": 648527872,
+    "footprint": 94980808,
+    "peak_footprint": 133237400
+  },
+  "samples": 1899,
+  "released_trees": 59,
+  "caps": 0,
+  "fallbacks": 0,
+  "reports": 1365,
+  "compute_ms": {
+    "n": 59,
+    "median": 3094.296,
+    "p95": 3207.219,
+    "maximum": 3215.324
+  },
+  "landing_ms": {
+    "n": 59,
+    "median": 3248.352,
+    "p95": 3370.794,
+    "maximum": 3408.495
+  },
+  "report_gap_ms": {
+    "n": 1306,
+    "median": 103.314,
+    "p95": 154.649,
+    "maximum": 225.81
+  },
+  "search_frame_ms": {
+    "n": 8995,
+    "median": 16.667,
+    "p95": 16.667,
+    "maximum": 187.576
+  },
+  "turns": [
+    {
+      "ply": 0,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3172.152,
+      "land_ms": 3320.028,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 1,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3205.687,
+      "land_ms": 3360.146,
+      "reports": 26,
+      "released": 1
+    },
+    {
+      "ply": 2,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3205.915,
+      "land_ms": 3370.794,
+      "reports": 26,
+      "released": 1
+    },
+    {
+      "ply": 4,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3177.473,
+      "land_ms": 3334.829,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 5,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3157.347,
+      "land_ms": 3311.022,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 6,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3188.836,
+      "land_ms": 3351.75,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 8,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3173.208,
+      "land_ms": 3322.107,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 9,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3175.821,
+      "land_ms": 3329.84,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 10,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3173.894,
+      "land_ms": 3326.802,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 12,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3212.907,
+      "land_ms": 3408.495,
+      "reports": 29,
+      "released": 1
+    },
+    {
+      "ply": 13,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3182.901,
+      "land_ms": 3334.333,
+      "reports": 25,
+      "released": 1
+    },
+    {
+      "ply": 14,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3197.671,
+      "land_ms": 3354.318,
+      "reports": 29,
+      "released": 1
+    },
+    {
+      "ply": 16,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3215.324,
+      "land_ms": 3373.29,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 17,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3207.219,
+      "land_ms": 3362.535,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 18,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3187.639,
+      "land_ms": 3345.799,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 20,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3187.34,
+      "land_ms": 3338.618,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 21,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3179.764,
+      "land_ms": 3333.158,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 22,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3141.998,
+      "land_ms": 3297.14,
+      "reports": 29,
+      "released": 1
+    },
+    {
+      "ply": 24,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3122.324,
+      "land_ms": 3271.76,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 25,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3143.702,
+      "land_ms": 3337.041,
+      "reports": 26,
+      "released": 1
+    },
+    {
+      "ply": 26,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3156.41,
+      "land_ms": 3309.936,
+      "reports": 29,
+      "released": 1
+    },
+    {
+      "ply": 28,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3123.202,
+      "land_ms": 3280.071,
+      "reports": 29,
+      "released": 1
+    },
+    {
+      "ply": 29,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3119.523,
+      "land_ms": 3278.242,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 30,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3121.658,
+      "land_ms": 3278.435,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 32,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3082.575,
+      "land_ms": 3254.646,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 33,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3114.533,
+      "land_ms": 3265.393,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 34,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3105.43,
+      "land_ms": 3257.278,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 36,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3076.642,
+      "land_ms": 3232.142,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 37,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3071.468,
+      "land_ms": 3236.529,
+      "reports": 26,
+      "released": 1
+    },
+    {
+      "ply": 38,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3078.395,
+      "land_ms": 3233.64,
+      "reports": 26,
+      "released": 1
+    },
+    {
+      "ply": 40,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3095.055,
+      "land_ms": 3253.773,
+      "reports": 29,
+      "released": 1
+    },
+    {
+      "ply": 41,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3090.791,
+      "land_ms": 3248.113,
+      "reports": 26,
+      "released": 1
+    },
+    {
+      "ply": 42,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3075.643,
+      "land_ms": 3233.006,
+      "reports": 26,
+      "released": 1
+    },
+    {
+      "ply": 44,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3067.5,
+      "land_ms": 3225.501,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 45,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3090.134,
+      "land_ms": 3248.352,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 46,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3095.915,
+      "land_ms": 3247.044,
+      "reports": 29,
+      "released": 1
+    },
+    {
+      "ply": 48,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3062.052,
+      "land_ms": 3239.994,
+      "reports": 26,
+      "released": 1
+    },
+    {
+      "ply": 49,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3070.554,
+      "land_ms": 3222.938,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 50,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3055.786,
+      "land_ms": 3214.746,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 52,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3096.756,
+      "land_ms": 3247.892,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 53,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3063.512,
+      "land_ms": 3220.474,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 54,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3064.382,
+      "land_ms": 3218.164,
+      "reports": 26,
+      "released": 1
+    },
+    {
+      "ply": 56,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 4097,
+      "compute_ms": 3066.293,
+      "land_ms": 3229.857,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 57,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4083,
+      "compute_ms": 3094.296,
+      "land_ms": 3255.373,
+      "reports": 27,
+      "released": 1
+    },
+    {
+      "ply": 58,
+      "player": "red",
+      "visits": 4096,
+      "rows": 4056,
+      "compute_ms": 3061.789,
+      "land_ms": 3212.405,
+      "reports": 28,
+      "released": 1
+    },
+    {
+      "ply": 59,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 3763,
+      "compute_ms": 2952.661,
+      "land_ms": 2976.772,
+      "reports": 25,
+      "released": 1
+    },
+    {
+      "ply": 60,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 2901,
+      "compute_ms": 2748.194,
+      "land_ms": 2752.617,
+      "reports": 24,
+      "released": 1
+    },
+    {
+      "ply": 61,
+      "player": "red",
+      "visits": 4096,
+      "rows": 2513,
+      "compute_ms": 2549.454,
+      "land_ms": 2553.838,
+      "reports": 21,
+      "released": 1
+    },
+    {
+      "ply": 62,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 2154,
+      "compute_ms": 2422.672,
+      "land_ms": 2436.196,
+      "reports": 22,
+      "released": 1
+    },
+    {
+      "ply": 63,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 1731,
+      "compute_ms": 2072.114,
+      "land_ms": 2076.567,
+      "reports": 18,
+      "released": 1
+    },
+    {
+      "ply": 64,
+      "player": "red",
+      "visits": 4096,
+      "rows": 1079,
+      "compute_ms": 1344.071,
+      "land_ms": 1348.409,
+      "reports": 11,
+      "released": 1
+    },
+    {
+      "ply": 65,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 645,
+      "compute_ms": 670.716,
+      "land_ms": 675.222,
+      "reports": 5,
+      "released": 1
+    },
+    {
+      "ply": 66,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 372,
+      "compute_ms": 326.507,
+      "land_ms": 330.921,
+      "reports": 3,
+      "released": 1
+    },
+    {
+      "ply": 67,
+      "player": "red",
+      "visits": 4096,
+      "rows": 119,
+      "compute_ms": 102.113,
+      "land_ms": 110.811,
+      "reports": 1,
+      "released": 1
+    },
+    {
+      "ply": 68,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 130,
+      "compute_ms": 162.34,
+      "land_ms": 166.339,
+      "reports": 1,
+      "released": 1
+    },
+    {
+      "ply": 69,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 31,
+      "compute_ms": 34.729,
+      "land_ms": 38.741,
+      "reports": 1,
+      "released": 1
+    },
+    {
+      "ply": 70,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 44,
+      "compute_ms": 88.615,
+      "land_ms": 100.822,
+      "reports": 1,
+      "released": 1
+    },
+    {
+      "ply": 71,
+      "player": "yellow",
+      "visits": 4096,
+      "rows": 4,
+      "compute_ms": 4.744,
+      "land_ms": 15.114,
+      "reports": 1,
+      "released": 1
+    },
+    {
+      "ply": 72,
+      "player": "blue",
+      "visits": 4096,
+      "rows": 1,
+      "compute_ms": 3.335,
+      "land_ms": 25.106,
+      "reports": 1,
+      "released": 1
+    }
+  ]
+}
