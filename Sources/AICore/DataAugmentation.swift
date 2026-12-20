@@ -129,7 +129,8 @@ public enum DataAugmentation {
       boardEncoding: newBoard,
       selectedAction: newSelectedAction,
       policy: newPolicy,
-      outcomeByPlayer: position.outcomeByPlayer
+      outcomeByPlayer: position.outcomeByPlayer,
+      pieceSetVersion: position.pieceSetVersion
     )
   }
 

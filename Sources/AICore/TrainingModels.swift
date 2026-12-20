@@ -60,6 +60,9 @@ public struct TrainingPosition: Codable, Hashable, Sendable {
   public var selectedActionKey: String
   public var policy: [MovePolicyEntry]
   public var outcomeByPlayer: [PlayerValue]
+  /// `PieceLibrary.currentVersion` when the position was recorded; nil for positions recorded before it was stored.
+  /// Actions name pieces by id and orientation index, so they only mean the same move under the same piece set.
+  public var pieceSetVersion: Int?
 
   public init(
     gameId: GameID,
@@ -68,7 +71,8 @@ public struct TrainingPosition: Codable, Hashable, Sendable {
     boardEncoding: [UInt8],
     selectedAction: CommandAction,
     policy: [MovePolicyEntry],
-    outcomeByPlayer: [PlayerValue]
+    outcomeByPlayer: [PlayerValue],
+    pieceSetVersion: Int? = PieceLibrary.currentVersion
   ) {
     self.gameId = gameId
     self.ply = ply
@@ -78,6 +82,7 @@ public struct TrainingPosition: Codable, Hashable, Sendable {
     self.selectedActionKey = selectedAction.aiActionKey
     self.policy = policy
     self.outcomeByPlayer = outcomeByPlayer
+    self.pieceSetVersion = pieceSetVersion
   }
 }
 

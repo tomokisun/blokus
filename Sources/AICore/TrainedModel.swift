@@ -220,6 +220,8 @@ public enum TrainingDatasetReader {
 
         do {
           let position = try decoder.decode(TrainingPosition.self, from: Data(line.utf8))
+          // Positions from another piece set would replay their moves with different shapes.
+          guard position.pieceSetVersion == PieceLibrary.currentVersion else { continue }
           positions.append(position)
           loaded += 1
           if loaded == 1 || loaded % 10000 == 0 {
