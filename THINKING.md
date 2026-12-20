@@ -1,6 +1,6 @@
 # Computer turn reports
 
-`ComputerEngine.choose(in:level:seed:observe:)` consumes one `ThinkingSequence` per turn for all 28 levels. Only its final decision advances the canonical position. A caller that wants the events directly can use the same entry point as the engine.
+`ComputerEngine.choose(in:level:seed:observe:)` consumes one `ThinkingSequence` per turn for all 30 levels. Only its final decision advances the canonical position. A caller that wants the events directly can use the same entry point as the engine.
 
 ```swift
 let events = try await ComputerEngine.thinking(in: position, level: level, seed: seed)
@@ -23,12 +23,12 @@ The first request starts the off-actor search. The sequence coalesces updates at
 
 ## Presentation handoff
 
-`GameModel.thinking` identifies the acting player. During that turn, `GameModel.thinkingSnapshot` contains candidates already transformed to the human's view. Render those coordinates directly. The model clears them on interruption and commitment. The display delay and the search start together. A future hurry gesture should end only the display delay. Keep the search alive.
+`GameModel.thinking` identifies the acting player. During that turn, `GameModel.thinkingSnapshot` contains candidates already transformed to the human's view. Render those coordinates directly. The model clears them on interruption and commitment. The display delay and the search start together. Hurrying only shortens the display delay. During longer searches the ring appears after 160 ms and the leading ghost gains opacity as visits accumulate. It stays translucent until the decision.
 
-The persistent root task prewarms both graphs. Neural turns wait for registration before beginning their sequence. A wait interrupted by navigation never cancels model preparation. `Level.isLongThink` marks the extended budgets. Compare observed and direct decisions with the same available model, position, seed and work budget. A real-time safety cutoff may shorten the work.
+The root task prewarms three graphs and stays alive through navigation. Going to the background cancels both the search and the inference service. Returning to play restarts an interrupted turn using its saved board and seed. Neural turns wait for registration before beginning their sequence. A wait interrupted by navigation never cancels model preparation. `Level.isLongThink` marks the extended budgets. Compare observed and direct decisions with the same available model, position, seed and work budget. A real-time safety cutoff may shorten the work.
 
 ## Verification
 
-Use `-scenario opening -human-color green -long-think-table` to put three level-28 opponents ahead of the human. `-mixed-long-table` supplies two level-27 opponents and a level-28 rival. The Debug trace records progress, candidate count, evaluated positions, fallback and committed seat. Resuming an existing match preserves the original seats.
+Use `-scenario opening -human-color green -long-think-table` to put three level-30 opponents ahead of the human. `-mixed-long-table` supplies two level-27 opponents and a level-28 rival. The Debug trace records progress, candidate count, evaluated positions, fallback and committed seat. Resuming an existing match preserves the original seats.
 
-`ThinkingFlowTests` checks all levels with and without observation. `ThinkingParityTests` exercises the same policies on additional positions and both long levels on a board with over 800 legal moves. The [original performance probe](Training/Simulator/prepare.py) uses the historical client from the adoption study.
+`ThinkingFlowTests` checks all levels with and without observation. `ThinkingParityTests` exercises the same policies on additional positions and all four long levels on a board with over 800 legal moves. The [original performance probe](Training/Simulator/prepare.py) uses the historical client from the adoption study.

@@ -6,7 +6,7 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 - **KadoAI** provides seeded opponents, [live thinking reports](THINKING.md) and move analysis. Levels 1–24 use search alone. Levels 25 and above use the prewarmed network when available. `try await Opponent(level: level).chooseMove(in: position, seed: seed)` runs off the main actor, throws on cancellation and returns `nil` at game end.
 - **KadoMatchmaking** supplies `PlayerProfile`, its `nextTable`, calibrated Elo values and `GamePerformance`. The dealt `Seating` assigns the human, the rival and the two other opponents. The first five eligible games measure skill.
 - **KadoCalibration** fits the upper levels and move-quality mapping by four-player self-play on macOS. Tuning the three tables is a separate command.
-- **KadoNeural** bundles two local Core AI models and runs their single-position and four-position functions off the main actor. The search only depends on a Swift evaluator protocol in **KadoAI**.
+- **KadoNeural** bundles three local Core AI models and runs their predictions off the main actor. The search only depends on a Swift evaluator protocol in **KadoAI**.
 - **KadoTraining** exports seeded teacher games, validates replays and generates board features and ownership labels. See the [training and conversion instructions](Training/README.md).
 - The [offline Rust engine](Training/Engine/README.md) batches many games for PyTorch training. The [engine measurements](Training/Results/ENGINE.md) include the differential checks and the Swift decision replay. The app has no Rust or Python dependency.
 
@@ -81,13 +81,13 @@ Measuring starts at level four with a broad prior. Performance variance includes
 
 ## Neural opponents on iPhone
 
-Link the local Swift package product `KadoNeural` in the iOS 27 app target alongside `KadoAI`. SwiftPM copies `Kado.aimodel` and `KadoTree.aimodel` from `Sources/KadoNeural` into `Kado_KadoNeural.bundle`. Keep this generated resource bundle in the target. No additional model copy step, Python runtime or network connection is needed.
+Link the local Swift package product `KadoNeural` in the iOS 27 app target alongside `KadoAI`. SwiftPM copies `Kado.aimodel`, `KadoTree.aimodel`, `KadoSpatial.aimodel` and the spatial parameter index from `Sources/KadoNeural` into `Kado_KadoNeural.bundle`. Keep this generated resource bundle in the target. No additional model copy step, Python runtime or network connection is needed.
 
-The persistent `RootView` runs `ComputerEngine.prepare()` once in `.task(priority: .utility)` across Home, Game and Result. `KadoNetwork.prewarm()` uses the system's default Core AI specialization and runs both function shapes off the main actor. Blue can play immediately. `serveUntilCancelled(whenReady:)` registers both models, serves decisions at user-initiated priority and unregisters when the root task ends. Leaving a game cancels its pending moves independently.
+The root view runs `ComputerEngine.prepare()` at utility priority across Home, Game and Result. `KadoNetwork.prewarm()` specializes the models off the main actor. `serveUntilCancelled(whenReady:)` registers them and serves decisions at user-initiated priority. Leaving a game cancels its work. Entering the background also cancels preparation and serving. The foreground session gets a new identity so a late callback cannot mark the new models ready.
 
 On iOS simulator SDKs without Core AI, Accelerate executes the same graph with the bundled model’s fused weights. The [conversion workflow](Training/README.md#core-ai) includes a hash-checked parameter index. The macOS tests compare both paths against the same held-out predictions. Device builds use Core AI and omit the simulator implementation.
 
-Levels 25–28 wait for registration for up to two seconds alongside their presentation delay. A timeout offers a retry. A model or inference failure keeps the search-only safety path. Use `Level.strongest` for the top of the ladder and `Level.strongestSearch` for the framework-independent reference player.
+Levels 25–30 wait for registration for up to two seconds alongside their presentation delay. A timeout offers a retry. A model or inference failure keeps the search-only safety path. Use `Level.strongest` for the top of the ladder and `Level.strongestSearch` for the framework-independent reference player.
 
 | Level | Elo | Search |
 | --- | ---: | --- |
@@ -95,6 +95,10 @@ Levels 25–28 wait for registration for up to two seconds alongside their prese
 | 26 | 2,357 | Combine immediate values with values after opponents reply |
 | 27 | 2,421 | Back up four seats' predicted scores in a policy tree with up to 265 network inputs |
 | 28 | 2,508 | Use the tree-trained checkpoint, calibrated priors and up to 497 network inputs |
+| 29 | 2,564 | G01 with 512 visits on the default model |
+| 30 | 2,630 | G01 with 4,096 visits and four CPU lanes for small batches |
+
+Both levels use epoch six of the same 48-channel, four-block Float32 graph. The root evaluation is separate from the visit budget. A forced move needs neither. Both use max-n backup and sequential halving with up to sixteen root choices. Level 30 splits one to eight rows into contiguous groups across the CPU lanes, reassembles the predictions in input order and sends larger batches to the default model. Each decision owns and releases its own tree.
 
 Level 26 scored 66.58% of pairwise points against level 24 in the [2,048-game integration recheck](Training/Results/README.md#integration-recheck-with-isolated-core-ai-calls), a +119.7 Elo advantage. The report preserves the original adoption study and includes the actual app archive comparison. All ratings through level 26 stay fixed. Levels 25–27 use the original weights. Only level 28 uses the new checkpoint.
 
@@ -173,11 +177,12 @@ The scheme includes Swift Testing application tests and XCUITests for input, res
 | `-fast` | Use the fast computer pace |
 | `-reduce-motion` | Exercise the same in-app crossfades as Reduce Motion |
 | `-motion-trace` | Record frame intervals, transitions and tactile requests in a per-launch JSONL file in the simulator app’s Caches directory |
+| `-memory-trace` | Pair with `-motion-trace` for live and peak resident size, then live and peak physical footprint in bytes |
 | `-turn-signposts` | Pair with `-motion-trace` to correlate input, artwork, feedback and reports. In the Turn category, `Save` measures work on the main thread and `Atomic write` measures encoding and replacement on the writer queue. |
 | `-human-color green` | Fix the human in new games or isolated captures. Accepts blue, yellow, red or green. Resume preserves a saved match. |
 | `-neural-table` | Two level-25 opponents and a level-26 rival |
 | `-mixed-long-table` | Two level-27 opponents and a level-28 rival |
-| `-long-think-table` | Three level-28 opponents |
+| `-long-think-table` | Three level-30 opponents |
 | `-engine-trace` | Include registration, candidate counts, inference and turn times in the Debug log |
 | `-seed 7039` | Fix the seed of the next new game |
 | `-hold-reply` | Hold the first computed reply in a seeded computer opening until a hurry tap |
@@ -192,9 +197,9 @@ Regenerate all three icons from the repository root with `swiftc App/Kado/Design
 
 ## Calibration
 
-Run `swift run -c release KadoCalibration` from the package root. The default uses seed 20261218 and 64 rounds. Each round pairs each long-think level with its predecessor, level 26 and a sampled fourth opponent. The lineup rotates through every seat. At most four simultaneous games use independent pairs of warmed inference functions.
+Run `swift run -c release KadoCalibration` from the package root. The default uses seed 20261218 and 64 rounds. Each round pairs level 30 with two level-29 anchors and a sampled fourth opponent. The lineup rotates through every seat. Set `KADO_SKILL_WORKERS` to limit simultaneous games to one through four.
 
-The Bradley–Terry fit keeps levels 1–26 fixed, gives half a point for a tied comparison and estimates uncertainty by game. The calibration command replaces `Sources/KadoMatchmaking/Calibrated.swift` atomically only when every new step reaches 50 Elo and its 95% lower limit reaches 25. It preserves the checked-in offsets. Use the separate `neural gate` schedule and timing check before adopting a new level.
+The Bradley–Terry fit keeps levels 1–29 fixed, gives half a point for a tied comparison and estimates uncertainty by game. The calibration command replaces `Sources/KadoMatchmaking/Calibrated.swift` atomically only when every new step reaches 50 Elo and its 95% lower limit exceeds 25. It preserves the checked-in offsets. Use the separate `neural gate` schedule and timing check before adopting a new level.
 
 The original neural ratings came from the seven-candidate experiment in the [training guide](Training/README.md). Append one of these argument lists to `swift run -c release KadoCalibration` to reproduce an experiment.
 
@@ -202,19 +207,21 @@ The original neural ratings came from the seven-candidate experiment in the [tra
 | --- | --- |
 | `calibrate 80 20261218` | Fit 80 rounds and write the upper ratings if the gaps qualify |
 | `rate 8 42` | Fit eight rounds and print adjacent comparisons without writing files |
-| `duel 64 71399` | Rotate the top player against three level-26 players for 256 games |
+| `duel 64 71399` | Rotate the top player against three level-29 players for 256 games |
 | `neural gate 256 271121 compactTree 26` | Run the 1,024-game adoption test with levels 1–26 fixed |
 | `neural --model Sources/KadoNeural/KadoTree.aimodel gate 256 91852027 guidedTree 27` | Run the 1,024-game test of level 28 with levels 1–27 fixed |
 | `neural benchmark 6 260403 27 28` | Measure wall time, process CPU time and inference work on 411 boards |
 | `neural seats 192 271124 27 27 27 27` | Measure the blue seat against three equally strong rivals |
 | `benchmark 12 42` | Time all levels on the same positions, alternating mixed games with levels 17–20 |
+| `table normal 29 24 42` | Emit 24 games of scores and seeds for the deployed level-29 table across all four seats |
+| `table normal 29 24 42 30 29 26` | Measure a proposed lineup with the same deals and seeds |
 | `validate 4096 42` | Check the current tables with 4,096 games per proxy and mode |
 | `tune 8192 20261229` | Fit the starting grid on exact ratings for all modes |
 | `refine-normal 1024 20270105` | Complete the normal fit at and between anchors, preserving the two other modes |
 | `validate 8192 20270106` | Verify all three modes against the six calibration levels |
-| `ceiling 192 20261230` | Compare nine capped lineups with a level-28 proxy and rival |
+| `ceiling 192 20261230` | Compare nine capped lineups with a level-30 proxy and rival |
 | `validate-ceiling 512 20270103` | Check both selected ceiling tables with 128 games per human colour |
-| `validate-ladder 256 20270111` | Check all 28 anchors and all modes with the final ceiling choices |
+| `validate-ladder 256 20270111` | Check all 30 anchors and all modes with the final ceiling choices |
 
 ### Refit and validate skill after a ladder change
 
