@@ -1,0 +1,131 @@
+{
+  "simulator": "iPhone 17 Pro Max",
+  "runtime": "27.2",
+  "optimization": "-Onone",
+  "captures": {
+    "debug-before": {
+      "revision": "6c935d0c",
+      "trace_sha256": "a7e9f8e94415c42a5dd87ce184ab63c0d2756960da07d73423e6bea6714d3c77",
+      "seed": 306408,
+      "turns": 59,
+      "caps": [
+        {
+          "ply": 16,
+          "visits": 4070
+        },
+        {
+          "ply": 17,
+          "visits": 4070
+        },
+        {
+          "ply": 18,
+          "visits": 4022
+        },
+        {
+          "ply": 20,
+          "visits": 4020
+        },
+        {
+          "ply": 21,
+          "visits": 4054
+        }
+      ],
+      "times_ms": {
+        "n": 59,
+        "median": 6869.79,
+        "p95": 9855.341,
+        "maximum": 9857.4
+      },
+      "frames_ms": {
+        "n": 23896,
+        "median": 16.667,
+        "p95": 16.667,
+        "maximum": 194.104
+      }
+    },
+    "debug-max-after": {
+      "revision": "ae7301f8",
+      "trace_sha256": "42565cf30bbd641ec767ea7fe19c0d764778480324ebd21fe8ba1600421c1a13",
+      "seed": 306408,
+      "turns": 59,
+      "caps": [],
+      "times_ms": {
+        "n": 59,
+        "median": 5635.836,
+        "p95": 7328.372,
+        "maximum": 7352.592
+      },
+      "frames_ms": {
+        "n": 19529,
+        "median": 16.667,
+        "p95": 16.667,
+        "maximum": 408.395
+      }
+    }
+  },
+  "debug_hosts": {
+    "ply_sample_indices": [
+      15,
+      20,
+      24
+    ],
+    "baseline_seconds": [
+      9.85184,
+      7.98541,
+      7.04548
+    ],
+    "baseline_sampled": true,
+    "direct_seconds": [
+      7.03024,
+      6.06353,
+      5.46634
+    ]
+  },
+  "release": {
+    "boards": 59,
+    "calls_per_rotation": 24576,
+    "normalization": 4096,
+    "excluded_warmup": 1,
+    "generated_moves_per_rotation": [
+      6072522,
+      6072671,
+      6072678,
+      6072813,
+      6072744,
+      6072573
+    ],
+    "alternating_pairs": [
+      {
+        "before_first": true,
+        "before_ms": 7.931625,
+        "after_ms": 7.901840333333333
+      },
+      {
+        "before_first": false,
+        "before_ms": 8.098868,
+        "after_ms": 7.181479166666667
+      },
+      {
+        "before_first": true,
+        "before_ms": 7.754986166666666,
+        "after_ms": 7.956541666666666
+      },
+      {
+        "before_first": false,
+        "before_ms": 7.175854166666666,
+        "after_ms": 7.1028195
+      },
+      {
+        "before_first": true,
+        "before_ms": 7.5987221666666676,
+        "after_ms": 7.405375
+      },
+      {
+        "before_first": false,
+        "before_ms": 7.815520833333333,
+        "after_ms": 8.273659833333333
+      }
+    ],
+    "median_ratio": 0.9930334928272988
+  }
+}
