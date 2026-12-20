@@ -84,14 +84,16 @@ def summary(trace, save, probes=None):
     assert len(memory) >= len(turns) and all(len(row) == 4 for row in memory)
     peaks = list(map(max, zip(*memory)))
     assert 0 < peaks[0] <= peaks[1] and 0 < peaks[2] <= peaks[3]
+    def sample(row):
+        return dict(zip(("resident", "peak_resident", "footprint", "peak_footprint"), row))
     if probes:
-        probes.write_text("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in requests))
+        probes.write_text("".join(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n" for r in requests))
     return dict(trace_sha256=digest(trace.read_bytes()),
                 record_sha256=digest(json.dumps(record, sort_keys=True).encode()),
                 moves=len(moves), human=human, human_moves=len(moves)-len(turns),
                 opponents=Counter(item["player"] for item in turns),
                 peak_resident_bytes=peaks[1], peak_footprint_bytes=peaks[3],
-                before_first_search_bytes=memory[0], last_sample_bytes=memory[-1],
+                first_sample_bytes=sample(memory[0]), last_sample_bytes=sample(memory[-1]),
                 samples=len(memory), released_trees=sum(t["released"] for t in turns),
                 caps=0, fallbacks=0, reports=sum(t["reports"] for t in turns),
                 compute_ms=stats(t["compute_ms"] for t in turns),
