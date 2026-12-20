@@ -281,13 +281,15 @@ final class GameModel {
     guard active != value else { return }
     active = value
     syncHaptics()
-    if !active {
+    if active {
+      restartDriver()
+    } else {
+      stopDriver()
+      stopAnalysis()
       cancelRematch()
       draft.interruptInput()
-      stopAnalysis()
       store.waitForWrites()
     }
-    restartDriver()
   }
 
   func setMenu(_ presented: Bool) {

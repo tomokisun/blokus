@@ -79,7 +79,9 @@ private struct RootView: View {
       artwork.clear()
     }
     .onAppear { model.syncHaptics() }
-    .task(priority: .utility) { await ComputerEngine.prepare() }
+    .task(id: scenePhase == .background, priority: .utility) {
+      if scenePhase != .background { await ComputerEngine.prepare() }
+    }
     .fontDesign(.rounded)
     .foregroundStyle(Palette.ink)
     .tint(Palette.primaryText)
@@ -89,6 +91,9 @@ private struct RootView: View {
       PanelView(panel: panel, model: model)
         .expanding(from: panel, in: shortcuts, reduced: reduceMotion || panel == .privacy)
     }
-    .onChange(of: scenePhase, initial: true) { _, phase in model.setActive(phase == .active) }
+    .onChange(of: scenePhase, initial: true) { _, phase in
+      if phase == .background { ComputerEngine.suspend() }
+      model.setActive(phase == .active)
+    }
   }
 }

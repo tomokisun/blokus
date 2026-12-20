@@ -2,27 +2,48 @@ import Testing
 
 @testable import Kado
 
+@MainActor
 struct NetworkStartupTests {
   @Test func registeringTheNetworkReleasesWaitingOpeningsAndFutureTurns() async throws {
     let startup = NetworkStartup()
+    let first = startup.begin()
     let earlier = Task { try await startup.wait() }
-    await startup.registered()
+    startup.registered(first)
     try await earlier.value
     try await startup.wait(for: .zero)
-    await startup.begin()
+    let next = startup.begin()
     await #expect(throws: NetworkStartup.RegistrationTimeout.self) {
       try await startup.wait(for: .milliseconds(15))
     }
-    await startup.failed()
+    startup.failed(next)
     try await startup.wait(for: .zero)
   }
 
   @Test func cancellingOneOpeningDoesNotStopTheSharedLaunchTask() async throws {
     let startup = NetworkStartup()
+    let first = startup.begin()
     let attempt = Task { try await startup.wait() }
     attempt.cancel()
     await #expect(throws: CancellationError.self) { try await attempt.value }
-    await startup.registered()
+    startup.registered(first)
     try await startup.wait()
+  }
+
+  @Test func backgroundingInvalidatesBothLateSuccessAndLateFailureFromThePreviousRun() async throws {
+    let startup = NetworkStartup()
+    let initial = startup.begin()
+    startup.registered(initial)
+    startup.suspend()
+    await #expect(throws: NetworkStartup.RegistrationTimeout.self) {
+      try await startup.wait(for: .zero)
+    }
+    let current = startup.begin()
+    startup.registered(initial)
+    startup.failed(initial)
+    await #expect(throws: NetworkStartup.RegistrationTimeout.self) {
+      try await startup.wait(for: .zero)
+    }
+    startup.registered(current)
+    try await startup.wait(for: .zero)
   }
 }

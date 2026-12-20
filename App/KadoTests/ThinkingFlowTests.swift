@@ -92,3 +92,56 @@ struct ThinkingFlowTests {
     #expect(session.match?.history.isEmpty == true)
   }
 }
+
+#if DEBUG
+  extension ThinkingFlowTests {
+    @Test(arguments: [true, false])
+    func leavingDuringAnExtendedTurnCancelsItsWorkAndRestartsAtTheSameSeed(
+      background: Bool
+    ) async throws {
+      let table = ComputerTable.longThinkTable.assigning(Seating(human: .yellow))
+      let archive = Archive(match: Match(table: table, seed: 417))
+      let stream = AsyncStream<UInt64>.makeStream()
+      let calls = Mutex(0)
+      let model = GameModel(store: .temporary, archive: archive, paced: false) { board, level, seed in
+        let attempt = calls.withLock { count in
+          count += 1
+          return count
+        }
+        #expect(level.rawValue == 30)
+        #expect(seed == 417)
+        stream.continuation.yield(seed)
+        if attempt == 1 {
+          try await withTaskCancellationHandler {
+            try await Task.sleep(for: .seconds(5))
+          } onCancel: {
+            stream.continuation.yield(0)
+          }
+        }
+        return board.legalMoves().first
+      }
+      let timeout = Task {
+        try await Task.sleep(for: .seconds(3))
+        stream.continuation.finish()
+      }
+      defer {
+        timeout.cancel()
+        stream.continuation.finish()
+      }
+      var events = stream.stream.makeAsyncIterator()
+      model.play()
+      try #require(await events.next() == 417)
+      if background { model.setActive(false) } else { model.home() }
+      try #require(await events.next() == 0)
+      #expect(model.match?.history.isEmpty == true)
+      #expect(model.thinking == nil)
+      #expect(model.thinkingSnapshot == nil)
+      if background { model.setActive(true) } else { model.play() }
+      try #require(await events.next() == 417)
+      await model.waitForTurns()
+      #expect(model.match?.history.map(\.player) == [.blue])
+      #expect(model.humanTurn)
+      #expect(model.failure == nil)
+    }
+  }
+#endif

@@ -3,11 +3,15 @@ import KadoNeural
 import KadoRules
 
 enum ComputerEngine {
-  private static let startup = NetworkStartup()
+  @MainActor private static let startup = NetworkStartup()
+
+  @MainActor
+  static func suspend() { startup.suspend() }
 
   @concurrent
   static func prepare() async {
-    await startup.begin()
+    guard !Task.isCancelled else { return }
+    let session = await startup.begin()
     _ = Position().legalMoves()
     #if DEBUG
       NeuralTrace.record("prewarm started")
@@ -15,14 +19,13 @@ enum ComputerEngine {
     do {
       let network = try await KadoNetwork.prewarm()
       try await network.serveUntilCancelled {
-        await startup.registered()
+        await startup.registered(session)
         #if DEBUG
           NeuralTrace.record("prewarm ready")
         #endif
       }
-      await startup.begin()
     } catch {
-      if Task.isCancelled { await startup.begin() } else { await startup.failed() }
+      await startup.failed(session)
       #if DEBUG
         NeuralTrace.record("prewarm stopped \(error)")
       #endif
