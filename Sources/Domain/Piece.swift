@@ -78,13 +78,13 @@ public enum PieceLibrary {
     Piece(id: "penta-P-5", baseCells: [BoardPoint(x: 0, y: 0), BoardPoint(x: 1, y: 0), BoardPoint(x: 0, y: 1), BoardPoint(x: 1, y: 1), BoardPoint(x: 0, y: 2)]),
     Piece(id: "penta-F-5", baseCells: [BoardPoint(x: 1, y: 0), BoardPoint(x: 0, y: 1), BoardPoint(x: 1, y: 1), BoardPoint(x: 1, y: 2), BoardPoint(x: 2, y: 0)]),
     Piece(id: "penta-L-5", baseCells: [BoardPoint(x: 0, y: 0), BoardPoint(x: 1, y: 0), BoardPoint(x: 2, y: 0), BoardPoint(x: 3, y: 0), BoardPoint(x: 0, y: 1)]),
-    Piece(id: "penta-T-5", baseCells: [BoardPoint(x: 0, y: 0), BoardPoint(x: 1, y: 0), BoardPoint(x: 2, y: 0), BoardPoint(x: 3, y: 0), BoardPoint(x: 1, y: 1)]),
+    Piece(id: "penta-T-5", baseCells: [BoardPoint(x: 0, y: 0), BoardPoint(x: 1, y: 0), BoardPoint(x: 2, y: 0), BoardPoint(x: 1, y: 1), BoardPoint(x: 1, y: 2)]),
     Piece(id: "penta-U-5", baseCells: [BoardPoint(x: 0, y: 0), BoardPoint(x: 2, y: 0), BoardPoint(x: 0, y: 1), BoardPoint(x: 1, y: 1), BoardPoint(x: 2, y: 1)]),
     Piece(id: "penta-V-5", baseCells: [BoardPoint(x: 0, y: 0), BoardPoint(x: 0, y: 1), BoardPoint(x: 0, y: 2), BoardPoint(x: 1, y: 0), BoardPoint(x: 2, y: 0)]),
     Piece(id: "penta-W-5", baseCells: [BoardPoint(x: 0, y: 0), BoardPoint(x: 1, y: 0), BoardPoint(x: 1, y: 1), BoardPoint(x: 2, y: 1), BoardPoint(x: 2, y: 2)]),
     Piece(id: "penta-X-5", baseCells: [BoardPoint(x: 1, y: 0), BoardPoint(x: 0, y: 1), BoardPoint(x: 1, y: 1), BoardPoint(x: 2, y: 1), BoardPoint(x: 1, y: 2)]),
     Piece(id: "penta-Y-5", baseCells: [BoardPoint(x: 0, y: 1), BoardPoint(x: 1, y: 1), BoardPoint(x: 2, y: 1), BoardPoint(x: 3, y: 1), BoardPoint(x: 1, y: 0)]),
     Piece(id: "penta-Z-5", baseCells: [BoardPoint(x: 0, y: 0), BoardPoint(x: 1, y: 0), BoardPoint(x: 1, y: 1), BoardPoint(x: 1, y: 2), BoardPoint(x: 2, y: 2)]),
-    Piece(id: "penta-N-5", baseCells: [BoardPoint(x: 0, y: 0), BoardPoint(x: 1, y: 0), BoardPoint(x: 1, y: 1), BoardPoint(x: 1, y: 2), BoardPoint(x: 2, y: 2)])
+    Piece(id: "penta-N-5", baseCells: [BoardPoint(x: 0, y: 0), BoardPoint(x: 1, y: 0), BoardPoint(x: 2, y: 0), BoardPoint(x: 2, y: 1), BoardPoint(x: 3, y: 1)])
   ]
 }
