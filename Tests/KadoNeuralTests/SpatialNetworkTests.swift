@@ -1,0 +1,101 @@
+import Foundation
+@testable import KadoAI
+import KadoRules
+import Testing
+
+@testable import KadoNeural
+
+private struct SpatialReference: Sendable {
+  let inputs: [PositionFeatures]
+  let expected: [[Float]]
+
+  init() throws {
+    let file = try #require(Bundle.module.url(forResource: "KadoSpatial", withExtension: "ref"))
+    let data = try Data(contentsOf: file)
+    let n = 16
+    let area = PositionFeatures.area
+    let context = PositionFeatures.contextSize
+    let width = SpatialOutput.width
+    try #require(data.count == n * (area + context + width) * 4)
+    inputs = try data.withUnsafeBytes { bytes in
+      try (0..<n).map { row in
+        let cells = (0..<area).map {
+          bytes.loadUnaligned(fromByteOffset: (row * area + $0) * 4, as: UInt32.self)
+        }
+        let values = (0..<context).map {
+          bytes.loadUnaligned(fromByteOffset: (n * area + row * context + $0) * 4, as: Float.self)
+        }
+        return try #require(PositionFeatures(cells: cells, context: values))
+      }
+    }
+    expected = data.withUnsafeBytes { bytes in
+      (0..<n).map { row in
+        let start = n * (area + context) + row * width
+        return (0..<width).map {
+          bytes.loadUnaligned(fromByteOffset: (start + $0) * 4, as: Float.self)
+        }
+      }
+    }
+  }
+
+  func check(_ evaluator: any SpatialEvaluator, offset: Int = 0) async throws {
+    try #require(evaluator.batchCounts == [1, 2, 4, 8, 16])
+    for count in evaluator.batchCounts + [3, 17] {
+      let indices = (0..<count).map { ($0 + offset) % inputs.count }
+      let predictions = try await evaluator.predict(indices.map { inputs[$0] })
+      try #require(predictions.count == count)
+      var maximum: Float = 0
+      for (index, vector) in zip(indices, predictions) {
+        try #require(vector.count == SpatialOutput.width)
+        for (actual, reference) in zip(vector, expected[index]) {
+          let difference = abs(actual - reference)
+          maximum = difference.isFinite ? max(maximum, difference) : .infinity
+        }
+      }
+      #expect(maximum < 0.002)
+    }
+  }
+}
+
+struct SpatialNetworkTests {
+  @Test(arguments: [true, false])
+  func splitBatchesStillMatchTheFrozenTorchOutputs(cpuOnly: Bool) async throws {
+    let network = try await KadoNetwork.prewarm(cpuOnly: cpuOnly)
+    let split = try #require(network.splitSpatialEvaluator)
+    try await SpatialReference().check(split)
+  }
+
+  #if os(macOS)
+    @Test func theAccelerateMirrorSupportsTheSameFourLaneSchedule() async throws {
+      let lanes = try (0..<4).map { _ in try SpatialMirror(asset: KadoNetwork.spatialAsset()) }
+      let split = try SplitSpatialInference(cpu: lanes, wide: nil)
+      try await SpatialReference().check(split)
+    }
+  #endif
+
+  @Test func overlappingDecisionsNeverReadAnotherGamesSpatialPrediction() async throws {
+    let network = try await KadoNetwork.prewarm(cpuOnly: false, parallelism: 2)
+    let model = try #require(network.spatialEvaluator)
+    let reference = try SpatialReference()
+    try await withThrowingTaskGroup(of: Void.self) { group in
+      for offset in [0, 5, 9, 12] {
+        group.addTask { try await reference.check(model, offset: offset) }
+      }
+      try await group.waitForAll()
+    }
+  }
+
+  @Test(arguments: [true, false])
+  func theBundledNetworkMatchesEveryTorchHeadAtAllBatchSizes(cpu: Bool) async throws {
+    let network = try await KadoNetwork.prewarm(cpuOnly: cpu)
+    let model = try #require(network.spatialEvaluator)
+    try await SpatialReference().check(model)
+  }
+
+  #if os(macOS)
+    @Test func accelerateReadsTheSameTensorsAndPreservesPaddedBatchOrder() async throws {
+      let mirror = try SpatialMirror(asset: KadoNetwork.spatialAsset())
+      try await SpatialReference().check(mirror)
+    }
+  #endif
+}

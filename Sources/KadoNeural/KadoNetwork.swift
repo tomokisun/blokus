@@ -29,6 +29,8 @@ extension PolicyWeights {
 public struct KadoNetwork: PositionEvaluator {
   package let batchSize = 4
   private let models: [PolicyWeights: any PositionEvaluator]
+  package let spatialEvaluator: (any SpatialEvaluator)?
+  package let splitSpatialEvaluator: (any SpatialEvaluator)?
 
   @concurrent
   public static func prewarm() async throws -> Self {
@@ -50,7 +52,54 @@ public struct KadoNetwork: PositionEvaluator {
         models[weights] = simulator
       #endif
     }
-    return Self(models: models)
+    let count = max(1, min(4, parallelism))
+    let networks = try await warmSpatial(cpuOnly: cpuOnly, count: count)
+    let spatial = SpatialInference(networks)
+    let split: SplitSpatialInference?
+    do {
+      var lanes = cpuOnly ? networks : []
+      let extra = SplitSpatialInference.laneCount - lanes.count
+      lanes += try await warmSpatial(cpuOnly: true, count: extra)
+      split = try SplitSpatialInference(cpu: lanes, wide: cpuOnly ? nil : spatial)
+    } catch is CancellationError {
+      throw CancellationError()
+    } catch {
+      try Task.checkCancellation()
+      split = nil
+    }
+    return Self(models: models, spatialEvaluator: spatial, splitSpatialEvaluator: split)
+  }
+
+  static func spatialAsset() throws -> URL {
+    guard let asset = Bundle.module.url(forResource: "KadoSpatial", withExtension: "aimodel")
+    else { throw NetworkError.assetMissing }
+    return asset
+  }
+
+  private static func warmSpatial(cpuOnly: Bool, count: Int) async throws -> [any SpatialEvaluator] {
+    let url = try spatialAsset()
+    let opening = PositionFeatures(Position(), perspective: BoardPerspective(.blue))
+    var models = [any SpatialEvaluator]()
+    for _ in 0..<count {
+      try Task.checkCancellation()
+      let network = try await loadSpatial(url, cpuOnly: cpuOnly)
+      for count in network.batchCounts {
+        try Task.checkCancellation()
+        _ = try await network.predict(Array(repeating: opening, count: count))
+      }
+      models.append(network)
+    }
+    return models
+  }
+
+  private static func loadSpatial(_ asset: URL, cpuOnly: Bool) async throws -> any SpatialEvaluator {
+    #if targetEnvironment(simulator)
+      return try SpatialMirror(asset: asset)
+    #elseif canImport(CoreAI)
+      return try await SpatialNetwork(asset: asset, cpuOnly: cpuOnly)
+    #else
+      throw NetworkError.assetMissing
+    #endif
   }
 
   static func warm(_ evaluator: some PositionEvaluator) async throws {
