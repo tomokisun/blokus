@@ -1,0 +1,80 @@
+{
+  "reference": "90c71517",
+  "app_definition": "leader",
+  "variant": "d2",
+  "games": 12,
+  "decisions_per_arm": 96,
+  "capacity_sha256": "6e75785c9dd90832f5064e93971102ab5b44da1063c6f2d54cd1cb507573fa91",
+  "capacity_indices": [
+    4059,
+    999,
+    3001,
+    805,
+    3243,
+    269,
+    4045,
+    2632,
+    26,
+    4017,
+    3100,
+    504
+  ],
+  "source_seed": 271111,
+  "original": {
+    "source_sha256": "629a74a4feefdb7e3739c2fc24238caa48c324dde8e79edd562ec897bba21cb2",
+    "matched": 96,
+    "forced": 1,
+    "capped": 0
+  },
+  "d2": {
+    "source_sha256": "967aa63ffba98f7cb047d44a7dec2f9d22ad2c2deab52c0b2cc5025734a4ea8d",
+    "matched": 96,
+    "forced": 1,
+    "capped": 0
+  },
+  "eligible": 10,
+  "changes": [
+    {
+      "game": 0,
+      "ply": 4,
+      "seed": 12463601879836862870,
+      "original": 82715,
+      "sampled": 66331
+    },
+    {
+      "game": 1,
+      "ply": 6,
+      "seed": 7209998277708163923,
+      "original": 83018,
+      "sampled": 57418
+    },
+    {
+      "game": 2,
+      "ply": 3,
+      "seed": 10488966792834663378,
+      "original": 71013,
+      "sampled": 69989
+    },
+    {
+      "game": 4,
+      "ply": 2,
+      "seed": 12735244043299124157,
+      "original": 71185,
+      "sampled": 67089
+    },
+    {
+      "game": 5,
+      "ply": 1,
+      "seed": 16330809475241700166,
+      "original": 70656,
+      "sampled": 65536
+    },
+    {
+      "game": 6,
+      "ply": 7,
+      "seed": 4763399463525232584,
+      "original": 83750,
+      "sampled": 58150
+    }
+  ]
+}
