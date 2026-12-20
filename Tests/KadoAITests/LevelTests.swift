@@ -18,6 +18,20 @@ struct LevelTests {
     #expect(Level.allCases.dropFirst(26).allSatisfy { $0.isLongThink })
   }
 
+  @Test func onlyTheFirstMoveProfileUsesTheArenaStreamForItsDecisionSeeds() {
+    let game: UInt64 = 4_256_496_035_105_980_893
+    let seeds: [UInt64] = [
+      14_197_815_058_481_478_598, 7_626_006_375_850_518_923, 11_984_067_977_247_912_696,
+      4_617_384_830_547_560_047, 13_678_371_887_789_393_786,
+    ]
+    for (ply, expected) in seeds.enumerated() {
+      #expect(Level.strongest.decisionSeed(gameSeed: game, afterPlacements: ply) == expected)
+      for level in Level.allCases.dropLast() {
+        #expect(level.decisionSeed(gameSeed: game, afterPlacements: ply) == game &+ UInt64(ply))
+      }
+    }
+  }
+
   @Test func everyLevelRoundTripsAsItsDisplayedNumber() throws {
     #expect(Level.allCases.map(\.rawValue) == Array(1...Level.strongest.rawValue))
     for level in Level.allCases {

@@ -15,6 +15,15 @@ public struct Level: RawRepresentable, Hashable, Comparable, CaseIterable, Codab
     return Self.neural[rawValue - Self.strongestSearch.rawValue - 1]
   }
 
+  public func decisionSeed(gameSeed: UInt64, afterPlacements count: Int) -> UInt64 {
+    guard case .placement(.extended(opening: .d1)) = neuralLevel else {
+      return gameSeed &+ UInt64(count)
+    }
+    var stream = RandomStream(seed: gameSeed)
+    for _ in 0..<count { _ = stream.next() }
+    return stream.next()
+  }
+
   public var requiresSpatialModel: Bool {
     if case .placement = neuralLevel { return true }
     return false

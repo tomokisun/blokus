@@ -205,7 +205,11 @@
       model.forcedHuman = override
       model.tableOverride = table
       if arguments.contains("-hold-reply") {
-        model.capturePly = data?.match?.moveSeed ?? value(after: "-seed").flatMap(UInt64.init)
+        model.capturePly =
+          data?.match?.moveSeed
+          ?? value(after: "-seed").flatMap(UInt64.init).map {
+            model.nextTable[.blue]?.decisionSeed(gameSeed: $0, afterPlacements: 0) ?? $0
+          }
       }
       if arguments.contains("-fast") { model.preferences.speed = .fast }
       switch scenario {

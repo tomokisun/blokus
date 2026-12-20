@@ -43,7 +43,12 @@ struct Match: Sendable, Identifiable {
   var humanState: PlayerState { board[human] }
   var isHumanTurn: Bool { position.turn == human }
   var position: Position { game.position }
-  var moveSeed: UInt64 { seed &+ UInt64(history.count) }
+  var moveSeed: UInt64 {
+    guard let player = position.turn, let level = table[player] else {
+      return seed &+ UInt64(history.count)
+    }
+    return level.decisionSeed(gameSeed: seed, afterPlacements: history.count)
+  }
   var isOver: Bool { finish != nil }
   var awaitingSettlement: Bool { !isOver && (position.isFinished || resignationRequested) }
   var skippableExit: String? { humanStoppedEarly && !isOver ? humanExit : nil }

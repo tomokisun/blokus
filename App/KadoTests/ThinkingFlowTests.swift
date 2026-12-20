@@ -105,6 +105,7 @@ struct ThinkingFlowTests {
     ) async throws {
       let table = ComputerTable.longThinkTable.assigning(Seating(human: .yellow))
       let archive = Archive(match: Match(table: table, seed: 417))
+      let expected: UInt64 = 4_159_252_633_869_328_302
       let stream = AsyncStream<UInt64>.makeStream()
       let calls = Mutex(0)
       let model = GameModel(store: .temporary, archive: archive, paced: false) {
@@ -114,7 +115,7 @@ struct ThinkingFlowTests {
           return count
         }
         #expect(level.rawValue == 30)
-        #expect(seed == 417)
+        #expect(seed == expected)
         stream.continuation.yield(seed)
         if attempt == 1 {
           try await withTaskCancellationHandler {
@@ -135,14 +136,14 @@ struct ThinkingFlowTests {
       }
       var events = stream.stream.makeAsyncIterator()
       model.play()
-      try #require(await events.next() == 417)
+      try #require(await events.next() == expected)
       if background { model.setActive(false) } else { model.home() }
       try #require(await events.next() == 0)
       #expect(model.match?.history.isEmpty == true)
       #expect(model.thinking == nil)
       #expect(model.thinkingSnapshot == nil)
       if background { model.setActive(true) } else { model.play() }
-      try #require(await events.next() == 417)
+      try #require(await events.next() == expected)
       await model.waitForTurns()
       #expect(model.match?.history.map(\.player) == [.blue])
       #expect(model.humanTurn)
