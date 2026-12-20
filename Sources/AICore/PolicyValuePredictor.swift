@@ -20,7 +20,7 @@ public protocol PolicyValuePredicting: Sendable {
 
 public struct HeuristicPolicyValuePredictor: PolicyValuePredicting {
   private static let pieceCellCounts: [String: Int] = {
-    Dictionary(uniqueKeysWithValues: PieceLibrary.pieces.map { ($0.id, $0.baseCells.count) })
+    Dictionary(uniqueKeysWithValues: PieceLibrary.allPieces.map { ($0.id, $0.baseCells.count) })
   }()
 
   public init() {}
@@ -30,15 +30,14 @@ public struct HeuristicPolicyValuePredictor: PolicyValuePredicting {
     legalMoves: [CommandAction]
   ) -> PolicyValuePrediction {
     PolicyValuePrediction(
-      priors: buildPriors(for: legalMoves),
+      priors: buildPriors(for: legalMoves, geometry: state.geometry),
       values: evaluatePlayers(state: state, activePlayerHasMove: legalMoves != [.pass])
     )
   }
 
-  private func buildPriors(for legalMoves: [CommandAction]) -> [CommandAction: Double] {
+  private func buildPriors(for legalMoves: [CommandAction], geometry: BoardGeometry) -> [CommandAction: Double] {
     guard !legalMoves.isEmpty else { return [:] }
 
-    let center = Double(BoardConstants.maxBoardIndex) / 2.0
     var raw: [CommandAction: Double] = [:]
     raw.reserveCapacity(legalMoves.count)
 
@@ -49,7 +48,7 @@ public struct HeuristicPolicyValuePredictor: PolicyValuePredicting {
 
       case let .place(pieceId, _, origin):
         let pieceSize = Double(Self.pieceCellCounts[pieceId, default: 1])
-        let distance = abs(Double(origin.x) - center) + abs(Double(origin.y) - center)
+        let distance = geometry.distanceFromCenter(origin)
         let centrality = max(0, 20 - distance) / 20
         raw[action] = pieceSize * 1.5 + centrality
       }

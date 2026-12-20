@@ -315,7 +315,7 @@ public struct MCTSAgent<Model: PolicyValuePredicting>: Sendable {
     }
 
     let average = Double(counts.values.reduce(0, +)) / Double(max(1, state.turnOrder.count))
-    let scale = Double(max(1, BoardConstants.boardCellCount))
+    let scale = Double(max(1, state.geometry.playableCellCount))
 
     var values: [PlayerID: Double] = [:]
     for player in state.turnOrder {

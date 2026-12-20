@@ -18,6 +18,8 @@ public struct LearnedPolicyValuePredictor: PolicyValuePredicting {
     legalMoves: [CommandAction]
   ) -> PolicyValuePrediction {
     let fallback = fallbackPredictor.predict(state: state, legalMoves: legalMoves)
+    // Trained features assume the classic 20x20 board.
+    guard state.edition == .classic else { return fallback }
     let priors = buildPriors(state: state, legalMoves: legalMoves, fallbackPriors: fallback.priors)
     let values = buildValues(state: state, fallbackValues: fallback.values)
     return PolicyValuePrediction(priors: priors, values: values)
