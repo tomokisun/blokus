@@ -37,7 +37,7 @@ let package = Package(
       name: "KadoNeuralTests", dependencies: ["KadoNeural", "KadoAI", "KadoRules"],
       resources: [
         .copy("Reference.json"), .copy("Refined.json"),
-        .copy("KadoSpatial.ref"),
+        .copy("KadoSpatial.ref"), .copy("SpatialDecisions.json"), .copy("DeepDecisions.json"),
       ]),
     .testTarget(name: "KadoAITests", dependencies: ["KadoAI", "KadoRules"]),
     .testTarget(name: "KadoRulesTests", dependencies: ["KadoRules"]),

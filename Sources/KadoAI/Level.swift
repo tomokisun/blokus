@@ -1,7 +1,7 @@
 public struct Level: RawRepresentable, Hashable, Comparable, CaseIterable, Codable, Sendable {
   private static let neural: [NeuralProfile] = [
     .preset(.immediate16), .preset(.reply16), .tree(.compactTree),
-    .tree(.guidedTree, weights: .refined),
+    .tree(.guidedTree, weights: .refined), .placement(.standard), .placement(.extended),
   ]
   private static let range = 1...(24 + neural.count)
 
@@ -15,8 +15,10 @@ public struct Level: RawRepresentable, Hashable, Comparable, CaseIterable, Codab
   }
 
   public var isLongThink: Bool {
-    if case .tree = neuralLevel { return true }
-    return false
+    switch neuralLevel {
+    case .tree, .placement: true
+    case .preset, nil: false
+    }
   }
 
   public let rawValue: Int

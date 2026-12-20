@@ -4,7 +4,10 @@ import Testing
 
 @testable import KadoAI
 
-private actor OpeningProbe: PositionEvaluator {
+private actor OpeningProbe: PositionEvaluator, SpatialEvaluator {
+  nonisolated var spatialEvaluator: (any SpatialEvaluator)? { self }
+  private(set) var spatialInputs = 0
+  private let logits: [Float]
   let batchSize = 4
   let piece: Piece
   private(set) var calls = 0
@@ -13,6 +16,16 @@ private actor OpeningProbe: PositionEvaluator {
 
   init(preferring piece: Piece) {
     self.piece = piece
+    var scores = [Float](repeating: 0, count: SpatialOutput.width)
+    for move in Position().placements() where move.orientation.piece == piece {
+      scores[SpatialPolicy.action(move, player: .blue)] = 1_000
+    }
+    logits = scores
+  }
+
+  func predict(_ inputs: [PositionFeatures]) async throws -> [[Float]] {
+    spatialInputs += inputs.count
+    return Array(repeating: logits, count: inputs.count)
   }
 
   func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
@@ -23,7 +36,14 @@ private actor OpeningProbe: PositionEvaluator {
   }
 }
 
-private struct FailingNetwork: PositionEvaluator {
+private struct FailingNetwork: PositionEvaluator, SpatialEvaluator {
+  var spatialEvaluator: (any SpatialEvaluator)? { self }
+
+  func predict(_ inputs: [PositionFeatures]) async throws -> [[Float]] {
+    if cancellation { throw CancellationError() }
+    throw NetworkError.invalidTensor
+  }
+
   let batchSize = 4
   let cancellation: Bool
 
@@ -56,10 +76,11 @@ struct ActivationTests {
     #expect(await LiveOpponents.shared.current == nil)
   }
 
-  @Test func inferenceErrorsFallBackToSearchButCancellationStillThrows() async throws {
+  @Test(arguments: [28, 29, 30])
+  func inferenceErrorsFallBackToSearchButCancellationStillThrows(number: Int) async throws {
     let opening = Position()
     let reference = try await Opponent(level: .strongestSearch).chooseMove(in: opening, seed: 501)
-    let opponent = Opponent(level: .strongest)
+    let opponent = Opponent(level: try #require(Level(rawValue: number)))
     for cancelled in [false, true] {
       let network = FailingNetwork(cancellation: cancelled)
       try await InferenceSession.withSession(using: network, parallelism: 1) { session in
@@ -98,7 +119,8 @@ struct ActivationTests {
         #expect(try await fallback.chooseMove(in: position, seed: 204) == before)
       }
     }
-    #expect(await probe.calls == levels.count)
+    #expect(await probe.calls == 4)
+    #expect(await probe.spatialInputs == 513 + 4097)
     for level in levels {
       let after = try await Opponent(level: level).chooseMove(in: position, seed: 204)
       #expect(after == before)

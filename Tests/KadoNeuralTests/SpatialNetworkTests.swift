@@ -99,3 +99,45 @@ struct SpatialNetworkTests {
     }
   #endif
 }
+
+extension ActivationTests {
+  private struct RecordedDecisions: Decodable {
+    struct Answer: Decodable {
+      let ply: Int
+      let move: Move
+    }
+    let record: GameRecord
+    let seed: UInt64
+    let expected: [Answer]
+  }
+
+  @Test func theInstalledLevelRepeatsItsFrozenDecisionsFromOpeningToPasses() async throws {
+    let file = try #require(Bundle.module.url(forResource: "SpatialDecisions", withExtension: "json"))
+    let sample = try JSONDecoder().decode(RecordedDecisions.self, from: Data(contentsOf: file))
+    let actor = Opponent(level: try #require(Level(rawValue: 29)))
+    let network = try await KadoNetwork.prewarm()
+    try await network.withOpponents(parallelism: 1) {
+      try await Opponent.$offlineSkillCalibration.withValue(true) {
+        var stream = RandomStream(seed: sample.seed)
+        var board = Position()
+        let checks = Dictionary(uniqueKeysWithValues: sample.expected.map { ($0.ply, $0.move) })
+        for (index, move) in sample.record.moves.enumerated() {
+          let seed = stream.next()
+          if let recorded = checks[index] {
+            let start = ContinuousClock.now
+            let chosen = try #require(try await actor.chooseMove(in: board, seed: seed))
+            let elapsed = start.duration(to: .now)
+            #expect(chosen == recorded)
+            #expect(board.isLegal(chosen))
+            #if !DEBUG
+              #expect(elapsed * 4 <= .seconds(10))
+            #endif
+          }
+          try board.play(move)
+        }
+        #expect(board.isFinished)
+        #expect(try await actor.chooseMove(in: board, seed: stream.next()) == nil)
+      }
+    }
+  }
+}
