@@ -8,115 +8,56 @@ public enum PlacementValidator {
     playerId: PlayerID,
     state: GameState
   ) -> Bool {
-    guard let piece = PieceLibrary.pieceById[pieceId] else { return false }
+    guard let piece = PieceLibrary.pieceById[pieceId], piece.edition == state.edition else { return false }
     let available = state.remainingPieces[playerId, default: []]
     guard available.contains(pieceId) else { return false }
     let variants = piece.variants
     guard variantId >= 0, variantId < variants.count else { return false }
-    let variant = variants[variantId]
 
-    var absoluteCells: [BoardPoint] = []
-    for variantCell in variant {
+    let geometry = state.geometry
+    let raw = state.board.rawCells
+    guard raw.count == geometry.cellCount, geometry.isValidOrigin(origin) else { return false }
+
+    var cellIndices: [Int] = []
+    cellIndices.reserveCapacity(variants[variantId].count)
+    for variantCell in variants[variantId] {
       let point = BoardPoint(x: variantCell.x + origin.x, y: variantCell.y + origin.y)
-      if !point.isInsideBoard { return false }
-      if state.board[point] != nil { return false }
-      absoluteCells.append(point)
+      guard geometry.contains(point) else { return false }
+      let index = geometry.index(of: point)
+      guard raw[index] == 0 else { return false }
+      cellIndices.append(index)
     }
 
-    for cell in absoluteCells {
-      let touchesOwnSide = [
-        cell.translated(-1, 0),
-        cell.translated(1, 0),
-        cell.translated(0, -1),
-        cell.translated(0, 1)
-      ].compactMap { n in boardPointSafe(n).flatMap { state.board[$0] } }
-        .contains(where: { $0 == playerId })
-      if touchesOwnSide { return false }
+    let playerTag = playerId.compactIndex
+    let touchesOwnSide = cellIndices.contains { index in
+      geometry.edgeNeighbors(of: index).contains { raw[$0] == playerTag }
+    }
+    if touchesOwnSide { return false }
+
+    if !raw.contains(playerTag) {
+      let startIndices = state.startingPoints(for: playerId).map(geometry.index(of:))
+      return cellIndices.contains(where: startIndices.contains)
     }
 
-    let firstMove = !state.hasPlacedPiece(for: playerId)
-    if firstMove {
-      return absoluteCells.contains(state.playerCorner(playerId))
+    return cellIndices.contains { index in
+      geometry.cornerNeighbors(of: index).contains { raw[$0] == playerTag }
     }
-
-    let touchesOwnCorner = absoluteCells.contains { cell in
-      return [cell.translated(-1, -1), cell.translated(1, -1), cell.translated(-1, 1), cell.translated(1, 1)]
-        .compactMap(boardPointSafe)
-        .contains(where: { state.board[$0] == playerId })
-    }
-    return touchesOwnCorner
   }
 
   public static func hasAnyLegalMove(for playerId: PlayerID, state: GameState) -> Bool {
     guard let remaining = state.remainingPieces[playerId], !remaining.isEmpty else { return false }
-
-    let board = state.board
-    let playerTag = playerId.compactIndex
-    let firstMove = !board.rawCells.contains(playerTag)
-
-    if firstMove {
-      let startCorner = state.playerCorner(playerId)
-      for pieceId in remaining {
-        guard let piece = PieceLibrary.pieceById[pieceId] else { continue }
-        for variant in piece.variants {
-          for cell in variant {
-            let ox = startCorner.x - cell.x
-            let oy = startCorner.y - cell.y
-            if checkAllCellsOnBoardAndEmpty(variant: variant, ox: ox, oy: oy, board: board) {
-              return true
-            }
-          }
-        }
-      }
-      return false
-    }
-
-    // Build edge-adjacency and anchor sets.
-    let size = BoardConstants.boardSize
-    let cellCount = BoardConstants.boardCellCount
-    var edgeOfOwned = Array(repeating: false, count: cellCount)
-    var anchors: [BoardPoint] = []
-    var anchorSeen = Array(repeating: false, count: cellCount)
-
-    let raw = board.rawCells
-    for idx in 0..<cellCount {
-      guard raw[idx] == playerTag else { continue }
-      let px = idx % size
-      let py = idx / size
-      if px > 0        { edgeOfOwned[idx - 1] = true }
-      if px < size - 1 { edgeOfOwned[idx + 1] = true }
-      if py > 0        { edgeOfOwned[idx - size] = true }
-      if py < size - 1 { edgeOfOwned[idx + size] = true }
-    }
-
-    for idx in 0..<cellCount {
-      guard raw[idx] == playerTag else { continue }
-      let px = idx % size
-      let py = idx / size
-      let diags = [(px - 1, py - 1), (px + 1, py - 1), (px - 1, py + 1), (px + 1, py + 1)]
-      for (dx, dy) in diags {
-        guard dx >= 0, dx < size, dy >= 0, dy < size else { continue }
-        let di = dy * size + dx
-        if raw[di] == 0, !edgeOfOwned[di], !anchorSeen[di] {
-          anchorSeen[di] = true
-          anchors.append(BoardPoint(x: dx, y: dy))
-        }
-      }
-    }
-
-    if anchors.isEmpty { return false }
+    let frontier = PlacementFrontier(state: state, playerId: playerId)
+    if frontier.anchors.isEmpty { return false }
 
     for pieceId in remaining {
-      guard let piece = PieceLibrary.pieceById[pieceId] else { continue }
+      guard let piece = PieceLibrary.pieceById[pieceId], piece.edition == state.edition else { continue }
       for variant in piece.variants {
         var triedOrigins = Set<Int>()
-        for anchor in anchors {
+        for anchor in frontier.anchors {
           for cell in variant {
-            let ox = anchor.x - cell.x
-            let oy = anchor.y - cell.y
-            let originKey = oy * size + ox
-            guard triedOrigins.insert(originKey).inserted else { continue }
-            if checkPlacementNonFirst(variant: variant, ox: ox, oy: oy, board: board, edgeOfOwned: edgeOfOwned, size: size) {
+            let origin = BoardPoint(x: anchor.x - cell.x, y: anchor.y - cell.y)
+            guard triedOrigins.insert(PlacementFrontier.originKey(origin)).inserted else { continue }
+            if frontier.fits(variant: variant, origin: origin) {
               return true
             }
           }
@@ -125,37 +66,81 @@ public enum PlacementValidator {
     }
     return false
   }
+}
 
-  private static func checkAllCellsOnBoardAndEmpty(
-    variant: [BoardPoint], ox: Int, oy: Int, board: Board
-  ) -> Bool {
-    let size = BoardConstants.boardSize
+/// Where a player's next piece can go, precomputed once per position.
+///
+/// A placement is legal exactly when it covers at least one anchor and every cell is playable, empty and not
+/// edge-adjacent to the player's own pieces (`fits`).
+public struct PlacementFrontier: Sendable {
+  public let geometry: BoardGeometry
+  public let isFirstMove: Bool
+  /// Empty cells a new piece must cover one of: starting points on the first move, otherwise the cells touching the
+  /// player's pieces only at a corner.
+  public let anchors: [BoardPoint]
+  private let rawCells: [UInt8]
+  private let edgeOfOwned: [Bool]
+
+  public init(state: GameState, playerId: PlayerID) {
+    let geometry = state.geometry
+    let raw = state.board.rawCells
+    let playerTag = playerId.compactIndex
+    self.geometry = geometry
+
+    guard raw.count == geometry.cellCount else {
+      self.isFirstMove = false
+      self.anchors = []
+      self.rawCells = raw
+      self.edgeOfOwned = []
+      return
+    }
+    self.rawCells = raw
+
+    var edgeOfOwned = Array(repeating: false, count: raw.count)
+    var hasOwnCell = false
+    for index in raw.indices where raw[index] == playerTag {
+      hasOwnCell = true
+      for neighbor in geometry.edgeNeighbors(of: index) {
+        edgeOfOwned[neighbor] = true
+      }
+    }
+    self.edgeOfOwned = edgeOfOwned
+    self.isFirstMove = !hasOwnCell
+
+    if !hasOwnCell {
+      self.anchors = state.startingPoints(for: playerId).filter {
+        geometry.contains($0) && raw[geometry.index(of: $0)] == 0
+      }
+      return
+    }
+
+    var anchors: [BoardPoint] = []
+    var seen = Array(repeating: false, count: raw.count)
+    for index in raw.indices where raw[index] == playerTag {
+      for corner in geometry.cornerNeighbors(of: index)
+      where raw[corner] == 0 && !edgeOfOwned[corner] && !seen[corner] {
+        seen[corner] = true
+        anchors.append(geometry.point(at: corner))
+      }
+    }
+    self.anchors = anchors
+  }
+
+  /// Whether `variant` anchored at `origin` lies on playable, empty cells that do not share an edge with the
+  /// player's pieces. Covering an anchor is the caller's job.
+  public func fits(variant: [BoardPoint], origin: BoardPoint) -> Bool {
+    guard !edgeOfOwned.isEmpty, geometry.isValidOrigin(origin) else { return false }
     for cell in variant {
-      let px = cell.x + ox
-      let py = cell.y + oy
-      guard px >= 0, px < size, py >= 0, py < size else { return false }
-      if board.rawCells[py * size + px] != 0 { return false }
+      let point = BoardPoint(x: cell.x + origin.x, y: cell.y + origin.y)
+      guard geometry.contains(point) else { return false }
+      let index = geometry.index(of: point)
+      if rawCells[index] != 0 || edgeOfOwned[index] { return false }
     }
     return true
   }
 
-  private static func checkPlacementNonFirst(
-    variant: [BoardPoint], ox: Int, oy: Int,
-    board: Board, edgeOfOwned: [Bool], size: Int
-  ) -> Bool {
-    for cell in variant {
-      let px = cell.x + ox
-      let py = cell.y + oy
-      guard px >= 0, px < size, py >= 0, py < size else { return false }
-      let idx = py * size + px
-      if board.rawCells[idx] != 0 { return false }
-      if edgeOfOwned[idx] { return false }
-    }
-    return true
-  }
-
-  private static func boardPointSafe(_ point: BoardPoint) -> BoardPoint? {
-    guard point.isInsideBoard else { return nil }
-    return point
+  /// Collision-free key for origins within a few cells of the board (origins can be slightly negative).
+  public static func originKey(_ origin: BoardPoint) -> Int {
+    (origin.y + 64) * 256 + (origin.x + 64)
   }
 }
