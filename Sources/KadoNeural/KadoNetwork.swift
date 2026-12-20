@@ -39,6 +39,13 @@ public struct KadoNetwork: PositionEvaluator {
 
   @concurrent
   package static func prewarm(cpuOnly: Bool, parallelism: Int = 1) async throws -> Self {
+    try await prewarm(cpuOnly: cpuOnly, parallelism: parallelism, spatialAsset: spatialAsset)
+  }
+
+  @concurrent
+  static func prewarm(
+    cpuOnly: Bool, parallelism: Int, spatialAsset: @Sendable () throws -> URL
+  ) async throws -> Self {
     var models = [PolicyWeights: any PositionEvaluator]()
     for weights in PolicyWeights.allCases {
       try Task.checkCancellation()
@@ -53,19 +60,20 @@ public struct KadoNetwork: PositionEvaluator {
       #endif
     }
     let count = max(1, min(4, parallelism))
-    let networks = try await warmSpatial(cpuOnly: cpuOnly, count: count)
-    let spatial = SpatialInference(networks)
-    let split: SplitSpatialInference?
+    var spatial: SpatialInference?
+    var split: SplitSpatialInference?
     do {
+      let asset = try spatialAsset()
+      let networks = try await warmSpatial(asset, cpuOnly: cpuOnly, count: count)
+      spatial = SpatialInference(networks)
       var lanes = cpuOnly ? networks : []
       let extra = SplitSpatialInference.laneCount - lanes.count
-      lanes += try await warmSpatial(cpuOnly: true, count: extra)
+      lanes += try await warmSpatial(asset, cpuOnly: true, count: extra)
       split = try SplitSpatialInference(cpu: lanes, wide: cpuOnly ? nil : spatial)
     } catch is CancellationError {
       throw CancellationError()
     } catch {
       try Task.checkCancellation()
-      split = nil
     }
     return Self(models: models, spatialEvaluator: spatial, splitSpatialEvaluator: split)
   }
@@ -76,8 +84,9 @@ public struct KadoNetwork: PositionEvaluator {
     return asset
   }
 
-  private static func warmSpatial(cpuOnly: Bool, count: Int) async throws -> [any SpatialEvaluator] {
-    let url = try spatialAsset()
+  private static func warmSpatial(_ url: URL, cpuOnly: Bool, count: Int) async throws
+    -> [any SpatialEvaluator]
+  {
     let opening = PositionFeatures(Position(), perspective: BoardPerspective(.blue))
     var models = [any SpatialEvaluator]()
     for _ in 0..<count {

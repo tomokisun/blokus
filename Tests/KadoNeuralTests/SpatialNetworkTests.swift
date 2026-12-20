@@ -58,6 +58,27 @@ private struct SpatialReference: Sendable {
 }
 
 struct SpatialNetworkTests {
+  @Test func aMissingSpatialGraphLeavesBothEstablishedModelsAvailable() async throws {
+    let network = try await KadoNetwork.prewarm(cpuOnly: false, parallelism: 1) {
+      throw NetworkError.assetMissing
+    }
+    #expect(network.spatialEvaluator == nil)
+    #expect(network.splitSpatialEvaluator == nil)
+    for weights in PolicyWeights.allCases {
+      let evaluator = try #require(network.evaluator(for: weights))
+      let features = PositionFeatures(Position(), perspective: BoardPerspective(.blue))
+      #expect(try await evaluator.evaluate([features]).count == 1)
+    }
+  }
+
+  @Test func cancelledPreparationNeverRegistersAPartialNetwork() async throws {
+    await #expect(throws: CancellationError.self) {
+      try await KadoNetwork.prewarm(cpuOnly: false, parallelism: 1) {
+        throw CancellationError()
+      }
+    }
+  }
+
   @Test(arguments: [true, false])
   func splitBatchesStillMatchTheFrozenTorchOutputs(cpuOnly: Bool) async throws {
     let network = try await KadoNetwork.prewarm(cpuOnly: cpuOnly)
