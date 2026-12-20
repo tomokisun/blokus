@@ -13,21 +13,25 @@ public struct LegalMoveGenerator: Sendable {
     var score: Double
   }
 
-  private static let orderedPieceInfos: [PieceInfo] = {
-    PieceLibrary.pieces
-      .map { piece in
-        PieceInfo(
-          id: piece.id,
-          cellCount: piece.baseCells.count,
-          variants: piece.variants
-        )
-      }
-      .sorted { lhs, rhs in
-        if lhs.cellCount == rhs.cellCount {
-          return lhs.id < rhs.id
+  /// Pieces of each edition, largest first.
+  private static let orderedPieceInfos: [GameEdition: [PieceInfo]] = {
+    Dictionary(uniqueKeysWithValues: GameEdition.allCases.map { edition in
+      let infos = PieceLibrary.pieces(for: edition)
+        .map { piece in
+          PieceInfo(
+            id: piece.id,
+            cellCount: piece.baseCells.count,
+            variants: piece.variants
+          )
         }
-        return lhs.cellCount > rhs.cellCount
-      }
+        .sorted { lhs, rhs in
+          if lhs.cellCount == rhs.cellCount {
+            return lhs.id < rhs.id
+          }
+          return lhs.cellCount > rhs.cellCount
+        }
+      return (edition, infos)
+    })
   }()
 
   public init() {}
@@ -42,110 +46,35 @@ public struct LegalMoveGenerator: Sendable {
       return [.pass]
     }
 
-    let board = state.board
-    let playerTag = playerId.compactIndex
-    let firstMove = !board.rawCells.contains(playerTag)
-    let center = Double(BoardConstants.maxBoardIndex) / 2.0
+    // Anchors are the starting points on the first move, otherwise the cells touching the player's pieces only at a corner.
+    let frontier = PlacementFrontier(state: state, playerId: playerId)
+    if frontier.anchors.isEmpty {
+      return [.pass]
+    }
+
+    let geometry = frontier.geometry
     var scoredMoves: [ScoredMove] = []
     scoredMoves.reserveCapacity(128)
 
-    if firstMove {
-      let startCorner = state.playerCorner(playerId)
+    for info in Self.orderedPieceInfos[state.edition, default: []] {
+      guard remaining.contains(info.id) else { continue }
+      for variantId in info.variants.indices {
+        let variant = info.variants[variantId]
+        var triedOrigins = Set<Int>()
 
-      for info in Self.orderedPieceInfos {
-        guard remaining.contains(info.id) else { continue }
-        for variantId in info.variants.indices {
-          let variant = info.variants[variantId]
-          var triedOrigins = Set<Int>()
-
+        for anchor in frontier.anchors {
           for cell in variant {
-            let ox = startCorner.x - cell.x
-            let oy = startCorner.y - cell.y
-            let originKey = oy * BoardConstants.boardSize + ox
-            guard triedOrigins.insert(originKey).inserted else { continue }
+            let origin = BoardPoint(x: anchor.x - cell.x, y: anchor.y - cell.y)
+            guard triedOrigins.insert(PlacementFrontier.originKey(origin)).inserted else { continue }
+            guard frontier.fits(variant: variant, origin: origin) else { continue }
 
-            guard Self.canPlaceFirstMove(
-              variant: variant, ox: ox, oy: oy, board: board
-            ) else { continue }
-
-            let distance = abs(Double(ox) - center) + abs(Double(oy) - center)
-            let score = Double(info.cellCount) * 100 - distance
+            let score = Double(info.cellCount) * 100 - geometry.distanceFromCenter(origin)
             scoredMoves.append(
               ScoredMove(
-                action: .place(pieceId: info.id, variantId: variantId, origin: BoardPoint(x: ox, y: oy)),
+                action: .place(pieceId: info.id, variantId: variantId, origin: origin),
                 score: score
               )
             )
-          }
-        }
-      }
-    } else {
-      // Build edge-adjacency and diagonal-anchor sets using flat indices for speed.
-      let size = BoardConstants.boardSize
-      let cellCount = BoardConstants.boardCellCount
-      var edgeOfOwned = Array(repeating: false, count: cellCount)
-      var anchorSet = Array(repeating: false, count: cellCount)
-      var anchors: [BoardPoint] = []
-
-      let raw = board.rawCells
-      for idx in 0..<cellCount {
-        guard raw[idx] == playerTag else { continue }
-        let px = idx % size
-        let py = idx / size
-
-        if px > 0        { edgeOfOwned[idx - 1] = true }
-        if px < size - 1 { edgeOfOwned[idx + 1] = true }
-        if py > 0        { edgeOfOwned[idx - size] = true }
-        if py < size - 1 { edgeOfOwned[idx + size] = true }
-      }
-
-      for idx in 0..<cellCount {
-        guard raw[idx] == playerTag else { continue }
-        let px = idx % size
-        let py = idx / size
-
-        let diags: [(Int, Int)] = [(px - 1, py - 1), (px + 1, py - 1), (px - 1, py + 1), (px + 1, py + 1)]
-        for (dx, dy) in diags {
-          guard dx >= 0, dx < size, dy >= 0, dy < size else { continue }
-          let di = dy * size + dx
-          if raw[di] == 0, !edgeOfOwned[di], !anchorSet[di] {
-            anchorSet[di] = true
-            anchors.append(BoardPoint(x: dx, y: dy))
-          }
-        }
-      }
-
-      if anchors.isEmpty {
-        return [.pass]
-      }
-
-      for info in Self.orderedPieceInfos {
-        guard remaining.contains(info.id) else { continue }
-        for variantId in info.variants.indices {
-          let variant = info.variants[variantId]
-          var triedOrigins = Set<Int>()
-
-          for anchor in anchors {
-            for cell in variant {
-              let ox = anchor.x - cell.x
-              let oy = anchor.y - cell.y
-              let originKey = oy * BoardConstants.boardSize + ox
-              guard triedOrigins.insert(originKey).inserted else { continue }
-
-              guard Self.canPlaceNonFirst(
-                variant: variant, ox: ox, oy: oy,
-                board: board, edgeOfOwned: edgeOfOwned
-              ) else { continue }
-
-              let distance = abs(Double(ox) - center) + abs(Double(oy) - center)
-              let score = Double(info.cellCount) * 100 - distance
-              scoredMoves.append(
-                ScoredMove(
-                  action: .place(pieceId: info.id, variantId: variantId, origin: BoardPoint(x: ox, y: oy)),
-                  score: score
-                )
-              )
-            }
           }
         }
       }
@@ -166,36 +95,5 @@ public struct LegalMoveGenerator: Sendable {
       return Array(scoredMoves.prefix(maxCount).map(\.action))
     }
     return scoredMoves.map(\.action)
-  }
-
-  // MARK: - Inline placement checks (avoids PieceLibrary linear scan)
-
-  private static func canPlaceFirstMove(
-    variant: [BoardPoint], ox: Int, oy: Int, board: Board
-  ) -> Bool {
-    for cell in variant {
-      let px = cell.x + ox
-      let py = cell.y + oy
-      guard px >= 0, px < BoardConstants.boardSize,
-            py >= 0, py < BoardConstants.boardSize else { return false }
-      if board.rawCells[py * BoardConstants.boardSize + px] != 0 { return false }
-    }
-    return true
-  }
-
-  private static func canPlaceNonFirst(
-    variant: [BoardPoint], ox: Int, oy: Int,
-    board: Board, edgeOfOwned: [Bool]
-  ) -> Bool {
-    let size = BoardConstants.boardSize
-    for cell in variant {
-      let px = cell.x + ox
-      let py = cell.y + oy
-      guard px >= 0, px < size, py >= 0, py < size else { return false }
-      let idx = py * size + px
-      if board.rawCells[idx] != 0 { return false }
-      if edgeOfOwned[idx] { return false }
-    }
-    return true
   }
 }
