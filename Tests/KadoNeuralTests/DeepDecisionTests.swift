@@ -69,7 +69,7 @@ extension ActivationTests {
   extension ActivationTests {
     @Test func theOptionalDrawChangesTheOpeningAfterExactlyTheSameSearch() async throws {
       var board = Position()
-      try board.play(Move(orientation: Piece.w5.orientations[3], origin: Cell(row: 17, column: 0)))
+      try board.play(Move(orientation: Piece.w5.orientations[1], origin: Cell(row: 17, column: 0)))
       let position = board
       let seed: UInt64 = 16_330_809_475_241_700_166
       let network = try await KadoNetwork.prewarm()
