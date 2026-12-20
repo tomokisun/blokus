@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 
+from release_probes import h30, panel
 from verify_level_game import stats
 
 
@@ -46,22 +47,29 @@ def earlier(source, reference, replay):
                 differing_bytes=0)
 
 
-def spatial(probes, results, level):
-    reference = (probes / f"{level}.jsonl").read_bytes()
+def spatial(requests, results, level, cohort):
+    reference = requests.read_bytes()
     inputs = list(map(json.loads, reference.splitlines()))
     output = list(map(json.loads, results.read_bytes().splitlines()))
-    assert len(inputs) == len(output) == {29: 1182, 30: 2088}[level]
+    assert len(inputs) == len(output) == {"standard": 1182, "first": 4560, "cpu": 1152, "prefix": 1024}[cohort]
     for expected, observed in zip(inputs, output):
         assert all(expected[k] == observed[k] for k in ["game", "ply", "seed"])
         assert expected["expected"] == observed["move"]
         assert 0 < observed["milliseconds"] < 10000
     counts = Counter(x["seat"] for x in output)
-    if level == 30:
-        assert counts == {i: 522 for i in range(4)}
+    if cohort in ("first", "cpu"):
+        assert all(q["seat"] == q["ply"] < 4 for q in output)
+        expected_counts = [1172, 1172, 1172, 1044] if cohort == "first" else [288] * 4
+        assert counts == dict(enumerate(expected_counts))
+        selected = panel("cpu" if cohort == "cpu" else "default")
+        actual = {(q["game"], q["ply"]): (q["seed"], q["move"]) for q in output}
+        assert selected.items() <= actual.items()
+    if cohort == "prefix":
+        assert Counter(item["ply"] for item in output) == dict(enumerate([1, 58, 249, 692, 6, 6, 6, 6]))
     def choices(rows, action):
         return sha("".join(f"{x['game']} {x['ply']} {x['seed']} {x[action]}\n" for x in rows).encode())
-    return dict(reference="9ab422eb" if level == 29 else "76027981", visits=512 if level == 29 else 4096,
-                route="CPU" if level == 29 else "k6Route8", probes_sha256=sha(reference),
+    return dict(reference="9ab422eb" if level == 29 else h30, visits=512 if level == 29 else 4096,
+                route="CPU" if level == 29 or cohort == "cpu" else "k6Route8", probes_sha256=sha(reference),
                 expected_sha256=choices(inputs, "expected"), observed_sha256=choices(output, "move"),
                 positions=len(inputs), games=len({x["game"] for x in inputs}), matches=len(output),
                 seats=dict(sorted(counts.items())), caps=0, fallbacks=0,
@@ -78,12 +86,14 @@ if __name__ == "__main__":
     parser.add_argument("reference", type=Path)
     parser.add_argument("legacy", type=Path)
     parser.add_argument("probes", type=Path)
-    parser.add_argument("results29", type=Path)
-    parser.add_argument("results30", type=Path)
+    parser.add_argument("prefixes", type=Path)
+    parser.add_argument("checked", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     data = dict(candidate=version(args.revision),
                 legacy=earlier(args.corpus, args.reference, args.legacy),
-                level29=spatial(args.probes, args.results29, 29),
-                level30=spatial(args.probes, args.results30, 30))
+                level29=spatial(args.probes/"29.jsonl", args.checked/"29.jsonl", 29, "standard"),
+                level30=spatial(args.probes/"30.jsonl", args.checked/"30.jsonl", 30, "first"),
+                cpu=spatial(args.probes/"30-cpu.jsonl", args.checked/"30-cpu.jsonl", 30, "cpu"),
+                prefixes=spatial(args.prefixes, args.checked/"prefix.jsonl", 30, "prefix"))
     args.output.write_text(json.dumps(data, indent=2)+"\n")
