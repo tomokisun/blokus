@@ -6,6 +6,9 @@ public struct Opponent: Sendable {
   #if DEBUG
     public enum NeuralEvent: Sendable {
       case positionsEvaluated(Int)
+      case treeCreated
+      case treeReleased
+      case searchCompleted(visits: Int, capped: Bool)
       case fallback
     }
 

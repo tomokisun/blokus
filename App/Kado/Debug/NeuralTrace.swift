@@ -24,15 +24,29 @@
         "\(milliseconds(since: origin), privacy: .public) ms \(message, privacy: .public)")
     }
 
+    struct Counts: Sendable {
+      var evaluated = 0
+      var fallback = false
+      var created = 0
+      var released = 0
+      var visits = 0
+      var capped = false
+    }
+
     final class Counter: Sendable {
-      private let storage = Mutex((evaluated: 0, fallback: false))
-      var counts: (evaluated: Int, fallback: Bool) { storage.withLock { $0 } }
+      private let storage = Mutex(Counts())
+      var counts: Counts { storage.withLock { $0 } }
 
       func record(_ event: Opponent.NeuralEvent) {
         storage.withLock { state in
           switch event {
           case .positionsEvaluated(let count): state.evaluated += count
           case .fallback: state.fallback = true
+          case .treeCreated: state.created += 1
+          case .treeReleased: state.released += 1
+          case .searchCompleted(let visits, let capped):
+            state.visits = visits
+            state.capped = capped
           }
         }
       }

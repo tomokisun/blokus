@@ -144,3 +144,55 @@ extension DeepPlacementSearchTests {
     }
   }
 }
+
+#if DEBUG
+  private actor PausedExpansion: SpatialEvaluator {
+    let began: AsyncStream<Void>.Continuation
+
+    init(_ began: AsyncStream<Void>.Continuation) {
+      self.began = began
+    }
+
+    func predict(_ inputs: [PositionFeatures]) async throws -> [[Float]] {
+      if inputs.count > 1 {
+        began.yield(())
+        try await Task.sleep(for: .seconds(3))
+      }
+      return inputs.map { _ in Array(repeating: 0, count: SpatialOutput.width) }
+    }
+  }
+
+  extension DeepPlacementSearchTests {
+    @Test func theVisitTreeIsReleasedOnCancellationAndOnTimeout() async throws {
+      let lifetimes = Mutex<[Int]>([])
+      let probe: @Sendable (Opponent.NeuralEvent) -> Void = { event in
+        switch event {
+        case .treeCreated: lifetimes.withLock { $0.append(1) }
+        case .treeReleased: lifetimes.withLock { $0.append(-1) }
+        default: break
+        }
+      }
+      let signals = AsyncStream<Void>.makeStream()
+      let search = DeepPlacementSearch(network: PausedExpansion(signals.continuation))
+      let task = Task {
+        defer { signals.continuation.finish() }
+        return try await Opponent.$traceNeural.withValue(probe) {
+          try await search.select(in: Position(), seed: 1)
+        }
+      }
+      var iterator = signals.stream.makeAsyncIterator()
+      try #require(await iterator.next() != nil)
+      #expect(lifetimes.withLock { $0 } == [1])
+      task.cancel()
+      await #expect(throws: CancellationError.self) { try await task.value }
+      #expect(lifetimes.withLock { $0 } == [1, -1])
+
+      let late = DeepPlacementSearch(network: VisitCounter(Position(), halt: 4))
+      let result = try await Opponent.$traceNeural.withValue(probe) {
+        try await late.select(in: Position(), seed: 1)
+      }
+      #expect(result.capped)
+      #expect(lifetimes.withLock { $0 } == [1, -1, 1, -1])
+    }
+  }
+#endif

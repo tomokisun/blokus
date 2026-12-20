@@ -80,7 +80,19 @@ private struct VisitPath {
   let board: Position
 }
 
+#if DEBUG
+  private final class TreeLifetime {
+    private let report = Opponent.traceNeural
+
+    init() { report?(.treeCreated) }
+    deinit { report?(.treeReleased) }
+  }
+#endif
+
 private struct VisitTree {
+  #if DEBUG
+    private let lifetime = TreeLifetime()
+  #endif
   var nodes: [VisitNode]
   let player: Int
   let rootMoves: [Placement]
@@ -253,6 +265,9 @@ struct DeepPlacementSearch: Sendable {
     }
     if inputs.isEmpty { return children }
     let results = try await network.predict(inputs, before: deadline)
+    #if DEBUG
+      Opponent.traceNeural?(.positionsEvaluated(results.count))
+    #endif
     guard results.count == indices.count else { throw MoveAnalysis.AnalysisError.invalidEvaluation }
     for (index, output) in zip(indices, results) {
       let board = paths[index].board
@@ -284,6 +299,9 @@ struct DeepPlacementSearch: Sendable {
       guard ContinuousClock.now < deadline else { throw SearchLimit.Expired() }
       let input = PositionFeatures(board, perspective: BoardPerspective(player))
       let predictions = try await network.predict([input], before: deadline)
+      #if DEBUG
+        Opponent.traceNeural?(.positionsEvaluated(predictions.count))
+      #endif
       guard predictions.count == 1 else { throw MoveAnalysis.AnalysisError.invalidEvaluation }
       tree = try VisitTree(board: board, player: player, legal: legal, output: predictions[0], seed: seed, budget: budget)
     } catch is SearchLimit.Expired {

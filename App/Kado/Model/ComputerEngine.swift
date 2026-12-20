@@ -61,13 +61,25 @@ enum ComputerEngine {
       if NeuralTrace.enabled {
         let counter = NeuralTrace.Counter()
         let start = ContinuousClock.now
-        let move = try await Opponent.$traceNeural.withValue(counter.record) {
-          try await decision(from: events, observe: observe)
+        let move: Move?
+        do {
+          move = try await Opponent.$traceNeural.withValue(counter.record) {
+            try await decision(from: events, observe: observe)
+          }
+        } catch {
+          await MotionTrace.current?.mark("interrupted", detail: "\(seed) \(level.rawValue)")
+          throw error
         }
         let counts = counter.counts
-        NeuralTrace.record(
-          "decision seed=\(seed) level=\(level.rawValue) evaluated=\(counts.evaluated) fallback=\(counts.fallback) compute=\(NeuralTrace.milliseconds(since:start))"
-        )
+        let message = "decision seed=\(seed) level=\(level.rawValue) evaluated=\(counts.evaluated)"
+          + " fallback=\(counts.fallback) compute=\(NeuralTrace.milliseconds(since:start))"
+          + " visits=\(counts.visits) capped=\(counts.capped)"
+          + " created=\(counts.created) released=\(counts.released)"
+        NeuralTrace.record(message)
+        await MainActor.run {
+          MotionTrace.current?.mark("inference", detail: message)
+          MotionTrace.current?.sampleMemory()
+        }
         return move
       }
     #endif

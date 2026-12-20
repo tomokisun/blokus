@@ -62,6 +62,9 @@ package struct NeuralOpponent: Sendable {
       let result = try await DeepPlacementSearch(network: network, profile: plan).select(
         in: position, seed: seed, reports: reports)
       try Task.checkCancellation()
+      #if DEBUG
+        Opponent.traceNeural?(.searchCompleted(visits: result.work, capped: result.capped))
+      #endif
       if result.capped && Opponent.offlineSkillCalibration { throw SearchLimit.Expired() }
       return result.move
     case .tree(let tier, let weights):
