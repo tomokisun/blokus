@@ -82,30 +82,103 @@ def seed_at(seed, ply):
     return state ^ (state >> 31)
 
 
-def deep_games():
-    def original(path):
-        ref = "76027981c0890c144411a1994d2b8a80c36db431:Training/Results/X2/k14/H25/final/"
-        return subprocess.check_output(["git", "show", ref + path])
+h30 = "355e3a1b07c7d98c78b89656a84c7ef8ee2443b1"
+study = "Training/Results/X2/k14/H30"
+faces = [(piece, orientation)
+         for piece, count in enumerate([1, 2, 2, 4, 2, 1, 4, 8, 4, 8, 2, 8, 8, 8, 4, 4, 4, 4, 1, 8, 4])
+         for orientation in range(count)]
 
-    spec = json.loads(original("level30.json"))["network"]
-    asset = Path("Sources/KadoNeural")
-    assert hashlib.sha256((asset/"KadoSpatial.aimodel/main.mlirb").read_bytes()).hexdigest() == spec["main_mlirb_sha256"]
-    assert hashlib.sha256((asset/"KadoSpatial.json").read_bytes()).hexdigest() == spec["index_sha256"]
-    tables = json.loads(original("V4096/tables.json"))
-    games = list(map(json.loads, gzip.decompress(original("V4096/games.jsonl.gz")).splitlines()))
-    samples = list(map(json.loads, gzip.decompress(original("gate-mac.jsonl.gz")).splitlines()))
-    assert len(games) == len(tables) == len(samples) == 2088
-    seats = collections.Counter()
-    for i, (table, row, sample) in enumerate(zip(tables, games, samples)):
-        ply, seed = sample["ply"], sample["seed"]
-        assert not sample["capped"] and not sample["forced"] and sample["used"] == 4096
-        assert row["index"] == sample["game"] == i and seed == seed_at(table["seed"], ply)
-        seat = table["names"].index("V4096")
-        seats[seat] += 1
-        moves = row["record"]["moves"]
-        assert wire(moves[ply]) == sample["choice"]
-        yield probe(i, moves, ply, seed, sample["choice"])
-    assert seats == {i: 522 for i in range(4)}
+
+def source(path):
+    return subprocess.check_output(["git", "show", f"{h30}:{path}"])
+
+
+def frozen(path):
+    return source(f"{study}/{path}")
+
+
+def verified(raw, digest):
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("H30 digest mismatch")
+    return raw
+
+
+def move(action):
+    channel, cell = divmod(action, 400)
+    piece, index = faces[channel]
+    return dict(orientation=dict(piece=piece, index=index), origin=dict(row=cell//20, column=cell%20))
+
+
+def absolute(placement):
+    o = placement["orientation"]
+    c = placement["origin"]
+    return 400 * faces.index((o["piece"], o["index"])) + c["row"] * 20 + c["column"]
+
+
+def game_data(name):
+    folder = f"study/{name}/"
+    report = json.loads(frozen(folder + "report.json"))
+    tables = json.loads(verified(frozen(folder + "tables.json"), report["tables_sha256"]))
+    raw = verified(gzip.decompress(frozen(folder + "games.jsonl.gz")), report["archive_sha256"])
+    draws = json.loads(verified(gzip.decompress(frozen(folder + "draws.json.gz")), report["draws_sha256"]))
+    games = raw.splitlines()
+    assert len(tables) == len(games) == len(draws) == report["games"]
+    if "D1" in name:
+        assert report["profiles"]["D1"] == json.loads(frozen("level30.json"))["rust"]
+    for index, (table, game, events) in enumerate(zip(tables, games, draws)):
+        row = json.loads(game)
+        assert row["index"] == index
+        assert [row["scores"][key] for key in ["blue", "yellow", "red", "green"]] == table["scores"]
+        assert [event["ply"] for event in events] == [i for i, role in enumerate(table["names"]) if role == "D1"]
+        yield table, row, events
+
+
+def panel(mode):
+    root = f"swift/search-{mode}"
+    report = json.loads(frozen(root + ".json"))
+    data = verified(frozen(root + ".jsonl.gz"), report["archive"])
+    rows = list(map(json.loads, gzip.decompress(data).splitlines()))
+    assert len(rows) == report["matches"] == 1152
+    assert all(row["used"] == 4096 and not row["capped"] and not row["forced"] for row in rows)
+    return {(row["game"], row["ply"]): (row["seed"], row["choice"]) for row in rows}
+
+
+def opening_probes(root):
+    settings = json.loads(frozen("level30.json"))
+    verified(source(settings["opening"]["helper"]), settings["opening"]["helper_sha256"])
+    net = settings["network"]
+    verified(Path(net["index"]).read_bytes(), net["index_sha256"])
+    verified((Path(net["asset"]) / "main.mlirb").read_bytes(), net["main_mlirb_sha256"])
+    draws = json.loads(frozen("swift/draw.json"))
+    selected = panel("default")
+    assert selected == panel("cpu") and len(selected) == 1152
+    probes, subset, groups = [], [], []
+    for name, offset, count in [("D1", 0, 4176), ("three-D1", 4176, 384)]:
+        cases = []
+        for i, (table, row, events) in enumerate(game_data(name)):
+            seed = table["seed"]
+            moves = row["record"]["moves"]
+            groups.append(dict(game=i + offset, gameSeed=seed, record=row["record"],
+                               scores=row["scores"], roles=table["names"]))
+            for event in events:
+                ply = event["ply"]
+                assert ply < 4 and not event["hit"] and absolute(moves[ply]) == event["chosen"]
+                request = probe(i + offset, moves, ply, seed_at(seed, ply), wire(moves[ply]))
+                request["gameSeed"] = seed
+                if (i + offset, ply) in selected:
+                    assert selected[i, ply] == (request["seed"], request["expected"])
+                    subset.append(request)
+                probes.append(request)
+                cases.append(dict(gameSeed=seed, ply=ply, budget=4096, winner=event["winner"],
+                                  chosen=event["chosen"],
+                                  children=[dict(index=c, visits=n, q=q) for c, n, q in event["candidates"]]))
+        payload = "".join(json.dumps(c, separators=(",", ":")) + "\n" for c in cases).encode()
+        assert len(cases) == count == draws[name]["count"]
+        verified(payload, draws[name]["sha256"])
+        (root / f"{name}-draws.jsonl").write_bytes(payload)
+    write(probes, root / "30.jsonl", 4560)
+    write(subset, root / "30-cpu.jsonl", 1152)
+    write(groups, root / "30-games.jsonl", 4304)
 
 
 def write(rows, path, expected):
@@ -126,4 +199,4 @@ if __name__ == "__main__":
     if args.prepare:
         prepare(root)
     write(core_games(root / "games.jsonl", root / "expected29.tsv"), root / "29.jsonl", 1182)
-    write(deep_games(), root / "30.jsonl", 2088)
+    opening_probes(root)

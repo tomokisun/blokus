@@ -7,6 +7,7 @@ import KadoRules
 struct ReleaseReplay {
   struct Probe: Decodable {
     let game: Int
+    let gameSeed: UInt64?
     let record: GameRecord
     let ply: Int
     let seed: UInt64
@@ -37,6 +38,11 @@ struct ReleaseReplay {
     let board = try probe.record.replay()
     guard let player = board.turn, probe.ply == probe.record.moves.count else {
       throw Failure.invalidProbe
+    }
+    if let gameSeed = probe.gameSeed {
+      guard
+        opponent.level.decisionSeed(gameSeed: gameSeed, afterPlacements: probe.ply) == probe.seed
+      else { throw Failure.invalidProbe }
     }
     var reports = 0
     var progress = 0.0
@@ -69,10 +75,11 @@ struct ReleaseReplay {
 
   static func main() async throws {
     let args = CommandLine.arguments
-    guard args.count == 3, let value = Int(args[1]), [29, 30].contains(value),
+    let cpuOnly = args.count == 4 && args[3] == "--cpu"
+    guard args.count == 3 || cpuOnly, let value = Int(args[1]), [29, 30].contains(value),
       let level = Level(rawValue: value)
     else { throw Failure.invalidProbe }
-    let network = try await KadoNetwork.prewarm(cpuOnly: value == 29)
+    let network = try await KadoNetwork.prewarm(cpuOnly: value == 29 || cpuOnly)
     try await network.withOpponents(parallelism: 1) {
       try await Opponent.$offlineSkillCalibration.withValue(true) {
         let data = try Data(contentsOf: URL(fileURLWithPath: args[2]), options: .mappedIfSafe)
