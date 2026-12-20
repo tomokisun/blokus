@@ -15,6 +15,19 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      # The package targets Swift 6.2 (swift-tools-version 6.2); the pinned TCA 1.23.1 does not compile with Swift 6.3.
+      - name: Select Xcode with Swift 6.2
+        run: |
+          for app in $(ls -d /Applications/Xcode_26*.app | sort -r); do
+            if DEVELOPER_DIR="$app/Contents/Developer" xcrun swift --version 2>/dev/null | grep -q "Swift version 6\.2"; then
+              echo "DEVELOPER_DIR=$app/Contents/Developer" >> "$GITHUB_ENV"
+              echo "Using $app"
+              exit 0
+            fi
+          done
+          echo "No Xcode with Swift 6.2 found:"
+          ls -d /Applications/Xcode*.app
+          exit 1
       - name: Toolchain
         run: swift --version
       - name: Build
