@@ -1,0 +1,37 @@
+{
+  "simulator": "iPhone SE (3rd generation)",
+  "runtime": "27.0",
+  "language": "en",
+  "previous": {
+    "version": "2.1.0",
+    "build": 4,
+    "commit": "3fe3560b3a7d927cc0b49adf0796687fa741ac93"
+  },
+  "current": {
+    "version": "2.2.0",
+    "build": 5,
+    "commit": "52e1efbc0f31e6d94d37e5adb7c595e03b3b1188"
+  },
+  "seed": 220004,
+  "unchanged_sections": [
+    "preferences",
+    "profile",
+    "seatCycle"
+  ],
+  "table": {
+    "secondOther": 28,
+    "seating": {
+      "firstOther": 0,
+      "human": 3,
+      "rival": 1,
+      "secondOther": 2
+    },
+    "firstOther": 28,
+    "rival": 28
+  },
+  "previous_record_sha256": "47ccd15b1cd86c2ceb63d2cf6cc9c4d24767585ec7d5003ffa580cc12119c45c",
+  "continued_prefix_sha256": "47ccd15b1cd86c2ceb63d2cf6cc9c4d24767585ec7d5003ffa580cc12119c45c",
+  "saved_plies": 7,
+  "continued_plies": 11,
+  "human": 3
+}
