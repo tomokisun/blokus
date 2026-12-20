@@ -58,7 +58,7 @@ private final class PieceVariantsCache: @unchecked Sendable {
 }
 
 public enum PieceLibrary {
-  public static let currentVersion = 5
+  public static let currentVersion = 6
 
   public static let pieceById: [String: Piece] = {
     Dictionary(uniqueKeysWithValues: pieces.map { ($0.id, $0) })
