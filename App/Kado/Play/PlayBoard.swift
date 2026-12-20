@@ -153,7 +153,9 @@ struct PlayBoard: View {
         let player = !model.skipping && litCorners == 4 && ready ? model.thinking : nil
         if reduceMotion || player != nil {
           ThinkingLayer(
-            model: model, player: player, rival: match.table.rivalSeat == player, unit: step
+            model: model, player: player,
+            extended: player.flatMap { match.table[$0] }?.isLongThink == true,
+            rival: match.table.rivalSeat == player, unit: step
           )
           .id(reduceMotion ? nil : match.history.count)
           .transition(reduceMotion ? .identity : .opacity.animation(Motion.magnet.animation))

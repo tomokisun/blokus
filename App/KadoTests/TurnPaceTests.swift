@@ -88,3 +88,23 @@ struct TurnPaceTests {
     #expect(!model.hurrying)
   }
 }
+
+extension TurnPaceTests {
+  @Test(arguments: [1, 2])
+  func theLeaderDevelopsThroughoutAnExtendedSearchAndLandsWithoutAnotherPause(seconds: Int) {
+    let duration = Duration.seconds(seconds)
+    let delay = Rhythm.ringDelay(extended: true)
+    #expect(delay < duration / 4)
+    #expect(delay < Rhythm.ringDelay(extended: false))
+    let steps = (0...(seconds * 10)).map {
+      CandidateDisplay.leaderOpacity(progress: Double($0) / Double(seconds * 10))
+    }
+    #expect(zip(steps, steps.dropFirst()).allSatisfy { $0 < $1 })
+    #expect(steps.allSatisfy { (0.5...0.7).contains($0) })
+    for speed in [ComputerSpeed.normal, .fast] {
+      let pace = TurnPace(speed: speed, rival: true, hurrying: false, playingOut: false)
+      #expect(pace.readingTime(after: duration) == .zero)
+      #expect(pace.decisionTime(after: duration) <= Motion.touch.duration)
+    }
+  }
+}

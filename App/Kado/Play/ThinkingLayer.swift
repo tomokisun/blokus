@@ -10,13 +10,15 @@ struct CandidateDisplay: Equatable, Identifiable {
 
   static func lineWidth(for unit: CGFloat) -> CGFloat { max(1, unit * 0.065) }
 
-  static func visible(_ report: ThinkingSnapshot?, choice: Move?) -> [Self] {
+  static func leaderOpacity(progress: Double) -> Double { 0.50 + 0.19 * progress }
+
+  static func visible(_ report: ThinkingSnapshot?, choice: Move?, extended: Bool = false) -> [Self] {
     if let choice { return [Self(id: 0, move: choice, opacity: 0.92, resolving: true)] }
     guard let report else { return [] }
     return report.candidates.prefix(3).enumerated().map { index, entry in
       let alpha =
         switch index {
-        case 0: 0.54
+        case 0: extended ? leaderOpacity(progress: report.progress) : 0.54
         case 1: 0.235 + 0.11 * entry.strength
         default: 0.155 + 0.065 * entry.strength
         }
@@ -98,6 +100,7 @@ struct ThinkingLayer: View {
 
   let model: GameModel
   let player: Player?
+  let extended: Bool
   let rival: Bool
   let unit: CGFloat
   @Environment(\.reduceGameMotion) private var reduced
@@ -105,7 +108,9 @@ struct ThinkingLayer: View {
   var body: some View {
     let visible =
       player == nil
-      ? [] : CandidateDisplay.visible(model.thinkingSnapshot, choice: model.chosenReply)
+      ? []
+      : CandidateDisplay.visible(
+        model.thinkingSnapshot, choice: model.chosenReply, extended: extended)
     let lead = player.flatMap { seat in visible.first.map { Leader(player: seat, move: $0.move) } }
     Group {
       if reduced {
@@ -146,12 +151,14 @@ struct ThinkingGauge: View {
   let model: GameModel
   let size: CGFloat
   let player: Player
+  let extended: Bool
   @State private var showProgress = false
   @Environment(\.reduceGameMotion) private var reduced
 
   var body: some View {
-    let progress = model.thinkingSnapshot?.progress ?? 0
-    let active = showProgress
+    let progress = model.chosenReply == nil ? (model.thinkingSnapshot?.progress ?? 0) : 1
+    let running = model.thinking == player
+    let active = running && showProgress && progress > 0
     ZStack {
       if active {
         Circle().stroke(player.pigment.opacity(0.2), lineWidth: 1.6)
@@ -166,9 +173,11 @@ struct ThinkingGauge: View {
     }
     .frame(width: size, height: size)
     .animation(Motion.dissolve.animation, value: active)
-    .task {
-      do { try await Task.sleep(for: .milliseconds(Rhythm.ringDelay)) } catch { return }
-      if model.thinkingSnapshot?.progress != 1 { showProgress = true }
+    .task(id: running) {
+      showProgress = false
+      guard running else { return }
+      do { try await Task.sleep(for: Rhythm.ringDelay(extended: extended)) } catch { return }
+      if model.chosenReply == nil && model.thinkingSnapshot?.progress != 1 { showProgress = true }
     }
   }
 }

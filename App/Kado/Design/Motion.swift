@@ -71,7 +71,9 @@ enum Rhythm {
   static let shortFadeSeconds = Motion.dissolve.seconds / 2
   static var shortFade: Animation { .easeInOut(duration: shortFadeSeconds) }
   static let reminder = Duration.seconds(3)
-  static let ringDelay = 410
+  static func ringDelay(extended: Bool) -> Duration {
+    extended ? Motion.dissolve.duration : .milliseconds(410)
+  }
   static let review = Duration.milliseconds(800)
 }
 

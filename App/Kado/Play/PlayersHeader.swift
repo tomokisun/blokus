@@ -124,8 +124,11 @@ private struct SeatButton: View {
       }
     return HStack(spacing: 4) {
       if status.activity == .thinking {
-        ThinkingGauge(model: model, size: compact ? 13 : 15, player: status.player)
-          .id(thinkingTurn)
+        ThinkingGauge(
+          model: model, size: compact ? 14 : 16, player: status.player,
+          extended: table[status.player]?.isLongThink == true
+        )
+        .id(thinkingTurn)
       } else {
         Image(systemName: symbol)
           .font(.system(size: compact ? 11 : 13, weight: .bold))
