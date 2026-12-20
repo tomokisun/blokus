@@ -45,7 +45,26 @@ def screen(root, stage):
             yield mode, level, *lineup, len(rows), *avg, loss(mode, avg, capped=level == 30)
 
 
-def summarize(root, output):
+def selected_tables(root):
+    winners = {}
+    for stage in ["base", "refine"]:
+        for row in screen(root, stage):
+            mode, level, *lineup = row[:5]
+            key = mode, level
+            if key not in winners or row[-1] < winners[key][-1]:
+                winners[key] = tuple(lineup), row[-1]
+    selected = {}
+    for mode in offsets:
+        base = winners[mode, "base"][0]
+        for level in range(1, 31):
+            if (mode, level) in winners:
+                selected[mode, level] = winners[mode, level][0]
+            else:
+                selected[mode, level] = opponents(level, base)
+    return selected
+
+
+def write_screen(root, output):
     output.mkdir(exist_ok=True, parents=True)
     with (output / "screen.csv").open("w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
@@ -54,11 +73,23 @@ def summarize(root, output):
         for stage in ["base", "screen", "refine"]:
             for row in screen(root, stage):
                 writer.writerow([stage] + [round(v, 8) if isinstance(v, float) else v for v in row])
+
+
+def summarize(root, output):
+    write_screen(root, output)
+    selected = selected_tables(root)
     checks = list(load(root, "check"))
+    for sample in checks:
+        key = sample["mode"], sample["proxy"]
+        assert tuple(sample["opponents"]) == selected[key], (key, sample["opponents"], selected[key])
     welcome, ladder = checks[0], group(checks[1:])
     assert len(ladder) == 90 and len(welcome["results"]) == 32768
     seeds = [row["seed"] for sample in checks for row in sample["results"]]
-    assert len(seeds) == len(set(seeds))
+    assert len(seeds) == len(set(seeds)) == 78848
+    validation_seeds = set(seeds)
+    for stage in ["base", "screen", "refine"]:
+        for sample in load(root, stage):
+            assert validation_seeds.isdisjoint(row["seed"] for row in sample["results"])
     digest = hashlib.sha256(json.dumps(checks, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     print("held out", len(seeds), "unique games", digest)
     print("welcome", welcome["opponents"], rates(welcome["results"]))
