@@ -49,8 +49,7 @@ enum SelfPlay {
     }
   }
 
-  static let anchors = Level.allCases.prefix(
-    Level.strongest.isLongThink ? 26 : Level.strongestSearch.rawValue)
+  static let anchors = Level.allCases.prefix(29)
 
   static func schedule(rounds: Int, seed: UInt64) -> [Match] {
     var random = RandomStream(seed: seed)

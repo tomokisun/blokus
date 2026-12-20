@@ -121,6 +121,21 @@ struct SkillGamesTests {
     #expect(widest < size * 2)
   }
 
+  @Test(arguments: [UInt64(0), 73, 12_361])
+  func extraLevelsForAnIncompleteQuartetStayInTheirOwnBand(seed: UInt64) {
+    let games = SkillGames.schedule(rounds: 3, seed: seed)
+    let width = games.count / 3
+    let seats = Player.allCases
+    for round in 1...2 {
+      let nearby = games[(round * width)..<((round + 1) * width)]
+      #expect(Set(nearby.map(\.levels.blue)) == Set(Level.allCases))
+      for game in nearby {
+        let levels = seats.map { game.levels[$0].rawValue }
+        #expect(levels.max()! - levels.min()! < 2 * seats.count)
+      }
+    }
+  }
+
   @Test func everyRoundCoversTheEntireLadderAndRotatesEachQuartetThroughEverySeat() {
     let games = SkillGames.schedule(rounds: 1, seed: 7)
     #expect(Set(games.map(\.levels.blue)) == Set(Level.allCases))

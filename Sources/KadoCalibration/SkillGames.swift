@@ -101,6 +101,7 @@ enum SkillGames {
       if round.isMultiple(of: 3) {
         levels.shuffle(using: &stream)
       } else {
+        levels.sort()
         let size = Player.allCases.count
         for boundary in stride(from: size, to: levels.count, by: size) {
           let neighborhood = (boundary - size / 2)..<(boundary + size / 2)

@@ -60,11 +60,31 @@ struct FitTests {
     #expect(passes(50, 12))
   }
 
+  @Test func aSpatialStepMustClearTheLowerConfidenceLimitStrictly() {
+    func passes(after fixed: Int, gap: Double, error: Double) -> Bool {
+      let anchors = Level.allCases.prefix(fixed).map { Double($0.elo) }
+      let fit = RatingFit(
+        ratings: anchors + [anchors.last! + gap],
+        gapErrors: Array(repeating: 0, count: fixed - 1) + [error])
+      return fit.supportsExtension(after: fixed)
+    }
+    #expect(passes(after: 27, gap: 74, error: 25))
+    #expect(!passes(after: 28, gap: 74, error: 25))
+    #expect(passes(after: 28, gap: 74, error: 24.99))
+    #expect(passes(after: 28, gap: 50, error: 12))
+    #expect(!passes(after: 28, gap: 49.99, error: 12))
+  }
+
   @Test func disconnectedLevelsCannotYieldAConfidentFit() {
     let games = [[Comparison(first: 0, second: 2, result: 0.5)]]
     #expect(throws: CalibrationError.insufficientResults) {
       try BradleyTerry.fit(games, count: 3)
     }
+  }
+
+  @Test func theNewFitKeepsThePublishedTwentyNineRatingsFixed() {
+    #expect(SelfPlay.anchors.map(\.rawValue) == Array(1...29))
+    #expect(SelfPlay.anchors.last?.elo == 2564)
   }
 
   @Test func everyNewLevelMeetsItsPredecessorAndTheAnchorInEverySeat() {

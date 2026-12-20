@@ -26,7 +26,9 @@ struct RatingFit {
       let error = gapErrors[index - 1]
       if index >= 26 {
         let gap = ratings[index] - ratings[index - 1]
-        return gap >= 50 && gap - 1.96 * error >= 25
+        let lowerLimit = gap - 1.96 * error
+        let level = index + 1
+        return gap >= 50 && (level >= 29 ? lowerLimit > 25 : lowerLimit >= 25)
       }
       let gap = gaps[index - 1]
       return gap >= 40 && Double(gap) > 1.96 * error
