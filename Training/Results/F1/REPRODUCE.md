@@ -47,7 +47,7 @@ The optional opening sampler is isolated to the final choice of level 30. Its ru
 
 ## Tables
 
-Run exploratory fits outside the checkout because they generate Swift source. The two exploratory commands run independently. The first chooses from a coarse grid and the second evaluates the normal table at exact and neighboring ratings. The smaller comparison tests alternative lineups on the same seeds. The check stage omits opponent overrides, so it always uses the compiled table. Its inputs must be collected again in a new directory if the deployed choices change.
+Run exploratory fits outside the checkout because they generate Swift source. The two exploratory commands run independently. The first chooses from a coarse grid and the second evaluates the normal table at exact and neighboring ratings. The upper screen compares proposals with matched seeds. For each of the last three levels, each mode’s two lowest-loss lineups receive another 96 games. The final screen scores those lineups over 128 games apiece. The check stage omits opponent overrides, so it always uses the compiled table. Its inputs must be collected again in a new directory if the deployed choices change.
 
 ```sh
 P="$PWD/.build/release/KadoCalibration"
@@ -56,6 +56,7 @@ mkdir -p "$D/grid/Sources/KadoMatchmaking" "$D/refined/Sources/KadoMatchmaking"
 (cd "$D/refined" && "$P" refine-normal 2048 22040002 > refine.log)
 python3 Training/Profiling/table_trials.py "$D/tables" base
 python3 Training/Profiling/table_trials.py "$D/tables" screen
+python3 Training/Profiling/table_trials.py "$D/tables" refine
 python3 Training/Profiling/table_trials.py "$D/tables" check
 python3 Training/Profiling/table_scores.py "$D/tables" "$D/report"
 ```

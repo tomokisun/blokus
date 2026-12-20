@@ -5,40 +5,15 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from table_trials import filename, offsets, opponents, plan, ratings, seats, verify
+from table_trials import filename, loss, offsets, opponents, plan, rates, ratings, refinement, seats, totals, verify
 
 
 def load(root, stage):
     folder = root / stage
-    for request in plan(stage):
+    events = refinement(root) if stage == "refine" else plan(stage)
+    for request in events:
         file = filename(folder, request)
         yield verify(json.loads(file.read_bytes()), request)
-
-
-def row_score(row):
-    scores = [row["scores"][seat] for seat in seats]
-    own = scores[row["seat"]]
-    rival = scores[row["rival"]]
-    place = 1 + sum(score > own for score in scores)
-    return int(place == 1), int(place <= 2), (own > rival) + 0.5 * (own == rival)
-
-
-def totals(rows):
-    first, top_two, points = map(sum, zip(*(row_score(row) for row in rows)))
-    return len(rows), first, top_two, points
-
-
-def rates(rows):
-    count, *results = totals(rows)
-    return tuple(score / count for score in results)
-
-
-def loss(mode, rates, capped=False):
-    first, second, against = rates
-    if mode == "normal":
-        placement = 1.5 * (first - .30)**2 + (second - .60)**2
-        return placement if capped else placement + .75 * (against - .40)**2
-    return (first - (.40 if mode == "relief" else .60))**2
 
 
 def group(samples):
@@ -51,6 +26,10 @@ def group(samples):
 
 def screen(root, stage):
     groups = group(load(root, stage))
+    if stage == "refine":
+        initial = group(load(root, "screen"))
+        for key, rows in groups.items():
+            rows.extend(initial[key])
     if stage == "base":
         for mode, variations in offsets.items():
             for adjustment in variations:
@@ -70,11 +49,11 @@ def summarize(root, output):
     output.mkdir(exist_ok=True, parents=True)
     with (output / "screen.csv").open("w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
-        writer.writerow(["mode", "proxy", "rival", "other_1", "other_2", "games", "first",
+        writer.writerow(["stage", "mode", "proxy", "rival", "other_1", "other_2", "games", "first",
                          "top_two", "vs_rival", "loss"])
-        for stage in ["base", "screen"]:
+        for stage in ["base", "screen", "refine"]:
             for row in screen(root, stage):
-                writer.writerow([round(v, 8) if isinstance(v, float) else v for v in row])
+                writer.writerow([stage] + [round(v, 8) if isinstance(v, float) else v for v in row])
     checks = list(load(root, "check"))
     welcome, ladder = checks[0], group(checks[1:])
     assert len(ladder) == 90 and len(welcome["results"]) == 32768

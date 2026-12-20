@@ -82,6 +82,50 @@ def filename(folder, request):
     return folder / ("-".join(map(str, (mode, level, count, seed, *roles))) + ".json")
 
 
+def row_score(row):
+    scores = [row["scores"][seat] for seat in seats]
+    own = scores[row["seat"]]
+    rival = scores[row["rival"]]
+    place = 1 + sum(score > own for score in scores)
+    return int(place == 1), int(place <= 2), (own > rival) + 0.5 * (own == rival)
+
+
+def totals(rows):
+    first, top_two, points = map(sum, zip(*(row_score(row) for row in rows)))
+    return len(rows), first, top_two, points
+
+
+def rates(rows):
+    count, *results = totals(rows)
+    return tuple(score / count for score in results)
+
+
+def loss(mode, rates, capped=False):
+    first, second, against = rates
+    if mode == "normal":
+        placement = 1.5 * (first - .30)**2 + (second - .60)**2
+        return placement if capped else placement + .75 * (against - .40)**2
+    return (first - (.40 if mode == "relief" else .60))**2
+
+
+def refinement(root, start=28, stop=30):
+    for index, (mode, level, choices) in enumerate(upper):
+        if not start <= level <= stop:
+            continue
+        scores = {}
+        for lineup in choices:
+            rows = []
+            for block in range(2):
+                request = mode, level, 16, 22051000 + 100 * block + index, lineup
+                file = filename(root / "screen", request)
+                rows.extend(verify(json.loads(file.read_text()), request)["results"])
+            scores[lineup] = loss(mode, rates(rows), capped=level == 30)
+        winners = sorted(choices, key=scores.get)[:2]
+        for block in range(3):
+            for lineup in winners:
+                yield mode, level, 32, 22053000 + 100 * index + block, lineup
+
+
 def run(binary, folder, request, workers):
     file = filename(folder, request)
     if file.exists():
@@ -100,9 +144,11 @@ def run(binary, folder, request, workers):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled")
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
-    parser.add_argument("stage", choices=["base", "screen", "check"])
+    parser.add_argument("stage", choices=["base", "screen", "refine", "check"])
     parser.add_argument("--executable", type=Path, default=Path(".build/release/KadoCalibration"))
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=2)
     parser.add_argument("--from-level", type=int, default=1)
@@ -111,6 +157,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     output = args.directory / args.stage
     output.mkdir(exist_ok=True, parents=True)
-    for request in plan(args.stage):
+    requests = (refinement(args.directory, args.from_level, args.through_level)
+                if args.stage == "refine" else plan(args.stage))
+    for request in requests:
         if args.from_level <= request[1] <= args.through_level and args.mode in (None, request[0]):
             run(args.executable, output, request, args.workers)
