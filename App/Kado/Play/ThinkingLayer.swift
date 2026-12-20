@@ -7,6 +7,7 @@ struct CandidateDisplay: Equatable, Identifiable {
   let move: Move
   let opacity: Double
   let resolving: Bool
+  var outlineProgress: Double?
 
   static func lineWidth(for unit: CGFloat) -> CGFloat { max(1, unit * 0.065) }
 
@@ -23,7 +24,9 @@ struct CandidateDisplay: Equatable, Identifiable {
         case 1: 0.235 + 0.11 * entry.strength
         default: 0.155 + 0.065 * entry.strength
         }
-      return Self(id: index, move: entry.move, opacity: alpha, resolving: false)
+      return Self(
+        id: index, move: entry.move, opacity: alpha, resolving: false,
+        outlineProgress: extended && index == 0 ? report.progress : nil)
     }
   }
 }
@@ -80,8 +83,14 @@ struct CandidateTile: View {
     )
     .overlay {
       if !item.resolving {
-        TileShape.piece(facing, unit: unit)
-          .stroke(player.accent, lineWidth: CandidateDisplay.lineWidth(for: unit))
+        let edge = TileShape.piece(facing, unit: unit)
+        let width = CandidateDisplay.lineWidth(for: unit)
+        edge.stroke(player.accent, lineWidth: width)
+        if let progress = item.outlineProgress {
+          edge.trim(from: 0, to: progress)
+            .stroke(Palette.ink.opacity(0.8), style: StrokeStyle(lineWidth: width, lineCap: .round))
+            .animation(Motion.progress.animation, value: progress)
+        }
       }
     }
     .overlay(alignment: .topTrailing) {
