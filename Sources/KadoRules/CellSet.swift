@@ -34,7 +34,11 @@ public struct CellSet: Equatable, Sendable, Sequence {
 
   @inlinable @inline(__always)
   package func intersects(_ other: Self) -> Bool {
-    !(self & other).isEmpty
+    let rhs = other.bits
+    let overlap =
+      (bits[0] & rhs[0]) | (bits[1] & rhs[1]) | (bits[2] & rhs[2]) | (bits[3] & rhs[3])
+      | (bits[4] & rhs[4]) | (bits[5] & rhs[5]) | (bits[6] & rhs[6])
+    return overlap != 0
   }
 
   @inlinable @inline(__always)

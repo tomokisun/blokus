@@ -28,6 +28,8 @@ struct CellSetTests {
         #expect(singleton.contains(cell))
         #expect(entireBoard.intersects(singleton) == false)
         entireBoard = entireBoard | singleton
+        #expect(entireBoard.intersects(singleton))
+        #expect(singleton.intersects(entireBoard))
       }
     }
     var bits: [Int] = []
