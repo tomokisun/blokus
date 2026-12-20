@@ -205,6 +205,61 @@ final class PlayTests: XCTestCase {
       playNeuralGame(fast: true)
     }
 
+    private func launchTopTable(in language: String) -> XCUIApplication {
+      continueAfterFailure = false
+      let app = XCUIApplication()
+      app.launchArguments = [
+        "-reset-state", "-skip-coach", "-long-think-table", "-human-color", "green",
+        "-AppleLanguages", "(\(language))", "-AppleLocale", language == "ja" ? "ja_JP" : "en_US",
+        "-motion-trace", "-memory-trace", "-seed", "306408",
+      ]
+      app.launch()
+      tap("home.play", in: app)
+      return app
+    }
+
+    func testJapaneseLevelThirtyTableReachesTheResultFromAnEmptyBoard() {
+      let app = launchTopTable(in: "ja")
+      XCTAssertTrue(element("game.prompt", in: app).waitForExistence(timeout: 35))
+      for index in 0..<3 {
+        let seat = app.buttons["seat.\(index)"]
+        XCTAssertTrue(seat.label.contains("Lv 30"), seat.label)
+      }
+      XCTAssertTrue(app.buttons["seat.3"].label.contains("あなた"))
+      captureScreen("top-ja-opening")
+      finishGame(app, from: 0, capture: "top-ja")
+      captureScreen("top-ja-result")
+      XCTAssertEqual(element("result.rating", in: app).value as? String, "1/5")
+    }
+
+    func testEnglishLevelThirtyOpeningContinuesAfterBackgroundAndHome() {
+      let app = launchTopTable(in: "en")
+      XCTAssertTrue(element("board", in: app).waitForExistence(timeout: 10))
+      XCUIDevice.shared.press(.home)
+      XCTAssertTrue(app.wait(for: .runningBackground, timeout: 8))
+      app.activate()
+      let prompt = element("game.prompt", in: app)
+      XCTAssertTrue(prompt.waitForExistence(timeout: 35))
+      for index in 0..<3 {
+        let seat = app.buttons["seat.\(index)"]
+        XCTAssertTrue(seat.label.contains("Lv 30"), seat.label)
+        XCTAssertTrue((seat.value as? String)?.contains("20 pieces left") == true)
+      }
+      tap("piece.17", in: app)
+      tap("piece.locate", in: app)
+      tap("piece.confirm", in: app)
+      tap("game.menu", in: app)
+      app.buttons["Home"].tap()
+      tap("home.resume", in: app)
+      XCTAssertTrue(prompt.waitForExistence(timeout: 35))
+      XCTAssertFalse(element("piece.17", in: app).exists)
+      for index in 0..<3 {
+        let seat = app.buttons["seat.\(index)"]
+        XCTAssertTrue((seat.value as? String)?.contains("19 pieces left") == true)
+      }
+      captureScreen("top-en-resumed")
+    }
+
     func testGreenStartsAfterThreeLongThinkOpponentsAndPlaysToTheResult() {
       continueAfterFailure = false
       let app = XCUIApplication()
@@ -356,7 +411,8 @@ final class PlayTests: XCTestCase {
       var placed: Int?
       for index in remaining {
         let piece = element("piece.\(index)", in: app)
-        if piece.value as? String == "No legal positions" { continue }
+        if let value = piece.value as? String,
+          ["No legal positions", "置ける場所がありません"].contains(value) { continue }
         piece.tap()
         let locate = element("piece.locate", in: app)
         XCTAssertTrue(locate.exists || locate.waitForExistence(timeout: 8))
