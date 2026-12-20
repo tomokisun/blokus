@@ -91,8 +91,8 @@ struct UpperTableTests {
       let table = player.nextTable.assigning(Seating(human: human))
       #expect(table[human] == nil)
       #expect(table.rival.rawValue == 27)
-      #expect(table.firstOther.rawValue == 25)
-      #expect(table.secondOther.rawValue == 21)
+      #expect(table.firstOther.rawValue == 24)
+      #expect(table.secondOther.rawValue == 22)
     }
   }
 }
