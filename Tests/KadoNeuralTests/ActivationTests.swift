@@ -57,6 +57,39 @@ private struct FailingNetwork: PositionEvaluator, SpatialEvaluator {
 
 @Suite(.serialized)
 struct ActivationTests {
+  @Test func earlierLevelsCanMoveBeforeSpatialWarmupAndBothSessionsLeaveTogether() async throws {
+    let updates = AsyncStream<Int>.makeStream()
+    let release = AsyncStream<Void>.makeStream()
+    try await withThrowingTaskGroup(of: Void.self) { tasks in
+      tasks.addTask {
+        defer { updates.continuation.finish() }
+        try await KadoNetwork.prepareAndServe {
+          updates.continuation.yield(1)
+          for await _ in release.stream { break }
+        } whenReady: {
+          updates.continuation.yield(2)
+        }
+      }
+      defer { tasks.cancelAll() }
+      var iterator = updates.stream.makeAsyncIterator()
+      try #require(await iterator.next() == 1)
+      let policies = try #require(await LiveOpponents.shared.current)
+      #expect(policies.spatialEvaluator == nil)
+      let opening = Position()
+      let player = Opponent(level: try #require(Level(rawValue: 26)))
+      let reply = try await Opponent.$offlineSkillCalibration.withValue(true) {
+        try await player.chooseMove(in: opening, seed: 721)
+      }
+      #expect(opening.isLegal(try #require(reply)))
+      release.continuation.finish()
+      try #require(await iterator.next() == 2)
+      let complete = try #require(await LiveOpponents.shared.current)
+      #expect(complete.splitSpatialEvaluator != nil)
+      #expect(complete.spatialEvaluator != nil)
+    }
+    #expect(await LiveOpponents.shared.current == nil)
+  }
+
   @Test func theLaunchTaskServesEveryNeuralLevelAndUnregistersOnCancellation() async throws {
     let network = try await KadoNetwork.prewarm()
     try await withThrowingTaskGroup(of: Void.self) { group in

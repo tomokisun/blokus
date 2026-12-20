@@ -46,6 +46,12 @@ public struct KadoNetwork: PositionEvaluator {
   static func prewarm(
     cpuOnly: Bool, parallelism: Int, spatialAsset: @Sendable () throws -> URL
   ) async throws -> Self {
+    let base = try await policies(cpuOnly: cpuOnly, parallelism: parallelism)
+    return try await base.addingSpatial(
+      cpuOnly: cpuOnly, parallelism: parallelism, spatialAsset: spatialAsset)
+  }
+
+  static func policies(cpuOnly: Bool, parallelism: Int) async throws -> Self {
     var models = [PolicyWeights: any PositionEvaluator]()
     for weights in PolicyWeights.allCases {
       try Task.checkCancellation()
@@ -59,16 +65,22 @@ public struct KadoNetwork: PositionEvaluator {
         models[weights] = simulator
       #endif
     }
+    return Self(models: models, spatialEvaluator: nil, splitSpatialEvaluator: nil)
+  }
+
+  func addingSpatial(
+    cpuOnly: Bool, parallelism: Int, spatialAsset: @Sendable () throws -> URL
+  ) async throws -> Self {
     let count = max(1, min(4, parallelism))
     var spatial: SpatialInference?
     var split: SplitSpatialInference?
     do {
       let asset = try spatialAsset()
-      let networks = try await warmSpatial(asset, cpuOnly: cpuOnly, count: count)
+      let networks = try await Self.warmSpatial(asset, cpuOnly: cpuOnly, count: count)
       spatial = SpatialInference(networks)
       var lanes = cpuOnly ? networks : []
       let extra = SplitSpatialInference.laneCount - lanes.count
-      lanes += try await warmSpatial(asset, cpuOnly: true, count: extra)
+      lanes += try await Self.warmSpatial(asset, cpuOnly: true, count: extra)
       split = try SplitSpatialInference(cpu: lanes, wide: cpuOnly ? nil : spatial)
     } catch is CancellationError {
       throw CancellationError()

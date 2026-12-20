@@ -15,6 +15,11 @@ public struct Level: RawRepresentable, Hashable, Comparable, CaseIterable, Codab
     return Self.neural[rawValue - Self.strongestSearch.rawValue - 1]
   }
 
+  public var requiresSpatialModel: Bool {
+    if case .placement = neuralLevel { return true }
+    return false
+  }
+
   public var isLongThink: Bool {
     switch neuralLevel {
     case .tree, .placement: true
