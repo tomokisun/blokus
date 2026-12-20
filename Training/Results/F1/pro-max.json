@@ -1,5 +1,5 @@
 {
-  "trace_sha256": "15b74e017fa17e411eebae97757a8ad58a570d4d129dfd95f4f8ea694dd43f8d",
+  "trace_sha256": "a970b0ad10712ecc09f4de46581cba930fb900baf1156cc5a0fb7c5231ac60d0",
   "record_sha256": "2c74a1f51977eac0f7a6ce6935d1e9fb6f0db21c15806931cb9f8edcef2875e1",
   "moves": 73,
   "human": "green",
@@ -9,48 +9,48 @@
     "yellow": 21,
     "red": 20
   },
-  "peak_resident_bytes": 632881152,
-  "peak_footprint_bytes": 131975808,
+  "peak_resident_bytes": 632733696,
+  "peak_footprint_bytes": 132631192,
   "first_sample_bytes": {
-    "resident": 415924224,
-    "peak_resident": 415940608,
-    "footprint": 66685424,
-    "peak_footprint": 67471856
+    "resident": 420085760,
+    "peak_resident": 420478976,
+    "footprint": 68618760,
+    "peak_footprint": 69028360
   },
   "last_sample_bytes": {
-    "resident": 630964224,
-    "peak_resident": 632881152,
-    "footprint": 95079112,
-    "peak_footprint": 131975808
+    "resident": 631046144,
+    "peak_resident": 632733696,
+    "footprint": 94161608,
+    "peak_footprint": 132631192
   },
-  "samples": 1874,
+  "samples": 1891,
   "released_trees": 59,
   "caps": 0,
   "fallbacks": 0,
-  "reports": 1311,
+  "reports": 1353,
   "compute_ms": {
     "n": 59,
-    "median": 2949.936,
-    "p95": 3050.056,
-    "maximum": 3061.442
+    "median": 3086.313,
+    "p95": 3177.719,
+    "maximum": 3230.978
   },
   "landing_ms": {
     "n": 59,
-    "median": 3108.426,
-    "p95": 3214.13,
-    "maximum": 3229.667
+    "median": 3241.016,
+    "p95": 3330.907,
+    "maximum": 3389.637
   },
   "report_gap_ms": {
-    "n": 1252,
-    "median": 102.852,
-    "p95": 159.076,
-    "maximum": 228.182
+    "n": 1294,
+    "median": 103.203,
+    "p95": 150.66,
+    "maximum": 231.321
   },
   "search_frame_ms": {
-    "n": 8567,
+    "n": 8944,
     "median": 16.667,
     "p95": 16.667,
-    "maximum": 196.913
+    "maximum": 171.584
   },
   "turns": [
     {
@@ -58,9 +58,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3033.979,
-      "land_ms": 3183.957,
-      "reports": 25,
+      "compute_ms": 3152.209,
+      "land_ms": 3307.675,
+      "reports": 27,
       "released": 1
     },
     {
@@ -68,8 +68,8 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3061.442,
-      "land_ms": 3227.039,
+      "compute_ms": 3147.936,
+      "land_ms": 3317.483,
       "reports": 27,
       "released": 1
     },
@@ -78,9 +78,9 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3052.882,
-      "land_ms": 3214.13,
-      "reports": 25,
+      "compute_ms": 3230.978,
+      "land_ms": 3389.637,
+      "reports": 26,
       "released": 1
     },
     {
@@ -88,9 +88,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3034.137,
-      "land_ms": 3185.143,
-      "reports": 26,
+      "compute_ms": 3145.421,
+      "land_ms": 3303.296,
+      "reports": 27,
       "released": 1
     },
     {
@@ -98,8 +98,8 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3018.614,
-      "land_ms": 3168.56,
+      "compute_ms": 3146.537,
+      "land_ms": 3298.876,
       "reports": 26,
       "released": 1
     },
@@ -108,9 +108,9 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3022.837,
-      "land_ms": 3175.57,
-      "reports": 25,
+      "compute_ms": 3158.282,
+      "land_ms": 3311.334,
+      "reports": 28,
       "released": 1
     },
     {
@@ -118,9 +118,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3024.531,
-      "land_ms": 3173.43,
-      "reports": 26,
+      "compute_ms": 3137.937,
+      "land_ms": 3289.606,
+      "reports": 28,
       "released": 1
     },
     {
@@ -128,8 +128,8 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3026.221,
-      "land_ms": 3184.938,
+      "compute_ms": 3165.489,
+      "land_ms": 3320.235,
       "reports": 26,
       "released": 1
     },
@@ -138,9 +138,9 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3031.882,
-      "land_ms": 3189.667,
-      "reports": 27,
+      "compute_ms": 3170.458,
+      "land_ms": 3324.929,
+      "reports": 29,
       "released": 1
     },
     {
@@ -148,8 +148,8 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3033.873,
-      "land_ms": 3188.679,
+      "compute_ms": 3159.594,
+      "land_ms": 3311.421,
       "reports": 27,
       "released": 1
     },
@@ -158,8 +158,8 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3037.856,
-      "land_ms": 3194.938,
+      "compute_ms": 3175.913,
+      "land_ms": 3331.642,
       "reports": 28,
       "released": 1
     },
@@ -168,8 +168,8 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3024.731,
-      "land_ms": 3184.628,
+      "compute_ms": 3177.719,
+      "land_ms": 3329.04,
       "reports": 27,
       "released": 1
     },
@@ -178,9 +178,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3045.359,
-      "land_ms": 3229.667,
-      "reports": 26,
+      "compute_ms": 3174.173,
+      "land_ms": 3323.297,
+      "reports": 28,
       "released": 1
     },
     {
@@ -188,9 +188,9 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3050.056,
-      "land_ms": 3213.923,
-      "reports": 27,
+      "compute_ms": 3167.13,
+      "land_ms": 3328.31,
+      "reports": 28,
       "released": 1
     },
     {
@@ -198,9 +198,9 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3024.446,
-      "land_ms": 3184.276,
-      "reports": 25,
+      "compute_ms": 3179.539,
+      "land_ms": 3330.907,
+      "reports": 27,
       "released": 1
     },
     {
@@ -208,9 +208,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3023.063,
-      "land_ms": 3174.792,
-      "reports": 26,
+      "compute_ms": 3177.198,
+      "land_ms": 3329.404,
+      "reports": 28,
       "released": 1
     },
     {
@@ -218,9 +218,9 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3001.254,
-      "land_ms": 3157.785,
-      "reports": 26,
+      "compute_ms": 3170.208,
+      "land_ms": 3329.854,
+      "reports": 29,
       "released": 1
     },
     {
@@ -228,9 +228,9 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3006.246,
-      "land_ms": 3160.863,
-      "reports": 27,
+      "compute_ms": 3161.375,
+      "land_ms": 3320.899,
+      "reports": 26,
       "released": 1
     },
     {
@@ -238,9 +238,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3016.863,
-      "land_ms": 3168.701,
-      "reports": 27,
+      "compute_ms": 3135.015,
+      "land_ms": 3287.53,
+      "reports": 28,
       "released": 1
     },
     {
@@ -248,9 +248,9 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2995.463,
-      "land_ms": 3146.113,
-      "reports": 27,
+      "compute_ms": 3131.614,
+      "land_ms": 3283.603,
+      "reports": 28,
       "released": 1
     },
     {
@@ -258,8 +258,8 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2984.489,
-      "land_ms": 3142.712,
+      "compute_ms": 3121.382,
+      "land_ms": 3277.054,
       "reports": 27,
       "released": 1
     },
@@ -268,9 +268,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 3010.941,
-      "land_ms": 3163.732,
-      "reports": 27,
+      "compute_ms": 3143.786,
+      "land_ms": 3297.658,
+      "reports": 28,
       "released": 1
     },
     {
@@ -278,9 +278,9 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2987.541,
-      "land_ms": 3148.696,
-      "reports": 27,
+      "compute_ms": 3122.848,
+      "land_ms": 3280.735,
+      "reports": 28,
       "released": 1
     },
     {
@@ -288,9 +288,9 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2984.214,
-      "land_ms": 3139.343,
-      "reports": 28,
+      "compute_ms": 3118.947,
+      "land_ms": 3270.832,
+      "reports": 25,
       "released": 1
     },
     {
@@ -298,9 +298,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2977.255,
-      "land_ms": 3130.175,
-      "reports": 26,
+      "compute_ms": 3109.127,
+      "land_ms": 3268.504,
+      "reports": 29,
       "released": 1
     },
     {
@@ -308,9 +308,9 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2961.346,
-      "land_ms": 3139.835,
-      "reports": 26,
+      "compute_ms": 3095.618,
+      "land_ms": 3245.707,
+      "reports": 27,
       "released": 1
     },
     {
@@ -318,8 +318,8 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2958.179,
-      "land_ms": 3144.609,
+      "compute_ms": 3086.313,
+      "land_ms": 3241.016,
       "reports": 28,
       "released": 1
     },
@@ -328,9 +328,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2949.936,
-      "land_ms": 3102.794,
-      "reports": 25,
+      "compute_ms": 3105.543,
+      "land_ms": 3256.228,
+      "reports": 28,
       "released": 1
     },
     {
@@ -338,9 +338,9 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2981.238,
-      "land_ms": 3136.563,
-      "reports": 26,
+      "compute_ms": 3106.433,
+      "land_ms": 3261.883,
+      "reports": 28,
       "released": 1
     },
     {
@@ -348,9 +348,9 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2977.922,
-      "land_ms": 3129.014,
-      "reports": 28,
+      "compute_ms": 3091.469,
+      "land_ms": 3247.809,
+      "reports": 27,
       "released": 1
     },
     {
@@ -358,9 +358,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2933.44,
-      "land_ms": 3086.131,
-      "reports": 26,
+      "compute_ms": 3082.903,
+      "land_ms": 3240.365,
+      "reports": 28,
       "released": 1
     },
     {
@@ -368,9 +368,9 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2947.072,
-      "land_ms": 3102.771,
-      "reports": 24,
+      "compute_ms": 3082.974,
+      "land_ms": 3238.923,
+      "reports": 26,
       "released": 1
     },
     {
@@ -378,9 +378,9 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2947.076,
-      "land_ms": 3106.407,
-      "reports": 25,
+      "compute_ms": 3072.604,
+      "land_ms": 3230.46,
+      "reports": 26,
       "released": 1
     },
     {
@@ -388,9 +388,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2943.534,
-      "land_ms": 3094.422,
-      "reports": 27,
+      "compute_ms": 3078.734,
+      "land_ms": 3236.48,
+      "reports": 28,
       "released": 1
     },
     {
@@ -398,9 +398,9 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2942.238,
-      "land_ms": 3098.16,
-      "reports": 26,
+      "compute_ms": 3083.327,
+      "land_ms": 3236.283,
+      "reports": 27,
       "released": 1
     },
     {
@@ -408,9 +408,9 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2948.774,
-      "land_ms": 3108.426,
-      "reports": 27,
+      "compute_ms": 3066.176,
+      "land_ms": 3219.439,
+      "reports": 25,
       "released": 1
     },
     {
@@ -418,9 +418,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2933.286,
-      "land_ms": 3080.956,
-      "reports": 25,
+      "compute_ms": 3084.011,
+      "land_ms": 3234.805,
+      "reports": 27,
       "released": 1
     },
     {
@@ -428,9 +428,9 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2926.221,
-      "land_ms": 3084.661,
-      "reports": 25,
+      "compute_ms": 3061.089,
+      "land_ms": 3218.574,
+      "reports": 27,
       "released": 1
     },
     {
@@ -438,8 +438,8 @@
       "player": "red",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2926.031,
-      "land_ms": 3079.209,
+      "compute_ms": 3068.754,
+      "land_ms": 3221.752,
       "reports": 27,
       "released": 1
     },
@@ -448,9 +448,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2920.712,
-      "land_ms": 3070.1,
-      "reports": 26,
+      "compute_ms": 3054.815,
+      "land_ms": 3219.727,
+      "reports": 27,
       "released": 1
     },
     {
@@ -458,8 +458,8 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4097,
-      "compute_ms": 2934.056,
-      "land_ms": 3086.97,
+      "compute_ms": 3057.544,
+      "land_ms": 3216.71,
       "reports": 27,
       "released": 1
     },
@@ -468,8 +468,8 @@
       "player": "red",
       "visits": 4096,
       "rows": 4095,
-      "compute_ms": 2940.949,
-      "land_ms": 3096.738,
+      "compute_ms": 3062.807,
+      "land_ms": 3215.226,
       "reports": 26,
       "released": 1
     },
@@ -478,9 +478,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 4082,
-      "compute_ms": 2924.752,
-      "land_ms": 3075.037,
-      "reports": 27,
+      "compute_ms": 3049.504,
+      "land_ms": 3231.783,
+      "reports": 26,
       "released": 1
     },
     {
@@ -488,9 +488,9 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 4022,
-      "compute_ms": 2933.422,
-      "land_ms": 3086.973,
-      "reports": 25,
+      "compute_ms": 3070.823,
+      "land_ms": 3230.921,
+      "reports": 28,
       "released": 1
     },
     {
@@ -498,8 +498,8 @@
       "player": "red",
       "visits": 4096,
       "rows": 3940,
-      "compute_ms": 2918.96,
-      "land_ms": 3081.161,
+      "compute_ms": 3047.891,
+      "land_ms": 3202.103,
       "reports": 27,
       "released": 1
     },
@@ -508,8 +508,8 @@
       "player": "blue",
       "visits": 4096,
       "rows": 3673,
-      "compute_ms": 2833.024,
-      "land_ms": 2902.17,
+      "compute_ms": 2957.747,
+      "land_ms": 2981.82,
       "reports": 25,
       "released": 1
     },
@@ -518,9 +518,9 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 3351,
-      "compute_ms": 2738.368,
-      "land_ms": 2742.215,
-      "reports": 24,
+      "compute_ms": 2876.578,
+      "land_ms": 2889.955,
+      "reports": 27,
       "released": 1
     },
     {
@@ -528,8 +528,8 @@
       "player": "red",
       "visits": 4096,
       "rows": 2598,
-      "compute_ms": 2468.675,
-      "land_ms": 2472.463,
+      "compute_ms": 2579.493,
+      "land_ms": 2583.406,
       "reports": 23,
       "released": 1
     },
@@ -538,9 +538,9 @@
       "player": "blue",
       "visits": 4096,
       "rows": 1387,
-      "compute_ms": 1483.829,
-      "land_ms": 1487.349,
-      "reports": 13,
+      "compute_ms": 1566.935,
+      "land_ms": 1571.227,
+      "reports": 12,
       "released": 1
     },
     {
@@ -548,8 +548,8 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 1613,
-      "compute_ms": 1899.049,
-      "land_ms": 1910.911,
+      "compute_ms": 2001.742,
+      "land_ms": 2006.116,
       "reports": 17,
       "released": 1
     },
@@ -558,9 +558,9 @@
       "player": "red",
       "visits": 4096,
       "rows": 1092,
-      "compute_ms": 1040.134,
-      "land_ms": 1043.776,
-      "reports": 10,
+      "compute_ms": 1086.977,
+      "land_ms": 1098.936,
+      "reports": 9,
       "released": 1
     },
     {
@@ -568,8 +568,8 @@
       "player": "blue",
       "visits": 4096,
       "rows": 500,
-      "compute_ms": 475.236,
-      "land_ms": 479.465,
+      "compute_ms": 494.504,
+      "land_ms": 506.297,
       "reports": 4,
       "released": 1
     },
@@ -578,8 +578,8 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 391,
-      "compute_ms": 477.133,
-      "land_ms": 484.827,
+      "compute_ms": 498.532,
+      "land_ms": 506.274,
       "reports": 4,
       "released": 1
     },
@@ -588,8 +588,8 @@
       "player": "red",
       "visits": 4096,
       "rows": 227,
-      "compute_ms": 301.924,
-      "land_ms": 305.548,
+      "compute_ms": 313.819,
+      "land_ms": 318.009,
       "reports": 2,
       "released": 1
     },
@@ -598,8 +598,8 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 118,
-      "compute_ms": 144.787,
-      "land_ms": 149.425,
+      "compute_ms": 192.273,
+      "land_ms": 200.224,
       "reports": 1,
       "released": 1
     },
@@ -608,8 +608,8 @@
       "player": "red",
       "visits": 4096,
       "rows": 27,
-      "compute_ms": 84.725,
-      "land_ms": 88.427,
+      "compute_ms": 19.848,
+      "land_ms": 23.835,
       "reports": 1,
       "released": 1
     },
@@ -618,8 +618,8 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 34,
-      "compute_ms": 61.653,
-      "land_ms": 65.194,
+      "compute_ms": 64.472,
+      "land_ms": 68.324,
       "reports": 1,
       "released": 1
     },
@@ -628,8 +628,8 @@
       "player": "red",
       "visits": 4096,
       "rows": 8,
-      "compute_ms": 8.305,
-      "land_ms": 12.396,
+      "compute_ms": 6.658,
+      "land_ms": 10.438,
       "reports": 1,
       "released": 1
     },
@@ -638,8 +638,8 @@
       "player": "yellow",
       "visits": 4096,
       "rows": 1,
-      "compute_ms": 3.313,
-      "land_ms": 6.89,
+      "compute_ms": 3.505,
+      "land_ms": 12.126,
       "reports": 1,
       "released": 1
     }

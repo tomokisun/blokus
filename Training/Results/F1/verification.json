@@ -1,0 +1,93 @@
+{
+  "archive_revision": "09a250cc9c5051daeb0e40117d41bc7771068156",
+  "app_tree": "2884524b6da4be41b7237c0b62111f2c45f58494",
+  "sources_tree": "9b179a3e74775b0b0ee6e3b930771b2ea98a5bbe",
+  "swift": {
+    "debug": {
+      "tests": 238,
+      "suites": 48,
+      "failures": 0
+    },
+    "release": {
+      "tests": 246,
+      "suites": 48,
+      "failures": 0
+    }
+  },
+  "xcode": {
+    "pro-max": {
+      "device": "iPhone 17 Pro Max",
+      "runtime": "27.2",
+      "language": "en",
+      "style": "light",
+      "configuration": "Debug -O",
+      "unit": 164,
+      "ui": 44,
+      "failures": 0,
+      "skips": 0,
+      "record_sha256": "2c74a1f51977eac0f7a6ce6935d1e9fb6f0db21c15806931cb9f8edcef2875e1"
+    },
+    "se": {
+      "device": "iPhone SE (3rd generation)",
+      "runtime": "27.0",
+      "language": "ja",
+      "style": "dark",
+      "configuration": "Debug -O",
+      "unit": 164,
+      "ui": 44,
+      "failures": 0,
+      "skips": 0,
+      "record_sha256": "2c74a1f51977eac0f7a6ce6935d1e9fb6f0db21c15806931cb9f8edcef2875e1"
+    }
+  },
+  "recordings": {
+    "pro-max-opening": {
+      "trace_sha256": "a3866796de3772aec4830baf920717fa0218266789649b669220d69ca8cdf229",
+      "video_sha256": "d88769c65c86454f5ea94948bb71e1b03cde0ad0aa10c0323a68d25802094984",
+      "reports": 86,
+      "frame_ms": {
+        "n": 886,
+        "median": 16.667,
+        "p95": 16.667,
+        "maximum": 16.667
+      },
+      "above_16_7": 0
+    },
+    "pro-max-midgame": {
+      "trace_sha256": "4e91e06f9171d082b44ee0b053e366e2571315da1e0025d7b28f17e6c1efe027",
+      "video_sha256": "4f379f174514e5259735a298792d07d8b3a94633edcd4016f4f23caf312eab1f",
+      "reports": 84,
+      "frame_ms": {
+        "n": 825,
+        "median": 16.667,
+        "p95": 16.667,
+        "maximum": 16.667
+      },
+      "above_16_7": 0
+    },
+    "se-opening": {
+      "trace_sha256": "c9917f3dd4f7aecf0d929d8befcdc1efa1632b124d964bceb49cfe56d2065ad4",
+      "video_sha256": "b4c1caaef3789430618b00fff202e7db12ff590e0a7d3c9936a89887b39f702e",
+      "reports": 87,
+      "frame_ms": {
+        "n": 826,
+        "median": 16.667,
+        "p95": 16.667,
+        "maximum": 16.667
+      },
+      "above_16_7": 0
+    },
+    "se-midgame": {
+      "trace_sha256": "1849df6da057ded1998a909338706b84db30363df6a0b53c534356895e4f94f4",
+      "video_sha256": "532aec63856576273c75a106185b682b0b06fea2558d8abf183c8068e42431d1",
+      "reports": 81,
+      "frame_ms": {
+        "n": 885,
+        "median": 16.667,
+        "p95": 16.667,
+        "maximum": 16.667
+      },
+      "above_16_7": 0
+    }
+  }
+}
