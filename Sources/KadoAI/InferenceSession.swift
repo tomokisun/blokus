@@ -1,17 +1,20 @@
 import Synchronization
 
-private final class InferenceRequest: Sendable {
-  let inputs: [PositionFeatures]
-  let model: any PositionEvaluator
-  let reply: AsyncThrowingStream<[PositionEstimate], any Error>.Continuation
+private protocol InferenceWork: Sendable {
+  func abandon()
+  func run() async
+}
+
+private final class InferenceRequest<Output: Sendable>: InferenceWork {
+  let evaluate: @Sendable () async throws -> Output
+  let reply: AsyncThrowingStream<Output, any Error>.Continuation
   private let abandoned = Mutex(false)
 
   init(
-    _ inputs: [PositionFeatures], model: any PositionEvaluator,
-    reply: AsyncThrowingStream<[PositionEstimate], any Error>.Continuation
+    evaluate: @escaping @Sendable () async throws -> Output,
+    reply: AsyncThrowingStream<Output, any Error>.Continuation
   ) {
-    self.inputs = inputs
-    self.model = model
+    self.evaluate = evaluate
     self.reply = reply
   }
 
@@ -24,7 +27,7 @@ private final class InferenceRequest: Sendable {
     guard !abandoned.withLock({ $0 }) else { return }
     do {
       try Task.checkCancellation()
-      let estimates = try await model.evaluate(inputs)
+      let estimates = try await evaluate()
       reply.yield(estimates)
       reply.finish()
     } catch {
@@ -33,20 +36,16 @@ private final class InferenceRequest: Sendable {
   }
 }
 
-package struct InferenceSession: PositionEvaluator {
-  private let model: any PositionEvaluator
-  package var batchSize: Int { model.batchSize }
-  private let requests: AsyncStream<InferenceRequest>.Continuation
+private struct InferenceQueue: Sendable {
+  let requests: AsyncStream<any InferenceWork>.Continuation
 
-  package func evaluator(for weights: PolicyWeights) -> (any PositionEvaluator)? {
-    model.evaluator(for: weights).map { Self(model: $0, requests: requests) }
-  }
-
-  package func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
+  func submit<Output: Sendable>(_ evaluate: @escaping @Sendable () async throws -> Output)
+    async throws -> Output
+  {
     try Task.checkCancellation()
-    let (replies, reply) = AsyncThrowingStream<[PositionEstimate], any Error>.makeStream(
+    let (replies, reply) = AsyncThrowingStream<Output, any Error>.makeStream(
       bufferingPolicy: .bufferingOldest(1))
-    let request = InferenceRequest(inputs, model: model, reply: reply)
+    let request = InferenceRequest(evaluate: evaluate, reply: reply)
     return try await withTaskCancellationHandler {
       guard case .enqueued = requests.yield(request) else {
         request.abandon()
@@ -61,6 +60,54 @@ package struct InferenceSession: PositionEvaluator {
       request.abandon()
     }
   }
+}
+
+private struct ScheduledSpatial: SpatialEvaluator {
+  let model: any SpatialEvaluator
+  let queue: InferenceQueue
+  var batchCounts: [Int] { model.batchCounts }
+
+  func predict(_ inputs: [PositionFeatures]) async throws -> [[Float]] {
+    try await queue.submit { try await model.predict(inputs) }
+  }
+
+  func predict(_ inputs: [PositionFeatures], before deadline: ContinuousClock.Instant) async throws
+    -> [[Float]]
+  {
+    try Task.checkCancellation()
+    guard ContinuousClock.now < deadline else { throw SearchLimit.Expired() }
+    return try await withThrowingTaskGroup(of: [[Float]].self) { tasks in
+      tasks.addTask { try await predict(inputs) }
+      tasks.addTask {
+        try await Task.sleep(until: deadline, clock: .continuous)
+        throw SearchLimit.Expired()
+      }
+      defer { tasks.cancelAll() }
+      return try await tasks.next()!
+    }
+  }
+}
+
+package struct InferenceSession: PositionEvaluator {
+  private let model: any PositionEvaluator
+  private let queue: InferenceQueue
+  package var batchSize: Int { model.batchSize }
+
+  package var spatialEvaluator: (any SpatialEvaluator)? {
+    model.spatialEvaluator.map { ScheduledSpatial(model: $0, queue: queue) }
+  }
+
+  package var splitSpatialEvaluator: (any SpatialEvaluator)? {
+    model.splitSpatialEvaluator.map { ScheduledSpatial(model: $0, queue: queue) }
+  }
+
+  package func evaluator(for weights: PolicyWeights) -> (any PositionEvaluator)? {
+    model.evaluator(for: weights).map { Self(model: $0, queue: queue) }
+  }
+
+  package func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] {
+    try await queue.submit { try await model.evaluate(inputs) }
+  }
 
   @concurrent
   package static func withSession<Result: Sendable>(
@@ -68,9 +115,9 @@ package struct InferenceSession: PositionEvaluator {
     operation: @Sendable (Self) async throws -> Result
   ) async throws -> Result {
     let capacity = max(1, min(4, parallelism))
-    let (stream, requests) = AsyncStream<InferenceRequest>.makeStream(
+    let (stream, requests) = AsyncStream<any InferenceWork>.makeStream(
       bufferingPolicy: .bufferingOldest(capacity))
-    let session = Self(model: evaluator, requests: requests)
+    let session = Self(model: evaluator, queue: InferenceQueue(requests: requests))
     return try await withThrowingTaskGroup(of: Void.self) { scope in
       scope.addTask {
         if let priority {

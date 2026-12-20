@@ -7,11 +7,16 @@ package enum PolicyWeights: CaseIterable, Sendable {
 
 package protocol PositionEvaluator: Sendable {
   var batchSize: Int { get }
+  var spatialEvaluator: (any SpatialEvaluator)? { get }
+  var splitSpatialEvaluator: (any SpatialEvaluator)? { get }
   func evaluator(for weights: PolicyWeights) -> (any PositionEvaluator)?
   func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate]
 }
 
 extension PositionEvaluator {
+  package var spatialEvaluator: (any SpatialEvaluator)? { nil }
+  package var splitSpatialEvaluator: (any SpatialEvaluator)? { spatialEvaluator }
+
   package func evaluator(for weights: PolicyWeights) -> (any PositionEvaluator)? {
     weights == .original ? self : nil
   }

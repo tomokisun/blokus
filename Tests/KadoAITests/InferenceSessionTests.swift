@@ -68,3 +68,40 @@ struct InferenceSessionTests {
     }
   }
 }
+
+private actor SlowSpatialNetwork: PositionEvaluator, SpatialEvaluator {
+  let batchSize = 4
+  nonisolated var spatialEvaluator: (any SpatialEvaluator)? { self }
+  private(set) var waiting = false
+  private var calls = 0
+
+  func evaluate(_ inputs: [PositionFeatures]) async throws -> [PositionEstimate] { [] }
+
+  func predict(_ inputs: [PositionFeatures]) async throws -> [[Float]] {
+    calls += 1
+    let id = calls
+    if id == 1 {
+      waiting = true
+      defer { waiting = false }
+      try await Task.sleep(for: .seconds(3))
+    }
+    return Array(repeating: [Float(id)], count: inputs.count)
+  }
+}
+
+extension InferenceSessionTests {
+  @Test func aTimedOutSpatialBatchLeavesTheOtherLaneAvailable() async throws {
+    let network = SlowSpatialNetwork()
+    let input = PositionFeatures(Position(), perspective: BoardPerspective(.blue))
+    try await InferenceSession.withSession(using: network, parallelism: 2) { session in
+      let spatial = try #require(session.spatialEvaluator)
+      await #expect(throws: SearchLimit.Expired.self) {
+        try await spatial.predict([input], before: .now + .milliseconds(200))
+      }
+      try #require(await network.waiting)
+      let result = try await spatial.predict([input], before: .now + .seconds(1))
+      #expect(result == [[2]])
+    }
+    #expect(await network.waiting == false)
+  }
+}
