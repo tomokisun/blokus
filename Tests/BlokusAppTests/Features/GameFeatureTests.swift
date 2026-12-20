@@ -296,6 +296,97 @@ extension AppBaseSuite {
 
     #expect(store.state.selectedPieceVariant == nil)
   }
+
+  // MARK: - Trigon
+
+  @Test
+  @MainActor
+  func rootStartsTrigonGameFromNewGameSelection() async {
+    let store = TestStore(initialState: Root.State()) {
+      Root()
+    }
+    store.exhaustivity = .off
+
+    await store.send(.newGame(.binding(.set(\.edition, .trigon))))
+    await store.send(.newGame(.startGameButtonTapped))
+    await store.skipReceivedActions()
+
+    #expect(store.state.game?.gameState.edition == .trigon)
+    #expect(store.state.game?.remainingPiecesForCurrentPlayer.count == 22)
+  }
+
+  @Test
+  @MainActor
+  func trigonPieceRotatesInSixtyDegreeSteps() async {
+    let store = TestStore(initialState: trigonGameState()) {
+      Game()
+    }
+    store.exhaustivity = .off
+
+    await store.send(.pieceTapped("trigon-5b"))
+    var visited: Set<Int> = []
+    for _ in 0..<6 {
+      visited.insert(store.state.selectedVariantIndex)
+      await store.send(.rotateButtonTapped)
+    }
+    #expect(visited.count == 6)
+    #expect(store.state.selectedVariantIndex == 0)
+
+    await store.send(.flipButtonTapped)
+    #expect(store.state.selectedVariantIndex != 0)
+    await store.send(.flipButtonTapped)
+    #expect(store.state.selectedVariantIndex == 0)
+  }
+
+  @Test
+  @MainActor
+  func trigonHighlightsAndTapPlacementUseStartingPoints() async {
+    let store = TestStore(initialState: trigonGameState()) {
+      Game()
+    }
+    store.exhaustivity = .off
+
+    await store.send(.pieceTapped("trigon-1"))
+    // Variant 0 is an up triangle; three of the six starting points point up.
+    #expect(store.state.highlightCells == [
+      BoardPoint(x: 17, y: 3), BoardPoint(x: 25, y: 11), BoardPoint(x: 9, y: 11),
+    ])
+
+    await store.send(.boardCellTapped(BoardPoint(x: 17, y: 4)))
+    #expect(store.state.selectedPieceId == "trigon-1")
+
+    await store.send(.boardCellTapped(BoardPoint(x: 17, y: 3)))
+    #expect(store.state.selectedPieceId == nil)
+    #expect(store.state.gameState.board[BoardPoint(x: 17, y: 3)] == .blue)
+    #expect(store.state.gameState.activeIndex == 1)
+  }
+
+  @Test
+  @MainActor
+  func trigonTapFindsOriginForMultiCellPiece() async {
+    let store = TestStore(initialState: trigonGameState()) {
+      Game()
+    }
+    store.exhaustivity = .off
+
+    // trigon-2 variant 0 covers (x, y) and (x + 1, y); tapping its down half on a starting point still places it.
+    await store.send(.pieceTapped("trigon-2"))
+    await store.send(.boardCellTapped(BoardPoint(x: 25, y: 6)))
+    #expect(store.state.gameState.board[BoardPoint(x: 25, y: 6)] == .blue)
+    #expect(store.state.gameState.board[BoardPoint(x: 24, y: 6)] == .blue)
+  }
+}
+
+private func trigonGameState() -> Game.State {
+  Game.State(
+    gameState: GameState(
+      gameId: "TRIGON-UI",
+      players: [.blue, .yellow, .red, .green],
+      authorityId: .blue,
+      edition: .trigon
+    ),
+    showHighlight: true
+  )
 }
 
 #endif
