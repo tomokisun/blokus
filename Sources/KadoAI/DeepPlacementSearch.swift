@@ -101,7 +101,9 @@ private struct VisitTree {
   let initial: [Int]
   var order: [Int]
 
-  init(board: Position, player: Player, legal: [Placement], output: [Float], seed: UInt64, budget: Int) throws {
+  init(
+    board: Position, player: Player, legal: [Placement], output: [Float], seed: UInt64, budget: Int
+  ) throws {
     let root = try VisitNode(board, legal: legal, output: output)
     self.player = player.rawValue
     nodes = [root]
@@ -202,7 +204,8 @@ private struct VisitTree {
       total += branch.prior * node.total[player] / Double(node.count)
     }
     let n = Double(root.count - 1)
-    let mixed = mass > 0 ? (root.forecast[player] + n * total / mass) / (1 + n) : root.forecast[player]
+    let mixed =
+      mass > 0 ? (root.forecast[player] + n * total / mass) / (1 + n) : root.forecast[player]
     let scale = 1.5 * (50 + Double(maximum))
     func score(_ i: Int) -> Double {
       let index = Int(root.branches[i].child)
@@ -285,7 +288,8 @@ struct DeepPlacementSearch: Sendable {
 
   @concurrent
   func select(
-    in board: Position, seed: UInt64, reports: ThinkingReports?, cap: Duration = .milliseconds(9_850)
+    in board: Position, seed: UInt64, reports: ThinkingReports?,
+    cap: Duration = .milliseconds(9_850)
   ) async throws -> (move: Move?, work: Int, capped: Bool) {
     try Task.checkCancellation()
     let deadline = ContinuousClock.now + cap
@@ -303,7 +307,9 @@ struct DeepPlacementSearch: Sendable {
         Opponent.traceNeural?(.positionsEvaluated(predictions.count))
       #endif
       guard predictions.count == 1 else { throw MoveAnalysis.AnalysisError.invalidEvaluation }
-      tree = try VisitTree(board: board, player: player, legal: legal, output: predictions[0], seed: seed, budget: budget)
+      tree = try VisitTree(
+        board: board, player: player, legal: legal, output: predictions[0], seed: seed,
+        budget: budget)
     } catch is SearchLimit.Expired {
       try Task.checkCancellation()
       return (legal[0].move, 0, true)

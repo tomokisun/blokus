@@ -12,7 +12,8 @@ struct CandidateDisplay: Equatable, Identifiable {
 
   static func leaderOpacity(progress: Double) -> Double { 0.50 + 0.19 * progress }
 
-  static func visible(_ report: ThinkingSnapshot?, choice: Move?, extended: Bool = false) -> [Self] {
+  static func visible(_ report: ThinkingSnapshot?, choice: Move?, extended: Bool = false) -> [Self]
+  {
     if let choice { return [Self(id: 0, move: choice, opacity: 0.92, resolving: true)] }
     guard let report else { return [] }
     return report.candidates.prefix(3).enumerated().map { index, entry in

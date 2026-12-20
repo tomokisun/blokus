@@ -9,7 +9,9 @@ private final class InferenceRequest<Output: Sendable>: InferenceWork {
   let evaluate: @Sendable () async throws -> Output
   let reply: AsyncThrowingStream<Output, any Error>.Continuation
   private enum State {
-    case waiting, running(Task<Output, any Error>), finished
+    case waiting
+    case running(Task<Output, any Error>)
+    case finished
   }
 
   private let state = Mutex(State.waiting)

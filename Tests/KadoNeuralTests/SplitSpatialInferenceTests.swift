@@ -19,8 +19,9 @@ struct SplitSpatialInferenceTests {
   @Test(arguments: [1, 2, 4])
   func fourContiguousGroupsRetainTheOriginalRowOrder(parallelism: Int) async throws {
     let inputs = try (0..<16).map { i in
-      try #require(PositionFeatures(
-        cells: Array(repeating: 0, count: 400), context: Array(repeating: Float(i), count: 208)))
+      try #require(
+        PositionFeatures(
+          cells: Array(repeating: 0, count: 400), context: Array(repeating: Float(i), count: 208)))
     }
     for cpuOnly in [false, true] {
       let model = try SplitSpatialInference(

@@ -114,7 +114,9 @@ private struct SearchRouteProbe: PositionEvaluator {
 }
 
 extension DeepPlacementSearchTests {
-  @Test func theNewProfileUsesOnlyTheSplitModelAndLeavesTheIncumbentOnItsOriginalRoute() async throws {
+  @Test func theNewProfileUsesOnlyTheSplitModelAndLeavesTheIncumbentOnItsOriginalRoute()
+    async throws
+  {
     let board = Position()
     let standard = VisitCounter(board)
     let split = VisitCounter(board)
@@ -133,10 +135,14 @@ extension DeepPlacementSearchTests {
     }
   }
 
-  @Test func calibrationRejectsAnInterruptedSplitSearchInsteadOfRecordingItAsFullStrength() async throws {
+  @Test func calibrationRejectsAnInterruptedSplitSearchInsteadOfRecordingItAsFullStrength()
+    async throws
+  {
     let board = Position()
-    let network = SearchRouteProbe(spatialEvaluator: nil, splitSpatialEvaluator: VisitCounter(board, halt: 1))
-    let candidate = NeuralOpponent(level: .placement(.extended(opening: .leader)), evaluator: network)
+    let network = SearchRouteProbe(
+      spatialEvaluator: nil, splitSpatialEvaluator: VisitCounter(board, halt: 1))
+    let candidate = NeuralOpponent(
+      level: .placement(.extended(opening: .leader)), evaluator: network)
     await Opponent.$offlineSkillCalibration.withValue(true) {
       await #expect(throws: SearchLimit.Expired.self) {
         try await candidate.chooseMove(in: board, seed: 27)

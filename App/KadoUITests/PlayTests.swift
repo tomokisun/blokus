@@ -412,7 +412,10 @@ final class PlayTests: XCTestCase {
       for index in remaining {
         let piece = element("piece.\(index)", in: app)
         if let value = piece.value as? String,
-          ["No legal positions", "置ける場所がありません"].contains(value) { continue }
+          ["No legal positions", "置ける場所がありません"].contains(value)
+        {
+          continue
+        }
         piece.tap()
         let locate = element("piece.locate", in: app)
         XCTAssertTrue(locate.exists || locate.waitForExistence(timeout: 8))

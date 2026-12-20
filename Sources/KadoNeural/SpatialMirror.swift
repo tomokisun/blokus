@@ -47,27 +47,36 @@
     func make(_ count: Int) throws -> BNNSGraph.Context {
       typealias Tensor = BNNSGraph.Builder.Tensor<Float>
       let width = metadata.width
-      var required = ["stem.0", "inventory.0", "policy.0.0", "policy.2", "owners.0.0", "owners.2",
-                      "summary.0", "places", "margins"]
+      var required = [
+        "stem.0", "inventory.0", "policy.0.0", "policy.2", "owners.0.0", "owners.2",
+        "summary.0", "places", "margins",
+      ]
       for i in 0..<metadata.blocks {
         required += ["tower.\(i).first.0", "tower.\(i).second.0"]
         if i % 2 == 1 { required.append("tower.\(i).global_bias") }
       }
-      guard required.allSatisfy({ metadata.layers[$0] != nil }) else { throw NetworkError.invalidTensor }
+      guard required.allSatisfy({ metadata.layers[$0] != nil }) else {
+        throw NetworkError.invalidTensor
+      }
       return try BNNSGraph.makeContext(options: .init(useSingleThread: true)) { graph in
         let builder = graph
         func layer(_ name: String, _ input: Tensor) -> Tensor {
           let spec = metadata.layers[name]!
           let shape = spec.shape
-          let weights = builder.constant(values: read(spec.weight, shape.reduce(1, *)), shape: shape)
+          let weights = builder.constant(
+            values: read(spec.weight, shape.reduce(1, *)), shape: shape)
           let bias = builder.constant(values: read(spec.bias, shape[0]), shape: [shape[0]])
           if shape.count == 2 { return input.linear(weight: weights, bias: bias) }
           return input.conv(weight: weights, strides: [1, 1], bias: bias, padding: .same)
         }
         func pool(_ x: Tensor) -> [Tensor] {
-          [x.mean(axes: [2, 3], keepDimensions: false), x.maximum(axes: [2, 3], keepDimensions: false)]
+          [
+            x.mean(axes: [2, 3], keepDimensions: false),
+            x.maximum(axes: [2, 3], keepDimensions: false),
+          ]
         }
-        let board = builder.argument(name: "board", dataType: Float.self, shape: [count, 24, 20, 20])
+        let board = builder.argument(
+          name: "board", dataType: Float.self, shape: [count, 24, 20, 20])
         let context = builder.argument(name: "context", dataType: Float.self, shape: [count, 208])
         let bias = layer("inventory.0", context).relu()
         var x = (layer("stem.0", board) + bias.reshape(to: [count, width, 1, 1])).relu()
@@ -90,9 +99,14 @@
         let summary = layer("summary.0", builder.concatenate(pool(x) + [bias], axis: 1)).relu()
         let score = layer("margins", summary) + expected / Float(12)
         let centered = score - score.mean(axes: [1], keepDimensions: true)
-        return [builder.concatenate([
-          policy.reshape(to: [count, SpatialOutput.actions]), layer("places", summary), centered,
-          owners.reshape(to: [count, 2000])], axis: 1)]
+        return [
+          builder.concatenate(
+            [
+              policy.reshape(to: [count, SpatialOutput.actions]), layer("places", summary),
+              centered,
+              owners.reshape(to: [count, 2000]),
+            ], axis: 1)
+        ]
       }
     }
   }
@@ -139,7 +153,9 @@
             }
           }
         }
-        for i in 0..<batch.count { result.append(Array(predictions[(i * width)..<((i + 1) * width)])) }
+        for i in 0..<batch.count {
+          result.append(Array(predictions[(i * width)..<((i + 1) * width)]))
+        }
       }
       return result
     }

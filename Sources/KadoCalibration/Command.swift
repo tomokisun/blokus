@@ -13,7 +13,8 @@ enum CalibrationError: Error, CustomStringConvertible {
 
   var description: String {
     switch self {
-    case .invalidArguments: RunOptions.usage + "\n" + TableTrial.usage + "\n" + NeuralExperiment.usage
+    case .invalidArguments:
+      RunOptions.usage + "\n" + TableTrial.usage + "\n" + NeuralExperiment.usage
     case .unfittedAnalyser:
       "The compiled mapping uses \(GamePerformance.analyserID). Refit for this analyser and rebuild."
     case .missingMove: "The opponent failed to produce a legal move on an active turn."

@@ -101,7 +101,8 @@ public struct KadoNetwork: PositionEvaluator {
     return models
   }
 
-  private static func loadSpatial(_ asset: URL, cpuOnly: Bool) async throws -> any SpatialEvaluator {
+  private static func loadSpatial(_ asset: URL, cpuOnly: Bool) async throws -> any SpatialEvaluator
+  {
     #if targetEnvironment(simulator)
       return try SpatialMirror(asset: asset)
     #elseif canImport(CoreAI)

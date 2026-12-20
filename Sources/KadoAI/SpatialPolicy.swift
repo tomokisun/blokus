@@ -62,7 +62,8 @@ package enum SpatialPolicy {
       let start = Player.allCases.count { scores[$0] > scores[player] }
       let ties = Player.allCases.count { scores[$0] == scores[player] }
       let value = rewards[start..<(start + ties)].reduce(0.0, +)
-      values[player.rawValue] = value / Double(ties) + 0.002 * tanh((Double(scores[player]) - mean) / 12)
+      values[player.rawValue] =
+        value / Double(ties) + 0.002 * tanh((Double(scores[player]) - mean) / 12)
     }
     return values
   }

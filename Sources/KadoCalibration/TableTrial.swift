@@ -5,7 +5,8 @@ import KadoNeural
 import KadoRules
 
 struct TableTrial {
-  static let usage = "KadoCalibration table <normal|relief|welcome> <level> <games> <seed> [<rival> <other> <other>]"
+  static let usage =
+    "KadoCalibration table <normal|relief|welcome> <level> <games> <seed> [<rival> <other> <other>]"
 
   let mode: TableMode
   let fixture: Fixture
@@ -73,10 +74,12 @@ struct TableTrial {
       }
     }
     let results = matches.indices.map { index in
-      Result(seat: seats[index].human, rival: seats[index].rival,
-             scores: scores[index], seed: matches[index].seed)
+      Result(
+        seat: seats[index].human, rival: seats[index].rival,
+        scores: scores[index], seed: matches[index].seed)
     }
-    let sample = Sample(mode: mode, proxy: fixture.proxy, opponents: levels, seed: seed, results: results)
+    let sample = Sample(
+      mode: mode, proxy: fixture.proxy, opponents: levels, seed: seed, results: results)
     let encoder = JSONEncoder()
     encoder.outputFormatting = .sortedKeys
     var data = try encoder.encode(sample)

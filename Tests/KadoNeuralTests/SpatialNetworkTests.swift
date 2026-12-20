@@ -1,8 +1,8 @@
 import Foundation
-@testable import KadoAI
 import KadoRules
 import Testing
 
+@testable import KadoAI
 @testable import KadoNeural
 
 private struct SpatialReference: Sendable {
@@ -133,7 +133,8 @@ extension ActivationTests {
   }
 
   @Test func theInstalledLevelRepeatsItsFrozenDecisionsFromOpeningToPasses() async throws {
-    let file = try #require(Bundle.module.url(forResource: "SpatialDecisions", withExtension: "json"))
+    let file = try #require(
+      Bundle.module.url(forResource: "SpatialDecisions", withExtension: "json"))
     let sample = try JSONDecoder().decode(RecordedDecisions.self, from: Data(contentsOf: file))
     let actor = Opponent(level: try #require(Level(rawValue: 29)))
     let network = try await KadoNetwork.prewarm()

@@ -8,7 +8,9 @@ struct SplitSpatialInference: SpatialEvaluator {
   static let sizes = [1, 2, 4, 8, 16]
   var batchCounts: [Int] { Self.sizes }
 
-  init(cpu: [any SpatialEvaluator], wide: (any SpatialEvaluator)?, parallelism: Int = laneCount) throws {
+  init(cpu: [any SpatialEvaluator], wide: (any SpatialEvaluator)?, parallelism: Int = laneCount)
+    throws
+  {
     guard cpu.count == Self.laneCount, (1...Self.laneCount).contains(parallelism),
       cpu.allSatisfy({ $0.batchCounts == Self.sizes }),
       wide.map({ $0.batchCounts == Self.sizes }) ?? true

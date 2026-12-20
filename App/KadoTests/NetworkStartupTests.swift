@@ -29,7 +29,8 @@ struct NetworkStartupTests {
     try await startup.wait()
   }
 
-  @Test func backgroundingInvalidatesBothLateSuccessAndLateFailureFromThePreviousRun() async throws {
+  @Test func backgroundingInvalidatesBothLateSuccessAndLateFailureFromThePreviousRun() async throws
+  {
     let startup = NetworkStartup()
     let initial = startup.begin()
     startup.registered(initial)

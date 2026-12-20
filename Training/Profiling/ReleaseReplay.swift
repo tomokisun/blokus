@@ -24,7 +24,8 @@ struct ReleaseReplay {
   }
 
   enum Failure: Error {
-    case invalidProbe, invalidReport, missingDecision, mismatch(Int, Int)
+    case invalidProbe, invalidReport, missingDecision
+    case mismatch(Int, Int)
   }
 
   static func wire(_ move: Move) -> Int {
@@ -42,7 +43,9 @@ struct ReleaseReplay {
     var choice: Move?
     let start = ContinuousClock.now
     for try await event in opponent.thinking(in: board, seed: probe.seed) {
-      guard choice == nil, (progress...1).contains(event.progress) else { throw Failure.invalidReport }
+      guard choice == nil, (progress...1).contains(event.progress) else {
+        throw Failure.invalidReport
+      }
       progress = event.progress
       switch event {
       case .snapshot(let snapshot):

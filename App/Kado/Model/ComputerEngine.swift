@@ -71,7 +71,8 @@ enum ComputerEngine {
           throw error
         }
         let counts = counter.counts
-        let message = "decision seed=\(seed) level=\(level.rawValue) evaluated=\(counts.evaluated)"
+        let message =
+          "decision seed=\(seed) level=\(level.rawValue) evaluated=\(counts.evaluated)"
           + " fallback=\(counts.fallback) compute=\(NeuralTrace.milliseconds(since:start))"
           + " visits=\(counts.visits) capped=\(counts.capped)"
           + " created=\(counts.created) released=\(counts.released)"

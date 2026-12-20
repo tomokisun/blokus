@@ -13,13 +13,14 @@ import KadoAI
       let model = try await AIModel.specialize(contentsOf: asset, options: options)
       let names = [1: "main", 2: "pair", 4: "batch", 8: "octet", 16: "wide"]
       batchCounts = SplitSpatialInference.sizes
-      functions = try Dictionary(uniqueKeysWithValues: batchCounts.map { count in
-        let name = names[count]!
-        guard let function = try model.loadFunction(named: name) else {
-          throw NetworkError.missingFunction(name)
-        }
-        return (count, function)
-      })
+      functions = try Dictionary(
+        uniqueKeysWithValues: batchCounts.map { count in
+          let name = names[count]!
+          guard let function = try model.loadFunction(named: name) else {
+            throw NetworkError.missingFunction(name)
+          }
+          return (count, function)
+        })
     }
 
     @concurrent
@@ -41,7 +42,8 @@ import KadoAI
         guard view.isContiguous else { throw NetworkError.invalidTensor }
         view.withUnsafePointer { ptr, _, _ in
           for i in 0..<slice.count {
-            result.append(Array(UnsafeBufferPointer(start: ptr.advanced(by: i * width), count: width)))
+            result.append(
+              Array(UnsafeBufferPointer(start: ptr.advanced(by: i * width), count: width)))
           }
         }
       }
@@ -49,7 +51,9 @@ import KadoAI
       return result
     }
 
-    private static func arrays(_ inputs: ArraySlice<PositionFeatures>, count: Int) throws -> [String: NDArray] {
+    private static func arrays(_ inputs: ArraySlice<PositionFeatures>, count: Int) throws
+      -> [String: NDArray]
+    {
       var board = NDArray(shape: [count, PositionFeatures.planes, 20, 20], scalarType: .float32)
       var context = NDArray(shape: [count, PositionFeatures.contextSize], scalarType: .float32)
       let spatial = board.mutableView(as: Float.self)

@@ -103,7 +103,8 @@ struct ThinkingFlowTests {
       let archive = Archive(match: Match(table: table, seed: 417))
       let stream = AsyncStream<UInt64>.makeStream()
       let calls = Mutex(0)
-      let model = GameModel(store: .temporary, archive: archive, paced: false) { board, level, seed in
+      let model = GameModel(store: .temporary, archive: archive, paced: false) {
+        board, level, seed in
         let attempt = calls.withLock { count in
           count += 1
           return count
