@@ -1,43 +1,47 @@
 import Foundation
 import KadoRules
 
-enum OpeningChoice: Sendable {
+package enum OpeningChoice: Sendable {
   case leader
-  case d2
+  case d1
 
-  struct Child {
-    let index: Int
-    let visits: Int
-    let q: Double
+  package func samples(_ position: Position) -> Bool {
+    guard self == .d1, let actor = position.turn else { return false }
+    return position[actor].inventory.piecesLeft == 21
   }
 
-  func samples(_ position: Position) -> Bool {
-    guard self == .d2 else { return false }
-    let placed = Player.allCases.reduce(0) { count, player in
-      count + Piece.allCases.count - position[player].inventory.piecesLeft
+  package struct Child: Sendable, Decodable {
+    package let index: Int
+    package let visits: Int
+    package let q: Double
+
+    package init(index: Int, visits: Int, q: Double) {
+      self.index = index
+      self.visits = visits
+      self.q = q
     }
-    return placed < 2 * Player.allCases.count
   }
 
-  static func draw(_ children: [Child], seed: UInt64) -> Int? {
-    let budget = DeepPlacementSearch.Profile.extendedVisits
-    guard let most = children.map(\.visits).max(),
+  package static func pick(
+    _ children: [Child], winner: Int, seed: UInt64, budget: Int = 4_096
+  ) -> Int {
+    guard budget > 0, let most = children.map(\.visits).max(), most > 0,
       children.allSatisfy({ $0.visits > 0 && $0.q.isFinite }),
       children.reduce(0, { $0 + $1.visits }) == budget
-    else { return nil }
+    else { return winner }
     let supported = children.filter { Double($0.visits) >= 0.10 * Double(budget) }
-    guard let high = supported.map(\.q).max() else { return nil }
+    guard let high = supported.map(\.q).max() else { return winner }
     let eligible = supported.filter { high - $0.q <= 0.25 }
     let weights = eligible.map { child in
       Double(child.visits) / Double(most) * exp((child.q - high) / 0.13)
     }
-    var random = RandomStream(seed: seed ^ 0xd134_2543_de82_ef95)
-    let target = random.unit() * weights.reduce(0, +)
+    var rng = RandomStream(seed: seed ^ 0xd134_2543_de82_ef95)
+    let target = rng.unit() * weights.reduce(0, +)
     var running = 0.0
     for (child, weight) in zip(eligible, weights) {
       running += weight
       if target < running { return child.index }
     }
-    return eligible.last?.index
+    return eligible.last?.index ?? winner
   }
 }

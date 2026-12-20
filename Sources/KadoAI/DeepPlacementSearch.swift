@@ -129,7 +129,7 @@ private struct VisitTree {
       return OpeningChoice.Child(
         index: index, visits: child.count, q: child.total[player] / Double(child.count))
     }
-    guard let choice = OpeningChoice.draw(children, seed: seed) else { return leader }
+    let choice = OpeningChoice.pick(children, winner: order[0], seed: seed)
     return rootMoves[choice].move
   }
 
@@ -346,7 +346,9 @@ struct DeepPlacementSearch: Sendable {
       tree.rank(reports, work: paths.count)
     }
     try Task.checkCancellation()
-    if case .extended(let opening) = profile, opening.samples(board), .now < deadline {
+    if case .extended(let opening) = profile, consumed == budget, .now < deadline,
+      opening.samples(board)
+    {
       let sampled = tree.drawOpening(seed: seed)
       try Task.checkCancellation()
       if .now < deadline { return (sampled, consumed, false) }

@@ -67,7 +67,7 @@ extension ActivationTests {
 
 #if !DEBUG
   extension ActivationTests {
-    @Test func theOptionalDrawChangesTheOpeningAfterExactlyTheSameSearch() async throws {
+    @Test func aLaterSeatsFirstMoveCanVaryAfterExactlyTheSameSearch() async throws {
       var board = Position()
       try board.play(Move(orientation: Piece.w5.orientations[1], origin: Cell(row: 17, column: 0)))
       let position = board
@@ -75,7 +75,7 @@ extension ActivationTests {
       let network = try await KadoNetwork.prewarm()
       let model = try #require(network.splitSpatialEvaluator)
       let normal = DeepPlacementSearch(network: model)
-      let varied = DeepPlacementSearch(network: model, profile: .extended(opening: .d2))
+      let varied = DeepPlacementSearch(network: model, profile: .extended(opening: .d1))
       let result = try await normal.select(in: position, seed: seed)
       let alternate = try await varied.select(in: position, seed: seed)
       #expect(result.work == 4096)

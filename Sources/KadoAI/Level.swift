@@ -2,7 +2,7 @@ public struct Level: RawRepresentable, Hashable, Comparable, CaseIterable, Codab
   private static let neural: [NeuralProfile] = [
     .preset(.immediate16), .preset(.reply16), .tree(.compactTree),
     .tree(.guidedTree, weights: .refined), .placement(.standard),
-    .placement(.extended(opening: .leader)),
+    .placement(.extended(opening: .d1)),
   ]
   private static let range = 1...(24 + neural.count)
 
