@@ -99,7 +99,8 @@ public struct GameView: View {
               PieceView(
                 cellSize: cellSize,
                 cells: variant,
-                color: PlayerColor.color(for: store.activePlayerIndex)
+                color: PlayerColor.color(for: store.activePlayerIndex),
+                edition: store.gameState.edition
               )
               .padding()
               .background(
