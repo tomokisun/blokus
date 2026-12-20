@@ -1,0 +1,157 @@
+{
+  "candidate": {
+    "commit": "1e32ad80e933bb86b14bd7bbe38f7633218a374e",
+    "rules": "2439cb70c2c6e7c31ee8f06c8656eda3000b73e5",
+    "opponents": "c9ba5f929b8a12e66c83d070483de526a601564a",
+    "neural": "9f3d2ecacb1961d2464a5633cdf99fb3d9ccba2f"
+  },
+  "legacy": {
+    "reference": {
+      "commit": "46cb1fda25c9f2fa40bcf96cf8f7ae63aa788973",
+      "rules": "5210c7313184329e0969c11237db387d3959f9e8",
+      "opponents": "c64056646e22a204ef27bb34c473a1e7559d171b",
+      "neural": "a0e46b92dc51efe65623dd4655b9684ed213fa5a"
+    },
+    "corpus_sha256": "a1169f133049dbd9a75ca929c79c304519f9e3b29b291618fda76bb2f8c230d2",
+    "games_sampled": 684,
+    "decisions": 50400,
+    "analyses": 100800,
+    "per_level": {
+      "1": 1800,
+      "2": 1800,
+      "3": 1800,
+      "4": 1800,
+      "5": 1800,
+      "6": 1800,
+      "7": 1800,
+      "8": 1800,
+      "9": 1800,
+      "10": 1800,
+      "11": 1800,
+      "12": 1800,
+      "13": 1800,
+      "14": 1800,
+      "15": 1800,
+      "16": 1800,
+      "17": 1800,
+      "18": 1800,
+      "19": 1800,
+      "20": 1800,
+      "21": 1800,
+      "22": 1800,
+      "23": 1800,
+      "24": 1800,
+      "25": 1800,
+      "26": 1800,
+      "27": 1800,
+      "28": 1800
+    },
+    "baseline_sha256": "35b93d66b853e4d06c37b0654c037c8252c983607de6f45c774528ddef8937bd",
+    "candidate_sha256": "35b93d66b853e4d06c37b0654c037c8252c983607de6f45c774528ddef8937bd",
+    "differing_bytes": 0
+  },
+  "level29": {
+    "reference": "9ab422eb",
+    "visits": 512,
+    "route": "CPU",
+    "probes_sha256": "3a9697005be0a7aa2b77aaf215cd770c994a953d2cad40de965dea12ced42f2e",
+    "expected_sha256": "47229d60439bc3a97d0fa6e5f4e27bb000ec9631c1b9fefd88b4e6a7704bcc8a",
+    "observed_sha256": "47229d60439bc3a97d0fa6e5f4e27bb000ec9631c1b9fefd88b4e6a7704bcc8a",
+    "positions": 1182,
+    "games": 16,
+    "matches": 1182,
+    "seats": {
+      "0": 299,
+      "1": 307,
+      "2": 291,
+      "3": 285
+    },
+    "caps": 0,
+    "fallbacks": 0,
+    "milliseconds": {
+      "n": 1182,
+      "median": 187.543,
+      "p95": 235.856,
+      "maximum": 283.404
+    },
+    "reports": 1574
+  },
+  "level30": {
+    "reference": "355e3a1b07c7d98c78b89656a84c7ef8ee2443b1",
+    "visits": 4096,
+    "route": "k6Route8",
+    "probes_sha256": "3afd102d70c474a8fd7726a52784148f01182e87d62620cfc129be977b4f10bd",
+    "expected_sha256": "5f1d3752a679ce38e2c72a25cfc41e0802420f97d0352afba28b62ded06e37e6",
+    "observed_sha256": "5f1d3752a679ce38e2c72a25cfc41e0802420f97d0352afba28b62ded06e37e6",
+    "positions": 4560,
+    "games": 4304,
+    "matches": 4560,
+    "seats": {
+      "0": 1172,
+      "1": 1172,
+      "2": 1172,
+      "3": 1044
+    },
+    "caps": 0,
+    "fallbacks": 0,
+    "milliseconds": {
+      "n": 4560,
+      "median": 1157.517,
+      "p95": 1409.773,
+      "maximum": 3631.141
+    },
+    "reports": 50366
+  },
+  "cpu": {
+    "reference": "355e3a1b07c7d98c78b89656a84c7ef8ee2443b1",
+    "visits": 4096,
+    "route": "CPU",
+    "probes_sha256": "609e7ab3f2cd1c65a5b119e575df57cb83263a7ba89485d6ff1be3f768582dd9",
+    "expected_sha256": "f18e01ae2118b78256a538f56d67c7fcba603bcf93fa266a13bb3030c5eb3664",
+    "observed_sha256": "f18e01ae2118b78256a538f56d67c7fcba603bcf93fa266a13bb3030c5eb3664",
+    "positions": 1152,
+    "games": 1152,
+    "matches": 1152,
+    "seats": {
+      "0": 288,
+      "1": 288,
+      "2": 288,
+      "3": 288
+    },
+    "caps": 0,
+    "fallbacks": 0,
+    "milliseconds": {
+      "n": 1152,
+      "median": 1164.745,
+      "p95": 1405.027,
+      "maximum": 1536.607
+    },
+    "reports": 13018
+  },
+  "prefixes": {
+    "reference": "355e3a1b07c7d98c78b89656a84c7ef8ee2443b1",
+    "visits": 4096,
+    "route": "k6Route8",
+    "probes_sha256": "e3c2b403e40602ff5563803678ba1ad31a3f9bd872a3998dc96a05db488c92ee",
+    "expected_sha256": "20398377acfb6ca8948a1a621e00610f1582f95e5e78d07037c28af25078759b",
+    "observed_sha256": "20398377acfb6ca8948a1a621e00610f1582f95e5e78d07037c28af25078759b",
+    "positions": 1024,
+    "games": 1024,
+    "matches": 1024,
+    "seats": {
+      "0": 7,
+      "1": 64,
+      "2": 255,
+      "3": 698
+    },
+    "caps": 0,
+    "fallbacks": 0,
+    "milliseconds": {
+      "n": 1024,
+      "median": 1241.324,
+      "p95": 1460.453,
+      "maximum": 1658.134
+    },
+    "reports": 12128
+  }
+}
