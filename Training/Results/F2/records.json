@@ -1,0 +1,20 @@
+{
+  "games": 8608,
+  "moves": 628903,
+  "scores": 34432,
+  "candidate_moves": 87228,
+  "after_pass": 10256,
+  "d1": {
+    "games": 128,
+    "prefixes": 52,
+    "equal_pairs": 286,
+    "total_pairs": 8128
+  },
+  "plain": {
+    "games": 128,
+    "prefixes": 3,
+    "equal_pairs": 6725,
+    "total_pairs": 8128
+  },
+  "turns_sha256": "51e6da2fb08c4efbaddea2535f0246f82f82785a4822ea81c0dfbec53ed9622f"
+}
