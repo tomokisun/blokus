@@ -26,7 +26,6 @@ struct ReleaseReplay {
 
   enum Failure: Error {
     case invalidProbe, invalidReport, missingDecision
-    case mismatch(Int, Int)
   }
 
   static func wire(_ move: Move) -> Int {
@@ -67,7 +66,6 @@ struct ReleaseReplay {
     let elapsed = start.duration(to: .now)
     guard let choice, board.isLegal(choice) else { throw Failure.missingDecision }
     let code = wire(choice)
-    guard code == probe.expected else { throw Failure.mismatch(probe.game, probe.ply) }
     return Result(
       game: probe.game, ply: probe.ply, seed: probe.seed, seat: player, move: code,
       milliseconds: elapsed / .milliseconds(1), reports: reports)
@@ -80,21 +78,30 @@ struct ReleaseReplay {
       let level = Level(rawValue: value)
     else { throw Failure.invalidProbe }
     let network = try await KadoNetwork.prewarm(cpuOnly: value == 29 || cpuOnly)
-    try await network.withOpponents(parallelism: 1) {
+    let mismatches = try await network.withOpponents(parallelism: 1) {
       try await Opponent.$offlineSkillCalibration.withValue(true) {
         let data = try Data(contentsOf: URL(fileURLWithPath: args[2]), options: .mappedIfSafe)
         let decoder = JSONDecoder()
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         let opponent = Opponent(level: level)
+        var differences = 0
         for line in data.split(separator: 10) {
           let request = try decoder.decode(Probe.self, from: line)
           let result = try await run(request, with: opponent)
+          if result.move != request.expected {
+            differences += 1
+            let description =
+              "game=\(request.game) ply=\(request.ply) expected=\(request.expected) actual=\(result.move)\n"
+            try FileHandle.standardError.write(contentsOf: Data(description.utf8))
+          }
           var row = try encoder.encode(result)
           row.append(10)
           try FileHandle.standardOutput.write(contentsOf: row)
         }
+        return differences
       }
     }
+    if mismatches != 0 { exit(2) }
   }
 }
