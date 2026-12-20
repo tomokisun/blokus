@@ -38,7 +38,7 @@ extension TableMode {
   private static let normalTargets: [TableAnchor] = [
     TableAnchor(27, using: TableMode.normal.offsets),
     TableAnchor(28, rival: 29, firstOther: 28, secondOther: 24),
-    TableAnchor(29, rival: 30, firstOther: 28, secondOther: 26),
+    TableAnchor(29, rival: 30, firstOther: 29, secondOther: 25),
     TableAnchor(30, rival: 30, firstOther: 30, secondOther: 28),
   ]
 

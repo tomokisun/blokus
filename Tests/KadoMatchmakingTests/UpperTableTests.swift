@@ -39,7 +39,7 @@ struct UpperTableTests {
       return [selected.rival, selected.firstOther, selected.secondOther].map(\.rawValue)
     }
     #expect(opponents(.normal, at: 2508) == [29, 28, 24])
-    #expect(opponents(.normal, at: 2564) == [30, 28, 26])
+    #expect(opponents(.normal, at: 2564) == [30, 29, 25])
     #expect(opponents(.normal, at: 2630) == [30, 30, 28])
     #expect(opponents(.relief, at: 2508) == [28, 26, 26])
     #expect(opponents(.relief, at: 2564) == [29, 27, 26])
