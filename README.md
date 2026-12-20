@@ -83,11 +83,11 @@ Measuring starts at level four with a broad prior. Performance variance includes
 
 Link the local Swift package product `KadoNeural` in the iOS 27 app target alongside `KadoAI`. SwiftPM copies `Kado.aimodel`, `KadoTree.aimodel`, `KadoSpatial.aimodel` and the spatial parameter index from `Sources/KadoNeural` into `Kado_KadoNeural.bundle`. Keep this generated resource bundle in the target. No additional model copy step, Python runtime or network connection is needed.
 
-The root view runs `ComputerEngine.prepare()` at utility priority across Home, Game and Result. `KadoNetwork.prewarm()` specializes the models off the main actor. `serveUntilCancelled(whenReady:)` registers them and serves decisions at user-initiated priority. Leaving a game cancels its work. Entering the background also cancels preparation and serving. The foreground session gets a new identity so a late callback cannot mark the new models ready.
+The root view runs `ComputerEngine.prepare()` at utility priority across Home, Game and Result. `KadoNetwork.prepareAndServe(whenPoliciesReady:whenReady:)` makes levels 25–28 available before specializing the spatial model. The second registration shares those policies and adds levels 29 and 30. Model preparation stays off the main actor and decisions run at user-initiated priority. Leaving a game cancels its work. Entering the background also cancels preparation and serving. The foreground session gets a new identity so a late callback cannot mark the new models ready.
 
 On iOS simulator SDKs without Core AI, Accelerate executes the same graph with the bundled model’s fused weights. The [conversion workflow](Training/README.md#core-ai) includes a hash-checked parameter index. The macOS tests compare both paths against the same held-out predictions. Device builds use Core AI and omit the simulator implementation.
 
-Levels 25–30 wait for registration for up to two seconds alongside their presentation delay. A timeout offers a retry. A model or inference failure keeps the search-only safety path. Use `Level.strongest` for the top of the ladder and `Level.strongestSearch` for the framework-independent reference player.
+Levels 25–30 wait up to two seconds for their own registration alongside their presentation delay. A timeout offers a retry. A model or inference failure keeps the search-only safety path. Use `Level.strongest` for the top of the ladder and `Level.strongestSearch` for the framework-independent reference player.
 
 | Level | Elo | Search |
 | --- | ---: | --- |
