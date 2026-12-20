@@ -1,0 +1,47 @@
+{
+  "D1": {
+    "positions": 4176,
+    "sampled": 4176,
+    "changed": 2443,
+    "by_ply": {
+      "0": 1044,
+      "1": 1044,
+      "2": 1044,
+      "3": 1044
+    },
+    "swift": "0347dd002609e6cdd758cc33e4c0aad218fd06cf9504247c15d2e8473027afe1",
+    "rust": "0347dd002609e6cdd758cc33e4c0aad218fd06cf9504247c15d2e8473027afe1",
+    "recorded": "0347dd002609e6cdd758cc33e4c0aad218fd06cf9504247c15d2e8473027afe1"
+  },
+  "three-D1": {
+    "positions": 384,
+    "sampled": 384,
+    "changed": 222,
+    "by_ply": {
+      "0": 128,
+      "1": 128,
+      "2": 128
+    },
+    "swift": "1c33f2fdb276ab5993a6316374ff203db666de6f6408aacb512d9cb89d471c30",
+    "rust": "1c33f2fdb276ab5993a6316374ff203db666de6f6408aacb512d9cb89d471c30",
+    "recorded": "1c33f2fdb276ab5993a6316374ff203db666de6f6408aacb512d9cb89d471c30"
+  },
+  "prefixes": {
+    "positions": 1024,
+    "sampled": 1000,
+    "changed": 573,
+    "by_ply": {
+      "0": 1,
+      "1": 58,
+      "2": 249,
+      "3": 692,
+      "4": 6,
+      "5": 6,
+      "6": 6,
+      "7": 6
+    },
+    "swift": "3579f0783cdf93c0b8739de98d7b8a39fa9f547b2785794921acac1091803875",
+    "rust": "3579f0783cdf93c0b8739de98d7b8a39fa9f547b2785794921acac1091803875",
+    "recorded": "3579f0783cdf93c0b8739de98d7b8a39fa9f547b2785794921acac1091803875"
+  }
+}
