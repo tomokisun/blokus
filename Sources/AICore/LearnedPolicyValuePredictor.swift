@@ -82,15 +82,20 @@ public struct LearnedPolicyValuePredictor: PolicyValuePredicting {
   ) -> [CommandAction: Double] {
     var logits: [CommandAction: Double] = [:]
     logits.reserveCapacity(legalMoves.count)
+    let placementBiasesApply = model.pieceSetVersion == PieceLibrary.currentVersion
 
     for action in legalMoves {
       let fallbackPrior = max(1e-9, fallbackPriors[action] ?? (1.0 / Double(legalMoves.count)))
       let fallbackLogit = log(fallbackPrior)
 
       var learnedLogit = 0.0
-      learnedLogit += model.actionBiasByKey[action.aiActionKey, default: 0]
       if let pieceId = action.placedPieceId {
-        learnedLogit += model.pieceBiasById[pieceId, default: 0]
+        if placementBiasesApply {
+          learnedLogit += model.actionBiasByKey[action.aiActionKey, default: 0]
+          learnedLogit += model.pieceBiasById[pieceId, default: 0]
+        }
+      } else {
+        learnedLogit += model.actionBiasByKey[action.aiActionKey, default: 0]
       }
       if action == .pass {
         learnedLogit += model.passBias

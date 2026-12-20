@@ -52,6 +52,10 @@ public struct TrainedPolicyValueModel: Codable, Hashable, Sendable {
   public static let currentFormatVersion = 3
 
   public var formatVersion: Int
+  /// `PieceLibrary.currentVersion` of the data the model was trained on; nil for models saved before it was recorded.
+  /// `actionBiasByKey` and `pieceBiasById` name placements by piece id and orientation index, so they only apply
+  /// under the same piece set.
+  public var pieceSetVersion: Int?
   public var createdAt: Date
   public var label: String
   public var policyBlend: Double
@@ -76,6 +80,7 @@ public struct TrainedPolicyValueModel: Codable, Hashable, Sendable {
 
   public init(
     formatVersion: Int = TrainedPolicyValueModel.currentFormatVersion,
+    pieceSetVersion: Int? = PieceLibrary.currentVersion,
     createdAt: Date,
     label: String,
     policyBlend: Double,
@@ -91,6 +96,7 @@ public struct TrainedPolicyValueModel: Codable, Hashable, Sendable {
     policyMLPWeights: MLPWeights? = nil
   ) {
     self.formatVersion = formatVersion
+    self.pieceSetVersion = pieceSetVersion
     self.createdAt = createdAt
     self.label = label
     self.policyBlend = policyBlend
