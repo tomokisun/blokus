@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 import statistics
 
-from release_probes import probe, wire
+from release_probes import probe, seed_at, wire
 
 
 def digest(data):
@@ -26,6 +26,7 @@ def summary(trace, save, probes=None):
     assert all(match["table"][role] == 30 for role in ("rival", "firstOther", "secondOther"))
     record = match["record"]
     moves = record["moves"]
+    turn_index = {seed_at(match["seed"], ply): ply for ply in range(len(moves))}
     human = ["blue", "yellow", "red", "green"][record["human"]]
     assert record["human"] == match["table"]["seating"]["human"]
     assert [x["detail"] for x in entries if x["event"] == "screen"] == ["home", "game", "result"]
@@ -49,9 +50,10 @@ def summary(trace, save, probes=None):
             start = now
             active, level, seat = detail.split()
             assert level == "30" and seat != human
-            ply = int(active) - match["seed"]
+            ply = turn_index[int(active)]
             assert 0 <= ply < len(moves) and (not turns or ply > turns[-1]["ply"])
-            requests.append(probe(0, moves, ply, int(active), wire(moves[ply])))
+            request = probe(0, moves, ply, int(active), wire(moves[ply]))
+            requests.append(dict(request, gameSeed=match["seed"]))
             progress = []
         if event == "searchReport":
             seed, level, fraction, *candidates = detail.split()

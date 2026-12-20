@@ -87,3 +87,24 @@ extension ActivationTests {
     }
   }
 #endif
+
+extension ActivationTests {
+  @Test func aSecondPlacementKeepsTheLeaderWhenAnotherDrawWouldHaveRotatedIt() async throws {
+    let board = try GameRecord(moves: [
+      Move(orientation: Piece.f5.orientations[2], origin: Cell(row: 17, column: 0)),
+      Move(orientation: Piece.n5.orientations[7], origin: Cell(row: 0, column: 0)),
+      Move(orientation: Piece.v5.orientations[3], origin: Cell(row: 0, column: 17)),
+      Move(orientation: Piece.z5.orientations[3], origin: Cell(row: 17, column: 17)),
+    ]).replay()
+    let level = try #require(Level(rawValue: 30))
+    let seed = level.decisionSeed(gameSeed: 6_757_194_503_186_623_729, afterPlacements: 4)
+    let network = try await KadoNetwork.prewarm()
+    try await network.withOpponents(parallelism: 1) {
+      let reply = try await Opponent.$offlineSkillCalibration.withValue(true) {
+        try await Opponent(level: level).chooseMove(in: board, seed: seed)
+      }
+      let expected = Move(orientation: Piece.z5.orientations[1], origin: Cell(row: 14, column: 2))
+      #expect(reply == expected)
+    }
+  }
+}

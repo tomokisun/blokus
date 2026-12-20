@@ -211,7 +211,7 @@ final class PlayTests: XCTestCase {
       app.launchArguments = [
         "-reset-state", "-skip-coach", "-long-think-table", "-human-color", "green",
         "-AppleLanguages", "(\(language))", "-AppleLocale", language == "ja" ? "ja_JP" : "en_US",
-        "-motion-trace", "-memory-trace", "-seed", "306408",
+        "-motion-trace", "-memory-trace", "-seed", "4256496035105980893",
       ]
       app.launch()
       tap("home.play", in: app)
