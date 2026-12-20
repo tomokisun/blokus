@@ -1,0 +1,89 @@
+{
+  "version": "2.2.0",
+  "build": 5,
+  "archive_source": "09a250cc9c5051daeb0e40117d41bc7771068156",
+  "baseline_bytes": 5000270,
+  "model_delta_bytes": 1008684,
+  "archive": {
+    "app_bytes": 6111950,
+    "files": [
+      "AppIcon60x60@2x.png",
+      "AppIcon76x76@2x~ipad.png",
+      "Assets.car",
+      "Info.plist",
+      "Kado",
+      "Kado_KadoNeural.bundle/Info.plist",
+      "Kado_KadoNeural.bundle/Kado.aimodel/main.hash",
+      "Kado_KadoNeural.bundle/Kado.aimodel/main.mlirb",
+      "Kado_KadoNeural.bundle/Kado.aimodel/metadata.json",
+      "Kado_KadoNeural.bundle/KadoSpatial.aimodel/main.hash",
+      "Kado_KadoNeural.bundle/KadoSpatial.aimodel/main.mlirb",
+      "Kado_KadoNeural.bundle/KadoSpatial.aimodel/metadata.json",
+      "Kado_KadoNeural.bundle/KadoSpatial.json",
+      "Kado_KadoNeural.bundle/KadoTree.aimodel/main.hash",
+      "Kado_KadoNeural.bundle/KadoTree.aimodel/main.mlirb",
+      "Kado_KadoNeural.bundle/KadoTree.aimodel/metadata.json",
+      "PkgInfo",
+      "PrivacyInfo.xcprivacy",
+      "_CodeSignature/CodeResources",
+      "embedded.mobileprovision",
+      "en.lproj/Localizable.strings",
+      "en.lproj/Localizable.stringsdict",
+      "ja.lproj/Localizable.strings",
+      "ja.lproj/Localizable.stringsdict"
+    ],
+    "assets": {
+      "Kado.aimodel/main.hash": {
+        "bytes": 32,
+        "sha256": "dc6fcc3d235f71521d7a934dd9d5f3cf94da5c8f1aa2a7457ddae5ee643c4b12"
+      },
+      "Kado.aimodel/main.mlirb": {
+        "bytes": 975935,
+        "sha256": "7f8e38afbe830dd25aa9a84a2ddd017ce02faceda33824140e97d09a5a3a555c"
+      },
+      "Kado.aimodel/metadata.json": {
+        "bytes": 103,
+        "sha256": "cca478cb0b5d494f1f0ff1608a7bcbcf9900ce4aaf26a9e00ef8dc650d7dba43"
+      },
+      "KadoSpatial.aimodel/main.hash": {
+        "bytes": 32,
+        "sha256": "61f5fa3f353e27af938ceab2e5f80d7d74848e22dcbd38a24298205bfef7ff78"
+      },
+      "KadoSpatial.aimodel/main.mlirb": {
+        "bytes": 1005307,
+        "sha256": "8d15ff112f63586190a27f0ba8c0bd772a699f42253e043d503f7ea09f8165e1"
+      },
+      "KadoSpatial.aimodel/metadata.json": {
+        "bytes": 103,
+        "sha256": "ce691f880bebe90621c94f97e4b546221b0ccc825360ef1c1a7f8d2f0bc5421b"
+      },
+      "KadoSpatial.json": {
+        "bytes": 3242,
+        "sha256": "d686bb829375d23d14507e1065f834c3f1179cd7d9270c86ae1fecb19bfd21b9"
+      },
+      "KadoTree.aimodel/main.hash": {
+        "bytes": 32,
+        "sha256": "ca2b671c78b6616a7c7f4d31c0439b620db0b0309a2871de65864a55e4824d35"
+      },
+      "KadoTree.aimodel/main.mlirb": {
+        "bytes": 975937,
+        "sha256": "543e805bdab5fd7f25a4fbf8bc7067b8c0d1bf1cf9d3345a6588321876f16ee8"
+      },
+      "KadoTree.aimodel/metadata.json": {
+        "bytes": 103,
+        "sha256": "8b8d301c606821cd3609ecf5f3659dd309ba74a7eac81b404392e9e8e7422ee1"
+      }
+    }
+  },
+  "ipa_bytes": 5573909,
+  "previous_ipa_bytes": 4551013,
+  "ipa_sha256": "18b95f62eed2c1e929d23eca0389e7c5361468478f20f8861c8bd5ddc2c0dc09",
+  "distribution": {
+    "signing": "Cloud Managed Apple Distribution",
+    "same_team": true,
+    "same_signer": true,
+    "same_profile": true,
+    "signature_verified": true
+  },
+  "signed_bytes": 6107929
+}
