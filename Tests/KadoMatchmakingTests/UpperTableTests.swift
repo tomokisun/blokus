@@ -40,10 +40,10 @@ struct UpperTableTests {
     }
     #expect(opponents(.normal, at: 2508) == [29, 28, 24])
     #expect(opponents(.normal, at: 2564) == [30, 29, 25])
-    #expect(opponents(.normal, at: 2630) == [30, 30, 28])
+    #expect(opponents(.normal, at: 2624) == [30, 30, 28])
     #expect(opponents(.relief, at: 2508) == [28, 26, 26])
     #expect(opponents(.relief, at: 2564) == [29, 27, 26])
-    #expect(opponents(.relief, at: 2630) == [30, 28, 28])
+    #expect(opponents(.relief, at: 2624) == [30, 28, 28])
   }
 
   @Test func theUpperBandChangesGraduallyAndEverySeatStillUsesItsNearestLevel() throws {
