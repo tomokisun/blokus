@@ -62,7 +62,7 @@ extension AppBaseSuite {
     }
     store.exhaustivity = .off
 
-    await store.send(.newGame(.delegate(.startGame(showHighlight: false))))
+    await store.send(.newGame(.delegate(.startGame(showHighlight: false, aiPlayerCount: 0, edition: .classic))))
     #expect(store.state.game?.showHighlight == false)
 
     await store.send(.game(.delegate(.backToMenu)))

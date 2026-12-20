@@ -1,5 +1,6 @@
 #if canImport(SwiftUI) && (os(iOS) || os(tvOS) || os(macOS) || os(watchOS) || os(visionOS))
 import ComposableArchitecture
+import Domain
 import SwiftUI
 
 public struct NewGameView: View {
@@ -11,6 +12,16 @@ public struct NewGameView: View {
 
   public var body: some View {
     List {
+      Section {
+        Picker("Board", selection: $store.edition) {
+          Text("Classic").tag(GameEdition.classic)
+          Text("Trigon").tag(GameEdition.trigon)
+        }
+        .pickerStyle(.segmented)
+      } header: {
+        Text("Board")
+      }
+
       Section {
         Picker("AI Players", selection: $store.aiPlayerCount) {
           Text("0 (All Human)").tag(0)

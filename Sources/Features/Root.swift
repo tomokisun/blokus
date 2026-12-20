@@ -32,14 +32,15 @@ public struct Root {
 
     Reduce { state, action in
       switch action {
-      case let .newGame(.delegate(.startGame(showHighlight, aiPlayerCount))):
+      case let .newGame(.delegate(.startGame(showHighlight, aiPlayerCount, edition))):
         let allPlayers = PlayerID.allCases
         let aiIds: Set<PlayerID> = Set(allPlayers.suffix(aiPlayerCount))
         let gameState = GameState(
           gameId: UUID().uuidString,
           players: allPlayers,
           authorityId: .blue,
-          aiPlayerIds: aiIds
+          aiPlayerIds: aiIds,
+          edition: edition
         )
         state.game = Game.State(gameState: gameState, showHighlight: showHighlight)
         return .none

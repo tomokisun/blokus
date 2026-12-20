@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Domain
 
 @Reducer
 public struct NewGame {
@@ -6,10 +7,12 @@ public struct NewGame {
   public struct State: Equatable {
     public var showHighlight: Bool
     public var aiPlayerCount: Int
+    public var edition: GameEdition
 
-    public init(showHighlight: Bool = true, aiPlayerCount: Int = 3) {
+    public init(showHighlight: Bool = true, aiPlayerCount: Int = 3, edition: GameEdition = .classic) {
       self.showHighlight = showHighlight
       self.aiPlayerCount = aiPlayerCount
+      self.edition = edition
     }
   }
 
@@ -19,7 +22,7 @@ public struct NewGame {
     case delegate(Delegate)
 
     public enum Delegate {
-      case startGame(showHighlight: Bool, aiPlayerCount: Int)
+      case startGame(showHighlight: Bool, aiPlayerCount: Int, edition: GameEdition)
     }
   }
 
@@ -35,7 +38,8 @@ public struct NewGame {
       case .startGameButtonTapped:
         return .send(.delegate(.startGame(
           showHighlight: state.showHighlight,
-          aiPlayerCount: state.aiPlayerCount
+          aiPlayerCount: state.aiPlayerCount,
+          edition: state.edition
         )))
 
       case .delegate:
