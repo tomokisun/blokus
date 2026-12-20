@@ -26,6 +26,15 @@ public struct GameState: Codable, Hashable, Sendable {
   public var stateHashChain: StateHashChain
   public var repairContext: RepairContext
   public var eventGaps: [EventGap]
+  /// `nil` means classic, so games saved before editions existed still decode.
+  private var storedEdition: GameEdition?
+
+  private enum CodingKeys: String, CodingKey {
+    case gameId, schemaVersion, createdAt, phase, authority, localAuthorityMode, players, turnOrder, activeIndex
+    case board, remainingPieces, consecutivePasses, expectedSeq, coordinationSeq, stateFingerprint, snapshotSeq
+    case lastAppliedEventId, stateHashChain, repairContext, eventGaps
+    case storedEdition = "edition"
+  }
 
   public init(
     gameId: GameID,
@@ -33,9 +42,11 @@ public struct GameState: Codable, Hashable, Sendable {
     authorityId: PlayerID,
     aiPlayerIds: Set<PlayerID> = [],
     now: Date = .init(),
-    localAuthorityMode: Bool = true
+    localAuthorityMode: Bool = true,
+    edition: GameEdition = .classic
   ) {
     self.gameId = gameId
+    self.storedEdition = edition == .classic ? nil : edition
     self.schemaVersion = GameState.schemaVersion
     self.createdAt = now
     self.phase = players.count < 2 ? .waiting : .playing
@@ -50,8 +61,8 @@ public struct GameState: Codable, Hashable, Sendable {
     self.players = players.enumerated().map { index, playerId in
       Player(id: playerId, index: index, name: playerId.rawValue, isAI: aiPlayerIds.contains(playerId))
     }
-    self.board = Board()
-    let allPieceIds = Set(PieceLibrary.pieces.map(\.id))
+    self.board = Board(geometry: BoardGeometry.geometry(for: edition, playerCount: players.count))
+    let allPieceIds = Set(PieceLibrary.pieces(for: edition).map(\.id))
     self.remainingPieces = Dictionary(uniqueKeysWithValues: players.map { ($0, allPieceIds) })
     self.consecutivePasses = 0
     self.expectedSeq = 0
@@ -65,6 +76,15 @@ public struct GameState: Codable, Hashable, Sendable {
     self.stateFingerprint = computeStateFingerprint()
   }
 
+  public var edition: GameEdition {
+    storedEdition ?? .classic
+  }
+
+  /// Board layout for this game's edition and player count.
+  public var geometry: BoardGeometry {
+    BoardGeometry.geometry(for: edition, playerCount: turnOrder.count)
+  }
+
   public var activePlayerId: PlayerID {
     turnOrder[activeIndex]
   }
@@ -74,12 +94,24 @@ public struct GameState: Codable, Hashable, Sendable {
   }
 
   public func boardPoint(for index: Int) -> BoardPoint {
-    Board.boardPoint(for: index)
+    board.point(at: index)
   }
 
+  /// Classic starting corner of `playerId`.
   public func playerCorner(_ playerId: PlayerID) -> BoardPoint {
     guard let idx = turnOrder.firstIndex(of: playerId) else { return BoardPoint(x: 0, y: 0) }
     return BoardConstants.playerStartCorners[idx % 4]
+  }
+
+  /// Cells the first piece of `playerId` may cover: their own corner in classic,
+  /// any starting point not yet covered in trigon.
+  public func startingPoints(for playerId: PlayerID) -> [BoardPoint] {
+    switch edition {
+    case .classic:
+      return [playerCorner(playerId)]
+    case .trigon:
+      return geometry.sharedStartingPoints.filter { board[$0] == nil }
+    }
   }
 
   public func hasPlacedPiece(for playerId: PlayerID) -> Bool {
@@ -184,14 +216,18 @@ public struct GameState: Codable, Hashable, Sendable {
     for pieceOwner in turnOrder {
       writer.appendUInt32(UInt32(remainingPieces[pieceOwner, default: []].count))
     }
+    if edition != .classic {
+      writer.appendString(edition.rawValue)
+    }
     return writer.data.sha256().hexString
   }
 
   public static func initial(
     gameId: GameID,
     players: [PlayerID],
-    authorityId: PlayerID
+    authorityId: PlayerID,
+    edition: GameEdition = .classic
   ) -> GameState {
-    GameState(gameId: gameId, players: players, authorityId: authorityId)
+    GameState(gameId: gameId, players: players, authorityId: authorityId, edition: edition)
   }
 }
