@@ -10,12 +10,36 @@ struct Ply: Identifiable, Equatable, Sendable {
 }
 
 struct Finish: Equatable, Codable, Sendable {
-  let previousRating: Double
+  let previousRating: Double?
   let resigned: Bool
   var excludedFromMeasurement: Bool?
 }
 
+struct LadderResult {
+  fileprivate let scores: Scores?
+  fileprivate let table: ComputerTable
+  fileprivate let analyses: [MoveAnalysis]
+
+  func record(in profile: inout PlayerProfile) -> Finish {
+    if let scores {
+      let change = profile.finish(scores, against: table, analyses: analyses)
+      return Finish(previousRating: change.previous, resigned: false)
+    }
+    let previousCount = profile.measuringProgress
+    let change = profile.resign(against: table, analyses: analyses)
+    return Finish(
+      previousRating: change.previous, resigned: true,
+      excludedFromMeasurement: profile.isMeasuring && previousCount == profile.measuringProgress)
+  }
+}
+
 struct Match: Sendable, Identifiable {
+  private enum Kind: Sendable {
+    case ladder(DecisionHistory)
+    case practice(PracticeLevels)
+  }
+
+  private var kind: Kind
   let id = UUID()
   let table: ComputerTable
   let seed: UInt64
@@ -27,16 +51,43 @@ struct Match: Sendable, Identifiable {
   private(set) var finish: Finish?
   private(set) var resignationRequested = false
   private(set) var humanStoppedEarly = false
-  private(set) var decisions: DecisionHistory
+
+  var practiceLevels: PracticeLevels? {
+    if case .practice(let levels) = kind { return levels }
+    return nil
+  }
+
+  var isPractice: Bool { practiceLevels != nil }
+
+  var ratingEvidence: DecisionHistory? {
+    if case .ladder(let evidence) = kind { return evidence }
+    return nil
+  }
+
+  var decisions: DecisionHistory { ratingEvidence ?? DecisionHistory(human: human) }
+
+  private mutating func updateEvidence(_ update: (inout DecisionHistory) -> Void) {
+    guard case .ladder(var evidence) = kind else { return }
+    update(&evidence)
+    kind = .ladder(evidence)
+  }
 
   init(table: ComputerTable, seed: UInt64) {
+    self.init(table: table, seed: seed, kind: .ladder(DecisionHistory(human: table.human)))
+  }
+
+  init(practice levels: PracticeLevels, human: Player, seed: UInt64) {
+    self.init(table: levels.table(for: human), seed: seed, kind: .practice(levels))
+  }
+
+  private init(table: ComputerTable, seed: UInt64, kind: Kind) {
+    self.kind = kind
     self.table = table
     self.seed = seed
     perspective = BoardPerspective(table.human)
     game = Game(human: table.human)
     board = game.position.viewed(from: perspective)
     options = PlayOptions(board, for: table.human)
-    decisions = DecisionHistory(human: table.human)
   }
 
   var human: Player { table.human }
@@ -64,13 +115,13 @@ struct Match: Sendable, Identifiable {
     if !position.isFinished && position[human].isOut { humanStoppedEarly = true }
     board = position.viewed(from: perspective)
     options = PlayOptions(board, for: human)
-    if player == human { decisions.remember(move, before: before) }
+    if player == human { updateEvidence { $0.remember(move, before: before) } }
     history.append(Ply(id: history.count, player: player, move: perspective.screen(move)))
   }
 
   mutating func resolveDecision(_ index: Int, result: Result<MoveAnalysis, DecisionFailure>) {
     guard !isOver else { return }
-    decisions.resolve(index, result: result)
+    updateEvidence { $0.resolve(index, result: result) }
   }
 
   mutating func requestResignation() {
@@ -78,25 +129,23 @@ struct Match: Sendable, Identifiable {
     resignationRequested = true
   }
 
-  mutating func completeSettlement(_ evidence: DecisionHistory, profile: inout PlayerProfile) {
+  mutating func completeSettlement(
+    _ evidence: DecisionHistory?, record: (LadderResult) -> Finish
+  ) {
     guard awaitingSettlement else { return }
-    decisions = evidence
-    settle(profile: &profile, resigning: resignationRequested)
+    if let evidence { updateEvidence { $0 = evidence } }
+    settle(resigning: resignationRequested, record: record)
   }
 
-  mutating func settle(profile: inout PlayerProfile, resigning: Bool = false) {
-    guard finish == nil else { return }
-    let change: RatingChange
-    if let scores = position.finalScores {
-      change = profile.finish(scores, against: table, analyses: decisions.completed)
-      finish = Finish(previousRating: change.previous, resigned: false)
-    } else if resigning {
-      resignationRequested = false
-      let previousCount = profile.measuringProgress
-      change = profile.resign(against: table, analyses: decisions.completed)
-      finish = Finish(
-        previousRating: change.previous, resigned: true,
-        excludedFromMeasurement: profile.isMeasuring && previousCount == profile.measuringProgress)
+  mutating func settle(resigning: Bool = false, record: (LadderResult) -> Finish) {
+    let scores = position.finalScores
+    guard finish == nil, scores != nil || resigning else { return }
+    resignationRequested = false
+    switch kind {
+    case .ladder(let evidence):
+      finish = record(LadderResult(scores: scores, table: table, analyses: evidence.completed))
+    case .practice:
+      finish = Finish(previousRating: nil, resigned: scores == nil)
     }
   }
 
@@ -136,7 +185,7 @@ extension Match: Codable {
     }
     for move in record.moves { try play(move) }
     finish = try fields.decodeIfPresent(Finish.self, forKey: .finish)
-    if let finish, !PlayerProfile.supportedRatings.contains(finish.previousRating) {
+    if let finish, finish.previousRating.map(PlayerProfile.supportedRatings.contains) != true {
       throw DecodingError.dataCorruptedError(
         forKey: .finish, in: fields, debugDescription: "Previous rating outside the supported range"
       )
@@ -157,11 +206,15 @@ extension Match: Codable {
         (try? fields.decode([Int: DecisionFailure].self, forKey: .analysisFailures)) ?? [:]
       for index in legacy where failures[index] == nil { failures[index] = .legacyUnknown }
       let recovered = (try? fields.decode(Set<Int>.self, forKey: .recoveredTimeouts)) ?? []
-      decisions.restore(results, failures: failures, recovered: recovered)
+      updateEvidence { $0.restore(results, failures: failures, recovered: recovered) }
     }
   }
 
   func encode(to encoder: any Encoder) throws {
+    guard case .ladder(let decisions) = kind else {
+      throw EncodingError.invalidValue(
+        self, .init(codingPath: encoder.codingPath, debugDescription: "Expected a ladder match"))
+    }
     var fields = encoder.container(keyedBy: CodingKeys.self)
     try fields.encode(table, forKey: .table)
     try fields.encode(seed, forKey: .seed)

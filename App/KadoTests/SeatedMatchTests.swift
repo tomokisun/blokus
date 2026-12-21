@@ -49,7 +49,7 @@ struct SeatedMatchTests {
     let table = profile.nextTable.assigning(Seating(human: human))
     var game = Match(table: table, seed: 102)
     var resignation = game
-    resignation.settle(profile: &profile, resigning: true)
+    resignation.settle(resigning: true) { $0.record(in: &profile) }
     #expect(resignation.standings == [human])
     #expect(resignation.rank(of: human) == .fourth)
     #expect(profile.lastChange?.human == human)
@@ -59,7 +59,7 @@ struct SeatedMatchTests {
       try game.play(move)
     }
     let stopped = game.humanExit
-    game.settle(profile: &profile)
+    game.settle { $0.record(in: &profile) }
     let scores = try #require(game.position.finalScores)
     #expect(profile.lastChange?.placement == scores.place(of: human))
     #expect(profile.lastChange?.human == human)

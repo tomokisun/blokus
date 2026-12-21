@@ -396,14 +396,14 @@ final class GameModel {
     stopAnalysis()
     menuPresented = false
     draft.cancel()
-    if current.decisions.hasTimeouts {
+    if current.ratingEvidence?.hasTimeouts == true {
       current.requestResignation()
       match = current
       persist()
       restartDriver()
       return
     }
-    current.settle(profile: &profile, resigning: true)
+    current.settle(resigning: true) { $0.record(in: &profile) }
     match = current
     page = .result
     persist()
@@ -533,11 +533,11 @@ final class GameModel {
 
   private func analyzePendingMoves() {
     guard analysisWorker == nil, let current = match, !current.isOver, !current.awaitingSettlement,
-      !current.decisions.pending.isEmpty
+      current.ratingEvidence?.pending.isEmpty == false
     else { return }
     let id = current.id
     analysisWorker = Task(priority: .utility) { [weak self, analyser] in
-      while !Task.isCancelled, let decision = self?.match?.decisions.pending.first {
+      while !Task.isCancelled, let decision = self?.match?.ratingEvidence?.pending.first {
         let result: Result<MoveAnalysis, DecisionFailure>
         do {
           result = try await decision.evaluate(using: analyser)
@@ -626,7 +626,7 @@ final class GameModel {
       }
       if current.awaitingSettlement {
         stopAnalysis()
-        async let recovered = current.decisions.settling(
+        async let recovered = current.ratingEvidence?.settling(
           using: analyser, includePending: !current.resignationRequested)
         if !current.resignationRequested {
           let elapsed = exitNotice.map { ContinuousClock.now - $0 } ?? .seconds(2)
@@ -637,7 +637,7 @@ final class GameModel {
         guard var latest = match, latest.id == current.id, latest.awaitingSettlement else {
           return
         }
-        latest.completeSettlement(evidence, profile: &profile)
+        latest.completeSettlement(evidence) { $0.record(in: &profile) }
         match = latest
         page = .result
         persist()

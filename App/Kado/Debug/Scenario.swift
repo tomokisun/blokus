@@ -73,7 +73,7 @@
         for move in moves.prefix(self == .second ? 4 + human.rawValue : moves.count) {
           try match.play(move)
         }
-        match.settle(profile: &data.profile)
+        match.settle { $0.record(in: &data.profile) }
         data.match = match
         return data
       }
@@ -118,7 +118,7 @@
           default: checkpoint + human.rawValue
           }
         for move in moves.prefix(count) { try match.play(move) }
-        match.settle(profile: &data.profile)
+        match.settle { $0.record(in: &data.profile) }
         data.match = match
       }
       return data
