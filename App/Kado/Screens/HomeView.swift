@@ -52,20 +52,28 @@ struct HomeView: View {
 
   private var practiceButton: some View {
     let title = model.hasPausedPractice ? Words.resumePractice : Words.practice
-    return Button {
-      model.openPractice(from: practiceFrame)
-    } label: {
-      Label(title, systemImage: "slider.horizontal.3")
-        .font(.subheadline.bold())
-        .foregroundStyle(Palette.ink)
-        .fixedSize(horizontal: false, vertical: true)
-        .multilineTextAlignment(.center)
-        .frame(minHeight: 26)
+    let symbol = "slider.horizontal.3"
+    return Group {
+      if typeSize.isAccessibilitySize {
+        GlassControl(title: title, symbol: symbol) { model.openPractice(from: practiceFrame) }
+          .accessibilityShowsLargeContentViewer { Label(title, systemImage: symbol) }
+      } else {
+        Button {
+          model.openPractice(from: practiceFrame)
+        } label: {
+          Label(title, systemImage: symbol)
+            .font(.subheadline.bold())
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.center)
+            .frame(minHeight: 26)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.capsule)
+        .frame(minHeight: 44)
+        .accessibilityLabel(title)
+      }
     }
-    .buttonStyle(.glass)
-    .buttonBorderShape(.capsule)
-    .frame(minHeight: 44)
-    .accessibilityLabel(title)
     .accessibilityIdentifier("home.practice")
     .matchedTransitionSource(id: "home.practice", in: shortcuts)
     .onGeometryChange(for: CGRect.self) {
@@ -75,41 +83,50 @@ struct HomeView: View {
     }
   }
 
+  private var compactBrand: some View {
+    HStack(spacing: Spacing.small) {
+      Emblem(side: 42, entrance: .home)
+      Text(Words.name).font(.title3.weight(.heavy)).compactLine().tracking(-2)
+        .accessibilityAddTraits(.isHeader)
+    }
+  }
+
+  private var header: some View {
+    let grouped = typeSize.isAccessibilitySize && model.canPractice
+    return HStack(spacing: Spacing.small) {
+      if grouped {
+        compactBrand
+        Spacer(minLength: 0)
+      }
+      GlassControl(title: Words.instructions, symbol: "questionmark") {
+        model.haptics.play(.panel)
+        model.panel = .instructions
+      }
+      .matchedTransitionSource(id: Panel.instructions, in: shortcuts)
+      .accessibilityIdentifier("home.help")
+      if !grouped { Spacer(minLength: 0) }
+      if model.canPractice {
+        practiceButton
+      } else if typeSize.isAccessibilitySize {
+        compactBrand
+      }
+      if !grouped { Spacer(minLength: 0) }
+      GlassControl(title: Words.settings, symbol: "gearshape") {
+        model.haptics.play(.panel)
+        model.panel = .settings
+      }
+      .matchedTransitionSource(id: Panel.settings, in: shortcuts)
+      .accessibilityIdentifier("home.settings")
+    }
+    .padding(.top, Spacing.small)
+  }
+
   private func page(size: CGSize) -> some View {
     let large = typeSize.isAccessibilitySize
     let compact = size.height < 700 || large
     let iconSize = min(size.width * 0.44, size.height * (typeSize >= .xxLarge ? 0.18 : 0.225))
     return VStack(spacing: 0) {
-      HStack {
-        GlassControl(title: Words.instructions, symbol: "questionmark") {
-          model.haptics.play(.panel)
-          model.panel = .instructions
-        }
-        .matchedTransitionSource(id: Panel.instructions, in: shortcuts)
-        .accessibilityIdentifier("home.help")
-        Spacer(minLength: 0)
-        if large {
-          HStack(spacing: Spacing.small) {
-            Emblem(side: 42, entrance: .home)
-            Text(Words.name).font(.title3.weight(.heavy)).compactLine().tracking(-2)
-              .accessibilityAddTraits(.isHeader)
-          }
-          Spacer(minLength: 0)
-        } else if model.canPractice {
-          practiceButton
-          Spacer(minLength: 0)
-        }
-        GlassControl(title: Words.settings, symbol: "gearshape") {
-          model.haptics.play(.panel)
-          model.panel = .settings
-        }
-        .matchedTransitionSource(id: Panel.settings, in: shortcuts)
-        .accessibilityIdentifier("home.settings")
-      }
-      .padding(.top, Spacing.small)
-      if large, model.canPractice {
-        practiceButton.padding(.top, Spacing.medium)
-      }
+      header
       if !large {
         Spacer(minLength: Spacing.medium)
         VStack(spacing: compact ? 14 : 21) {

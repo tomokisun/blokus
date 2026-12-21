@@ -71,11 +71,15 @@ extension PlayTests {
           "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory\(size)",
         ]
         app.launch()
-        tap("home.practice", in: app)
+        let shortcut = app.buttons["home.practice"]
+        let title = language == "ja" ? "練習対局" : "Practice"
+        XCTAssertTrue(shortcut.waitForExistence(timeout: 10))
+        XCTAssertTrue(shortcut.isHittable)
+        XCTAssertEqual(shortcut.label, title)
+        shortcut.tap()
         let play = app.buttons["practice.play"]
         XCTAssertTrue(play.waitForExistence(timeout: 10))
         XCTAssertTrue(play.isHittable)
-        let title = language == "ja" ? "練習対局" : "Practice"
         XCTAssertTrue(app.navigationBars[title].exists)
         let first = app.buttons["practice.level.1"]
         let last = app.buttons["practice.level.30"]
