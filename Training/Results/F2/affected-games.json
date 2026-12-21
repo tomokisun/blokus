@@ -1,0 +1,41 @@
+{
+  "default": {
+    "count": 38,
+    "matched": 38,
+    "capped": 0,
+    "forced": 0,
+    "cuda_differences": [
+      {
+        "game": 1006,
+        "ply": 30,
+        "seed": 1791760265686382348,
+        "recorded": 57698,
+        "app": 62818
+      },
+      {
+        "game": 2245,
+        "ply": 9,
+        "seed": 13694929529697408029,
+        "recorded": 80509,
+        "app": 81534
+      }
+    ],
+    "choices_sha256": "890d64507d22666aebe4147f0edb350d23882b07ebce805f7dfeb129059e3559"
+  },
+  "cpu": {
+    "count": 38,
+    "matched": 38,
+    "capped": 0,
+    "forced": 0,
+    "cuda_differences": [
+      {
+        "game": 1006,
+        "ply": 30,
+        "seed": 1791760265686382348,
+        "recorded": 57698,
+        "app": 62818
+      }
+    ],
+    "choices_sha256": "ea322b77d0f7ddf740aeaf9c4c0ed81063d551d6d2cbc6f9febf824fa07417df"
+  }
+}

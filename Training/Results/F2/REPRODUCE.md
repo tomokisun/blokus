@@ -56,6 +56,8 @@ python3 Training/Profiling/continuation_reference.py "$D/ReleaseReplay" "$D/inpu
 
 [The comparison](../../Profiling/continuation_reference.py) reconstructs the original search from the revision, patch list and SHA-256 values in H30. It runs both the reference and the release with the default CPU split and with CPU-only models. The comparison requires each pair of implementations to agree independently on each route. It checks that the release repeats its first answer on the default route. Read `routes.json` alongside the original differences. The CPU-only route is a diagnostic control. The shipped level continues to use the specified split.
 
+To expand this check to all level 30 turns from both affected games, read `plies` for games 1006 and 2245 in `turns.jsonl`. Use each recorded prefix and `seed_at(gameSeed, ply)` in ascending game and placement order. Feed the same 38 inputs to the generated H30 binary and to `ReleaseReplay`. Hash the matching rows as compact JSON arrays of `[game, ply, seed, action]` without a trailing newline. The [paired result](affected-games.json) keeps each route separate.
+
 ## Independent tables
 
 ```sh
