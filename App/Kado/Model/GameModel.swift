@@ -753,6 +753,13 @@ extension GameModel {
   var canPractice: Bool { practiceAccess.availability == .available }
   var hasPausedPractice: Bool { canPractice && practice?.paused != nil }
 
+  var rematchTable: ComputerTable {
+    if let levels = match?.practiceLevels, let practice {
+      return levels.table(for: practiceHuman(practice.seats.next.human))
+    }
+    return nextTable
+  }
+
   func openPractice(from frame: CGRect? = nil) {
     guard canPractice, page == .home, active, failure == nil, panel == nil,
       practiceSetup == nil

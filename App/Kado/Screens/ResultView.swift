@@ -17,8 +17,8 @@ struct ResultView: View {
 
   private var won: Bool { match.rank(of: match.human) == .first }
 
-  private var rating: RatingDisplay {
-    RatingDisplay(model.profile, previousRating: finish.previousRating)
+  private var rating: RatingDisplay? {
+    finish.previousRating.map { RatingDisplay(model.profile, previousRating: $0) }
   }
 
   var body: some View {
@@ -87,10 +87,10 @@ struct ResultView: View {
     guard model.beginReveal(for: match.id) else {
       revealed = Set(rows)
       counted = Set(rows)
-      rolled = rating.change ?? 0
+      rolled = rating?.change ?? 0
       return
     }
-    let schedule = ResultSequence(standings: rows, won: won, change: rating.change)
+    let schedule = ResultSequence(standings: rows, won: won, change: rating?.change)
     let start = ContinuousClock.now
     #if DEBUG
       MotionTrace.current?.mark("result", .travel, detail: won ? "first" : "other")
@@ -141,7 +141,21 @@ struct ResultView: View {
     .accessibilityIdentifier("result.board")
   }
 
-  private var ratingView: some View {
+  private var practiceBadge: some View {
+    Label(Words.practice, systemImage: "slider.horizontal.3")
+      .font(.subheadline.bold())
+      .foregroundStyle(Palette.primaryText)
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.horizontal, 12)
+      .padding(.vertical, 7)
+      .background(Palette.primaryText.opacity(0.09), in: Capsule())
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Words.practice)
+      .accessibilityAddTraits(.isStaticText)
+      .accessibilityIdentifier("result.practice")
+  }
+
+  private func ratingView(_ rating: RatingDisplay) -> some View {
     VStack(alignment: typeSize.isAccessibilitySize ? .center : .trailing, spacing: 1) {
       Text(rating.caption).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
       HStack(spacing: 6) {
@@ -187,7 +201,7 @@ struct ResultView: View {
         .fixedSize(horizontal: false, vertical: true)
         .multilineTextAlignment(.center)
         if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-        ratingView
+        if let rating { ratingView(rating) } else { practiceBadge }
       }
       if let reason = match.humanExit, !finish.resigned {
         Text(reason).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
@@ -215,7 +229,7 @@ struct ResultView: View {
       Divider()
       VStack(spacing: compact ? 8 : 12) {
         Text(Words.nextTable).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
-        TableLine(table: model.nextTable)
+        TableLine(table: model.rematchTable)
       }
       if typeSize.isAccessibilitySize {
         if !match.history.isEmpty { review }

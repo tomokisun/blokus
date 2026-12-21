@@ -2,7 +2,7 @@ import SwiftUI
 
 struct DestructiveConfirmation: View {
   let title: String
-  let message: String
+  let message: String?
   let action: String
   let confirm: () -> Void
   @Environment(\.dismiss) private var dismiss
@@ -15,9 +15,11 @@ struct DestructiveConfirmation: View {
         Text(title).font(.title2.bold())
           .accessibilityAddTraits(.isHeader)
           .accessibilityIdentifier("confirmation.title")
-        Text(message).font(.body)
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityIdentifier("confirmation.body")
+        if let message {
+          Text(message).font(.body)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("confirmation.body")
+        }
         Button(role: .destructive) {
           dismiss()
           confirm()

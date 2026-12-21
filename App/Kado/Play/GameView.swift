@@ -172,7 +172,8 @@ struct GameView: View {
     }
     .sheet(isPresented: $confirming) {
       DestructiveConfirmation(
-        title: Words.resignTitle, message: Words.resignBody,
+        title: match.isPractice ? Words.resignPractice : Words.resignTitle,
+        message: match.isPractice ? nil : Words.resignBody,
         action: Words.resign, confirm: model.resign
       )
       .expanding(from: "game.menu", in: inspector, reduced: reduceMotion)

@@ -150,17 +150,17 @@ struct Match: Sendable, Identifiable {
   }
 
   func rank(of player: Player) -> Place? {
-    if finish?.resigned == true && player == human { return .fourth }
+    if finish?.resigned == true && player == human { return isPractice ? nil : .fourth }
     return position.finalScores?.place(of: player)
   }
 
   var standings: [Player] {
-    if finish?.resigned == true { return [human] }
+    if finish?.resigned == true { return isPractice ? [] : [human] }
     return position.finalScores?.standings ?? []
   }
 
   var resultHeading: String {
-    if finish?.resigned == true { return Words.resignResult }
+    if finish?.resigned == true { return isPractice ? Words.resigned : Words.resignResult }
     guard let scores = position.finalScores else { return Words.results }
     return Words.heading(scores.place(of: human), shared: scores.sharesPlace(human))
   }

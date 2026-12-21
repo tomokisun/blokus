@@ -85,13 +85,17 @@ struct PracticeSessionTests {
     #expect(try bytes(store.load().profile) == initial)
     #expect(model.nextTable == table)
     let seats = try #require(model.match?.practiceLevels)
+    let preview = model.rematchTable
     model.play()
     await model.waitForTurns()
     #expect(model.match?.practiceLevels == seats)
+    #expect(model.match?.table == preview)
     for _ in 0..<8 { try await move(model) }
     model.resign()
     #expect(model.page == .result)
     #expect(model.match?.finish?.resigned == true)
+    #expect(model.match?.resultHeading == Words.resigned)
+    #expect(model.match?.standings == [])
     #expect(try bytes(model.profile) == initial)
     model.home()
     #expect(model.match == nil)
