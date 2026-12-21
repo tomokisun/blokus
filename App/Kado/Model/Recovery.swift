@@ -19,7 +19,7 @@ struct Recovery: Sendable {
       profile: profile ?? PlayerProfile(),
       preferences: parts?.preferences ?? Preferences(), match: parts?.match,
       coaching: parts?.coaching, seatCycle: parts?.seatCycle ?? SeatCycle(),
-      habits: parts?.habits ?? PlayerHabits())
+      habits: parts?.habits ?? PlayerHabits(), practice: parts?.practice)
     var damage: Set<Part> = parts?.unreadable ?? Set(Part.allCases)
     if profile == nil { damage.insert(.profile) }
     if parts?.preferences == nil { damage.insert(.preferences) }
@@ -33,17 +33,19 @@ struct Recovery: Sendable {
     let preferences: Preferences?
     let match: Match?
     let coaching: Coaching?
+    let practice: PracticeProgress?
     let seatCycle: SeatCycle?
     let brokenGame: Bool
     var habits = PlayerHabits()
     var unreadable: Set<Part> = []
 
     private enum CodingKeys: CodingKey {
-      case profile, preferences, match, coaching, seatCycle, habits
+      case profile, preferences, match, coaching, seatCycle, habits, practice
     }
 
     init(from decoder: any Decoder) throws {
       let container = try decoder.container(keyedBy: CodingKeys.self)
+      practice = try? container.decode(PracticeProgress.self, forKey: .practice)
       coaching = try? container.decode(Coaching.self, forKey: .coaching)
       seatCycle =
         container.contains(.seatCycle)
