@@ -19,15 +19,26 @@ final class GameModel {
   typealias Decision = @Sendable (Position, Level, UInt64) async throws -> Move?
 
   let haptics: Haptics
+  let practiceAccess: PracticeAccess
+  var practiceSetup: PracticeSetup?
+  private var practice: PracticeProgress?
+  @ObservationIgnored private var playingPractice: Match?
   private(set) var profile: PlayerProfile
   @ObservationIgnored private var savedMatch: Match?
   private(set) var match: Match? {
     get {
       access(keyPath: \.match)
-      return savedMatch
+      return playingPractice ?? savedMatch
     }
     set {
-      withMutation(keyPath: \.match) { savedMatch = newValue }
+      withMutation(keyPath: \.match) {
+        if let newValue, newValue.isPractice {
+          playingPractice = newValue
+        } else {
+          playingPractice = nil
+          savedMatch = newValue
+        }
+      }
     }
   }
   private(set) var draft: PlacementModel {
@@ -69,6 +80,7 @@ final class GameModel {
   #if DEBUG
     var tableOverride: ComputerTable?
     var forcedHuman: Player?
+    @ObservationIgnored private var practiceSeed: UInt64?
     var previewMove: Move?
     var previewLifted = false
     var runningScenario = false
@@ -115,9 +127,14 @@ final class GameModel {
   init(
     store: ArchiveStore = .live, archive: Archive? = nil, seed: UInt64? = nil,
     paced: Bool = true, skipLessons: Bool = false,
-    analyser: MoveAnalyser = .reference, haptics: Haptics = Haptics(), decide: Decision? = nil
+    analyser: MoveAnalyser = .reference, haptics: Haptics = Haptics(),
+    practiceAccess: PracticeAccess = .launch, decide: Decision? = nil
   ) {
     self.store = store
+    self.practiceAccess = practiceAccess
+    #if DEBUG
+      practiceSeed = seed
+    #endif
     self.haptics = haptics
     self.decide = decide
     self.analyser = analyser
@@ -136,6 +153,7 @@ final class GameModel {
       failure = .load
     }
     seatCycle = loaded.seatCycle
+    practice = loaded.practice
     coaching = Coaching(restoring: loaded)
     profile = loaded.profile
     savedMatch = loaded.match
@@ -216,7 +234,11 @@ final class GameModel {
   }
 
   func play(from frame: CGRect? = nil) {
-    guard page != .game, failure == nil else { return }
+    guard page == .home || page == .result, failure == nil, practiceSetup == nil else { return }
+    if let levels = playingPractice?.practiceLevels {
+      dealPractice(levels, from: nil)
+      return
+    }
     guard profile.canRecordGame else {
       if case .damaged(let issue) = store.inspect(reservingGame: true) { recovery = issue }
       failure = .load
@@ -270,7 +292,14 @@ final class GameModel {
     #endif
     draft.cancel()
     turnClock = TurnClock()
-    if match?.isOver == true { match = nil }
+    if let playingPractice {
+      practice?.save(playingPractice)
+      match = savedMatch
+      draft = PlacementModel(
+        human: savedMatch?.human ?? nextTable.human, haptics: haptics, habits: draft.habits)
+    } else if match?.isOver == true {
+      match = nil
+    }
     page = .home
     menuPresented = false
     skipping = false
@@ -314,6 +343,8 @@ final class GameModel {
       return
     }
     profile = PlayerProfile()
+    practiceSetup = nil
+    practice = nil
     turnClock = TurnClock()
     seatCycle = SeatCycle()
     draft = PlacementModel(human: seatCycle.next.human, haptics: haptics)
@@ -348,6 +379,7 @@ final class GameModel {
       switch store.inspect(reservingGame: true) {
       case .ready(let restored):
         seatCycle = restored.seatCycle
+        practice = restored.practice
         coaching = Coaching(restoring: restored)
         profile = restored.profile
         match = restored.match
@@ -442,8 +474,8 @@ final class GameModel {
     #endif
     guard failure != .load, failure != .reset else { return }
     let snapshot = Archive(
-      profile: profile, preferences: preferences, match: match, coaching: coaching,
-      seatCycle: seatCycle, habits: draft.habits)
+      profile: profile, preferences: preferences, match: savedMatch, coaching: coaching,
+      seatCycle: seatCycle, habits: draft.habits, practice: practice?.saving(playingPractice))
     if page == .game && active && !wait && failure == nil {
       let id = UUID()
       latestSave = id
@@ -715,4 +747,72 @@ final class GameModel {
   }
 
   private struct InvalidReply: Error {}
+}
+
+extension GameModel {
+  var canPractice: Bool { practiceAccess.availability == .available }
+  var hasPausedPractice: Bool { canPractice && practice?.paused != nil }
+
+  func openPractice(from frame: CGRect? = nil) {
+    guard canPractice, page == .home, active, failure == nil, panel == nil,
+      practiceSetup == nil
+    else { return }
+    if let paused = practice?.paused {
+      enterPractice(paused, resuming: true, from: frame)
+      return
+    }
+    let progress = practice ?? PracticeProgress()
+    practice = progress
+    haptics.play(.panel)
+    practiceSetup = PracticeSetup(
+      human: practiceHuman(progress.seats.next.human), levels: progress.levels)
+  }
+
+  func startPractice(_ setup: PracticeSetup, from frame: CGRect? = nil) {
+    guard canPractice, page == .home, active, failure == nil, practiceSetup === setup,
+      let practice, practice.paused == nil, setup.human == practiceHuman(practice.seats.next.human)
+    else { return }
+    practiceSetup = nil
+    dealPractice(setup.levels, from: frame)
+  }
+
+  private func practiceHuman(_ dealt: Player) -> Player {
+    #if DEBUG
+      forcedHuman ?? dealt
+    #else
+      dealt
+    #endif
+  }
+
+  private func dealPractice(_ levels: PracticeLevels, from frame: CGRect?) {
+    guard canPractice, var progress = practice else { return }
+    let human = practiceHuman(progress.deal(levels))
+    practice = progress
+    let seed: UInt64
+    #if DEBUG
+      seed = practiceSeed ?? UInt64.random(in: .min ... .max)
+      practiceSeed = nil
+    #else
+      seed = UInt64.random(in: .min ... .max)
+    #endif
+    enterPractice(Match(practice: levels, human: human, seed: seed), resuming: false, from: frame)
+  }
+
+  private func enterPractice(_ game: Match, resuming: Bool, from frame: CGRect?) {
+    if page == .result {
+      entrance = BoardEntry(source: .again, origin: .zero)
+    } else {
+      entrance = frame.map { BoardEntry(source: resuming ? .resume : .play, origin: $0) }
+      haptics.play(.play)
+    }
+    nextGame = nil
+    clearing = false
+    turnClock = TurnClock()
+    draft = PlacementModel(human: game.human, haptics: haptics, habits: draft.habits)
+    match = game
+    skipping = false
+    persist()
+    page = .game
+    restartDriver()
+  }
 }
