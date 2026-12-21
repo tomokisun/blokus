@@ -1,0 +1,306 @@
+{
+  "candidate": {
+    "commit": "f0653a1345db3312ee7ea86908f6f714e788e3b5",
+    "rules": "2439cb70c2c6e7c31ee8f06c8656eda3000b73e5",
+    "opponents": "c9ba5f929b8a12e66c83d070483de526a601564a",
+    "neural": "9f3d2ecacb1961d2464a5633cdf99fb3d9ccba2f"
+  },
+  "legacy": {
+    "reference": {
+      "commit": "46cb1fda25c9f2fa40bcf96cf8f7ae63aa788973",
+      "rules": "5210c7313184329e0969c11237db387d3959f9e8",
+      "opponents": "c64056646e22a204ef27bb34c473a1e7559d171b",
+      "neural": "a0e46b92dc51efe65623dd4655b9684ed213fa5a"
+    },
+    "corpus_sha256": "a1169f133049dbd9a75ca929c79c304519f9e3b29b291618fda76bb2f8c230d2",
+    "games_sampled": 684,
+    "decisions": 50400,
+    "analyses": 100800,
+    "per_level": {
+      "1": 1800,
+      "2": 1800,
+      "3": 1800,
+      "4": 1800,
+      "5": 1800,
+      "6": 1800,
+      "7": 1800,
+      "8": 1800,
+      "9": 1800,
+      "10": 1800,
+      "11": 1800,
+      "12": 1800,
+      "13": 1800,
+      "14": 1800,
+      "15": 1800,
+      "16": 1800,
+      "17": 1800,
+      "18": 1800,
+      "19": 1800,
+      "20": 1800,
+      "21": 1800,
+      "22": 1800,
+      "23": 1800,
+      "24": 1800,
+      "25": 1800,
+      "26": 1800,
+      "27": 1800,
+      "28": 1800
+    },
+    "baseline_sha256": "35b93d66b853e4d06c37b0654c037c8252c983607de6f45c774528ddef8937bd",
+    "candidate_sha256": "35b93d66b853e4d06c37b0654c037c8252c983607de6f45c774528ddef8937bd",
+    "differing_bytes": 0
+  },
+  "level29": {
+    "reference": "9ab422eb",
+    "visits": 512,
+    "route": "CPU",
+    "probes_sha256": "3a9697005be0a7aa2b77aaf215cd770c994a953d2cad40de965dea12ced42f2e",
+    "expected_sha256": "47229d60439bc3a97d0fa6e5f4e27bb000ec9631c1b9fefd88b4e6a7704bcc8a",
+    "observed_sha256": "47229d60439bc3a97d0fa6e5f4e27bb000ec9631c1b9fefd88b4e6a7704bcc8a",
+    "positions": 1182,
+    "games": 16,
+    "matches": 1182,
+    "seats": {
+      "0": 299,
+      "1": 307,
+      "2": 291,
+      "3": 285
+    },
+    "caps": 0,
+    "fallbacks": 0,
+    "milliseconds": {
+      "n": 1182,
+      "median": 154.408,
+      "p95": 172.266,
+      "maximum": 224.418
+    },
+    "reports": 1185
+  },
+  "level30": {
+    "reference": "355e3a1b07c7d98c78b89656a84c7ef8ee2443b1",
+    "visits": 4096,
+    "route": "k6Route8",
+    "probes_sha256": "3afd102d70c474a8fd7726a52784148f01182e87d62620cfc129be977b4f10bd",
+    "expected_sha256": "5f1d3752a679ce38e2c72a25cfc41e0802420f97d0352afba28b62ded06e37e6",
+    "observed_sha256": "5f1d3752a679ce38e2c72a25cfc41e0802420f97d0352afba28b62ded06e37e6",
+    "positions": 4560,
+    "games": 4304,
+    "matches": 4560,
+    "seats": {
+      "0": 1172,
+      "1": 1172,
+      "2": 1172,
+      "3": 1044
+    },
+    "caps": 0,
+    "fallbacks": 0,
+    "milliseconds": {
+      "n": 4560,
+      "median": 828.534,
+      "p95": 1013.885,
+      "maximum": 2992.617
+    },
+    "reports": 36038
+  },
+  "cpu": {
+    "reference": "355e3a1b07c7d98c78b89656a84c7ef8ee2443b1",
+    "visits": 4096,
+    "route": "CPU",
+    "probes_sha256": "609e7ab3f2cd1c65a5b119e575df57cb83263a7ba89485d6ff1be3f768582dd9",
+    "expected_sha256": "f18e01ae2118b78256a538f56d67c7fcba603bcf93fa266a13bb3030c5eb3664",
+    "observed_sha256": "f18e01ae2118b78256a538f56d67c7fcba603bcf93fa266a13bb3030c5eb3664",
+    "positions": 1152,
+    "games": 1152,
+    "matches": 1152,
+    "seats": {
+      "0": 288,
+      "1": 288,
+      "2": 288,
+      "3": 288
+    },
+    "caps": 0,
+    "fallbacks": 0,
+    "milliseconds": {
+      "n": 1152,
+      "median": 816.188,
+      "p95": 885.501,
+      "maximum": 2748.358
+    },
+    "reports": 9013
+  },
+  "prefixes": {
+    "reference": "355e3a1b07c7d98c78b89656a84c7ef8ee2443b1",
+    "visits": 4096,
+    "route": "k6Route8",
+    "probes_sha256": "e3c2b403e40602ff5563803678ba1ad31a3f9bd872a3998dc96a05db488c92ee",
+    "expected_sha256": "20398377acfb6ca8948a1a621e00610f1582f95e5e78d07037c28af25078759b",
+    "observed_sha256": "20398377acfb6ca8948a1a621e00610f1582f95e5e78d07037c28af25078759b",
+    "positions": 1024,
+    "games": 1024,
+    "matches": 1024,
+    "seats": {
+      "0": 7,
+      "1": 64,
+      "2": 255,
+      "3": 698
+    },
+    "caps": 0,
+    "fallbacks": 0,
+    "milliseconds": {
+      "n": 1024,
+      "median": 876.701,
+      "p95": 1305.281,
+      "maximum": 2904.105
+    },
+    "reports": 8908
+  },
+  "recorded_tables": {
+    "games": 8608,
+    "moves": 628903,
+    "scores": 34432,
+    "candidate_moves": 87228,
+    "after_pass": 10256,
+    "d1": {
+      "games": 128,
+      "prefixes": 52,
+      "equal_pairs": 286,
+      "total_pairs": 8128
+    },
+    "plain": {
+      "games": 128,
+      "prefixes": 3,
+      "equal_pairs": 6725,
+      "total_pairs": 8128
+    },
+    "turns_sha256": "51e6da2fb08c4efbaddea2535f0246f82f82785a4822ea81c0dfbec53ed9622f"
+  },
+  "opening_draws": {
+    "D1": {
+      "positions": 4176,
+      "sampled": 4176,
+      "changed": 2443,
+      "by_ply": {
+        "0": 1044,
+        "1": 1044,
+        "2": 1044,
+        "3": 1044
+      },
+      "swift": "0347dd002609e6cdd758cc33e4c0aad218fd06cf9504247c15d2e8473027afe1",
+      "rust": "0347dd002609e6cdd758cc33e4c0aad218fd06cf9504247c15d2e8473027afe1",
+      "recorded": "0347dd002609e6cdd758cc33e4c0aad218fd06cf9504247c15d2e8473027afe1"
+    },
+    "three-D1": {
+      "positions": 384,
+      "sampled": 384,
+      "changed": 222,
+      "by_ply": {
+        "0": 128,
+        "1": 128,
+        "2": 128
+      },
+      "swift": "1c33f2fdb276ab5993a6316374ff203db666de6f6408aacb512d9cb89d471c30",
+      "rust": "1c33f2fdb276ab5993a6316374ff203db666de6f6408aacb512d9cb89d471c30",
+      "recorded": "1c33f2fdb276ab5993a6316374ff203db666de6f6408aacb512d9cb89d471c30"
+    },
+    "prefixes": {
+      "positions": 1024,
+      "sampled": 1000,
+      "changed": 573,
+      "by_ply": {
+        "0": 1,
+        "1": 58,
+        "2": 249,
+        "3": 692,
+        "4": 6,
+        "5": 6,
+        "6": 6,
+        "7": 6
+      },
+      "swift": "3579f0783cdf93c0b8739de98d7b8a39fa9f547b2785794921acac1091803875",
+      "rust": "3579f0783cdf93c0b8739de98d7b8a39fa9f547b2785794921acac1091803875",
+      "recorded": "3579f0783cdf93c0b8739de98d7b8a39fa9f547b2785794921acac1091803875"
+    }
+  },
+  "additional_comparison": {
+    "inputs_sha256": "0da987c3c2141dc8e7f8b488162a6647ad409db9188d3f7d2cbb2dbf13e7a771",
+    "replay_executable_sha256": "fdaf678c89994d7560a181688daf8f9c7f2ebf03fdd4be8b10a554be2bbfb437",
+    "resources_identical_to_build_6": true,
+    "saved_later_answers_rechecked": 82668,
+    "cuda_matches": 82666,
+    "mismatches_researched": [
+      {
+        "game": 1006,
+        "ply": 30,
+        "seed": 1791760265686382348,
+        "seat": 2,
+        "expected": 57698,
+        "move": 62818,
+        "default": {
+          "k14": 62818,
+          "app": 62818
+        },
+        "cpu": {
+          "k14": 62818,
+          "app": 62818
+        }
+      },
+      {
+        "game": 2245,
+        "ply": 9,
+        "seed": 13694929529697408029,
+        "seat": 1,
+        "expected": 80509,
+        "move": 81534,
+        "default": {
+          "k14": 81534,
+          "app": 81534
+        },
+        "cpu": {
+          "k14": 80509,
+          "app": 80509
+        }
+      }
+    ],
+    "affected_games_fresh_search": {
+      "default": {
+        "count": 38,
+        "matched": 38,
+        "capped": 0,
+        "forced": 0,
+        "cuda_differences": [
+          {
+            "game": 1006,
+            "ply": 30,
+            "seed": 1791760265686382348,
+            "recorded": 57698,
+            "app": 62818
+          },
+          {
+            "game": 2245,
+            "ply": 9,
+            "seed": 13694929529697408029,
+            "recorded": 80509,
+            "app": 81534
+          }
+        ],
+        "choices_sha256": "890d64507d22666aebe4147f0edb350d23882b07ebce805f7dfeb129059e3559"
+      },
+      "cpu": {
+        "count": 38,
+        "matched": 38,
+        "capped": 0,
+        "forced": 0,
+        "cuda_differences": [
+          {
+            "game": 1006,
+            "ply": 30,
+            "seed": 1791760265686382348,
+            "recorded": 57698,
+            "app": 62818
+          }
+        ],
+        "choices_sha256": "ea322b77d0f7ddf740aeaf9c4c0ed81063d551d6d2cbc6f9febf824fa07417df"
+      }
+    }
+  }
+}
