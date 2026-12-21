@@ -14,46 +14,43 @@ struct PracticeView: View {
   private var expanded: Bool { textSize.isAccessibilitySize }
 
   var body: some View {
-    VStack(spacing: Spacing.regular) {
-      ZStack {
-        Text(Words.practice)
-          .font(.title3.bold())
-          .fixedSize(horizontal: false, vertical: true)
-          .multilineTextAlignment(.center)
-          .padding(.horizontal, 46)
-          .accessibilityAddTraits(.isHeader)
-        HStack {
-          GlassControl(title: Words.cancel, symbol: "xmark") {
+    NavigationStack {
+      VStack(spacing: Spacing.regular) {
+        ScrollView {
+          VStack(spacing: Spacing.regular) {
+            scopePicker
+            seats
+            choices
+          }
+          .padding(.horizontal, 2)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        PrimaryButton(title: Words.play) { model.startPractice(setup, from: buttonFrame) }
+          .onGeometryChange(for: CGRect.self) {
+            $0.frame(in: .global)
+          } action: {
+            buttonFrame = $0
+          }
+          .accessibilityIdentifier("practice.play")
+      }
+      .padding(.horizontal, 20)
+      .padding(.vertical, Spacing.regular)
+      .background(Palette.paper.ignoresSafeArea())
+      .navigationTitle(Words.practice)
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(Words.cancel, systemImage: "xmark") {
             model.haptics.play(.panel)
             dismiss()
           }
           .accessibilityIdentifier("practice.cancel")
-          Spacer()
         }
       }
-      ScrollView {
-        VStack(spacing: Spacing.regular) {
-          scopePicker
-          seats
-          choices
-        }
-        .padding(.horizontal, 2)
-      }
-      .scrollBounceBehavior(.basedOnSize)
-      PrimaryButton(title: Words.play) { model.startPractice(setup, from: buttonFrame) }
-        .onGeometryChange(for: CGRect.self) {
-          $0.frame(in: .global)
-        } action: {
-          buttonFrame = $0
-        }
-        .accessibilityIdentifier("practice.play")
     }
     .foregroundStyle(Palette.ink)
     .fontDesign(.rounded)
-    .padding(.horizontal, 20)
-    .padding(.top, 22)
-    .padding(.bottom, Spacing.regular)
-    .background(Palette.paper.ignoresSafeArea())
+    .tint(Palette.primaryText)
     .presentationDetents(textSize > .xLarge ? [.large] : [.height(590)])
     .panelSurface()
   }
