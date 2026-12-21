@@ -1,12 +1,12 @@
 {
-  "source": "f0653a1345db3312ee7ea86908f6f714e788e3b5",
+  "source": "99462bfe5cfe14aae3818fff1765cd40a66febc1",
   "version": "2.2.0",
   "build": 7,
-  "ipa_sha256": "dafb4394b552326c794ac01df2dcc50411dd886317a07dd1980575f885a001e3",
-  "ipa_bytes": 5723547,
-  "signed_bytes": 6295896,
-  "ipa_delta_from_6": 146016,
-  "signed_delta_from_6": 187311,
+  "ipa_sha256": "a1a7dee512d4890b9c86db58e843138d7a7d0c51c2529695cf7e13c2168fba24",
+  "ipa_bytes": 5726352,
+  "signed_bytes": 6296280,
+  "ipa_delta_from_6": 148821,
+  "signed_delta_from_6": 187695,
   "assets_match_build_6": true,
   "file_list_matches_build_6": true,
   "distribution": {
