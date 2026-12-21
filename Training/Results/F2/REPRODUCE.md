@@ -73,3 +73,11 @@ Use the [leased simulator workflow](../../../README.md#build-and-test). Run the 
 python3 Training/Profiling/verify_level_game.py "$D/motion.jsonl" "$D/session.json" "$D/game.json" --probes "$D/turns.jsonl"
 "$D/ReleaseReplay" 30 "$D/turns.jsonl" > "$D/answers.jsonl"
 ```
+
+## Additional normal-table check at the ceiling
+
+The first 416 games at the ceiling had 146 first places and 235 top-two finishes. Before seeing the rest, we fixed a second set of 512 games, with no change to the deployed table. Each block of 32 games covers all four colours equally. Block seeds run from 22069000 through 22069015. The [replication](../../Profiling/ceiling_replication.py) verifies that every new game seed is distinct from the tuning and primary check seeds. It records both runs and their pooled result. Keep the 30-level aggregate based on the original 512 games per level so the ceiling has the same weight as the other anchors.
+
+```sh
+python3 Training/Profiling/ceiling_replication.py "$D/tables" "$D/report/ceiling.json" --workers 2
+```
