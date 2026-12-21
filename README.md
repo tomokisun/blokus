@@ -23,11 +23,19 @@ Offline four-player corner placement on a 20×20 board. This Swift 6.2 package t
 
 The main-actor `GameModel` owns navigation and settlement. The computer driver calls `ComputerEngine.choose(in:level:seed:observe:)` for each computer. It publishes projected candidates in `thinkingSnapshot` while the final decision stays in official coordinates. `Opponent` selects the policy from `Level`, keeping the app and calibration on the same ladder. The live opponent and the human move analyser have separate budgets.
 
-`Match` stores each successful human decision with its pre-move position in memory. A separate utility task resolves that queue. The atomic save includes the verified record, analyser identifier, completed evaluations, failure reasons and recovered timeout indices. Replay reconstructs the original positions without serializing board caches. Home and backgrounding cancel the worker. An interrupted settlement resumes from the saved decisions, including a requested resignation that was waiting on a timeout. A settled receipt is never re-rated.
+In ranked games, `Match` stores each successful human decision with its pre-move position in memory. A separate utility task resolves that queue. The atomic save includes the verified record, analyser identifier, completed evaluations, failure reasons and recovered timeout indices. Replay reconstructs the original positions without serializing board caches. Home and backgrounding cancel the worker. An interrupted settlement resumes from the saved decisions, including a requested resignation that was waiting on a timeout. A settled receipt is never re-rated.
 
 The save lives in `Application Support/Kado/session.json`. If decoding fails, the recovery screen keeps retry and repair available. Repair preserves the original under `Kado/DamagedSaves` before replacing only unreadable sections. The seat cycle has its own recovery item. Reset progress removes the cycle, recovery copies and learning history while preserving preferences.
 
 Tap a seat to inspect counts, numbered moves or neighboring squares. While a piece is selected, tap to preview immediately and pinch to zoom. The locator cycles through legal moves in the current orientation first. The final board reopens for inspection without updating the result again.
+
+### Practice in test environments
+
+Debug enables Practice at compile time. Release starts with Practice hidden. The shared [launch check](App/Kado/Model/PracticeAccess.swift) requires a usable network path and a verified sandbox transaction from [StoreKit](https://developer.apple.com/documentation/storekit/apptransaction/shared). Production, Xcode, unverified or unknown results, offline launches and lookup errors leave it hidden. Normal play remains available offline. The decision lasts for this launch and is never written to disk.
+
+Tap Practice on Home to set one level for all three opponents or select a colour and set its level independently. The first selection defaults to 30. A rematch preserves the levels clockwise relative to the player. Practice has its own shuffled colour cycle and resume action. Its [optional save slot](App/Kado/Model/PracticeProgress.swift) holds the selection, seats, game seed and move record. A damaged practice slot can be discarded independently. Reset progress clears both slots.
+
+Only the ladder match kind can create a `LadderResult`. Practice shares the board, computer turns, move seeds, coaching, haptics and personal control preferences. It uses official board scores and skips rating analysis, profile updates and rating feedback. See the [internal test notes and review disclosure](Marketing/TestFlight/2.2.0/7).
 
 ### Thinking, planning and feedback
 
