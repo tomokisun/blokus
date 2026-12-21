@@ -54,7 +54,7 @@ struct PracticeView: View {
     .padding(.top, 22)
     .padding(.bottom, Spacing.regular)
     .background(Palette.paper.ignoresSafeArea())
-    .presentationDetents(textSize > .xLarge ? [.large] : [.height(555)])
+    .presentationDetents(textSize > .xLarge ? [.large] : [.height(590)])
     .panelSurface()
   }
 

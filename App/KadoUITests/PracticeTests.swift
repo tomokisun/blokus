@@ -36,13 +36,19 @@ import XCTest
       let original = opponents()
       captureScreen("\(capture)-home")
       entry.tap()
+      let strongest = app.buttons["practice.level.30"]
+      XCTAssertTrue(strongest.waitForExistence(timeout: 10))
+      XCTAssertTrue(strongest.isSelected)
+      XCTAssertTrue(strongest.isHittable)
+      XCTAssertGreaterThanOrEqual(strongest.frame.height, 44)
+      XCTAssertLessThan(strongest.frame.maxY, app.buttons["practice.play"].frame.minY)
+      captureScreen("\(capture)-shared")
       tap("practice.level.1", in: app)
       XCTAssertTrue(app.buttons["practice.level.1"].isSelected)
       tap("practice.level.30", in: app)
       for seat in seats {
         XCTAssertEqual(app.buttons["practice.seat.\(seat)"].value as? String, "Lv 30")
       }
-      captureScreen("\(capture)-shared")
       tap("practice.level.6", in: app)
       tap("practice.play", in: app)
       let prompt = element("game.prompt", in: app)
@@ -70,6 +76,8 @@ import XCTest
         XCTAssertTrue(app.buttons["practice.seat.\(seat)"].isSelected)
         XCTAssertEqual(app.buttons["practice.seat.\(seat)"].value as? String, "Lv \(level)")
       }
+      XCTAssertTrue(strongest.waitForExistence(timeout: 4))
+      XCTAssertTrue(strongest.isSelected)
       captureScreen("\(capture)-individual")
       tap("practice.play", in: app)
       XCTAssertTrue(prompt.waitForExistence(timeout: 25))
