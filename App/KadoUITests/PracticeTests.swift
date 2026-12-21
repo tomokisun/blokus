@@ -91,6 +91,9 @@ import XCTest
         tap("piece.confirm", in: app)
         XCTAssertTrue(prompt.waitForExistence(timeout: 22))
       }
+      let red = app.buttons["seat.2"]
+      XCTAssertTrue(red.waitForExistence(timeout: 5))
+      XCTAssertTrue(red.isSelected)
       captureScreen("\(capture)-mixed")
       tap("game.menu", in: app)
       let resign = app.buttons[japanese ? "投了する" : "Resign"]
