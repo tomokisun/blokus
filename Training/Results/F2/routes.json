@@ -1,0 +1,39 @@
+{
+  "h30": "355e3a1b07c7d98c78b89656a84c7ef8ee2443b1",
+  "validation_search_sha256": "0b8df65fb70e5ee01d4e87aef60c951cb9007e4fce7c307b42cb4533ef521006",
+  "positions": 2,
+  "decisions": [
+    {
+      "game": 1006,
+      "ply": 30,
+      "seed": 1791760265686382348,
+      "seat": 2,
+      "expected": 57698,
+      "move": 62818,
+      "default": {
+        "k14": 62818,
+        "app": 62818
+      },
+      "cpu": {
+        "k14": 62818,
+        "app": 62818
+      }
+    },
+    {
+      "game": 2245,
+      "ply": 9,
+      "seed": 13694929529697408029,
+      "seat": 1,
+      "expected": 80509,
+      "move": 81534,
+      "default": {
+        "k14": 81534,
+        "app": 81534
+      },
+      "cpu": {
+        "k14": 80509,
+        "app": 80509
+      }
+    }
+  ]
+}

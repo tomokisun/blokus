@@ -1,0 +1,40 @@
+{
+  "decisions": 82668,
+  "matches": 82666,
+  "differences": [
+    {
+      "game": 2245,
+      "milliseconds": 1222.894958,
+      "move": 81534,
+      "ply": 9,
+      "reports": 12,
+      "seat": 1,
+      "seed": 13694929529697408029,
+      "expected": 80509
+    },
+    {
+      "game": 1006,
+      "milliseconds": 1037.252416,
+      "move": 62818,
+      "ply": 30,
+      "reports": 10,
+      "seat": 2,
+      "seed": 1791760265686382348,
+      "expected": 57698
+    }
+  ],
+  "requested_sha256": "5b7c9cf12937d0b843a39f39f363bde9ce98c4b7b119467318428540c6ef6502",
+  "observed_sha256": "f6be07795e73878f862514a91e7132b3e9f27d52af201e4c7a5c109f93c347b5",
+  "milliseconds": {
+    "n": 82668,
+    "median": 1013.277,
+    "p95": 1176.827,
+    "maximum": 3675.392
+  },
+  "seats": {
+    "0": 21757,
+    "1": 21505,
+    "2": 21002,
+    "3": 18404
+  }
+}
