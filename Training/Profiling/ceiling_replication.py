@@ -9,9 +9,12 @@ from table_trials import filename, plan, row_score, run, seats, totals, verify
 
 def describe(rows):
     first = [row for row in rows if row_score(row)[0]]
-    ties = sum(list(row["scores"].values()).count(max(row["scores"].values())) > 1 for row in first)
+    tied = [list(row["scores"].values()).count(max(row["scores"].values())) for row in first]
+    winners = {n: tied.count(n) for n in range(1, 5)}
     count, wins, top_two, points = totals(rows)
-    return dict(games=count, first=wins, shared_first=ties, top_two=top_two, points=points)
+    assert sum(winners.values()) == wins
+    return dict(games=count, first=wins, shared_first=wins - winners[1], first_by_winners=winners,
+                top_two=top_two, points=points)
 
 
 def sample(directory, requests):

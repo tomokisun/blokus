@@ -1,0 +1,218 @@
+{
+  "proxy": 30,
+  "opponents": [
+    30,
+    30,
+    28
+  ],
+  "initial": {
+    "sha256": "55bb4ec6ff3b5290e2e23705463fc3becac85d219fcfd71153d0ab14ee4eca8b",
+    "total": {
+      "games": 512,
+      "first": 176,
+      "shared_first": 36,
+      "first_by_winners": {
+        "1": 140,
+        "2": 31,
+        "3": 5,
+        "4": 0
+      },
+      "top_two": 294,
+      "points": 256.0
+    },
+    "seats": {
+      "blue": {
+        "games": 128,
+        "first": 85,
+        "shared_first": 14,
+        "first_by_winners": {
+          "1": 71,
+          "2": 13,
+          "3": 1,
+          "4": 0
+        },
+        "top_two": 109,
+        "points": 94.5
+      },
+      "yellow": {
+        "games": 128,
+        "first": 45,
+        "shared_first": 12,
+        "first_by_winners": {
+          "1": 33,
+          "2": 10,
+          "3": 2,
+          "4": 0
+        },
+        "top_two": 85,
+        "points": 68.5
+      },
+      "red": {
+        "games": 128,
+        "first": 36,
+        "shared_first": 5,
+        "first_by_winners": {
+          "1": 31,
+          "2": 4,
+          "3": 1,
+          "4": 0
+        },
+        "top_two": 66,
+        "points": 62.5
+      },
+      "green": {
+        "games": 128,
+        "first": 10,
+        "shared_first": 5,
+        "first_by_winners": {
+          "1": 5,
+          "2": 4,
+          "3": 1,
+          "4": 0
+        },
+        "top_two": 34,
+        "points": 30.5
+      }
+    }
+  },
+  "repeat": {
+    "sha256": "50faa4dfba10aeb36d0f739331c1896904d2a73ac86cfb4247da4e2e9e9c0e0e",
+    "total": {
+      "games": 512,
+      "first": 177,
+      "shared_first": 39,
+      "first_by_winners": {
+        "1": 138,
+        "2": 30,
+        "3": 8,
+        "4": 1
+      },
+      "top_two": 318,
+      "points": 262.0
+    },
+    "seats": {
+      "blue": {
+        "games": 128,
+        "first": 79,
+        "shared_first": 8,
+        "first_by_winners": {
+          "1": 71,
+          "2": 5,
+          "3": 3,
+          "4": 0
+        },
+        "top_two": 105,
+        "points": 93.0
+      },
+      "yellow": {
+        "games": 128,
+        "first": 50,
+        "shared_first": 15,
+        "first_by_winners": {
+          "1": 35,
+          "2": 13,
+          "3": 2,
+          "4": 0
+        },
+        "top_two": 97,
+        "points": 70.0
+      },
+      "red": {
+        "games": 128,
+        "first": 33,
+        "shared_first": 11,
+        "first_by_winners": {
+          "1": 22,
+          "2": 7,
+          "3": 3,
+          "4": 1
+        },
+        "top_two": 75,
+        "points": 63.0
+      },
+      "green": {
+        "games": 128,
+        "first": 15,
+        "shared_first": 5,
+        "first_by_winners": {
+          "1": 10,
+          "2": 5,
+          "3": 0,
+          "4": 0
+        },
+        "top_two": 41,
+        "points": 36.0
+      }
+    }
+  },
+  "combined": {
+    "sha256": "b431cb3b89e4d5b8b74710ba4f06acd891badfaefc365888d9585982510f3a06",
+    "total": {
+      "games": 1024,
+      "first": 353,
+      "shared_first": 75,
+      "first_by_winners": {
+        "1": 278,
+        "2": 61,
+        "3": 13,
+        "4": 1
+      },
+      "top_two": 612,
+      "points": 518.0
+    },
+    "seats": {
+      "blue": {
+        "games": 256,
+        "first": 164,
+        "shared_first": 22,
+        "first_by_winners": {
+          "1": 142,
+          "2": 18,
+          "3": 4,
+          "4": 0
+        },
+        "top_two": 214,
+        "points": 187.5
+      },
+      "yellow": {
+        "games": 256,
+        "first": 95,
+        "shared_first": 27,
+        "first_by_winners": {
+          "1": 68,
+          "2": 23,
+          "3": 4,
+          "4": 0
+        },
+        "top_two": 182,
+        "points": 138.5
+      },
+      "red": {
+        "games": 256,
+        "first": 69,
+        "shared_first": 16,
+        "first_by_winners": {
+          "1": 53,
+          "2": 11,
+          "3": 4,
+          "4": 1
+        },
+        "top_two": 141,
+        "points": 125.5
+      },
+      "green": {
+        "games": 256,
+        "first": 25,
+        "shared_first": 10,
+        "first_by_winners": {
+          "1": 15,
+          "2": 9,
+          "3": 1,
+          "4": 0
+        },
+        "top_two": 75,
+        "points": 66.5
+      }
+    }
+  }
+}
