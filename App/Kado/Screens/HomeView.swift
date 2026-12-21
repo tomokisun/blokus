@@ -7,6 +7,7 @@ struct HomeView: View {
   let shortcuts: Namespace.ID
   @Environment(\.dynamicTypeSize) private var typeSize
   @State private var buttonFrame = CGRect.zero
+  @State private var practiceFrame = CGRect.zero
   private let material = BoardMaterial()
 
   var body: some View {
@@ -49,6 +50,31 @@ struct HomeView: View {
     .accessibilityIdentifier(model.match == nil ? "home.play" : "home.resume")
   }
 
+  private var practiceButton: some View {
+    let title = model.hasPausedPractice ? Words.resumePractice : Words.practice
+    return Button {
+      model.openPractice(from: practiceFrame)
+    } label: {
+      Label(title, systemImage: "slider.horizontal.3")
+        .font(.subheadline.bold())
+        .foregroundStyle(Palette.ink)
+        .fixedSize(horizontal: false, vertical: true)
+        .multilineTextAlignment(.center)
+        .frame(minHeight: 26)
+    }
+    .buttonStyle(.glass)
+    .buttonBorderShape(.capsule)
+    .frame(minHeight: 44)
+    .accessibilityLabel(title)
+    .accessibilityIdentifier("home.practice")
+    .matchedTransitionSource(id: "home.practice", in: shortcuts)
+    .onGeometryChange(for: CGRect.self) {
+      $0.frame(in: .global)
+    } action: {
+      practiceFrame = $0
+    }
+  }
+
   private func page(size: CGSize) -> some View {
     let large = typeSize.isAccessibilitySize
     let compact = size.height < 700 || large
@@ -69,6 +95,9 @@ struct HomeView: View {
               .accessibilityAddTraits(.isHeader)
           }
           Spacer(minLength: 0)
+        } else if model.canPractice {
+          practiceButton
+          Spacer(minLength: 0)
         }
         GlassControl(title: Words.settings, symbol: "gearshape") {
           model.haptics.play(.panel)
@@ -78,6 +107,9 @@ struct HomeView: View {
         .accessibilityIdentifier("home.settings")
       }
       .padding(.top, Spacing.small)
+      if large, model.canPractice {
+        practiceButton.padding(.top, Spacing.medium)
+      }
       if !large {
         Spacer(minLength: Spacing.medium)
         VStack(spacing: compact ? 14 : 21) {

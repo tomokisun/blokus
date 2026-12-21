@@ -87,6 +87,10 @@ private struct RootView: View {
     .tint(Palette.primaryText)
     .animation(Motion.travel.animation(reduced: reduceMotion), value: model.page)
     .animation(Motion.lift.animation(reduced: reduceMotion), value: model.clearing)
+    .sheet(item: $model.practiceSetup) { setup in
+      PracticeView(setup: setup, model: model)
+        .expanding(from: "home.practice", in: shortcuts, reduced: reduceMotion)
+    }
     .sheet(item: $model.panel) { panel in
       PanelView(panel: panel, model: model)
         .expanding(from: panel, in: shortcuts, reduced: reduceMotion || panel == .privacy)
