@@ -19,11 +19,11 @@ final class PlayTests: XCTestCase {
     return app
   }
 
-  private func element(_ id: String, in app: XCUIApplication) -> XCUIElement {
+  func element(_ id: String, in app: XCUIApplication) -> XCUIElement {
     app.descendants(matching: .any).matching(identifier: id).firstMatch
   }
 
-  private func tap(_ id: String, in app: XCUIApplication) {
+  func tap(_ id: String, in app: XCUIApplication) {
     let control = element(id, in: app)
     XCTAssertTrue(control.exists || control.waitForExistence(timeout: 15), "Missing \(id)")
     control.tap()
@@ -384,7 +384,7 @@ final class PlayTests: XCTestCase {
     captureScreen("yellow-restored")
   }
 
-  private func finishGame(
+  func finishGame(
     _ app: XCUIApplication, from firstPiece: Int, capture: String? = nil, relaunch: Bool = false
   ) {
     let prompt = element("game.prompt", in: app)
