@@ -99,11 +99,23 @@ struct ThinkingFlowTests {
 
 #if DEBUG
   extension ThinkingFlowTests {
-    @Test func theThreeOpponentsReproduceTheirFirstPlacementsFromOneGameSeed() async throws {
-      let table = ComputerTable.longThinkTable.assigning(Seating(human: .green))
-      let game = Match(table: table, seed: 4_256_496_035_105_980_893)
-      let model = GameModel(store: .temporary, archive: Archive(match: game), paced: false)
-      model.play()
+    @Test(.serialized, arguments: [false, true])
+    func bothTablesReproduceAllThreeLevelThirtyOpeningsFromTheSameSeed(practice: Bool)
+      async throws
+    {
+      let seed: UInt64 = 4_256_496_035_105_980_893
+      let model = GameModel(store: .temporary, seed: seed, paced: false)
+      model.forcedHuman = .green
+      if practice {
+        model.openPractice()
+        let setup = try #require(model.practiceSetup)
+        setup.choose(.strongest)
+        model.startPractice(setup)
+      } else {
+        model.tableOverride = .longThinkTable
+        model.play()
+      }
+      #expect(model.match?.isPractice == practice)
       await model.waitForTurns()
       #expect(model.failure == nil)
       #expect(model.humanTurn)
