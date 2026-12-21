@@ -1,0 +1,132 @@
+{
+  "source": "99462bfe5cfe14aae3818fff1765cd40a66febc1",
+  "package": {
+    "debug": {
+      "tests": 243,
+      "suites": 49,
+      "failures": 0
+    },
+    "release": {
+      "tests": 251,
+      "suites": 49,
+      "failures": 0
+    }
+  },
+  "app": {
+    "iphone17": {
+      "model": "iPhone 17",
+      "runtime": "27.2",
+      "test_language": "en",
+      "appearance": "light",
+      "configuration": "Release with ENABLE_TESTABILITY",
+      "unit": 2,
+      "ui": 1,
+      "failures": 0,
+      "skipped": 0,
+      "lease_returned": true
+    },
+    "pro-max": {
+      "model": "iPhone 17 Pro Max",
+      "runtime": "27.2",
+      "test_language": "en",
+      "appearance": "light",
+      "configuration": "Debug -O",
+      "unit": 177,
+      "ui": 48,
+      "failures": 0,
+      "skipped": 0,
+      "lease_returned": true,
+      "profile_and_table_pixels": {
+        "en": {
+          "bytes": 3405600,
+          "differing_bytes": 0
+        },
+        "ja": {
+          "bytes": 3405600,
+          "differing_bytes": 0
+        }
+      }
+    },
+    "se": {
+      "model": "iPhone SE (3rd generation)",
+      "runtime": "27.0",
+      "test_language": "ja",
+      "appearance": "dark",
+      "configuration": "Debug -O",
+      "unit": 177,
+      "ui": 48,
+      "failures": 0,
+      "skipped": 0,
+      "lease_returned": true,
+      "profile_and_table_pixels": {
+        "en": {
+          "bytes": 900000,
+          "differing_bytes": 0
+        },
+        "ja": {
+          "bytes": 900000,
+          "differing_bytes": 0
+        }
+      }
+    }
+  },
+  "screens": {
+    "iphone17/en": {
+      "release": "ce037cb216389ae1e437cf72253deb6d9834245725627aaafd6d66f9675003f8"
+    },
+    "pro-max/en": {
+      "after-eight": "3156317088fa199ee3ec2859c624dbadf1a68e5b84a11efda390cccfa2e1d3e4",
+      "after": "af73f15dbe4a61b9980dc1e252dad20dcb39a8c08b8b2385296e3980c92cc073",
+      "both-saved": "bd6a2856720a2d282f66baa652e9c8ad96696310b5256c67c7dae737097752eb",
+      "confirm": "9a8866147c403436968482ad980a8a3e62633d0b832189ac6e1080d0844c1907",
+      "home-max": "1db20a8b504ce82f2e56fec248a76ecebddf02ca570a0c1a61d5e987f25aecc5",
+      "home": "538dfdee82f3aee3ddbc4c568a4741c572f62da2c60368889bb1030eac845d11",
+      "individual": "fc9ad30fcfa8c72a185b03545a2c173cf3ca747a6d6efad66b99fd4c934907f1",
+      "mixed": "48d1b31b4d3fcf7b298875b8513e579faf4cec3c28442a50107bbe882dc5c041",
+      "resigned": "9d754508d3eb3937fb7bc8dcbf39a3bccc50aeaa4a515d3c2f020bb8e1c0c09b",
+      "result": "67c6d22d349b9296517a4745d05ff86f089c598ec01ad8652db9c0eb492982ec",
+      "shared": "01290b9b18f6471efe818ac65c592ef0713b39b858c7eedd6cec0ab571159542"
+    },
+    "pro-max/ja": {
+      "after-eight": "2a2a13f97f1327ebd25c35e4b572c6abea629ed883bda2ba88739eac0956bb78",
+      "after": "434b70784b01eb54eb3b8570d264564cd51ba62289d03919b2339ee44662b7dd",
+      "confirm": "0faf48171c77ece5fd4540feb8026367071a315a1c9eb4e191d9b5710123c276",
+      "home-max": "e1b4346275781fd231c4e191ef693e97b809045bddeff294002719142ae68109",
+      "home": "20b04943ccdfda0fb693067f0ab93f1243bd2dbd0b4731f07223d2a9d64cdc1b",
+      "individual": "d15b86953c79b6ab35888e992c5280b2767c050249255a44a79a6a87e44731ba",
+      "large-end": "3d402e1c037807810c6aa46892c711c43d5812d0c731c4a317459872879603f8",
+      "large": "3ea73eaf7e3a7995e7b667142e9817140891965dcfa307b14934e2e811827e33",
+      "mixed": "7f399d6f4a237d29debebafbe949f29511560475f3565c6dfc9cecea2282835d",
+      "resigned": "62139658ec3893a3593a3a488fb7efccdee6c06af63f8a55640306039023c440",
+      "result": "9f7be6179c325ea66287bdd1323f8874627c721bde567e257dce68c55063d1a0",
+      "shared": "81356b172962aef7e11128b82a3ffdf14afaffb0dc830107a6e3c6b69217176f"
+    },
+    "se/en": {
+      "after-eight": "1a9f757f7619d0759b8baaad047ea059feee05900f99a29e68f5b736c45d5479",
+      "after": "30deb654545dcd7e57367381a9a65cf88224d94e3e340ba0708a95655ba931a8",
+      "both-saved": "c372ff76815b41f7bc28fa45e1354eb09e4437a0c38655e0c5de653b72e0f82f",
+      "confirm": "0a3e538b5b3d5e72f8b96aa75fe6dbcab1e6d3bf460af35bded5eac7fb47bcec",
+      "home-max": "c6a3411ec74ccd8c37a770c1fae760d545debc6fd043e0e6436bf80e483576d0",
+      "home": "180c42f92d2e09e711416c7a37fe42fa2fa296e54ac0f8809cae3d910a3c9ba4",
+      "individual": "0233fc97433f9c68a4aa9cde73e3d0cc45812ae59bf80d666b3bfc40a16da1c3",
+      "mixed": "989813fa9f21dd12914eebdef773342044752202e56864f0c52e9b4b2a951ec0",
+      "resigned": "9f05c3a139cb4d46864a18783ec0e2672c001cdadbbf7c95884baa69e87ce20b",
+      "result": "7c555c6bee11b0ec37840ca9f18c09d68925d159ec10b066d303c64cd1222d31",
+      "shared": "6490b35bc8ca27e9d1e58e1c9d9bf46a2c502a1c17ee3d5f434534bcbbbbb263"
+    },
+    "se/ja": {
+      "after-eight": "762fec7d2a005f7e385682da48f98f7eb6a7c1d26b06a1610ddc000e75abee88",
+      "after": "304dabe9e6beca7c636d39b278ee228954af63bb1ad636bc427ef354849acd82",
+      "confirm": "c939c9ce7d042b99fba599bc1dbf274a913de813f11684c282c17955193a2408",
+      "home-max": "a22c5292152c3845dd4b1b04fdc5bdca66e05c587cab2047c01ffc64b0b0f1b8",
+      "home": "677118f2098d72efdf1d088a610882d222c021bd01176bf7eda6a80fe6f57270",
+      "individual": "86bdff3a511dea469bceb0f979a85f6d2c5ce9899e7f80f9872c46d6319babe7",
+      "large-end": "bdd40b4435b6bec5eba7df18d8482afa50b692b86fdcfde00587f1adce0a98f2",
+      "large": "c9bd1f3d78f288a607cf6fdad4042a504d2d4856e0301bd5028d7610210c6af2",
+      "mixed": "9de1b3ded8a4cdd10cee7d016db5d3fe11fd2f07fb5ee96e7ca52aff658d5563",
+      "resigned": "b8727c231b36dd626fe451a63aa21f52cdf090decdf3c5d23842a096f32a4be5",
+      "result": "3ea2eb2ad6d611a2b07275f8acf2be6928c5072b1b81d1029595fcaa86085ca5",
+      "shared": "92c03ae39f6b91cab0a2c3b28b0892724051ba8235120fb0a6cdd34c164b155d"
+    }
+  }
+}
